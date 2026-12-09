@@ -1,0 +1,11 @@
+{
+  "itemGroup.create.base": "Create",
+  "item.create.andesite_alloy": "Andesite Alloy",
+  "block.create.shaft": "Shaft",
+  "block.create.cogwheel": "Cogwheel",
+  "block.create.large_cogwheel": "Large Cogwheel",
+  "block.create.gearbox": "Gearbox",
+  "block.create.creative_motor": "Creative Motor",
+  "create.kinetics.creative_motor.rotation_speed": "Generated Speed in RPM",
+  "create.kinetics.creative_motor.speed_set": "Creative Motor: %s RPM"
+}

@@ -1,0 +1,35 @@
+package com.simibubi.create;
+
+import java.util.function.Supplier;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class AllCreativeModeTabs {
+
+	public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Create.ID);
+
+	public static final Supplier<CreativeModeTab> BASE = TABS.register("base", () -> CreativeModeTab.builder()
+		.title(Component.translatable("itemGroup.create.base"))
+		.withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
+		.icon(() -> AllItems.COGWHEEL.get()
+			.getDefaultInstance())
+		.displayItems((parameters, output) -> {
+			output.accept(AllItems.ANDESITE_ALLOY.get());
+			output.accept(AllItems.SHAFT.get());
+			output.accept(AllItems.COGWHEEL.get());
+			output.accept(AllItems.LARGE_COGWHEEL.get());
+			output.accept(AllItems.GEARBOX.get());
+			output.accept(AllItems.CREATIVE_MOTOR.get());
+		})
+		.build());
+
+	public static void register(IEventBus modEventBus) {
+		TABS.register(modEventBus);
+	}
+
+}

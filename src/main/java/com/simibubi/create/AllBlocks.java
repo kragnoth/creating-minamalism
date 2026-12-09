@@ -1,0 +1,58 @@
+package com.simibubi.create;
+
+import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
+
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
+ * ships the blockstate/model/loot JSON by hand. Registry names match Create's.
+ */
+public class AllBlocks {
+
+	public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Create.ID);
+
+	// Create: SharedProperties::stone -> andesite-like strength
+	private static BlockBehaviour.Properties stone(BlockBehaviour.Properties p) {
+		return p.strength(1.5f, 6.0f)
+			.sound(SoundType.STONE);
+	}
+
+	public static final DeferredBlock<ShaftBlock> SHAFT = BLOCKS.registerBlock("shaft", ShaftBlock::new,
+		p -> stone(p).mapColor(MapColor.METAL)
+			.sound(SoundType.METAL)
+			.noOcclusion()
+			.forceSolidOff());
+
+	public static final DeferredBlock<CogWheelBlock> COGWHEEL = BLOCKS.registerBlock("cogwheel", CogWheelBlock::small,
+		p -> stone(p).sound(SoundType.WOOD)
+			.mapColor(MapColor.DIRT)
+			.noOcclusion());
+
+	public static final DeferredBlock<CogWheelBlock> LARGE_COGWHEEL = BLOCKS.registerBlock("large_cogwheel",
+		CogWheelBlock::large, p -> stone(p).sound(SoundType.WOOD)
+			.mapColor(MapColor.DIRT)
+			.noOcclusion());
+
+	public static final DeferredBlock<GearboxBlock> GEARBOX = BLOCKS.registerBlock("gearbox", GearboxBlock::new,
+		p -> stone(p).noOcclusion()
+			.mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<CreativeMotorBlock> CREATIVE_MOTOR = BLOCKS.registerBlock("creative_motor",
+		CreativeMotorBlock::new, p -> stone(p).mapColor(MapColor.COLOR_PURPLE)
+			.noOcclusion()
+			.forceSolidOn());
+
+	public static void register(IEventBus modEventBus) {
+		BLOCKS.register(modEventBus);
+	}
+
+}

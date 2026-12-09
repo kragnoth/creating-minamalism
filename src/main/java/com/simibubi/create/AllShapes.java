@@ -1,0 +1,62 @@
+package com.simibubi.create;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * The subset of Create's AllShapes needed by the first pass. Create builds these with
+ * Catnip's VoxelShaper; here the per-axis/per-facing variants are written out directly.
+ */
+public class AllShapes {
+
+	public static final Map<Axis, VoxelShape> SIX_VOXEL_POLE = axisMap(
+		Block.box(0, 5, 5, 16, 11, 11),
+		Block.box(5, 0, 5, 11, 16, 11),
+		Block.box(5, 5, 0, 11, 11, 16));
+
+	public static final Map<Axis, VoxelShape> SMALL_GEAR = axisMap(
+		Shapes.or(Block.box(6, 2, 2, 10, 14, 14), SIX_VOXEL_POLE.get(Axis.X)),
+		Shapes.or(Block.box(2, 6, 2, 14, 10, 14), SIX_VOXEL_POLE.get(Axis.Y)),
+		Shapes.or(Block.box(2, 2, 6, 14, 14, 10), SIX_VOXEL_POLE.get(Axis.Z)));
+
+	public static final Map<Axis, VoxelShape> LARGE_GEAR = axisMap(
+		Shapes.or(Block.box(6, 0, 0, 10, 16, 16), SIX_VOXEL_POLE.get(Axis.X)),
+		Shapes.or(Block.box(0, 6, 0, 16, 10, 16), SIX_VOXEL_POLE.get(Axis.Y)),
+		Shapes.or(Block.box(0, 0, 6, 16, 16, 10), SIX_VOXEL_POLE.get(Axis.Z)));
+
+	/** Create: shape(3, 0, 3, 13, 14, 13).forDirectional() - body sits behind the facing side. */
+	public static final Map<Direction, VoxelShape> MOTOR_BLOCK = directionMap(
+		Block.box(3, 2, 3, 13, 16, 13), // DOWN
+		Block.box(3, 0, 3, 13, 14, 13), // UP
+		Block.box(3, 3, 2, 13, 13, 16), // NORTH
+		Block.box(3, 3, 0, 13, 13, 14), // SOUTH
+		Block.box(2, 3, 3, 16, 13, 13), // WEST
+		Block.box(0, 3, 3, 14, 13, 13)); // EAST
+
+	private static Map<Axis, VoxelShape> axisMap(VoxelShape x, VoxelShape y, VoxelShape z) {
+		Map<Axis, VoxelShape> map = new EnumMap<>(Axis.class);
+		map.put(Axis.X, x);
+		map.put(Axis.Y, y);
+		map.put(Axis.Z, z);
+		return map;
+	}
+
+	private static Map<Direction, VoxelShape> directionMap(VoxelShape down, VoxelShape up, VoxelShape north,
+		VoxelShape south, VoxelShape west, VoxelShape east) {
+		Map<Direction, VoxelShape> map = new EnumMap<>(Direction.class);
+		map.put(Direction.DOWN, down);
+		map.put(Direction.UP, up);
+		map.put(Direction.NORTH, north);
+		map.put(Direction.SOUTH, south);
+		map.put(Direction.WEST, west);
+		map.put(Direction.EAST, east);
+		return map;
+	}
+
+}

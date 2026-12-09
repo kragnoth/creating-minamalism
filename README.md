@@ -1,0 +1,55 @@
+# Creating Minimalism
+
+A minimal working copy of [Create](https://github.com/Creators-of-Create/Create), ported from the
+`mc1.21.1/dev` source to **Minecraft 26.1.2 / NeoForge 26.1.2.130** (Java 25, ModDevGradle).
+
+The mod keeps Create's `create` namespace and `com.simibubi.create` package layout. That way Create's
+asset, data and recipe IDs drop in unchanged, and each ported class can be diffed against its upstream file.
+
+## First pass: what's in
+
+| Content | Notes |
+|---|---|
+| Shaft, Cogwheel, Large Cogwheel | Full rotation propagation (shaft, 1:1 cog, 2:1 large/small, large-to-large) |
+| Gearbox | Normal place = axis Y (4 horizontal shafts); sneak-place = clicked face axis (replaces the vertical gearbox item) |
+| Creative Motor | Right-click to step up speed (1-256 RPM), sneak-right-click to step down/reverse |
+| Andesite Alloy | Item + recipe |
+| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2) |
+
+## How the port differs from Create 1.21.1
+
+| Create 1.21.1 | This port (26.1.2) |
+|---|---|
+| Registrate | Plain `DeferredRegister`; JSON shipped by hand |
+| Flywheel instancing + Catnip `SuperByteBuffer` renderers | `KineticBlockEntityRenderer` on the new BER pipeline: `extractRenderState` -> `KineticRenderState` -> `submit` via `SubmitNodeCollector` |
+| `AllPartialModels` (Flywheel `PartialModel`) | NeoForge standalone models (`ModelEvent.RegisterStandalone`) baked to `BlockStateModelPart` |
+| CompoundTag `read`/`write` | `ValueInput`/`ValueOutput` |
+| `IBE.onRemove` -> `remove()` | `BlockEntity.preRemoveSideEffects` |
+| Catnip `Iterate`, `VoxelShaper` | `foundation.utility.Iterate`, hand-written `AllShapes` |
+| `DirectionProperty` | `EnumProperty<Direction>` |
+| `ResourceLocation` | `Identifier` |
+
+## Not ported yet (deliberately)
+
+- **Stress/capacity:** KineticNetwork and TorquePropagator are left out. The network id is only kept for
+  RotationPropagator's cycle detection, so nothing can overstress.
+- **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement helpers, sound scapes,
+  rotation indicator particles.
+- **Connections:** chain drives, gearshift/clutch, speed controller.
+- **Other:** Ponder, JEI, and everything outside kinetics.
+
+## Building
+
+Open the folder in IntelliJ as a Gradle project. ModDevGradle downloads Minecraft 26.1.2 and NeoForge.
+
+```
+./gradlew runClient
+```
+
+## License
+
+See `LICENSE.md`, Create's own licence:
+- **Code:** MIT, (c) The Create Team / The Creators of Create.
+- **Assets** (textures and models from Create's `src/main/resources/assets`): All Rights Reserved, The Create Team.
+
+The 26.1.2 port work is by Kragnoth.

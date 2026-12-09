@@ -1,0 +1,46 @@
+package com.simibubi.create;
+
+import java.util.Set;
+import java.util.function.Supplier;
+
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
+ * Renderers are registered client-side in {@link CreateClient}.
+ * <p>
+ * 26.1.2: BlockEntityType.Builder is gone; NeoForge's access transformer makes the
+ * {@code BlockEntityType(BlockEntitySupplier, Set<Block>)} constructor public.
+ */
+public class AllBlockEntityTypes {
+
+	public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+		DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Create.ID);
+
+	public static final Supplier<BlockEntityType<KineticBlockEntity>> SIMPLE_KINETIC =
+		BLOCK_ENTITY_TYPES.register("simple_kinetic", () -> new BlockEntityType<>(
+			(pos, state) -> new KineticBlockEntity(AllBlockEntityTypes.SIMPLE_KINETIC.get(), pos, state),
+			Set.of(AllBlocks.SHAFT.get(), AllBlocks.COGWHEEL.get(), AllBlocks.LARGE_COGWHEEL.get())));
+
+	public static final Supplier<BlockEntityType<CreativeMotorBlockEntity>> MOTOR =
+		BLOCK_ENTITY_TYPES.register("motor", () -> new BlockEntityType<>(
+			(pos, state) -> new CreativeMotorBlockEntity(AllBlockEntityTypes.MOTOR.get(), pos, state),
+			Set.of(AllBlocks.CREATIVE_MOTOR.get())));
+
+	public static final Supplier<BlockEntityType<GearboxBlockEntity>> GEARBOX =
+		BLOCK_ENTITY_TYPES.register("gearbox", () -> new BlockEntityType<>(
+			(pos, state) -> new GearboxBlockEntity(AllBlockEntityTypes.GEARBOX.get(), pos, state),
+			Set.of(AllBlocks.GEARBOX.get())));
+
+	public static void register(IEventBus modEventBus) {
+		BLOCK_ENTITY_TYPES.register(modEventBus);
+	}
+
+}
