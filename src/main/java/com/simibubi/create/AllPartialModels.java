@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -24,21 +25,22 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
  * models. Each partial is baked as a single {@link BlockStateModelPart} and looked up
  * from the ModelManager at render time.
  * <p>
- * {@link AxisPartial}s are pre-baked once per axis with the same rotations the
- * shaft/cogwheel blockstates use (axis=x: x90 y90, axis=z: x90 y180), so they line up
- * exactly with the full block models. This replaces Catnip's
- * {@code CachedBuffers.partialFacingVertical}.
+ * {@link DirectionalPartial}s are authored pointing UP and pre-baked once per facing with
+ * the same rotations Create's directional/axis blockstates use (e.g. east: x90 y90,
+ * south: x90 y180), so they line up exactly with the full block models. This replaces
+ * Catnip's {@code CachedBuffers.partialFacingVertical} / {@code rotateToFaceVertical}.
  */
 public class AllPartialModels {
 
 	private static final List<Partial> ALL = new ArrayList<>();
-	private static final List<AxisPartial> ALL_AXIS = new ArrayList<>();
+	private static final List<DirectionalPartial> ALL_DIRECTIONAL = new ArrayList<>();
 
 	public static final Partial SHAFT_HALF = block("shaft_half");
 
-	public static final AxisPartial
-		SHAFTLESS_LARGE_COGWHEEL = axisBlock("large_cogwheel_shaftless"),
-		COGWHEEL_SHAFT = axisBlock("cogwheel_shaft");
+	public static final DirectionalPartial
+		SHAFTLESS_LARGE_COGWHEEL = directionalBlock("large_cogwheel_shaftless"),
+		COGWHEEL_SHAFT = directionalBlock("cogwheel_shaft"),
+		WATER_WHEEL = directionalBlock("water_wheel/wheel");
 
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));
@@ -46,27 +48,33 @@ public class AllPartialModels {
 		return partial;
 	}
 
-	private static AxisPartial axisBlock(String path) {
-		AxisPartial partial = new AxisPartial(Create.asResource("block/" + path));
-		ALL_AXIS.add(partial);
+	private static DirectionalPartial directionalBlock(String path) {
+		DirectionalPartial partial = new DirectionalPartial(Create.asResource("block/" + path));
+		ALL_DIRECTIONAL.add(partial);
 		return partial;
 	}
 
 	public static void register(ModelEvent.RegisterStandalone event) {
 		for (Partial partial : ALL)
 			event.register(partial.key, SimpleUnbakedStandaloneModel.simpleModelWrapper(partial.modelId));
-		for (AxisPartial partial : ALL_AXIS)
-			for (Axis axis : Axis.values())
-				event.register(partial.keys.get(axis),
-					SimpleUnbakedStandaloneModel.simpleModelWrapper(partial.modelId, rotationFor(axis)));
+		for (DirectionalPartial partial : ALL_DIRECTIONAL)
+			for (Direction facing : Direction.values())
+				event.register(partial.keys.get(facing),
+					SimpleUnbakedStandaloneModel.simpleModelWrapper(partial.modelId, rotationFor(facing)));
 	}
 
-	/** Same rotations as Create's axis blockstates (BlockStateGen.axisBlockProvider). */
-	private static ModelState rotationFor(Axis axis) {
-		return switch (axis) {
-			case X -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R90));
-			case Y -> BlockModelRotation.IDENTITY;
-			case Z -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R180));
+	/**
+	 * Same rotations as Create's directional blockstates (BlockStateGen.directionalBlock);
+	 * the positive directions match the axis blockstates (axisBlockProvider).
+	 */
+	private static ModelState rotationFor(Direction facing) {
+		return switch (facing) {
+			case UP -> BlockModelRotation.IDENTITY;
+			case DOWN -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R180, Quadrant.R0));
+			case NORTH -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R0));
+			case SOUTH -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R180));
+			case EAST -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R90));
+			case WEST -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R270));
 		};
 	}
 
@@ -86,20 +94,25 @@ public class AllPartialModels {
 		}
 	}
 
-	public static final class AxisPartial {
+	public static final class DirectionalPartial {
 		public final Identifier modelId;
-		private final Map<Axis, StandaloneModelKey<BlockStateModelPart>> keys = new EnumMap<>(Axis.class);
+		private final Map<Direction, StandaloneModelKey<BlockStateModelPart>> keys = new EnumMap<>(Direction.class);
 
-		private AxisPartial(Identifier modelId) {
+		private DirectionalPartial(Identifier modelId) {
 			this.modelId = modelId;
-			for (Axis axis : Axis.values())
-				keys.put(axis, new StandaloneModelKey<>(() -> modelId + "#axis=" + axis.getSerializedName()));
+			for (Direction facing : Direction.values())
+				keys.put(facing, new StandaloneModelKey<>(() -> modelId + "#facing=" + facing.getSerializedName()));
 		}
 
-		public @Nullable BlockStateModelPart get(Axis axis) {
+		public @Nullable BlockStateModelPart get(Direction facing) {
 			return Minecraft.getInstance()
 				.getModelManager()
-				.getStandaloneModel(keys.get(axis));
+				.getStandaloneModel(keys.get(facing));
+		}
+
+		/** Oriented along the positive direction of {@code axis} (as axis blockstates are). */
+		public @Nullable BlockStateModelPart get(Axis axis) {
+			return get(Direction.get(Direction.AxisDirection.POSITIVE, axis));
 		}
 	}
 

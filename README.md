@@ -12,6 +12,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 |---|---|
 | Shaft, Cogwheel, Large Cogwheel | Full rotation propagation (shaft, 1:1 cog, 2:1 large/small, large-to-large). Clicking a cog with a cog places it meshed (Create's CogwheelBlockItem helpers); sneak to place normally |
 | Gearbox, Vertical Gearbox | As in Create, incl. conversion recipes and vertical-gearbox drops |
+| Water Wheel, Large Water Wheel | Create's flow detection (8 / 4 RPM, 32 / 128 SU capacity). Always spruce - the plank re-skin isn't ported yet |
 | Creative Motor | Right-click to step up speed (1-256 RPM), sneak-right-click to step down/reverse |
 | Andesite Alloy | Item + recipe |
 | Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions |

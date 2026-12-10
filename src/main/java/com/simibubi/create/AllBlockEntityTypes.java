@@ -6,6 +6,8 @@ import java.util.function.Supplier;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
+import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -38,6 +40,16 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("gearbox", () -> new BlockEntityType<>(
 			(pos, state) -> new GearboxBlockEntity(AllBlockEntityTypes.GEARBOX.get(), pos, state),
 			Set.of(AllBlocks.GEARBOX.get())));
+
+	public static final Supplier<BlockEntityType<WaterWheelBlockEntity>> WATER_WHEEL =
+		BLOCK_ENTITY_TYPES.register("water_wheel", () -> new BlockEntityType<>(
+			(pos, state) -> new WaterWheelBlockEntity(AllBlockEntityTypes.WATER_WHEEL.get(), pos, state),
+			Set.of(AllBlocks.WATER_WHEEL.get())));
+
+	public static final Supplier<BlockEntityType<LargeWaterWheelBlockEntity>> LARGE_WATER_WHEEL =
+		BLOCK_ENTITY_TYPES.register("large_water_wheel", () -> new BlockEntityType<>(
+			(pos, state) -> new LargeWaterWheelBlockEntity(AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), pos, state),
+			Set.of(AllBlocks.LARGE_WATER_WHEEL.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

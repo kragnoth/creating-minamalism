@@ -8,5 +8,8 @@
   "block.create.creative_motor": "Creative Motor",
   "create.kinetics.creative_motor.rotation_speed": "Generated Speed in RPM",
   "create.kinetics.creative_motor.speed_set": "Creative Motor: %s RPM",
-  "item.create.vertical_gearbox": "Vertical Gearbox"
+  "item.create.vertical_gearbox": "Vertical Gearbox",
+  "block.create.water_wheel": "Water Wheel",
+  "block.create.large_water_wheel": "Large Water Wheel",
+  "block.create.water_wheel_structure": "Large Water Wheel"
 }

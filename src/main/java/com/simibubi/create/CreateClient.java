@@ -1,8 +1,12 @@
 package com.simibubi.create;
 
+import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
+import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,6 +24,10 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
+		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
+			AllBlockEntityTypes.WATER_WHEEL.get(), WaterWheelRenderer::standard);
+		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
+			AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), WaterWheelRenderer::large);
 	}
 
 	@SubscribeEvent

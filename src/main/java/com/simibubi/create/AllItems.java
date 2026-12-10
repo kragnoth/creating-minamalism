@@ -2,6 +2,7 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
+import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -29,6 +30,10 @@ public class AllItems {
 		ITEMS.registerItem("vertical_gearbox", VerticalGearboxItem::new);
 	public static final DeferredItem<BlockItem> CREATIVE_MOTOR =
 		ITEMS.registerSimpleBlockItem(AllBlocks.CREATIVE_MOTOR, p -> p.rarity(Rarity.EPIC));
+
+	public static final DeferredItem<BlockItem> WATER_WHEEL = ITEMS.registerSimpleBlockItem(AllBlocks.WATER_WHEEL);
+	public static final DeferredItem<LargeWaterWheelBlockItem> LARGE_WATER_WHEEL = ITEMS.registerItem("large_water_wheel",
+		p -> new LargeWaterWheelBlockItem(AllBlocks.LARGE_WATER_WHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
 
 	public static void register(IEventBus modEventBus) {
 		ITEMS.register(modEventBus);

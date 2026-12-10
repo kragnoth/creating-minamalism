@@ -4,10 +4,14 @@ import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
+import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
 
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -50,6 +54,26 @@ public class AllBlocks {
 		CreativeMotorBlock::new, p -> stone(p).mapColor(MapColor.COLOR_PURPLE)
 			.noOcclusion()
 			.forceSolidOn());
+
+	// Create: SharedProperties::wooden
+	private static BlockBehaviour.Properties wooden(BlockBehaviour.Properties p) {
+		return p.strength(2.0f, 3.0f)
+			.sound(SoundType.WOOD);
+	}
+
+	public static final DeferredBlock<WaterWheelBlock> WATER_WHEEL = BLOCKS.registerBlock("water_wheel",
+		WaterWheelBlock::new, p -> wooden(p).noOcclusion()
+			.mapColor(MapColor.DIRT));
+
+	public static final DeferredBlock<LargeWaterWheelBlock> LARGE_WATER_WHEEL = BLOCKS.registerBlock("large_water_wheel",
+		LargeWaterWheelBlock::new, p -> wooden(p).noOcclusion()
+			.mapColor(MapColor.DIRT));
+
+	public static final DeferredBlock<WaterWheelStructuralBlock> WATER_WHEEL_STRUCTURAL =
+		BLOCKS.registerBlock("water_wheel_structure", WaterWheelStructuralBlock::new, p -> wooden(p).noOcclusion()
+			.mapColor(MapColor.DIRT)
+			.pushReaction(PushReaction.BLOCK)
+			.noLootTable());
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

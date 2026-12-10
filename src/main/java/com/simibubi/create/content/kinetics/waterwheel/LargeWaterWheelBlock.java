@@ -1,0 +1,167 @@
+package com.simibubi.create.content.kinetics.waterwheel;
+
+import org.jspecify.annotations.Nullable;
+
+import com.mojang.serialization.MapCodec;
+import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.foundation.utility.Iterate;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+
+/**
+ * Port of Create's LargeWaterWheelBlock: a 3x3 wheel whose outer ring is filled with
+ * invisible {@link WaterWheelStructuralBlock}s. The whole wheel is drawn by the BER
+ * (1.21.1 ENTITYBLOCK_ANIMATED is now just {@link RenderShape#INVISIBLE}).
+ */
+public class LargeWaterWheelBlock extends RotatedPillarKineticBlock implements IBE<LargeWaterWheelBlockEntity> {
+
+	public static final MapCodec<LargeWaterWheelBlock> CODEC = simpleCodec(LargeWaterWheelBlock::new);
+
+	public static final BooleanProperty EXTENSION = BooleanProperty.create("extension");
+
+	public LargeWaterWheelBlock(Properties properties) {
+		super(properties);
+		registerDefaultState(defaultBlockState().setValue(EXTENSION, false));
+	}
+
+	@Override
+	protected MapCodec<? extends LargeWaterWheelBlock> codec() {
+		return CODEC;
+	}
+
+	@Override
+	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder.add(EXTENSION));
+	}
+
+	public Axis getAxisForPlacement(BlockPlaceContext context) {
+		return super.getStateForPlacement(context).getValue(AXIS);
+	}
+
+	@Override
+	public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+		BlockState stateForPlacement = super.getStateForPlacement(context);
+		BlockPos pos = context.getClickedPos();
+		Axis axis = stateForPlacement.getValue(AXIS);
+
+		for (int x = -1; x <= 1; x++) {
+			for (int y = -1; y <= 1; y++) {
+				for (int z = -1; z <= 1; z++) {
+					if (axis.choose(x, y, z) != 0)
+						continue;
+					BlockPos offset = new BlockPos(x, y, z);
+					if (offset.equals(BlockPos.ZERO))
+						continue;
+					BlockState occupiedState = context.getLevel()
+						.getBlockState(pos.offset(offset));
+					if (!occupiedState.canBeReplaced())
+						return null;
+				}
+			}
+		}
+
+		if (context.getLevel()
+			.getBlockState(pos.relative(Direction.fromAxisAndDirection(axis, AxisDirection.NEGATIVE)))
+			.is(this))
+			stateForPlacement = stateForPlacement.setValue(EXTENSION, true);
+
+		return stateForPlacement;
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState pState, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+		Direction pDirection, BlockPos neighbourPos, BlockState pNeighborState, RandomSource random) {
+		if (pDirection != Direction.fromAxisAndDirection(pState.getValue(AXIS), AxisDirection.NEGATIVE))
+			return pState;
+		return pState.setValue(EXTENSION, pNeighborState.is(this));
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+		super.onPlace(state, level, pos, oldState, isMoving);
+		if (!level.getBlockTicks()
+			.hasScheduledTick(pos, this))
+			level.scheduleTick(pos, this, 1);
+	}
+
+	@Override
+	protected void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
+		Axis axis = pState.getValue(AXIS);
+		for (Direction side : Iterate.directions) {
+			if (side.getAxis() == axis)
+				continue;
+			for (boolean secondary : Iterate.falseAndTrue) {
+				Direction targetSide = secondary ? side.getClockWise(axis) : side;
+				BlockPos structurePos = (secondary ? pPos.relative(side) : pPos).relative(targetSide);
+				BlockState occupiedState = pLevel.getBlockState(structurePos);
+				BlockState requiredStructure = AllBlocks.WATER_WHEEL_STRUCTURAL.get()
+					.defaultBlockState()
+					.setValue(WaterWheelStructuralBlock.FACING, targetSide.getOpposite());
+				if (occupiedState == requiredStructure)
+					continue;
+				if (!occupiedState.canBeReplaced()) {
+					pLevel.destroyBlock(pPos, false);
+					return;
+				}
+				pLevel.setBlockAndUpdate(structurePos, requiredStructure);
+			}
+		}
+		LargeWaterWheelBlockEntity be = getBlockEntity(pLevel, pPos);
+		if (be != null)
+			be.determineAndApplyFlowScore();
+	}
+
+	@Override
+	protected RenderShape getRenderShape(BlockState pState) {
+		return RenderShape.INVISIBLE;
+	}
+
+	@Override
+	public BlockEntityType<? extends LargeWaterWheelBlockEntity> getBlockEntityType() {
+		return AllBlockEntityTypes.LARGE_WATER_WHEEL.get();
+	}
+
+	@Override
+	public Class<LargeWaterWheelBlockEntity> getBlockEntityClass() {
+		return LargeWaterWheelBlockEntity.class;
+	}
+
+	@Override
+	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
+		return face.getAxis() == getRotationAxis(state);
+	}
+
+	@Override
+	public Axis getRotationAxis(BlockState state) {
+		return state.getValue(AXIS);
+	}
+
+	@Override
+	public float getParticleTargetRadius() {
+		return 2.5f;
+	}
+
+	@Override
+	public float getParticleInitialRadius() {
+		return 2.25f;
+	}
+
+}

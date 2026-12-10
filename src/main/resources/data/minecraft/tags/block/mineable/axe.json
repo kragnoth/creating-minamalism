@@ -2,6 +2,9 @@
   "values": [
     "create:cogwheel",
     "create:large_cogwheel",
-    "create:gearbox"
+    "create:gearbox",
+    "create:water_wheel",
+    "create:large_water_wheel",
+    "create:water_wheel_structure"
   ]
 }

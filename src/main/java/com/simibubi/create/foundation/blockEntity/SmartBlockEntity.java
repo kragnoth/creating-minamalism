@@ -17,7 +17,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Minimal port of Create's SmartBlockEntity. No behaviours yet - only the parts the
- * kinetic core needs: one-time initialisation, server ticking, the read/write split
+ * kinetic core needs: one-time initialisation, server ticking (plus Create's lazy tick),
+ * the read/write split
  * and client syncing via {@link #sendData()}.
  * <p>
  * 26.1.2 changes from 1.21.1: NBT CompoundTag read/write became {@link ValueInput} /
@@ -26,10 +27,21 @@ import net.minecraft.world.level.storage.ValueOutput;
 public abstract class SmartBlockEntity extends BlockEntity {
 
 	private boolean initialized = false;
+	private int lazyTickRate;
+	private int lazyTickCounter;
 
 	public SmartBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
+		setLazyTickRate(10);
 	}
+
+	public void setLazyTickRate(int slowTickRate) {
+		this.lazyTickRate = slowTickRate;
+		this.lazyTickCounter = slowTickRate;
+	}
+
+	/** Called every {@code lazyTickRate} server ticks. */
+	public void lazyTick() {}
 
 	/** Called once on the first server tick after the block entity is in the level. */
 	public void initialize() {}
@@ -39,6 +51,11 @@ public abstract class SmartBlockEntity extends BlockEntity {
 		if (!initialized && hasLevel()) {
 			initialize();
 			initialized = true;
+		}
+
+		if (lazyTickCounter-- <= 0) {
+			lazyTickCounter = lazyTickRate;
+			lazyTick();
 		}
 	}
 
