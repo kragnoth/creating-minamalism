@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
+import com.simibubi.create.foundation.item.ItemHelper;
 
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -64,17 +65,7 @@ public class RecipeApplier {
 
 	/** Create's ItemHelper.addToList: merge into existing stacks, then append the rest. */
 	public static void addToList(ItemStack stack, List<ItemStack> stacks) {
-		for (ItemStack previouslyRolled : stacks) {
-			if (stack.isEmpty())
-				return;
-			if (!ItemStack.isSameItemSameComponents(stack, previouslyRolled))
-				continue;
-			int amount = Math.min(previouslyRolled.getMaxStackSize() - previouslyRolled.getCount(), stack.getCount());
-			previouslyRolled.grow(amount);
-			stack.shrink(amount);
-		}
-		if (!stack.isEmpty())
-			stacks.add(stack);
+		ItemHelper.addToList(stack, stacks);
 	}
 
 }

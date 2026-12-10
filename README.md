@@ -47,8 +47,9 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | CompoundTag `read`/`write` | `ValueInput`/`ValueOutput` |
 | `IBE.onRemove` -> `remove()` | `BlockEntity.preRemoveSideEffects` |
 | Behaviours (`BlockEntityBehaviour`, `BeltProcessingBehaviour`, `ScrollValueBehaviour` etc.) | Ported with the same API; `read` / `write` take `ValueInput` / `ValueOutput`. The default `IBE` ticker is server-only (blocks needing client ticks register one) |
+| Catnip (maths, data, animation, `SuperByteBuffer` / `CachedBuffers`, colours) | Replaced in `foundation.lib` with Catnip's names (see `docs/catnip-replacements.md`; `tools/port_imports.py` rewrites imports) |
 | Catnip Outliner, networking, `AbstractSimiScreen` | Value boxes drawn in `SubmitCustomGeometryEvent`; NeoForge payloads (`foundation.networking.AllPackets`); plain `Screen` on `GuiGraphicsExtractor` |
-| Catnip `Iterate`, `VoxelShaper`, placement helpers, `LangBuilder` | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (`PlacementHelpers` registry + `PlacementClient` ghost / indicator), `foundation.utility.LangBuilder` / `CreateLang` (subset) |
+| Catnip `Iterate`, placement helpers, `LangBuilder` | `foundation.utility.Iterate`, hand-written `AllShapes` (a `VoxelShaper` port is in `foundation.lib`), `foundation.placement` (`PlacementHelpers` registry + `PlacementClient` ghost / indicator), `foundation.utility.LangBuilder` / `CreateLang` (subset) |
 | Goggle overlay as a `LayeredDraw` layer, `GogglesModel` | NeoForge GUI layer on `GuiGraphicsExtractor`; worn model picked by `display_context` in the item model definition |
 | Wrench `useOn` | `onItemUseFirst` (26.1.2 runs a block's empty-hand action before the item's `useOn`) |
 | `DirectionProperty` | `EnumProperty<Direction>` |
@@ -120,4 +121,6 @@ See `LICENSE.md`, Create's own licence:
 - **Assets** (textures and models from Create's `src/main/resources/assets`): All Rights Reserved, The Create Team.
 
 The hydro dam's concrete and rebar textures come from the author's own Rust and Rebar mod.
+Parts of `foundation.lib` are adapted from Catnip (MIT, The Create Team; `licenses/Catnip-Ponder-LICENSE`) via
+Create Fly's 26.1 port (CC0).
 The 26.1.2 port work is by Kragnoth.

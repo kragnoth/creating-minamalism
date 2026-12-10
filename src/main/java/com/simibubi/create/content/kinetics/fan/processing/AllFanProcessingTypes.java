@@ -11,6 +11,7 @@ import com.simibubi.create.Create;
 import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
 
@@ -44,6 +45,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,7 +54,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.world.level.block.Block;
 
 /**
  * Port of Create's AllFanProcessingTypes: blasting (lava), haunting (soul fire / soul campfire), smoking (fire /
@@ -140,8 +141,7 @@ public class AllFanProcessingTypes {
 	}
 
 	static Vec3 offsetRandomly(RandomSource r, float radius) {
-		return new Vec3((r.nextFloat() - .5f) * 2 * radius, (r.nextFloat() - .5f) * 2 * radius,
-			(r.nextFloat() - .5f) * 2 * radius);
+		return VecHelper.offsetRandomly(Vec3.ZERO, r, radius);
 	}
 
 	static boolean isUnlitCampfire(BlockState blockState) {

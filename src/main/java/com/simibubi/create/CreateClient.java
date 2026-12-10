@@ -28,12 +28,16 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
+import com.simibubi.create.foundation.lib.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.foundation.lib.render.SpriteShifter;
 import com.simibubi.create.foundation.model.TiledBlock;
 import com.simibubi.create.foundation.model.TiledBlockStateModel;
 import com.simibubi.create.foundation.placement.PlacementClient;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.infrastructure.config.CClient;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,6 +47,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -80,9 +85,15 @@ public class CreateClient {
 
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
+		AnimationTickHolder.tick(Minecraft.getInstance());
 		PlacementClient.tick();
 		ValueSettingsClient.INSTANCE.tick();
 		ScrollValueRenderer.tick();
+	}
+
+	@SubscribeEvent
+	static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+		AnimationTickHolder.reset();
 	}
 
 	@SubscribeEvent
@@ -142,6 +153,12 @@ public class CreateClient {
 			if (state.getBlock() instanceof TiledBlock && !(model instanceof TiledBlockStateModel))
 				models.put(state, new TiledBlockStateModel(model));
 		}
+	}
+
+	@SubscribeEvent
+	static void onModelsBaked(ModelEvent.BakingCompleted event) {
+		CachedBuffers.invalidate();
+		SpriteShifter.invalidateAll();
 	}
 
 	@SubscribeEvent

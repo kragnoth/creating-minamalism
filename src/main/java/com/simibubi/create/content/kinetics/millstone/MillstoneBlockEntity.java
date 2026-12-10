@@ -9,9 +9,11 @@ import org.jspecify.annotations.Nullable;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -181,10 +183,7 @@ public class MillstoneBlockEntity extends KineticBlockEntity {
 
 	/** Catnip VecHelper.rotate(vec, deg, Axis.Y). */
 	private static Vec3 rotateY(Vec3 vec, float degrees) {
-		float rad = degrees * Mth.DEG_TO_RAD;
-		float sin = Mth.sin(rad);
-		float cos = Mth.cos(rad);
-		return new Vec3(vec.x * cos + vec.z * sin, vec.y, vec.z * cos - vec.x * sin);
+		return VecHelper.rotate(vec, degrees, Direction.Axis.Y);
 	}
 
 	@Override

@@ -4,6 +4,31 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase J.5: `foundation.lib` (Catnip replacement)
+
+Catnip is not ported; `com.simibubi.create.foundation.lib` replaces the parts Create's code leans on, under Catnip's
+class and method names so Create files port with an import rewrite. Mapping, differences and how to use it:
+`docs/catnip-replacements.md`.
+
+- **Adapted (MIT Catnip via Create Fly's CC0 26.1 port, origin noted in each file, licence in
+  `licenses/Catnip-Ponder-LICENSE`):** `math.AngleHelper`, `VecHelper`, `VoxelShaper`, `BlockFace`,
+  `data.Couple`, `Pair`, `animation.LerpedFloat`, `AnimationTickHolder` (ticked on `ClientTickEvent.Post`, reset on
+  logout), `theme.Color`. NBT-list helpers and Ponder / wrapped-level branches dropped (codecs and `ValueIO`
+  instead).
+- **White-room, 26.1.2-native:** `render.SuperByteBuffer` (Create's fluent transform / light / colour / overlay /
+  UV-shift API over shared baked quads, submitted through `submitCustomGeometry`; no geometry copies, no threads),
+  `render.CachedBuffers` (`block`, `partial`, `partialFacing`, cleared on `ModelEvent.BakingCompleted`),
+  `render.SpriteShiftEntry` / `SpriteShifter` (lazy block-atlas lookup, re-resolved after reloads).
+- `foundation.item.ItemHelper` (`canItemStackAmountsStack`, `addToList`, `dropContents`).
+- Duplicated helpers now delegate to these (public signatures kept): `ValueBoxTransform` angle / vector helpers,
+  `GaugeBlockEntity.mixColors`, `AirCurrent.alignedDistanceToFace`, `RecipeApplier.addToList`, and the private
+  copies in the depot, press, fan processing, rotation particle, water wheel and millstone.
+- `tools/port_imports.py`: rewrites Catnip / Flywheel `PartialModel` imports to ours and reports missing classes
+  and members.
+- Behaviour: unchanged. The water wheel's 90-degree flow rotation and the millstone's output rotation now use
+  `Math.sin`/`cos` instead of exact swaps / `Mth`'s table (differences below 1e-6). Existing renderers still use
+  `submitBlockModel`; new ports use `SuperByteBuffer`.
+
 ## Unreleased - Cleanup pass (no behaviour or API changes)
 
 - Removed an unused import (`MillstoneBlock`), the orphaned `textures/block/hydro_dam_end.png` (unused since the

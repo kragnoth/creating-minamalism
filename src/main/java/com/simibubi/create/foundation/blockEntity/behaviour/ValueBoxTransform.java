@@ -7,6 +7,8 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Axis;
+import com.simibubi.create.foundation.lib.math.AngleHelper;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,8 +19,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Port of Create's ValueBoxTransform (API unchanged): where a behaviour's value box sits on its block, how it is
- * rotated, and the hit test for interacting with it. Catnip's AngleHelper / VecHelper / TransformStack are inlined
- * as static helpers here.
+ * rotated, and the hit test for interacting with it. The static angle/vector helpers below delegate to
+ * {@code foundation.lib} (our Catnip replacement) and are kept so existing call sites stay unchanged.
  */
 public abstract class ValueBoxTransform {
 
@@ -146,50 +148,27 @@ public abstract class ValueBoxTransform {
 
 	/** AngleHelper.horizontalAngle: SOUTH 0, WEST 90, NORTH 180, EAST 270. */
 	public static float horizontalAngle(Direction facing) {
-		if (facing.getAxis()
-			.isVertical())
-			return 0;
-		float angle = facing.toYRot();
-		if (facing.getAxis() == Direction.Axis.X)
-			angle = -angle;
-		return angle;
+		return AngleHelper.horizontalAngle(facing);
 	}
 
 	/** AngleHelper.verticalAngle. */
 	public static float verticalAngle(Direction facing) {
-		return facing == Direction.UP ? -90 : facing == Direction.DOWN ? 90 : 0;
+		return AngleHelper.verticalAngle(facing);
 	}
 
 	/** VecHelper.voxelSpace. */
 	public static Vec3 voxelSpace(double x, double y, double z) {
-		return new Vec3(x, y, z).scale(1 / 16f);
+		return VecHelper.voxelSpace(x, y, z);
 	}
 
 	/** VecHelper.rotateCentered: rotates around the block centre. */
 	public static Vec3 rotateCentered(Vec3 vec, double deg, Direction.Axis axis) {
-		Vec3 shift = new Vec3(.5, .5, .5);
-		return rotate(vec.subtract(shift), deg, axis).add(shift);
+		return VecHelper.rotateCentered(vec, deg, axis);
 	}
 
 	/** VecHelper.rotate. */
 	public static Vec3 rotate(Vec3 vec, double deg, Direction.Axis axis) {
-		if (deg == 0)
-			return vec;
-		if (vec == Vec3.ZERO)
-			return vec;
-
-		float angle = (float) (deg / 180f * Math.PI);
-		double sin = Math.sin(angle);
-		double cos = Math.cos(angle);
-		double x = vec.x;
-		double y = vec.y;
-		double z = vec.z;
-
-		if (axis == Direction.Axis.X)
-			return new Vec3(x, y * cos - z * sin, z * cos + y * sin);
-		if (axis == Direction.Axis.Y)
-			return new Vec3(x * cos + z * sin, y, z * cos - x * sin);
-		return new Vec3(x * cos - y * sin, y * cos + x * sin, z);
+		return VecHelper.rotate(vec, deg, axis);
 	}
 
 }

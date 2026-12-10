@@ -1,8 +1,11 @@
 package com.simibubi.create.content.kinetics.base;
 
+
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
+import com.simibubi.create.foundation.lib.math.VecHelper;
+import com.simibubi.create.foundation.lib.theme.Color;
 import com.simibubi.create.infrastructure.config.CClient;
 
 import net.minecraft.client.Minecraft;
@@ -78,26 +81,11 @@ public class RotationIndicatorParticle extends SimpleAnimatedParticle {
 
 	/** Catnip's VecHelper.rotate: rotates {@code vec} by {@code deg} degrees around {@code axis}. */
 	static Vec3 rotate(Vec3 vec, double deg, Axis axis) {
-		if (deg == 0)
-			return vec;
-		float angle = (float) (deg / 180f * Math.PI);
-		double sin = Math.sin(angle);
-		double cos = Math.cos(angle);
-		double x = vec.x;
-		double y = vec.y;
-		double z = vec.z;
-		return switch (axis) {
-			case X -> new Vec3(x, y * cos - z * sin, z * cos + y * sin);
-			case Y -> new Vec3(x * cos + z * sin, y, z * cos - x * sin);
-			case Z -> new Vec3(x * cos - y * sin, y * cos + x * sin, z);
-		};
+		return VecHelper.rotate(vec, deg, axis);
 	}
 
 	static int mixColors(int color1, int color2, float w) {
-		int r = (int) (((color1 >> 16) & 0xFF) * (1 - w) + ((color2 >> 16) & 0xFF) * w);
-		int g = (int) (((color1 >> 8) & 0xFF) * (1 - w) + ((color2 >> 8) & 0xFF) * w);
-		int b = (int) ((color1 & 0xFF) * (1 - w) + (color2 & 0xFF) * w);
-		return r << 16 | g << 8 | b;
+		return Color.mixColors(color1, color2, w);
 	}
 
 	public static class Factory implements ParticleProvider<RotationIndicatorParticleData> {

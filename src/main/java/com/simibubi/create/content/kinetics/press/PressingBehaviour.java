@@ -11,6 +11,7 @@ import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -297,8 +298,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 
 	/** Catnip VecHelper.offsetRandomly(Vec3.ZERO, r, radius). */
 	static Vec3 offsetRandomly(RandomSource r, float radius) {
-		return new Vec3((r.nextFloat() - .5f) * 2 * radius, (r.nextFloat() - .5f) * 2 * radius,
-			(r.nextFloat() - .5f) * 2 * radius);
+		return VecHelper.offsetRandomly(Vec3.ZERO, r, radius);
 	}
 
 	@Override

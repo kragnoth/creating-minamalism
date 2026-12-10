@@ -13,6 +13,7 @@ import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackH
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessing;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 import com.simibubi.create.foundation.utility.Iterate;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
@@ -180,8 +181,7 @@ public class AirCurrent {
 
 	/** Catnip VecHelper.alignedDistanceToFace. */
 	public static double alignedDistanceToFace(Vec3 pos, BlockPos blockPos, Direction face) {
-		Direction.Axis axis = face.getAxis();
-		return Math.abs(pos.get(axis) - (blockPos.get(axis) + (face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0)));
+		return VecHelper.alignedDistanceToFace(pos, blockPos, face);
 	}
 
 	public static boolean isPlayerCreativeFlying(Entity entity) {

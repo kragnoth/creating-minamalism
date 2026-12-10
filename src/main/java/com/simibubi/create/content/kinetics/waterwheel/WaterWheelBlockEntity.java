@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.simibubi.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.core.BlockPos;
@@ -15,8 +16,8 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BubbleColumnBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -121,11 +122,7 @@ public class WaterWheelBlockEntity extends GeneratingKineticBlockEntity {
 
 	/** Catnip VecHelper.rotate(vec, 90, axis). */
 	private static Vec3 rotate90(Vec3 vec, Axis axis) {
-		return switch (axis) {
-			case X -> new Vec3(vec.x, -vec.z, vec.y);
-			case Y -> new Vec3(vec.z, vec.y, -vec.x);
-			case Z -> new Vec3(-vec.y, vec.x, vec.z);
-		};
+		return VecHelper.rotate(vec, 90, axis);
 	}
 
 	public Vec3 getFlowVectorAtPosition(BlockPos pos) {

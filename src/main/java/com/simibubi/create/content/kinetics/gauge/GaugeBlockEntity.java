@@ -3,6 +3,7 @@ package com.simibubi.create.content.kinetics.gauge;
 import java.util.List;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.foundation.lib.theme.Color;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.minecraft.core.BlockPos;
@@ -66,11 +67,7 @@ public abstract class GaugeBlockEntity extends KineticBlockEntity {
 
 	/** Catnip Color.mixColors. */
 	public static int mixColors(int color1, int color2, float w) {
-		w = Math.max(0, Math.min(1, w));
-		int r = (int) (((color1 >> 16) & 0xFF) * (1 - w) + ((color2 >> 16) & 0xFF) * w);
-		int g = (int) (((color1 >> 8) & 0xFF) * (1 - w) + ((color2 >> 8) & 0xFF) * w);
-		int b = (int) ((color1 & 0xFF) * (1 - w) + (color2 & 0xFF) * w);
-		return (r << 16) | (g << 8) | b;
+		return Color.mixColors(color1, color2, Math.max(0, Math.min(1, w)));
 	}
 
 	static String fmt(float value) {
