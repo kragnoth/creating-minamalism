@@ -26,7 +26,16 @@ public class KineticRenderState extends BlockEntityRenderState {
 	public @Nullable BlockStateModelPart partial;
 	public Direction partialFacing = Direction.UP;
 
+	/** Optional pre-oriented partial (baked per axis), rotated by {@link #angle}. */
+	public @Nullable BlockStateModelPart orientedPart;
+
+	/** Optional second pre-oriented partial with its own angle (large cog shaft). */
+	public @Nullable BlockStateModelPart secondaryPart;
+	public float secondaryAngle;
+
 	public Axis axis = Axis.Y;
+	public float partialTicks;
+
 	/** Rotation angle in radians around {@link #axis}. */
 	public float angle;
 

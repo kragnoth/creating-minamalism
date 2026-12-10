@@ -1,10 +1,8 @@
 package com.simibubi.create;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
-import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,8 +17,7 @@ public class CreateClient {
 
 	@SubscribeEvent
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(),
-			KineticBlockEntityRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
 	}

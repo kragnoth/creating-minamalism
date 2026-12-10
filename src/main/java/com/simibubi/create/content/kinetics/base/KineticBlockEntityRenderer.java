@@ -60,6 +60,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 	public void extractRenderState(T be, KineticRenderState state, float partialTicks, Vec3 cameraPosition,
 		ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
+		state.partialTicks = partialTicks;
 		state.axis = getRotationAxisOf(be);
 		state.angle = getAngleForBe(be, be.getBlockPos(), state.axis, partialTicks);
 		extractModel(be, state);
@@ -68,6 +69,8 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 	/** Fills the model to rotate. Default: the block's own block state model. */
 	protected void extractModel(T be, KineticRenderState state) {
 		state.partial = null;
+		state.orientedPart = null;
+		state.secondaryPart = null;
 		state.renderBlockModel = true;
 		blockModelResolver.update(state.model, getRenderedBlockState(be), DISPLAY_CONTEXT);
 	}
@@ -85,7 +88,16 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 			state.model.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 		if (state.partial != null)
 			submitPartial(poseStack, collector, state.partial, state.partialFacing, state.lightCoords);
+		if (state.orientedPart != null)
+			submitPart(poseStack, collector, state.orientedPart, state.lightCoords);
 		poseStack.popPose();
+
+		if (state.secondaryPart != null) {
+			poseStack.pushPose();
+			rotateCentered(poseStack, state.axis, state.secondaryAngle);
+			submitPart(poseStack, collector, state.secondaryPart, state.lightCoords);
+			poseStack.popPose();
+		}
 	}
 
 	// Helpers
@@ -99,6 +111,13 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 			case Z -> Axis.ZP.rotation(angle);
 		});
 		poseStack.translate(-.5f, -.5f, -.5f);
+	}
+
+	/** Submits an already-oriented model part as-is. */
+	public static void submitPart(PoseStack poseStack, SubmitNodeCollector collector, BlockStateModelPart part,
+		int light) {
+		collector.submitBlockModel(poseStack, Sheets.cutoutBlockSheet(), List.of(part), BlockModelRenderState.EMPTY_TINTS,
+			light, OverlayTexture.NO_OVERLAY, 0);
 	}
 
 	/**
@@ -119,8 +138,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 			case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(90));
 		}
 		poseStack.translate(-.5f, -.5f, -.5f);
-		collector.submitBlockModel(poseStack, Sheets.cutoutBlockSheet(), List.of(part), BlockModelRenderState.EMPTY_TINTS,
-			light, OverlayTexture.NO_OVERLAY, 0);
+		submitPart(poseStack, collector, part, light);
 		poseStack.popPose();
 	}
 
