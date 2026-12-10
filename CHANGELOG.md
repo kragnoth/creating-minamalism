@@ -4,6 +4,30 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## In progress - Phase G: encasing and live casing swaps
+
+Plan (written before coding so other agents can pick it up; ticked off below as parts land):
+- **Casing as a block state, not separate blocks.** Create registers one block per casing
+  (`andesite_encased_shaft`, `brass_encased_shaft`, ...). Author's rule: every casing variant must count as
+  the base machine so recipes, catalysts and JEI work whatever the casing. So here an encased block is ONE
+  block with a `casing` property (`CasingType`: andesite, copper; brass when brass exists). Ids:
+  `create:encased_shaft`, `create:encased_cogwheel`, `create:encased_large_cogwheel` (Create's model folder
+  names). They drop the base item (shaft / cogwheel / large cogwheel), as Create's encased blocks do.
+- **Encasing (Create):** right-click a shaft / cogwheel / large cogwheel with a casing item to encase it. The
+  casing is not used up (Create). Encased cogs pick up shaft ends towards adjacent shafts at encasing time.
+- **Live swap (not in Create):** right-click an encased block with a DIFFERENT casing item to swap the casing
+  in place (same block, block entity and network; kinetically equivalent, so no re-propagation). Same casing
+  item = normal block placement. Sneak to place casing blocks against encased blocks without swapping.
+  `Casings.trySwap` is the shared helper machines will use when they get the `casing` property.
+- **Wrench stand-ins (no wrench yet):** sneak + empty hand on an encased block removes the casing (Create's
+  sneak-wrench). Empty hand on an encased cog's axis face toggles the shaft end on that side (Create's wrench
+  on an axis face).
+- **Copper casing:** Create's `create:copper_casing` with its item application / deploying recipes (copper
+  ingot on a stripped log or wood). Copper encased cog side textures (not in Create) are generated from
+  Create's andesite ones by mapping the andesite casing palette to the copper casing palette
+  (`tools/recolor_casing.py`).
+- Connected textures (CT) are not ported; adjacent encased cogs hide shared faces like Create's skipRendering.
+
 ## Unreleased - Gear tooth skipping
 
 - New config (`kinetics` section): `gearSlipping` (default **true** for testing, planned to ship false) and
