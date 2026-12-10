@@ -13,18 +13,18 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Shaft, Cogwheel, Large Cogwheel | Full rotation propagation (shaft, 1:1 cog, 2:1 large/small, large-to-large). Clicking a cog with a cog places it meshed (Create's CogwheelBlockItem helpers); sneak to place normally |
 | Gearbox, Vertical Gearbox | As in Create, incl. conversion recipes and vertical-gearbox drops |
 | Water Wheel, Large Water Wheel | Create's flow detection (8 / 4 RPM, 32 / 128 SU capacity). Always spruce - the plank re-skin isn't ported yet |
-| Creative Motor | Right-click to step up speed (1-256 RPM), sneak-right-click to step down/reverse |
+| Creative Motor | Create's value box on the motor's sides: hold right-click on it to pick the speed and direction (1-256 RPM). Extra (not in Create): right-click elsewhere with an empty hand steps the speed, sneak to step down / reverse |
 | Andesite Alloy | Item + recipe |
 | Andesite Casing | Right-click a stripped log / stripped wood with andesite alloy (Create's `create:item_application`) |
-| Depot | Holds a stack plus an output buffer; right-click to take / put down |
+| Depot | Create's DepotBehaviour: items slide in and settle, an 8-slot output buffer, items thrown on top are caught, comparator output, item capability (hoppers etc. through NeoForge's transfer API); right-click to take / put down. Processing machines above (press) and fans work on it as in Create |
 | Manual depot application (NOT in Create) | Right-click a depot holding an item a deployer would apply: runs the deploying step by hand. Works for `create:deploying`, `create:item_application` and sequenced assembly deploying steps - e.g. precision mechanisms without brass/deployers. To put such an item down on an occupied depot, take the depot's item off first. Work one base item (e.g. one golden sheet) at a time: with a stack, each item starts its own assembly and the started ones go to the output buffer |
 | Encased shaft / cogwheel / large cogwheel | Create's andesite encased blocks and ids, plus copper ones (port addition, same API). Right-click with a casing to encase; with another registered casing to swap live; sneak + empty hand removes the casing; empty hand on an encased cog's axis face toggles that shaft end. Other mods' casings registered through Create's `EncasingRegistry` get the same swaps |
 | Copper Casing | Copper ingot on a stripped log or wood (by hand / on a depot) |
 | Gear tooth skipping (not in Create) | Config `kinetics.gearSlipping` (on for testing) / `gearSlipThreshold` 1.25: up to 125% load the first gear mesh from the strongest source slips (smoke, grinding) and everything past it runs at capacity / stress speed instead of stopping |
 | Millstone | Create's millstone: throw items on top or use hoppers/chutes; right-click empty-handed takes outputs (or the input if none); sneak + empty hand takes both. 4 SU/RPM |
-| Encased Fan | Create's fan: pushes / pulls entities and items (range scales with RPM); items in the air are washed (water), blasted (lava), smoked (fire / campfire) or haunted (soul fire / soul campfire). 2 SU/RPM. Propeller item. Belt/depot processing under the fan, chutes and the nozzle are not ported |
+| Encased Fan | Create's fan: pushes / pulls entities and items (range scales with RPM); items in the air are washed (water), blasted (lava), smoked (fire / campfire) or haunted (soul fire / soul campfire). 2 SU/RPM. Propeller item. Items on a depot in the air stream are processed too. Chutes and the nozzle are not ported |
 | Speedometer / Stressometer | Create's gauges (dial, colours, comparator output). Goggles show Create's readout; right-click with an empty hand for the exact reading in the action bar: RPM at that gauge, or the network's used / total SU |
-| Mechanical Press | Presses loose items on the ground below it, and the item on a depot two blocks below (one per cycle unless `recipes.bulkPressing` is on; extra results go to the depot's output buffer). Runs pressing steps of sequenced assemblies. Sneak-right-click the top of a depot with the press to place it two blocks up. 8 SU impact. Basin compacting isn't ported |
+| Mechanical Press | Presses loose items on the ground below it, and the item a depot two blocks below hands it (Create's belt processing; one per cycle unless `recipes.bulkPressing` is on; extra results go to the depot's output buffer). Runs pressing steps of sequenced assemblies. Sneak-right-click the top of a depot with the press to place it two blocks up. 8 SU impact. Basin compacting isn't ported |
 | Iron / Copper Sheet, Wheat Flour | Items for the pressing and milling recipes |
 | Recipe types | `create:item_application`, `create:deploying` (101 vanilla-item recipes), `create:sequenced_assembly` (precision mechanism), `create:pressing` (ingot -> sheet for iron/copper/gold, paths, paper), `create:milling` (Create's 47 vanilla recipes, run by the millstone), `create:splashing` / `create:haunting` (fan) |
 | Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions, mechanical press, wrench, goggles |
@@ -46,7 +46,8 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | `AllPartialModels` (Flywheel `PartialModel`) | NeoForge standalone models (`ModelEvent.RegisterStandalone`) baked to `BlockStateModelPart` |
 | CompoundTag `read`/`write` | `ValueInput`/`ValueOutput` |
 | `IBE.onRemove` -> `remove()` | `BlockEntity.preRemoveSideEffects` |
-| Behaviours (`BeltProcessingBehaviour` etc.) | Plain helper objects; the press polls the depot below it instead of the depot pushing items to the press |
+| Behaviours (`BlockEntityBehaviour`, `BeltProcessingBehaviour`, `ScrollValueBehaviour` etc.) | Ported with the same API; `read` / `write` take `ValueInput` / `ValueOutput`. The default `IBE` ticker is server-only (blocks needing client ticks register one) |
+| Catnip Outliner, networking, `AbstractSimiScreen` | Value boxes drawn in `SubmitCustomGeometryEvent`; NeoForge payloads (`foundation.networking.AllPackets`); plain `Screen` on `GuiGraphicsExtractor` |
 | Catnip `Iterate`, `VoxelShaper`, placement helpers, `LangBuilder` | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (`PlacementHelpers` registry + `PlacementClient` ghost / indicator), `foundation.utility.LangBuilder` / `CreateLang` (subset) |
 | Goggle overlay as a `LayeredDraw` layer, `GogglesModel` | NeoForge GUI layer on `GuiGraphicsExtractor`; worn model picked by `display_context` in the item model definition |
 | Wrench `useOn` | `onItemUseFirst` (26.1.2 runs a block's empty-hand action before the item's `useOn`) |
@@ -58,7 +59,8 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 - **Stress extras:** the red/green overstress colour flash (26.1.2 block model submits take no colour; needs
   another approach).
-- **Behaviours:** scroll value boxes (and the wrench gear spinning with them), brackets, sound scapes, the goggles
+- **Behaviours:** filtering and inventory manipulation (land with their first users: deployer, funnels, chutes),
+  scroll option (icon) boxes, the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
   config screen and custom overlay colours.
 - **Connections:** chain drives, gearshift/clutch, speed controller.
 - **Processing recipes:** fluid ingredients/results; Create's animated JEI machine drawings.

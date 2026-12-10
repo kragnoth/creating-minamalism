@@ -86,5 +86,8 @@
   "create.tooltip.stressImpact.overstressed": "Overstressed",
   "create.tooltip.capacityProvided": "Kinetic Stress Capacity:",
   "item.create.wrench": "Wrench",
-  "item.create.goggles": "Engineer's Goggles"
+  "item.create.goggles": "Engineer's Goggles",
+  "create.gui.value_settings.hold_to_edit": "Click and hold to edit",
+  "create.gui.value_settings.release_to_confirm": "Release %1$s to Confirm",
+  "create.logistics.filter.any_amount_short": "Any"
 }

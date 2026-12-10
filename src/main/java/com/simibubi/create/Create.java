@@ -15,6 +15,8 @@ import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
+import com.simibubi.create.foundation.networking.AllPackets;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
@@ -55,6 +57,7 @@ public class Create {
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 		modEventBus.addListener(DepotBlockEntity::registerCapabilities);
+		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
 		AllFanProcessingTypes.REGISTER.register(modEventBus);
 
@@ -64,6 +67,7 @@ public class Create {
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
+		NeoForge.EVENT_BUS.addListener(ValueSettingsInputHandler::onBlockActivated);
 		NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> BeltHelper.clearUprightCache());
 		NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, WrenchEventHandler::useOwnWrenchLogicForCreateBlocks);
 		NeoForge.EVENT_BUS.addListener(ManualApplicationRecipe::manualApplicationRecipesApplyInWorld);

@@ -25,6 +25,9 @@ import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.simibubi.create.content.logistics.depot.DepotRenderer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
 import com.simibubi.create.foundation.model.TiledBlock;
 import com.simibubi.create.foundation.model.TiledBlockStateModel;
 import com.simibubi.create.foundation.placement.PlacementClient;
@@ -56,6 +59,7 @@ public class CreateClient {
 
 	public CreateClient(ModContainer modContainer) {
 		modContainer.registerConfig(ModConfig.Type.CLIENT, CClient.SPEC);
+		ValueSettingsInputHandler.clientHooks = ValueSettingsClient.INSTANCE;
 	}
 
 	@SubscribeEvent
@@ -70,16 +74,21 @@ public class CreateClient {
 			GoggleOverlayRenderer::renderOverlay);
 		event.registerAbove(VanillaGuiLayers.CROSSHAIR, Create.asResource("placement_indicator"),
 			PlacementClient::renderIndicator);
+		event.registerAbove(VanillaGuiLayers.CROSSHAIR, Create.asResource("value_settings"),
+			ValueSettingsClient.INSTANCE::render);
 	}
 
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
 		PlacementClient.tick();
+		ValueSettingsClient.INSTANCE.tick();
+		ScrollValueRenderer.tick();
 	}
 
 	@SubscribeEvent
 	static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
 		PlacementClient.submitGhost(event);
+		ScrollValueRenderer.submit(event);
 	}
 
 	@SubscribeEvent

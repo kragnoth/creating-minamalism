@@ -4,6 +4,55 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase J: behaviour layer and belt transport
+
+Goal: Create's block entity behaviour layer and belt item transport, so later machines (belts, deployer, saw,
+crushing wheels, chutes, funnels, basin) port without workarounds, and the depot / press / fan stop being special
+cases. Pushed in steps (J1-J2 core and transport, J3-J4 depot / press / fan, J5 scroll values).
+
+What landed:
+- **Behaviour core:** `foundation/blockEntity/behaviour/BlockEntityBehaviour`, `BehaviourType`;
+  `SmartBlockEntity` is Create's container again (`addBehaviours` / `addBehavioursDeferred`, `getBehaviour`,
+  behaviours ticked, saved, synced, `destroy()` from `preRemoveSideEffects`, `unload()` from `setRemoved`,
+  `notifyUpdate`, `attachBehaviourLate`, `removeBehaviour`); `api/event/BlockEntityBehaviourEvent` for addons.
+  Behaviours read / write `ValueInput` / `ValueOutput`. Not ported: virtual mode, advancement behaviours,
+  schematic requirements.
+- **Belt transport:** `content/kinetics/belt/transport/TransportedItemStack` (same save keys),
+  `belt/behaviour/TransportedItemStackHandlerBehaviour`, `BeltProcessingBehaviour`, `DirectBeltInputBehaviour`
+  (default insertion through the transfer API; belt funnels not ported), `belt/BeltHelper.isItemUpright` with
+  `create:upright_on_belt` / `not_upright_on_belt` item tags (vanilla + optional mod entries; cache cleared on tag
+  reload).
+- **Depot:** Create's `DepotBehaviour` (held item slides in and settles, merging support, 8-slot output buffer as an
+  `ItemStacksResourceHandler`, hands items to a `BeltProcessingBehaviour` two blocks up), `DepotItemHandler` (9
+  slots on the transfer API: insert / extract the held item with transaction snapshots, extract outputs),
+  `SharedDepotBlockMethods` (take / put down, catches thrown items, comparator), Create's `DepotRenderer` layout
+  (items slide from their insert side; outputs ring at seeded random angles; upright items face the camera). Ticks
+  on both sides. Port addition kept: manual application, now producing results the way Create's deployer does
+  (random angles, extras to the output buffer).
+- **Press:** `PressingBehaviour` extends `BeltProcessingBehaviour` again with Create's
+  `PressingBehaviourSpecifics` (implemented by the press) and `BeltPressingCallbacks`; registered in the press's
+  `addBehaviours`. The depot-polling stand-in is gone; the press skips the ground scan when a transported-item
+  handler is below, as in Create.
+- **Fan:** `AirCurrent.findAffectedHandlers` / `tickAffectedHandlers` and `FanProcessing.applyProcessing` for
+  transported items: depots in (or one below) the current are washed / blasted / smoked / haunted, with client
+  particles.
+- **Scroll values:** `ValueBoxTransform` (+ `Sided`, `Dual`, Catnip angle / vector helpers inlined),
+  `CenteredSideValueBoxTransform`, `ValueSettingsBehaviour` (no clipboard), `ValueSettingsBoard`,
+  `ValueSettingsFormatter`, `scrollValue/ScrollValueBehaviour`, `ValueSettingsInputHandler` (RightClickBlock),
+  `ValueSettingsClient` (hold-to-edit, hover tip GUI layer `create:value_settings`), `ValueSettingsScreen` (Create's
+  board on `GuiGraphicsExtractor`, `foundation/gui/AllGuiTextures` subset with Create's `value_settings.png`),
+  `ValueSettingsPacket` on NeoForge payloads (`foundation/networking/AllPackets`), `ScrollValueRenderer` (boxes
+  drawn in `SubmitCustomGeometryEvent` with Create's 6 px outline from `icons.png` and 8x-outlined text).
+  Creative motor: Create's `KineticScrollValueBehaviour` and `MotorValueBox`; the right-click stepping stays as an
+  extra input off the box. Lang: hold-to-edit / release-to-confirm / any.
+- **Deferred to their first users** (deployer, funnels, chutes): `FilteringBehaviour` / filter slots and
+  `InvManipulationBehaviour` / `CapManipulationBehaviourBase`. Porting them now would leave them untested; they
+  need the filter items and the transfer API extraction helpers anyway.
+- **Not verified:** nothing compiled or run. Test: items put on a depot slide in; throw items onto a depot; hopper
+  into / out of a depot; comparator; press over a depot (single and stack, output buffer ring); manual application
+  output shuffle; fan over a depot with water / lava / fire / soul fire; creative motor value box (hover outline,
+  tip, hold to open the board, release to set, both directions); saves / reloads of depots and motors.
+
 ## Unreleased - Phase I: client feedback (goggles, wrench, particles, placement ghosts)
 
 Design (pushed before coding):

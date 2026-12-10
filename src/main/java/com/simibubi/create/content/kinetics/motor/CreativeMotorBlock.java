@@ -26,8 +26,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Port of Create's CreativeMotorBlock.
  * <p>
- * First pass: Create's scroll-value box (value behaviours) is not ported, so the speed
- * is changed by right-clicking with an empty hand (sneak to step down).
+ * The speed is set as in Create with the value box on the motor's sides (phase J: hold right-click on it). Port
+ * extra input from phase A: right-clicking elsewhere with an empty hand steps the speed (sneak to step down).
  */
 public class CreativeMotorBlock extends DirectionalKineticBlock implements IBE<CreativeMotorBlockEntity> {
 
