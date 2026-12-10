@@ -13,6 +13,7 @@ import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.content.kinetics.slip.GearSlipping;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.core.BlockPos;
@@ -59,6 +60,17 @@ public class KineticBlockEntity extends SmartBlockEntity {
 	protected float lastStressApplied;
 	protected float lastCapacityProvided;
 
+	// Gear tooth skipping (not in Create), set by GearSlipping through the network. When the feature is off
+	// or the network is not slipping these stay 1 / false and nothing below behaves differently from Create.
+	/** Fraction of the theoretical speed this block actually turns at (1 = full speed). */
+	protected float slipFactor = 1;
+	/** True for the blocks on either side of the slipping gear mesh (smoke and grinding come from here). */
+	protected boolean slipEmitter;
+	/** True while this block's network is slipping instead of overstressed. */
+	protected boolean networkSlipping;
+	/** Effective speed before the last slip change, until updateFromNetwork announces the change. */
+	private @Nullable Float speedBeforeSlipChange;
+
 	public KineticBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
 		super(typeIn, pos, state);
 		updateSpeed = true;
@@ -95,6 +107,9 @@ public class KineticBlockEntity extends SmartBlockEntity {
 
 		if (getFlickerScore() > 0)
 			flickerTally = getFlickerScore() - 1;
+
+		if (slipEmitter)
+			GearSlipping.tickEmitter(this);
 
 		if (networkDirty) {
 			if (hasNetwork())
@@ -136,15 +151,45 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		this.capacity = maxStress;
 		this.stress = currentStress;
 		this.networkSize = networkSize;
-		boolean overStressed = maxStress < currentStress && StressImpact.isEnabled();
+		// A slipping network is not overstressed: it runs slowed down past the slipping mesh instead.
+		boolean overStressed = maxStress < currentStress && StressImpact.isEnabled() && !networkSlipping;
 		setChanged();
 
-		if (overStressed != this.overStressed) {
-			float prevSpeed = getSpeed();
+		if (overStressed != this.overStressed || speedBeforeSlipChange != null) {
+			float prevSpeed = speedBeforeSlipChange != null ? speedBeforeSlipChange : getSpeed();
+			speedBeforeSlipChange = null;
 			this.overStressed = overStressed;
 			onSpeedChanged(prevSpeed);
 			sendData();
 		}
+	}
+
+	/**
+	 * Gear tooth skipping state, applied by {@link GearSlipping} just before {@link #updateFromNetwork}, which
+	 * then announces any speed change (onSpeedChanged + sendData) exactly like an overstress change.
+	 */
+	public void setSlipState(float factor, boolean emitter, boolean slipping) {
+		if (factor == slipFactor && emitter == slipEmitter && slipping == networkSlipping)
+			return;
+		if (speedBeforeSlipChange == null)
+			speedBeforeSlipChange = getSpeed();
+		slipFactor = factor;
+		slipEmitter = emitter;
+		networkSlipping = slipping;
+	}
+
+	/** Fraction of theoretical speed this block turns at; below 1 only past a slipping gear mesh. */
+	public float getSlipFactor() {
+		return slipFactor;
+	}
+
+	/** True while this block's network is overloaded but slipping instead of stopping. */
+	public boolean isNetworkSlipping() {
+		return networkSlipping;
+	}
+
+	public boolean isSlipEmitter() {
+		return slipEmitter;
 	}
 
 	protected Block getStressConfigKey() {
@@ -206,7 +251,13 @@ public class KineticBlockEntity extends SmartBlockEntity {
 				networkTag.putFloat("AddedStress", lastStressApplied);
 			if (lastCapacityProvided != 0)
 				networkTag.putFloat("AddedCapacity", lastCapacityProvided);
+			if (networkSlipping)
+				networkTag.putBoolean("Slipping", true);
 		}
+		if (slipFactor != 1)
+			compound.putFloat("SlipFactor", slipFactor);
+		if (slipEmitter)
+			compound.putBoolean("SlipEmitter", true);
 
 		super.write(compound, clientPacket);
 	}
@@ -233,8 +284,11 @@ public class KineticBlockEntity extends SmartBlockEntity {
 				networkSize = networkTag.getIntOr("Size", 0);
 				lastStressApplied = networkTag.getFloatOr("AddedStress", 0);
 				lastCapacityProvided = networkTag.getFloatOr("AddedCapacity", 0);
-				overStressed = capacity < stress && StressImpact.isEnabled();
+				networkSlipping = networkTag.getBooleanOr("Slipping", false);
+				overStressed = capacity < stress && StressImpact.isEnabled() && !networkSlipping;
 			});
+		slipFactor = compound.getFloatOr("SlipFactor", 1);
+		slipEmitter = compound.getBooleanOr("SlipEmitter", false);
 
 		super.read(compound, clientPacket);
 
@@ -271,11 +325,16 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		return getGeneratedSpeed() != 0;
 	}
 
+	/**
+	 * Effective speed: 0 when overstressed (Create), scaled by {@link #getSlipFactor()} past a slipping gear
+	 * mesh (gear tooth skipping). Use this for how fast a machine works; propagation and stress use
+	 * {@link #getTheoreticalSpeed()}, which slipping never changes.
+	 */
 	public float getSpeed() {
 		if (overStressed || (level != null && level.tickRateManager()
 			.isFrozen()))
 			return 0;
-		return getTheoreticalSpeed();
+		return getTheoreticalSpeed() * slipFactor;
 	}
 
 	public float getTheoreticalSpeed() {
@@ -405,6 +464,9 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		source = null;
 		network = null;
 		overStressed = false;
+		slipFactor = 1;
+		slipEmitter = false;
+		networkSlipping = false;
 		stress = 0;
 		capacity = 0;
 		lastStressApplied = 0;

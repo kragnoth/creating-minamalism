@@ -81,6 +81,12 @@ public class StressGaugeBlockEntity extends GaugeBlockEntity {
 			text.append(Component.literal("  "))
 				.append(Component.translatable("create.gui.stressometer.overstressed")
 					.withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+		else if (isNetworkSlipping())
+			// Gear tooth skipping: everything past the slipping mesh runs at capacity / stress
+			text.append(Component.literal("  "))
+				.append(Component.translatable("create.gui.stressometer.slipping",
+					Math.round(capacity / (stress == 0 ? 1 : stress) * 100))
+					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		else
 			text.append(Component.literal("  "))
 				.append(Component.translatable("create.gui.stressometer.capacity")

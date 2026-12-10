@@ -49,5 +49,6 @@
   "create.gui.stressometer.no_rotation": "No Rotation",
   "create.generic.unit.rpm": "RPM",
   "create.generic.unit.stress": "su",
-  "block.create.millstone": "Millstone"
+  "block.create.millstone": "Millstone",
+  "create.gui.stressometer.slipping": "Gears slipping: %1$s%% speed past the slip"
 }

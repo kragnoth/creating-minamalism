@@ -4,6 +4,42 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Gear tooth skipping
+
+- New config (`kinetics` section): `gearSlipping` (default **true** for testing, planned to ship false) and
+  `gearSlipThreshold` (default 1.25). With it on, a network loaded above 100% but at most 125% of its capacity
+  does not overstress: the first gear mesh out from the strongest source slips. Blocks between that source and
+  the mesh keep full speed; everything else turns at capacity / stress (e.g. 120% load = 83% speed). Blocks on
+  both sides of the slipping mesh give heavy smoke and a grinding sound. If the strongest source reaches every
+  block through shafts alone there is nothing to slip and the network overstresses as in Create; above the
+  threshold it overstresses as in Create.
+- **Mesh:** any gear connection (small/small, small/large, large/large, cog-like blocks such as the millstone),
+  any diagonal / custom connection, and every connection leaving a gearbox. Shaft-to-shaft or shaft-into-cog
+  along the axis is not a mesh.
+- **How it is kept safe for code built on Create's assumptions** (decided before writing it):
+  - It rides on Create's own overstress mechanism. `getSpeed()` (effective speed: 0 when overstressed, now x the
+    slip factor past the mesh) changes; `getTheoreticalSpeed()` never does. Create's propagation, speed-conflict
+    checks and stress accounting all use theoretical speed, so slipping cannot break blocks, cause conflicts or
+    re-propagate. (This replaces the earlier plan of splitting the network at the mesh: same result, no changes
+    to propagation at all.)
+  - No feedback loop: stress is counted at theoretical speed, so slowing down never lowers stress and the slip
+    cannot flicker on and off.
+  - Changes are announced exactly like overstress changes (`onSpeedChanged` + `sendData`), so machines (press,
+    millstone), gauges and renderers slow down without knowing about slipping.
+  - State (`SlipFactor`, `SlipEmitter`, network `Slipping`) is saved and synced per block entity, and
+    recomputed whenever the network re-syncs, when a block joins a slipping network and when one leaves it.
+  - Off = `GearSlipping.update` only clears state; the network behaves exactly like Create's.
+  - Rule for future ports (already Create's convention): `getSpeed()` for how fast something works,
+    `getTheoreticalSpeed()` for anything about network structure. Helpers: `getSlipFactor()`,
+    `isNetworkSlipping()`, `isSlipEmitter()` on `KineticBlockEntity`.
+- Code: new `content/kinetics/slip/GearSlipping`; small hooks in `KineticNetwork` (sync/add/remove),
+  `KineticBlockEntity` (getSpeed, updateFromNetwork, read/write, setSlipState, emitter tick) and two public
+  helpers in `RotationPropagator` (`getConnectedNeighboursOf`, `isMeshConnection`).
+- Stressometer reading shows "Gears slipping: X% speed past the slip"; the stick readout shows the slip too.
+- **Not verified:** nothing compiled or run. Test: a cog network at ~110% keeps turning slower past the first cog
+  mesh with smoke there; a shaft-only network at 110% stops; >125% stops; gearbox counts as the mesh; turning
+  the config off makes it stop as before.
+
 ## Unreleased - Millstone (phase E)
 
 - Ported Create's millstone (`MillstoneBlock`, `MillstoneBlockEntity`, `MillstoneRenderer`): small cog with a

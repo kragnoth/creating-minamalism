@@ -45,6 +45,10 @@ public class KineticDebugReadout {
 			if (kbe.isOverStressed())
 				text.append(Component.literal(" | OVERSTRESSED")
 					.withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+			else if (kbe.isNetworkSlipping())
+				text.append(Component.literal(String.format(Locale.ROOT, " | SLIPPING (this block at %d%%%s)",
+					Math.round(kbe.getSlipFactor() * 100), kbe.isSlipEmitter() ? ", at the slipping mesh" : ""))
+					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		} else {
 			text.append(Component.literal(" | no network")
 				.withStyle(ChatFormatting.GRAY));

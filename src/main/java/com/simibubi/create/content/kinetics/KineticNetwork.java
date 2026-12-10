@@ -5,10 +5,11 @@ import java.util.Iterator;
 import java.util.Map;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.slip.GearSlipping;
 
 /**
- * Port of Create's KineticNetwork (unchanged): tracks the stress and capacity of all
- * members of one rotation network.
+ * Port of Create's KineticNetwork: tracks the stress and capacity of all members of one rotation
+ * network. Only change: {@link #sync()} runs {@link GearSlipping} first (gear tooth skipping, off = no-op).
  */
 public class KineticNetwork {
 
@@ -16,6 +17,8 @@ public class KineticNetwork {
 	public boolean initialized;
 	public Map<KineticBlockEntity, Float> sources;
 	public Map<KineticBlockEntity, Float> members;
+	/** Not in Create: true while this network is slipping (gear tooth skipping) instead of overstressed. */
+	public boolean slipping;
 
 	private float currentCapacity;
 	private float currentStress;
@@ -65,7 +68,12 @@ public class KineticNetwork {
 		if (be.isSource())
 			sources.put(be, be.calculateAddedStressCapacity());
 		members.put(be, be.calculateStressApplied());
-		updateFromNetwork(be);
+		if (slipping) {
+			// Gear tooth skipping: the new block may be upstream or downstream of the slipping mesh
+			sync();
+		} else {
+			updateFromNetwork(be);
+		}
 		be.networkDirty = true;
 	}
 
@@ -85,6 +93,7 @@ public class KineticNetwork {
 		if (be.isSource())
 			sources.remove(be);
 		members.remove(be);
+		be.setSlipState(1, false, false);
 		be.updateFromNetwork(0, 0, 0);
 
 		if (members.isEmpty()) {
@@ -97,9 +106,15 @@ public class KineticNetwork {
 			.stream()
 			.findFirst()
 			.map(member -> member.networkDirty = true);
+
+		// Gear tooth skipping: removing a block can move or remove the slipping mesh
+		if (slipping)
+			sync();
 	}
 
 	public void sync() {
+		// Not in Create: work out gear tooth skipping before members hear about the new stress / capacity
+		GearSlipping.update(this, currentCapacity, currentStress);
 		for (KineticBlockEntity be : members.keySet())
 			updateFromNetwork(be);
 	}

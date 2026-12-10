@@ -389,6 +389,35 @@ public class RotationPropagator {
 		return neighbours;
 	}
 
+	/** Connected kinetic neighbours of {@code be} (for gear tooth skipping). */
+	public static List<KineticBlockEntity> getConnectedNeighboursOf(KineticBlockEntity be) {
+		return getConnectedNeighbours(be);
+	}
+
+	/**
+	 * Gear tooth skipping: true if rotation passes from {@code from} to {@code to} through meshing teeth rather
+	 * than a shared shaft - any gear connection (small/large cogs, cog-like blocks), anything a block conveys
+	 * in its own way, and every connection leaving a gearbox (its internal gears).
+	 */
+	public static boolean isMeshConnection(KineticBlockEntity from, KineticBlockEntity to) {
+		if (from instanceof GearboxBlockEntity)
+			return true;
+		BlockState stateFrom = from.getBlockState();
+		BlockState stateTo = to.getBlockState();
+		if (!(stateFrom.getBlock() instanceof IRotate definitionFrom
+			&& stateTo.getBlock() instanceof IRotate definitionTo))
+			return false;
+		BlockPos diff = to.getBlockPos()
+			.subtract(from.getBlockPos());
+		if (diff.distManhattan(BlockPos.ZERO) != 1)
+			return true; // only gears connect diagonally / at a distance
+		Direction direction = Direction.getApproximateNearest((float) diff.getX(), (float) diff.getY(), (float) diff.getZ());
+		Level world = from.getLevel();
+		boolean connectedByAxis = definitionFrom.hasShaftTowards(world, from.getBlockPos(), stateFrom, direction)
+			&& definitionTo.hasShaftTowards(world, to.getBlockPos(), stateTo, direction.getOpposite());
+		return !connectedByAxis;
+	}
+
 	private static List<BlockPos> getPotentialNeighbourLocations(KineticBlockEntity be) {
 		List<BlockPos> neighbours = new LinkedList<>();
 		BlockPos blockPos = be.getBlockPos();

@@ -47,6 +47,18 @@ public class AllConfigs {
 		.comment("Disable the Stress mechanic altogether.")
 		.define("disableStress", false);
 
+	// Not in Create: gear tooth skipping (see content/kinetics/slip/GearSlipping)
+	public static final ModConfigSpec.BooleanValue GEAR_SLIPPING = BUILDER
+		.comment("Gear tooth skipping: a slightly overstressed network keeps running instead of stopping.",
+			"The first gear mesh out from the strongest source slips (smoke, grinding) and everything past it",
+			"turns at capacity / stress of its normal speed. Only where gears mesh; pure shaft lines still stop.",
+			"On for testing; planned to ship off by default.")
+		.define("gearSlipping", true);
+
+	public static final ModConfigSpec.DoubleValue GEAR_SLIP_THRESHOLD = BUILDER
+		.comment("Largest stress / capacity ratio that slips instead of overstressing (1.25 = up to 125% load).")
+		.defineInRange("gearSlipThreshold", 1.25, 1.0, 4.0);
+
 	public static final ModConfigSpec.IntValue MAX_ROTATION_SPEED = BUILDER
 		.comment("Maximum allowed rotation speed for any kinetic block (RPM).")
 		.defineInRange("maxRotationSpeed", 256, 64, 4096);
@@ -97,6 +109,14 @@ public class AllConfigs {
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
 		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
+	public static boolean gearSlipping() {
+		return get(GEAR_SLIPPING);
+	}
+
+	public static double gearSlipThreshold() {
+		return get(GEAR_SLIP_THRESHOLD);
 	}
 
 	public static boolean disableStress() {
