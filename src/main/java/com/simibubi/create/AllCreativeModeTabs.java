@@ -29,6 +29,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.LARGE_WATER_WHEEL.get());
 			output.accept(AllItems.CREATIVE_MOTOR.get());
 			output.accept(AllItems.ANDESITE_CASING.get());
+			output.accept(AllItems.COPPER_CASING.get());
 			output.accept(AllItems.DEPOT.get());
 			output.accept(AllItems.HYDRO_DAM.get());
 			output.accept(AllItems.HYDRO_DAM_HOUSING.get());

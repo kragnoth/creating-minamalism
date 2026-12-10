@@ -39,6 +39,7 @@ public class AllItems {
 		p -> new LargeWaterWheelBlockItem(AllBlocks.LARGE_WATER_WHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
 
 	public static final DeferredItem<BlockItem> ANDESITE_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.ANDESITE_CASING);
+	public static final DeferredItem<BlockItem> COPPER_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.COPPER_CASING);
 	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
 	public static final DeferredItem<BlockItem> HYDRO_DAM = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM);
 	public static final DeferredItem<HydroDamHousingBlockItem> HYDRO_DAM_HOUSING = ITEMS.registerItem("hydro_dam_housing",

@@ -8,6 +8,9 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
@@ -87,6 +90,28 @@ public class AllBlocks {
 	// Create's CasingBlock adds wrench/connected-texture behaviour; a plain block for now.
 	public static final DeferredBlock<Block> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", Block::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<Block> COPPER_CASING = BLOCKS.registerBlock("copper_casing", Block::new,
+		p -> wooden(p).mapColor(MapColor.PODZOL));
+
+	// Phase G: one block per encased kind, casing as a block state (CasingType); no items (made by encasing)
+	public static final DeferredBlock<EncasedShaftBlock> ENCASED_SHAFT = BLOCKS.registerBlock("encased_shaft",
+		EncasedShaftBlock::new, p -> wooden(p).noOcclusion()
+			.mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<EncasedCogwheelBlock> ENCASED_COGWHEEL = BLOCKS.registerBlock("encased_cogwheel",
+		EncasedCogwheelBlock::small, p -> wooden(p).noOcclusion()
+			.mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<EncasedCogwheelBlock> ENCASED_LARGE_COGWHEEL = BLOCKS.registerBlock(
+		"encased_large_cogwheel", EncasedCogwheelBlock::large, p -> wooden(p).noOcclusion()
+			.mapColor(MapColor.PODZOL));
+
+	static {
+		EncasingRegistry.addVariant(SHAFT, ENCASED_SHAFT);
+		EncasingRegistry.addVariant(COGWHEEL, ENCASED_COGWHEEL);
+		EncasingRegistry.addVariant(LARGE_COGWHEEL, ENCASED_LARGE_COGWHEEL);
+	}
 
 	public static final DeferredBlock<DepotBlock> DEPOT = BLOCKS.registerBlock("depot", DepotBlock::new,
 		p -> stone(p).mapColor(MapColor.COLOR_GRAY)

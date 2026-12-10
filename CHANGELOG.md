@@ -4,9 +4,9 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
-## In progress - Phase G: encasing and live casing swaps
+## Unreleased - Phase G: encasing and live casing swaps
 
-Plan (written before coding so other agents can pick it up; ticked off below as parts land):
+Design (written before coding and pushed first, so other agents can pick it up):
 - **Casing as a block state, not separate blocks.** Create registers one block per casing
   (`andesite_encased_shaft`, `brass_encased_shaft`, ...). Author's rule: every casing variant must count as
   the base machine so recipes, catalysts and JEI work whatever the casing. So here an encased block is ONE
@@ -27,6 +27,31 @@ Plan (written before coding so other agents can pick it up; ticked off below as 
   Create's andesite ones by mapping the andesite casing palette to the copper casing palette
   (`tools/recolor_casing.py`).
 - Connected textures (CT) are not ported; adjacent encased cogs hide shared faces like Create's skipRendering.
+
+What landed:
+- `content/decoration/encasing/`: `CasingType` (enum + `casing` block state property; ANDESITE, COPPER),
+  `EncasedBlock` (base block, encase / unencase), `EncasingRegistry` (base block -> encased block, declared in
+  `AllBlocks` with suppliers), `Casings` (`tryEncase`, `trySwap`, `playEncaseSound`).
+- `content/kinetics/simpleRelays/encased/`: `EncasedShaftBlock`, `EncasedCogwheelBlock` (small + large, with
+  `top_shaft` / `bottom_shaft`), `EncasedShaftRenderer` (turning shaft), `EncasedCogRenderer` (shaftless cog +
+  half shafts; large cogs turn their shaft halves at the shaft angle). Block entities are
+  `SimpleKineticBlockEntity` with their own types `encased_shaft`, `encased_cogwheel`, `encased_large_cogwheel`.
+  Blocks are `noOcclusion` so light reaches the parts drawn inside.
+- `AbstractShaftBlock.useItemOn` (shaft and both cogwheels) encases on a casing item, otherwise PASS so cog
+  placement helpers and other items work as before.
+- New partial `cogwheel_shaftless`. Models: Create's encased templates + one small model per casing and shaft
+  state (`models/block/encased_*/<casing>_block*.json`); blockstates generated from Create's rotations with a
+  `casing` key. Textures: Create's andesite cog side textures, copper ones generated with
+  `tools/recolor_casing.py`. Loot drops the base item; axe + pickaxe tags; lang.
+- `create:copper_casing` block + item, recipes `item_application/copper_casing_from_log|wood` (the depot by hand
+  works with them; deployer later).
+- **For future machines:** give the block the `CasingType.PROPERTY`, add per-casing models to its blockstate and
+  call `Casings.trySwap` first in `useItemOn`. Recipes, catalysts and JEI keep working because the block, block
+  entity and item never change.
+- **Not verified:** nothing compiled or run. Test: encase shaft / cog / large cog with andesite and copper
+  casings; swap casing on an encased block while it turns (should not stop or flicker); sneak + empty hand
+  removes the casing; empty hand on a cog's axis face toggles that shaft end; break drops the base item;
+  encased cogs mesh with neighbouring cogs and with gear tooth skipping.
 
 ## Unreleased - Gear tooth skipping
 

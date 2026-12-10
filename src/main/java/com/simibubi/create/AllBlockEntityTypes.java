@@ -87,6 +87,21 @@ public class AllBlockEntityTypes {
 			(pos, state) -> new MillstoneBlockEntity(AllBlockEntityTypes.MILLSTONE.get(), pos, state),
 			Set.of(AllBlocks.MILLSTONE.get())));
 
+	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_SHAFT =
+		BLOCK_ENTITY_TYPES.register("encased_shaft", () -> new BlockEntityType<>(
+			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_SHAFT.get(), pos, state),
+			Set.of(AllBlocks.ENCASED_SHAFT.get())));
+
+	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_COGWHEEL =
+		BLOCK_ENTITY_TYPES.register("encased_cogwheel", () -> new BlockEntityType<>(
+			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_COGWHEEL.get(), pos, state),
+			Set.of(AllBlocks.ENCASED_COGWHEEL.get())));
+
+	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_LARGE_COGWHEEL =
+		BLOCK_ENTITY_TYPES.register("encased_large_cogwheel", () -> new BlockEntityType<>(
+			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get(), pos, state),
+			Set.of(AllBlocks.ENCASED_LARGE_COGWHEEL.get())));
+
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);
 	}

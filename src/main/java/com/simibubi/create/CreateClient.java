@@ -11,7 +11,10 @@ import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogRenderer;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftRenderer;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
@@ -43,6 +46,11 @@ public class CreateClient {
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_SHAFT.get(), EncasedShaftRenderer::new);
+		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(
+			AllBlockEntityTypes.ENCASED_COGWHEEL.get(), EncasedCogRenderer::small);
+		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(
+			AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get(), EncasedCogRenderer::large);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MILLSTONE.get(), MillstoneRenderer::new);
 		event.<GaugeBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.SPEEDOMETER.get(),
 			GaugeRenderer::speed);

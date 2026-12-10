@@ -17,6 +17,10 @@
     "create:mechanical_press",
     "create:speedometer",
     "create:stressometer",
-    "create:millstone"
+    "create:millstone",
+    "create:copper_casing",
+    "create:encased_shaft",
+    "create:encased_cogwheel",
+    "create:encased_large_cogwheel"
   ]
 }

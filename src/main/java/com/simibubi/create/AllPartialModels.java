@@ -46,6 +46,7 @@ public class AllPartialModels {
 
 	public static final DirectionalPartial
 		SHAFTLESS_LARGE_COGWHEEL = directionalBlock("large_cogwheel_shaftless"),
+		SHAFTLESS_COGWHEEL = directionalBlock("cogwheel_shaftless"),
 		COGWHEEL_SHAFT = directionalBlock("cogwheel_shaft"),
 		WATER_WHEEL = directionalBlock("water_wheel/wheel");
 

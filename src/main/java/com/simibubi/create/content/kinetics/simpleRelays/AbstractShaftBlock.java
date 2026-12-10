@@ -1,5 +1,12 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
 
+import com.simibubi.create.content.decoration.encasing.Casings;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
@@ -16,7 +23,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 /**
  * Port of Create's AbstractShaftBlock + AbstractSimpleShaftBlock.
  * <p>
- * First pass: no waterlogging, brackets or encasing. The block itself is not part of the
+ * No waterlogging or brackets. Encasing: right-click with a casing (Phase G, {@link Casings}). The block itself is not part of the
  * chunk mesh ({@link RenderShape#INVISIBLE}); the rotating model is drawn by
  * {@link com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer}, which
  * takes over from Create's Flywheel visuals.
@@ -25,6 +32,16 @@ public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock imple
 
 	public AbstractShaftBlock(Properties properties) {
 		super(properties);
+	}
+
+	/** Create's EncasableBlock#tryEncase: a casing item encases shafts and cogwheels (see EncasingRegistry). */
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+		InteractionHand hand, BlockHitResult hitResult) {
+		InteractionResult encased = Casings.tryEncase(state, level, pos, stack, player);
+		if (encased.consumesAction())
+			return encased;
+		return InteractionResult.PASS;
 	}
 
 	@Override

@@ -50,5 +50,9 @@
   "create.generic.unit.rpm": "RPM",
   "create.generic.unit.stress": "su",
   "block.create.millstone": "Millstone",
-  "create.gui.stressometer.slipping": "Gears slipping: %1$s%% speed past the slip"
+  "create.gui.stressometer.slipping": "Gears slipping: %1$s%% speed past the slip",
+  "block.create.copper_casing": "Copper Casing",
+  "block.create.encased_shaft": "Encased Shaft",
+  "block.create.encased_cogwheel": "Encased Cogwheel",
+  "block.create.encased_large_cogwheel": "Encased Large Cogwheel"
 }

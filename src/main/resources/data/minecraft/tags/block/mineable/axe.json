@@ -10,6 +10,10 @@
     "create:depot",
     "create:mechanical_press",
     "create:speedometer",
-    "create:stressometer"
+    "create:stressometer",
+    "create:copper_casing",
+    "create:encased_shaft",
+    "create:encased_cogwheel",
+    "create:encased_large_cogwheel"
   ]
 }
