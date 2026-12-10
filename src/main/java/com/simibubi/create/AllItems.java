@@ -1,5 +1,8 @@
 package com.simibubi.create;
 
+import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
+import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
+
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -17,9 +20,13 @@ public class AllItems {
 	public static final DeferredItem<Item> ANDESITE_ALLOY = ITEMS.registerSimpleItem("andesite_alloy");
 
 	public static final DeferredItem<BlockItem> SHAFT = ITEMS.registerSimpleBlockItem(AllBlocks.SHAFT);
-	public static final DeferredItem<BlockItem> COGWHEEL = ITEMS.registerSimpleBlockItem(AllBlocks.COGWHEEL);
-	public static final DeferredItem<BlockItem> LARGE_COGWHEEL = ITEMS.registerSimpleBlockItem(AllBlocks.LARGE_COGWHEEL);
+	public static final DeferredItem<CogwheelBlockItem> COGWHEEL = ITEMS.registerItem("cogwheel",
+		p -> new CogwheelBlockItem(AllBlocks.COGWHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<CogwheelBlockItem> LARGE_COGWHEEL = ITEMS.registerItem("large_cogwheel",
+		p -> new CogwheelBlockItem(AllBlocks.LARGE_COGWHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<BlockItem> GEARBOX = ITEMS.registerSimpleBlockItem(AllBlocks.GEARBOX);
+	public static final DeferredItem<VerticalGearboxItem> VERTICAL_GEARBOX =
+		ITEMS.registerItem("vertical_gearbox", VerticalGearboxItem::new);
 	public static final DeferredItem<BlockItem> CREATIVE_MOTOR =
 		ITEMS.registerSimpleBlockItem(AllBlocks.CREATIVE_MOTOR, p -> p.rarity(Rarity.EPIC));
 

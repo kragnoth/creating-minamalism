@@ -10,8 +10,8 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 | Content | Notes |
 |---|---|
-| Shaft, Cogwheel, Large Cogwheel | Full rotation propagation (shaft, 1:1 cog, 2:1 large/small, large-to-large) |
-| Gearbox | Normal place = axis Y (4 horizontal shafts); sneak-place = clicked face axis (replaces the vertical gearbox item) |
+| Shaft, Cogwheel, Large Cogwheel | Full rotation propagation (shaft, 1:1 cog, 2:1 large/small, large-to-large). Clicking a cog with a cog places it meshed (Create's CogwheelBlockItem helpers); sneak to place normally |
+| Gearbox, Vertical Gearbox | As in Create, incl. conversion recipes and vertical-gearbox drops |
 | Creative Motor | Right-click to step up speed (1-256 RPM), sneak-right-click to step down/reverse |
 | Andesite Alloy | Item + recipe |
 | Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2) |
@@ -25,7 +25,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | `AllPartialModels` (Flywheel `PartialModel`) | NeoForge standalone models (`ModelEvent.RegisterStandalone`) baked to `BlockStateModelPart` |
 | CompoundTag `read`/`write` | `ValueInput`/`ValueOutput` |
 | `IBE.onRemove` -> `remove()` | `BlockEntity.preRemoveSideEffects` |
-| Catnip `Iterate`, `VoxelShaper` | `foundation.utility.Iterate`, hand-written `AllShapes` |
+| Catnip `Iterate`, `VoxelShaper`, placement helpers | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (no ghost preview) |
 | `DirectionProperty` | `EnumProperty<Direction>` |
 | `ResourceLocation` | `Identifier` |
 

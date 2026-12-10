@@ -2,23 +2,23 @@ package com.simibubi.create.content.kinetics.gearbox;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Port of Create's GearboxBlock.
- * <p>
- * First pass: there is no separate vertical gearbox item yet. Placing normally gives the
- * standard (axis = Y, four horizontal shafts) gearbox; sneak-placing uses the clicked
- * face's axis, which covers the vertical variants.
+ * Port of Create's GearboxBlock. The horizontal-axis variant is placed by
+ * {@link VerticalGearboxItem}; drops are handled by the loot table (vertical gearbox for
+ * a horizontal axis) instead of a getDrops override.
  */
 public class GearboxBlock extends RotatedPillarKineticBlock implements IBE<GearboxBlockEntity> {
 
@@ -35,11 +35,15 @@ public class GearboxBlock extends RotatedPillarKineticBlock implements IBE<Gearb
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		if (context.getPlayer() != null && context.getPlayer()
-			.isShiftKeyDown())
-			return defaultBlockState().setValue(AXIS, context.getClickedFace()
-				.getAxis());
 		return defaultBlockState().setValue(AXIS, Axis.Y);
+	}
+
+	@Override
+	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+		if (state.getValue(AXIS)
+			.isVertical())
+			return super.getCloneItemStack(level, pos, state, includeData);
+		return new ItemStack(AllItems.VERTICAL_GEARBOX.get());
 	}
 
 	// IRotate:

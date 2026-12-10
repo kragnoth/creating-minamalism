@@ -24,6 +24,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.COGWHEEL.get());
 			output.accept(AllItems.LARGE_COGWHEEL.get());
 			output.accept(AllItems.GEARBOX.get());
+			output.accept(AllItems.VERTICAL_GEARBOX.get());
 			output.accept(AllItems.CREATIVE_MOTOR.get());
 		})
 		.build());
