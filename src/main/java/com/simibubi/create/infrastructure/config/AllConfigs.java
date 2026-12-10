@@ -27,6 +27,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("cogwheel", 0d);
 		DEFAULT_IMPACTS.put("large_cogwheel", 0d);
 		DEFAULT_IMPACTS.put("gearbox", 0d);
+		DEFAULT_IMPACTS.put("mechanical_press", 8d);
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
@@ -77,6 +78,18 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	static {
+		BUILDER.push("recipes");
+	}
+
+	public static final ModConfigSpec.BooleanValue BULK_PRESSING = BUILDER
+		.comment("Allow the Mechanical Press to process entire stacks at a time.")
+		.define("bulkPressing", false);
+
+	static {
+		BUILDER.pop();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
@@ -101,6 +114,10 @@ public class AllConfigs {
 
 	public static int fastSpeed() {
 		return get(FAST_SPEED);
+	}
+
+	public static boolean bulkPressing() {
+		return get(BULK_PRESSING);
 	}
 
 	public static double getStressImpact(Identifier blockId) {

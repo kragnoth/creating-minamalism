@@ -72,6 +72,17 @@ public class DepotBlockEntity extends SmartBlockEntity {
 			stack);
 	}
 
+	/** Whether {@code stack} would fit in the output buffer without being dropped. */
+	public boolean hasRoomFor(ItemStack stack) {
+		if (stack.isEmpty() || outputs.size() < OUTPUT_SLOTS)
+			return true;
+		int space = 0;
+		for (ItemStack existing : outputs)
+			if (ItemStack.isSameItemSameComponents(existing, stack))
+				space += existing.getMaxStackSize() - existing.getCount();
+		return space >= stack.getCount();
+	}
+
 	/** Removes and returns everything on the depot (main item first). */
 	public List<ItemStack> takeAll() {
 		List<ItemStack> all = new ArrayList<>();

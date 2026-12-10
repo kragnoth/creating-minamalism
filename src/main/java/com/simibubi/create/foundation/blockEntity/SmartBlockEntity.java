@@ -22,11 +22,14 @@ import net.minecraft.world.level.storage.ValueOutput;
  * and client syncing via {@link #sendData()}.
  * <p>
  * 26.1.2 changes from 1.21.1: NBT CompoundTag read/write became {@link ValueInput} /
- * {@link ValueOutput}.
+ * {@link ValueOutput}. Sync packets are built from {@link #getUpdateTag}, which runs
+ * {@link #write} with clientPacket = true; disk saves use false.
  */
 public abstract class SmartBlockEntity extends BlockEntity {
 
 	private boolean initialized = false;
+	/** True while building the client sync tag, so {@link #write} sees clientPacket = true as in Create. */
+	private boolean writingClientPacket = false;
 	private int lazyTickRate;
 	private int lazyTickCounter;
 
@@ -66,7 +69,7 @@ public abstract class SmartBlockEntity extends BlockEntity {
 	@Override
 	protected final void saveAdditional(ValueOutput output) {
 		super.saveAdditional(output);
-		write(output, false);
+		write(output, writingClientPacket);
 	}
 
 	@Override
@@ -82,7 +85,12 @@ public abstract class SmartBlockEntity extends BlockEntity {
 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		return saveWithoutMetadata(registries);
+		writingClientPacket = true;
+		try {
+			return saveWithoutMetadata(registries);
+		} finally {
+			writingClientPacket = false;
+		}
 	}
 
 	public void sendData() {

@@ -1,5 +1,7 @@
 {
   "values": [
-    "#c:plates/gold"
+    "#c:plates/gold",
+    "create:iron_sheet",
+    "create:copper_sheet"
   ]
 }

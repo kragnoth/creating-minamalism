@@ -5,6 +5,9 @@ import java.util.function.Supplier;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
+import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.press.PressingRecipe;
+import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 
@@ -31,6 +34,10 @@ public class AllRecipeTypes {
 		new Entry("item_application", () -> ItemApplicationRecipe.serializer(ManualApplicationRecipe::new));
 	public static final Entry DEPLOYING =
 		new Entry("deploying", () -> ItemApplicationRecipe.serializer(DeployerApplicationRecipe::new));
+	public static final Entry PRESSING =
+		new Entry("pressing", () -> StandardProcessingRecipe.<PressingRecipe>serializer(PressingRecipe::new));
+	public static final Entry MILLING =
+		new Entry("milling", () -> StandardProcessingRecipe.<MillingRecipe>serializer(MillingRecipe::new));
 	public static final Entry SEQUENCED_ASSEMBLY = new Entry("sequenced_assembly", () -> SequencedAssemblyRecipe.SERIALIZER);
 
 	public static void register(IEventBus modEventBus) {

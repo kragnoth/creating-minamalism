@@ -71,6 +71,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 		state.partial = null;
 		state.orientedPart = null;
 		state.secondaryPart = null;
+		state.staticPart = null;
 		state.renderBlockModel = true;
 		blockModelResolver.update(state.model, getRenderedBlockState(be), DISPLAY_CONTEXT);
 	}
@@ -96,6 +97,13 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 			poseStack.pushPose();
 			rotateCentered(poseStack, state.axis, state.secondaryAngle);
 			submitPart(poseStack, collector, state.secondaryPart, state.lightCoords);
+			poseStack.popPose();
+		}
+
+		if (state.staticPart != null) {
+			poseStack.pushPose();
+			poseStack.translate(0, -state.staticPartDrop, 0);
+			submitPart(poseStack, collector, state.staticPart, state.lightCoords);
 			poseStack.popPose();
 		}
 	}

@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -38,6 +39,13 @@ public class AllShapes {
 		Block.box(3, 3, 0, 13, 13, 14), // SOUTH
 		Block.box(2, 3, 3, 16, 13, 13), // WEST
 		Block.box(0, 3, 3, 14, 13, 13)); // EAST
+
+	/** Create: CASING_14PX.get(DOWN) - what players collide with / outline on the press. */
+	public static final VoxelShape CASING_14PX_DOWN = Block.box(0, 2, 0, 16, 16, 16);
+
+	/** Create: a full block with the middle column cut out, so items below are reachable. */
+	public static final VoxelShape MECHANICAL_PROCESSOR_SHAPE =
+		Shapes.join(Shapes.block(), Block.box(4, 0, 4, 12, 16, 12), BooleanOp.ONLY_FIRST);
 
 	private static Map<Axis, VoxelShape> axisMap(VoxelShape x, VoxelShape y, VoxelShape z) {
 		Map<Axis, VoxelShape> map = new EnumMap<>(Axis.class);

@@ -33,6 +33,10 @@ public class KineticRenderState extends BlockEntityRenderState {
 	public @Nullable BlockStateModelPart secondaryPart;
 	public float secondaryAngle;
 
+	/** Optional pre-oriented part that does not rotate, moved down by {@link #staticPartDrop} blocks (press head). */
+	public @Nullable BlockStateModelPart staticPart;
+	public float staticPartDrop;
+
 	public Axis axis = Axis.Y;
 	public float partialTicks;
 

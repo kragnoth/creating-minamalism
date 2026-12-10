@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
@@ -29,6 +30,8 @@ import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
  * the same rotations Create's directional/axis blockstates use (e.g. east: x90 y90,
  * south: x90 y180), so they line up exactly with the full block models. This replaces
  * Catnip's {@code CachedBuffers.partialFacingVertical} / {@code rotateToFaceVertical}.
+ * {@link #horizontalBlock} partials are authored facing NORTH and baked with the y
+ * rotations of Create's horizontal blockstates instead (east y90, south y180, west y270).
  */
 public class AllPartialModels {
 
@@ -42,6 +45,8 @@ public class AllPartialModels {
 		COGWHEEL_SHAFT = directionalBlock("cogwheel_shaft"),
 		WATER_WHEEL = directionalBlock("water_wheel/wheel");
 
+	public static final DirectionalPartial MECHANICAL_PRESS_HEAD = horizontalBlock("mechanical_press/head");
+
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));
 		ALL.add(partial);
@@ -49,7 +54,14 @@ public class AllPartialModels {
 	}
 
 	private static DirectionalPartial directionalBlock(String path) {
-		DirectionalPartial partial = new DirectionalPartial(Create.asResource("block/" + path));
+		DirectionalPartial partial = new DirectionalPartial(Create.asResource("block/" + path), AllPartialModels::rotationFor);
+		ALL_DIRECTIONAL.add(partial);
+		return partial;
+	}
+
+	private static DirectionalPartial horizontalBlock(String path) {
+		DirectionalPartial partial =
+			new DirectionalPartial(Create.asResource("block/" + path), AllPartialModels::horizontalRotationFor);
 		ALL_DIRECTIONAL.add(partial);
 		return partial;
 	}
@@ -60,7 +72,7 @@ public class AllPartialModels {
 		for (DirectionalPartial partial : ALL_DIRECTIONAL)
 			for (Direction facing : Direction.values())
 				event.register(partial.keys.get(facing),
-					SimpleUnbakedStandaloneModel.simpleModelWrapper(partial.modelId, rotationFor(facing)));
+					SimpleUnbakedStandaloneModel.simpleModelWrapper(partial.modelId, partial.rotations.apply(facing)));
 	}
 
 	/**
@@ -75,6 +87,16 @@ public class AllPartialModels {
 			case SOUTH -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R180));
 			case EAST -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R90));
 			case WEST -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R90, Quadrant.R270));
+		};
+	}
+
+	/** Same rotations as Create's horizontal blockstates (BlockStateGen.horizontalBlock); up/down unrotated. */
+	private static ModelState horizontalRotationFor(Direction facing) {
+		return switch (facing) {
+			case UP, DOWN, NORTH -> BlockModelRotation.IDENTITY;
+			case EAST -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R0, Quadrant.R90));
+			case SOUTH -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R0, Quadrant.R180));
+			case WEST -> BlockModelRotation.get(Quadrant.fromXYAngles(Quadrant.R0, Quadrant.R270));
 		};
 	}
 
@@ -96,10 +118,12 @@ public class AllPartialModels {
 
 	public static final class DirectionalPartial {
 		public final Identifier modelId;
+		private final Function<Direction, ModelState> rotations;
 		private final Map<Direction, StandaloneModelKey<BlockStateModelPart>> keys = new EnumMap<>(Direction.class);
 
-		private DirectionalPartial(Identifier modelId) {
+		private DirectionalPartial(Identifier modelId, Function<Direction, ModelState> rotations) {
 			this.modelId = modelId;
+			this.rotations = rotations;
 			for (Direction facing : Direction.values())
 				keys.put(facing, new StandaloneModelKey<>(() -> modelId + "#facing=" + facing.getSerializedName()));
 		}

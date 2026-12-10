@@ -2,6 +2,7 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
@@ -84,6 +85,10 @@ public class AllBlocks {
 	public static final DeferredBlock<DepotBlock> DEPOT = BLOCKS.registerBlock("depot", DepotBlock::new,
 		p -> stone(p).mapColor(MapColor.COLOR_GRAY)
 			.noOcclusion());
+
+	public static final DeferredBlock<MechanicalPressBlock> MECHANICAL_PRESS = BLOCKS.registerBlock("mechanical_press",
+		MechanicalPressBlock::new, p -> stone(p).noOcclusion()
+			.mapColor(MapColor.PODZOL));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

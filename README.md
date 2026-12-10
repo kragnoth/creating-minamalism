@@ -18,8 +18,10 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Andesite Casing | Right-click a stripped log / stripped wood with andesite alloy (Create's `create:item_application`) |
 | Depot | Holds a stack plus an output buffer; right-click to take / put down |
 | Manual depot application (NOT in Create) | Right-click a depot holding an item a deployer would apply: runs the deploying step by hand. Works for `create:deploying`, `create:item_application` and sequenced assembly deploying steps - e.g. precision mechanisms without brass/deployers. To put such an item down on an occupied depot, take the depot's item off first. Work one base item (e.g. one golden sheet) at a time: with a stack, each item starts its own assembly and the started ones go to the output buffer |
-| Recipe types | `create:item_application`, `create:deploying` (101 vanilla-item recipes), `create:sequenced_assembly` (precision mechanism) |
-| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions |
+| Mechanical Press | Presses loose items on the ground below it, and the item on a depot two blocks below (one per cycle unless `recipes.bulkPressing` is on; extra results go to the depot's output buffer). Runs pressing steps of sequenced assemblies. Sneak-right-click the top of a depot with the press to place it two blocks up. 8 SU impact. Basin compacting isn't ported |
+| Iron / Copper Sheet, Wheat Flour | Items for the pressing and milling recipes |
+| Recipe types | `create:item_application`, `create:deploying` (101 vanilla-item recipes), `create:sequenced_assembly` (precision mechanism), `create:pressing` (ingot -> sheet for iron/copper/gold, paths, paper), `create:milling` (Create's 47 vanilla recipes - loaded, but no millstone yet) |
+| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions, mechanical press |
 | Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
 | Debug readout | TEMPORARY: right-click a kinetic block with a stick for speed / stress / capacity / network size (stands in for goggles) |
 
@@ -32,6 +34,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | `AllPartialModels` (Flywheel `PartialModel`) | NeoForge standalone models (`ModelEvent.RegisterStandalone`) baked to `BlockStateModelPart` |
 | CompoundTag `read`/`write` | `ValueInput`/`ValueOutput` |
 | `IBE.onRemove` -> `remove()` | `BlockEntity.preRemoveSideEffects` |
+| Behaviours (`BeltProcessingBehaviour` etc.) | Plain helper objects; the press polls the depot below it instead of the depot pushing items to the press |
 | Catnip `Iterate`, `VoxelShaper`, placement helpers | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (no ghost preview) |
 | `DirectionProperty` | `EnumProperty<Direction>` |
 | `ResourceLocation` | `Identifier` |

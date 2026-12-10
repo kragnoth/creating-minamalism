@@ -20,5 +20,10 @@
   "create.recipe.sequenced_assembly": "Recipe Sequence",
   "create.recipe.assembly.progress": "Progress: %1$s/%2$s",
   "create.recipe.assembly.next": "Next: %1$s",
-  "create.recipe.assembly.deploying_item": "Deploy %1$s"
+  "create.recipe.assembly.deploying_item": "Deploy %1$s",
+  "block.create.mechanical_press": "Mechanical Press",
+  "item.create.iron_sheet": "Iron Sheet",
+  "item.create.copper_sheet": "Copper Sheet",
+  "item.create.wheat_flour": "Wheat Flour",
+  "create.recipe.assembly.pressing": "Process in Press"
 }
