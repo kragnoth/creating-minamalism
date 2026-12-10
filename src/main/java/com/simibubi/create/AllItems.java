@@ -2,6 +2,7 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
+import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
@@ -43,6 +44,8 @@ public class AllItems {
 
 	public static final DeferredItem<BlockItem> ANDESITE_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.ANDESITE_CASING);
 	public static final DeferredItem<BlockItem> COPPER_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.COPPER_CASING);
+	public static final DeferredItem<BeltConnectorItem> BELT_CONNECTOR =
+		ITEMS.registerItem("belt_connector", BeltConnectorItem::new);
 	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
 	public static final DeferredItem<BlockItem> HYDRO_DAM = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM);
 	public static final DeferredItem<HydroDamHousingBlockItem> HYDRO_DAM_HOUSING = ITEMS.registerItem("hydro_dam_housing",

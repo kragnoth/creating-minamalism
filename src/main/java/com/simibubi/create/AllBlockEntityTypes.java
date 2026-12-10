@@ -3,11 +3,12 @@ package com.simibubi.create;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
-import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
+import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
@@ -57,6 +58,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("large_water_wheel", () -> new BlockEntityType<>(
 			(pos, state) -> new LargeWaterWheelBlockEntity(AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), pos, state),
 			Set.of(AllBlocks.LARGE_WATER_WHEEL.get())));
+
+	public static final Supplier<BlockEntityType<BeltBlockEntity>> BELT =
+		BLOCK_ENTITY_TYPES.register("belt", () -> new BlockEntityType<>(
+			(pos, state) -> new BeltBlockEntity(AllBlockEntityTypes.BELT.get(), pos, state),
+			Set.of(AllBlocks.BELT.get())));
 
 	public static final Supplier<BlockEntityType<DepotBlockEntity>> DEPOT =
 		BLOCK_ENTITY_TYPES.register("depot", () -> new BlockEntityType<>(

@@ -2,6 +2,7 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
@@ -127,6 +128,12 @@ public class AllBlocks {
 		EncasingRegistry.addVariant(large ? LARGE_COGWHEEL : COGWHEEL, block);
 		return block;
 	}
+
+	public static final DeferredBlock<BeltBlock> BELT = BLOCKS.registerBlock("belt", BeltBlock::new,
+		p -> p.sound(SoundType.WOOL)
+			.strength(0.8f)
+			.mapColor(MapColor.COLOR_GRAY)
+			.noOcclusion());
 
 	public static final DeferredBlock<DepotBlock> DEPOT = BLOCKS.registerBlock("depot", DepotBlock::new,
 		p -> stone(p).mapColor(MapColor.COLOR_GRAY)

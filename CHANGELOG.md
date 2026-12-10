@@ -4,6 +4,28 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase K1: mechanical belt block and connector
+
+First step of belts (K1 block / placement, K2 transport, K3 rendering, K4 casings / slicer / extras, K5 belt
+slipping). Ids, save keys and rules match Create.
+
+- `BeltBlock` (`slope`, `part`, `casing`, `waterlogged`, `facing`), `BeltPart`, `BeltSlope`, `BeltShapes` (on the
+  `foundation.lib` `VoxelShaper`): chain walking (`nextSegmentPosition`, `getBeltChain`), `initBelt` from the block
+  entity tick, breaking any segment removes the chain and leaves pulley shafts, pulley segments drop their shaft,
+  shaft on a middle segment adds a pulley, wrench removes it, dye colours the whole belt (water bucket washes).
+- `BeltBlockEntity`: controller / length / index, colour, casing type and cover flag (saved, unused until K4),
+  stress counted once on the controller, rotation passed along the chain (`propagateRotationTo`, diagonal
+  propagation on slopes), Create's movement-direction helpers for K2.
+- `BeltConnectorItem` (`create:belt_connector`, "Mechanical Belt"): two-click placement between in-line shafts,
+  Create's `canConnect` rules, first shaft in the `create:belt_first_shaft` data component, sneak-use clears.
+- `BeltHelper`: Create's segment / controller / offset helpers.
+- Config `maxBeltLength` (20). Recipe (6 dried kelp), loot table, lang, belt models and textures (scroll sheets
+  included for K3).
+- Port changes: `onRemove` -> `affectNeighborsAfterRemoval`; vanilla `SimpleWaterloggedBlock`; washing dye takes a
+  water bucket only; no advancement; no connector preview (Create's `BeltConnectorHandler`).
+- Not yet: belts are invisible apart from their outline and particles until K3 (renderer); items / entities are not
+  carried until K2; casings, covers, slicer and contraption transforms in K4.
+
 ## Unreleased - Phase J.5: `foundation.lib` (Catnip replacement)
 
 Catnip is not ported; `com.simibubi.create.foundation.lib` replaces the parts Create's code leans on, under Catnip's

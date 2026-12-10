@@ -89,5 +89,7 @@
   "item.create.goggles": "Engineer's Goggles",
   "create.gui.value_settings.hold_to_edit": "Click and hold to edit",
   "create.gui.value_settings.release_to_confirm": "Release %1$s to Confirm",
-  "create.logistics.filter.any_amount_short": "Any"
+  "create.logistics.filter.any_amount_short": "Any",
+  "block.create.belt": "Mechanical Belt",
+  "item.create.belt_connector": "Mechanical Belt"
 }

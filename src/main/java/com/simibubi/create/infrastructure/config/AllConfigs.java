@@ -76,6 +76,11 @@ public class AllConfigs {
 		.comment("Minimum speed of rotation to be considered 'fast' (RPM).")
 		.defineInRange("fastSpeed", 100, 1, 65535);
 
+	// Create: CKinetics.maxBeltLength
+	public static final ModConfigSpec.IntValue MAX_BELT_LENGTH = BUILDER
+		.comment("Maximum length in blocks of mechanical belts.")
+		.defineInRange("maxBeltLength", 20, 5, Integer.MAX_VALUE);
+
 	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
 	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();
 

@@ -32,6 +32,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.CREATIVE_MOTOR.get());
 			output.accept(AllItems.ANDESITE_CASING.get());
 			output.accept(AllItems.COPPER_CASING.get());
+			output.accept(AllItems.BELT_CONNECTOR.get());
 			output.accept(AllItems.DEPOT.get());
 			output.accept(AllItems.HYDRO_DAM.get());
 			output.accept(AllItems.HYDRO_DAM_HOUSING.get());
