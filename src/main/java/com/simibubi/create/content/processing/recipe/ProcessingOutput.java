@@ -66,6 +66,11 @@ public class ProcessingOutput {
 		return getStack(count);
 	}
 
+	/** The output item, without building an ItemStack (safe during datapack loading). */
+	public Item getItem() {
+		return item;
+	}
+
 	public float getChance() {
 		return chance;
 	}

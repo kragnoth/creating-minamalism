@@ -23,6 +23,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -136,7 +137,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 		// First, check if the item is already in the middle of a sequenced assembly recipe
 		SequencedAssembly assembly = input.get(AllDataComponents.SEQUENCED_ASSEMBLY.get());
 		if (assembly != null)
-			return getTransitionalItem().getItem() == input.getItem() && assembly.id()
+			return getTransitionalItemType() == input.getItem() && assembly.id()
 				.equals(id);
 		// Else it must be the first step in a new sequenced assembly recipe
 		return ingredient.test(input);
@@ -241,6 +242,10 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 
 	public ItemStack getTransitionalItem() {
 		return transitionalItem.getStack();
+	}
+
+	public Item getTransitionalItemType() {
+		return transitionalItem.getItem();
 	}
 
 	public record SequencedAssembly(Identifier id, int step, float progress) {

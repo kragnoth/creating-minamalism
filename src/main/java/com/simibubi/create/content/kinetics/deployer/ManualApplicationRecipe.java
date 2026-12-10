@@ -124,8 +124,7 @@ public class ManualApplicationRecipe extends ItemApplicationRecipe {
 
 	public List<ProcessingOutput> getRollableResultsExceptBlock() {
 		ProcessingOutput mainOutput = results.get(0);
-		if (mainOutput.getStack()
-			.getItem() instanceof BlockItem)
+		if (mainOutput.getItem() instanceof BlockItem)
 			return results.subList(1, results.size());
 		return results;
 	}
