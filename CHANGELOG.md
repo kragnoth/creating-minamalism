@@ -4,6 +4,18 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Cleanup pass (no behaviour or API changes)
+
+- Removed an unused import (`MillstoneBlock`), the orphaned `textures/block/hydro_dam_end.png` (unused since the
+  dam ends switched to the tiled side sheet), and the committed `tools/__pycache__`; `.gitignore` now ignores
+  Python caches.
+- Corrected comments that described already-ported features as missing (casing block, shaft placement helper,
+  wrench gear, goggle overlay value-box note, AllShapes).
+- Reviewed and deliberately left: Create's own TODO / FIXME comments, Create API pieces with no user yet
+  (`CenteredSideValueBoxTransform`, `ValueBoxTransform.Dual`, press basin hooks), three unused Create lang keys,
+  the extra inputs, `fanParticleDensity` in the common config. Deferred: merging duplicated Catnip-style helpers
+  and the per-block client tickers (a Catnip port may replace the helpers).
+
 ## Unreleased - Phase J: behaviour layer and belt transport
 
 Goal: Create's block entity behaviour layer and belt item transport, so later machines (belts, deployer, saw,

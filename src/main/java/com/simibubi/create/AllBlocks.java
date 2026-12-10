@@ -89,7 +89,7 @@ public class AllBlocks {
 			.pushReaction(PushReaction.BLOCK)
 			.noLootTable());
 
-	// Create's CasingBlock adds wrench/connected-texture behaviour; a plain block for now.
+	// Create's CasingBlock (wrench pickup, no rotation); connected textures are not ported.
 	public static final DeferredBlock<CasingBlock> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", CasingBlock::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
 

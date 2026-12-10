@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Port changes: the logic runs from NeoForge's {@code onItemUseFirst} instead of {@code useOn}. In 26.1.2 a block's
  * {@code useItemOn} returning TRY_WITH_EMPTY_HAND falls through to {@code useWithoutItem} before the item gets
  * {@code useOn}, so blocks with an empty-hand action (millstone output, gauge readout) would otherwise eat the click.
- * The animated gear (it turns with Create's value-box scrolling, not ported) is a static part of the item model;
+ * The gear (Create turns it while value boxes are scrolled; that animation is not ported) is a static part of the item model;
  * no custom item renderer. The minecart insta-kill (contraptions) is not ported.
  */
 public class WrenchItem extends Item {

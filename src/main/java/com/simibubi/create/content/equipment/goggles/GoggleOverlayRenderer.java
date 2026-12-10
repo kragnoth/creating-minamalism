@@ -35,7 +35,7 @@ import net.minecraft.world.phys.HitResult;
  * <p>
  * 26.1.2 / port changes: a NeoForge GUI layer ({@code RegisterGuiLayersEvent}, registered in CreateClient) drawing on
  * {@link GuiGraphicsExtractor}; the box is drawn here with vanilla's tooltip colours (Catnip's RemovedGuiUtils /
- * BoxElement and the custom colour options are not ported). Not ported: hiding behind active value boxes, piston
+ * BoxElement and the custom colour options are not ported). Not ported: hiding the overlay while a value box is hovered, piston
  * pole length, train relocation and contraption assembly messages, the ModernUI workaround. Port addition: client
  * config {@code overlayWithoutGoggles}.
  */

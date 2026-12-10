@@ -11,7 +11,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The subset of Create's AllShapes needed by the first pass. Create builds these with
+ * The subset of Create's AllShapes needed by the ported blocks. Create builds these with
  * Catnip's VoxelShaper; here the per-axis/per-facing variants are written out directly.
  */
 public class AllShapes {

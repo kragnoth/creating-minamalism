@@ -35,7 +35,7 @@ public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock
 		super(properties);
 	}
 
-	/** Create's ShaftBlock / CogWheelBlock useItemOn: encase with a casing (girders, placement helpers not ported). */
+	/** Create's ShaftBlock / CogWheelBlock useItemOn: encase with a casing (girders not ported; the shaft's placement helper is in ShaftBlock). */
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hitResult) {
