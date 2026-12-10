@@ -4,6 +4,25 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase K2: belt transport
+
+- `transport/BeltInventory` (Create's, `ValueOutput` / `ValueInput`, same keys): items move along the belt, queue
+  behind each other, are caught by processing above (press, and the fan through the existing behaviours), and at
+  the end go into the next belt / depot (`DirectBeltInputBehaviour`), stop at a solid face, or are ejected.
+- `transport/ItemHandlerBeltSegment` on the transfer API (`Capabilities.Item.BLOCK`, one slot per segment, changes
+  journalled so aborted transactions leave the belt untouched): hoppers and other mods insert / extract.
+- `transport/BeltMovementHandler`: players and mobs ride belts, up and down slopes; belts tick on both sides as in
+  Create.
+- `BeltBlockEntity`: controller inventory (saved), side / top insertion (`DirectBeltInputBehaviour` with Create's
+  callbacks), `TransportedItemStackHandlerBehaviour` for processing, passengers, items ejected when the belt
+  breaks or turns vertical / sideways.
+- `BeltBlock`: dropped items landing on a belt are picked up, entities are tracked as passengers (riding entities
+  get the full collision shape), empty hand takes the items on a segment (`useWithoutItem` in 26.1.2).
+- `BeltRenderer`: the controller draws every item on the belt (Create's layout, slopes, stacks, upright items
+  facing the camera); its culling box covers the whole belt.
+- Port changes: no item shadows or item distance culling yet; no client server-speed correction; funnels,
+  tunnels, crushing wheels and packages are skipped until ported; no cardboard-armour stealth.
+
 ## Unreleased - Phase K3: belt rendering
 
 - `BeltRenderer` (Create's non-Flywheel path on the extract -> state -> submit pipeline): top and bottom belt

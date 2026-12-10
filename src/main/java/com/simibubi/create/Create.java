@@ -10,6 +10,7 @@ import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltHelper;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
@@ -57,6 +58,7 @@ public class Create {
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 		modEventBus.addListener(DepotBlockEntity::registerCapabilities);
+		modEventBus.addListener(BeltBlockEntity::registerCapabilities);
 		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
 		AllFanProcessingTypes.REGISTER.register(modEventBus);

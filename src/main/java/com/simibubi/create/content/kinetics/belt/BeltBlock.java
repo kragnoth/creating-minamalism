@@ -3,6 +3,7 @@ package com.simibubi.create.content.kinetics.belt;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -10,6 +11,8 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
+import com.simibubi.create.content.kinetics.belt.transport.BeltMovementHandler.TransportedEntityInfo;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.Iterate;
 
@@ -18,9 +21,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +44,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -50,9 +60,14 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 /**
  * Port of Create's BeltBlock: a chain of segments between two shafts, built by the belt connector.
@@ -64,9 +79,9 @@ import net.neoforged.neoforge.common.Tags;
  * actually changed); waterlogging uses vanilla's {@link SimpleWaterloggedBlock}; the casing=false model is Create's
  * empty particle model (the belt is drawn by its renderer).
  * <p>
- * Phase K1: carrying items and entities (K2), the renderer (K3), casings, covers, the wrench / connector slicer and
- * contraption transforms (K4) are not here yet. Washing dye off uses a water bucket only (Create accepts any item
- * that empties water).
+ * Not yet: casings, covers, the wrench / connector slicer and contraption transforms (K4), packages, tunnels.
+ * Washing dye off uses a water bucket only (Create accepts any item that empties water). Ticks on both sides, as in
+ * Create, so riding players are moved client-side and items move smoothly.
  */
 public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEntity>, SimpleWaterloggedBlock {
 
@@ -122,6 +137,94 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		return drops;
 	}
 
+	@Override
+	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
+		BlockEntityType<S> type) {
+		return (l, p, s, be) -> {
+			if (be instanceof BeltBlockEntity belt)
+				belt.tick();
+		};
+	}
+
+	@Override
+	protected void spawnAfterBreak(BlockState state, ServerLevel worldIn, BlockPos pos, ItemStack tool,
+		boolean dropExperience) {
+		BeltBlockEntity controllerBE = BeltHelper.getControllerBE(worldIn, pos);
+		if (controllerBE != null && controllerBE.getInventory() != null)
+			controllerBE.getInventory()
+				.ejectAll();
+	}
+
+	@Override
+	public void updateEntityMovementAfterFallOn(BlockGetter worldIn, Entity entityIn) {
+		super.updateEntityMovementAfterFallOn(worldIn, entityIn);
+		BlockPos entityPosition = entityIn.blockPosition();
+		BlockPos beltPos = null;
+
+		if (worldIn.getBlockState(entityPosition)
+			.is(this))
+			beltPos = entityPosition;
+		else if (worldIn.getBlockState(entityPosition.below())
+			.is(this))
+			beltPos = entityPosition.below();
+		if (beltPos == null)
+			return;
+		if (!(worldIn instanceof Level level))
+			return;
+
+		onEntityInside(worldIn.getBlockState(beltPos), level, beltPos, entityIn);
+	}
+
+	@Override
+	protected void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn,
+		InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+		onEntityInside(state, worldIn, pos, entityIn);
+	}
+
+	private void onEntityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+		if (!canTransportObjects(state))
+			return;
+		if (entityIn instanceof Player player) {
+			if (player.isShiftKeyDown())
+				return;
+			if (player.getAbilities().flying)
+				return;
+		}
+
+		BeltBlockEntity belt = BeltHelper.getSegmentBE(worldIn, pos);
+		if (belt == null)
+			return;
+		if (entityIn instanceof ItemEntity itemEntity && entityIn.isAlive()) {
+			ItemStack asItem = itemEntity.getItem();
+			if (asItem.isEmpty() || worldIn.isClientSide())
+				return;
+			if (entityIn.getDeltaMovement().y > 0)
+				return;
+			ResourceHandler<ItemResource> handler =
+				worldIn.getCapability(Capabilities.Item.BLOCK, pos, state, belt, null);
+			if (handler == null)
+				return;
+			ItemStack remainder = ItemUtil.insertItemReturnRemaining(handler, asItem.copy(), false, null);
+			if (remainder.isEmpty())
+				entityIn.discard();
+			else if (remainder.getCount() != asItem.getCount())
+				itemEntity.setItem(remainder);
+			return;
+		}
+
+		BeltBlockEntity controller = BeltHelper.getControllerBE(worldIn, pos);
+		if (controller == null || controller.passengers == null)
+			return;
+		if (controller.passengers.containsKey(entityIn)) {
+			TransportedEntityInfo info = controller.passengers.get(entityIn);
+			if (info.getTicksSinceLastCollision() != 0 || pos.equals(entityIn.blockPosition()))
+				info.refresh(pos, state);
+		} else {
+			controller.passengers.put(entityIn, new TransportedEntityInfo(pos, state));
+			entityIn.setOnGround(true);
+		}
+	}
+
 	public static boolean canTransportObjects(BlockState state) {
 		if (!state.is(AllBlocks.BELT.get()))
 			return false;
@@ -157,6 +260,34 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
+	/** Empty main hand: take the items on this segment (Create's isHand branch of {@code useItemOn}). */
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+		BlockHitResult hitResult) {
+		if (player.isShiftKeyDown() || !player.mayBuild())
+			return InteractionResult.PASS;
+		BeltBlockEntity belt = BeltHelper.getSegmentBE(level, pos);
+		if (belt == null)
+			return InteractionResult.PASS;
+		BeltBlockEntity controllerBelt = belt.getControllerBE();
+		if (controllerBelt == null || controllerBelt.getInventory() == null)
+			return InteractionResult.PASS;
+		if (level.isClientSide())
+			return InteractionResult.SUCCESS;
+		MutableBoolean success = new MutableBoolean(false);
+		controllerBelt.getInventory()
+			.applyToEachWithin(belt.index + .5f, .55f, (transportedItemStack) -> {
+				player.getInventory()
+					.placeItemBackInInventory(transportedItemStack.stack);
+				success.setTrue();
+				return TransportedResult.removeItem();
+			});
+		if (success.isTrue())
+			level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, .2f, 1f + level.getRandom()
+				.nextFloat());
+		return InteractionResult.SUCCESS;
+	}
+
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
 		Level world = context.getLevel();
@@ -187,13 +318,28 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		return BeltShapes.getShape(state);
 	}
 
-	/** K1: always the collision variant; Create switches to the full shape for entities riding the belt (K2). */
+	/** Riding entities get the belt's full shape; others the collision variant (Create's behaviour). */
 	@Override
 	protected VoxelShape getCollisionShape(BlockState state, BlockGetter worldIn, BlockPos pos,
 		CollisionContext context) {
 		if (state.getBlock() != this)
 			return Shapes.empty();
-		return BeltShapes.getCollisionShape(state);
+
+		VoxelShape shape = BeltShapes.getShape(state);
+		if (!(context instanceof EntityCollisionContext entityContext))
+			return shape;
+		Entity entity = entityContext.getEntity();
+		if (entity == null)
+			return shape;
+		BeltBlockEntity be = getBlockEntity(worldIn, pos);
+		if (be == null)
+			return shape;
+		BeltBlockEntity controller = be.getControllerBE();
+		if (controller == null)
+			return shape;
+		if (controller.passengers == null || !controller.passengers.containsKey(entity))
+			return BeltShapes.getCollisionShape(state);
+		return shape;
 	}
 
 	public static void initBelt(Level world, BlockPos pos) {
@@ -240,6 +386,10 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 				be.attachKinetics();
 				be.setChanged();
 				be.sendData();
+
+				if (be.isController() && !canTransportObjects(currentState) && be.getInventory() != null)
+					be.getInventory()
+						.ejectAll();
 			} else {
 				world.destroyBlock(currentPos, true);
 				return;
@@ -264,7 +414,13 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 			if (!currentState.is(AllBlocks.BELT.get()))
 				continue;
 
-			boolean hasPulley = world.getBlockEntity(currentPos) instanceof BeltBlockEntity belt && belt.hasPulley();
+			boolean hasPulley = false;
+			if (world.getBlockEntity(currentPos) instanceof BeltBlockEntity belt) {
+				if (belt.isController() && belt.getInventory() != null)
+					belt.getInventory()
+						.ejectAll();
+				hasPulley = belt.hasPulley();
+			}
 
 			world.removeBlockEntity(currentPos);
 			BlockState shaftState = AllBlocks.SHAFT.get()
