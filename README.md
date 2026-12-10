@@ -42,11 +42,14 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 ## Planned additions (not in Create)
 
-- **Gear tooth skipping:** on slight overstress (e.g. up to 125% of capacity, configurable) a network
-  with meshing cogs doesn't stop. The cog mesh closest to the source slips: everything downstream of it
-  runs slower (roughly capacity / stress, so the load balances), with a stuttering spin and heavy smoke at
-  the slipping mesh. Networks with no cog mesh between source and load, or past the threshold, stop as in
-  Create.
+- **Gear tooth skipping:** on slight overstress (default up to 125% of capacity, configurable) a network
+  with meshing cogs doesn't stop. The first cog mesh on the path from the source slips: everything downstream
+  of it runs slower (theoretical speed x capacity / stress, so the load balances), with a stuttering spin and
+  heavy smoke at the slipping mesh. Decisions: with several sources, the slipping mesh is the one nearest
+  the strongest source; gearboxes count as a mesh (they contain gears). Shaft-only paths, or stress past
+  the threshold, stop as in Create. Build after the millstone and press (phases E/F).
+- **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
+  overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
 ## Building
 
