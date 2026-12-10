@@ -62,10 +62,13 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   fans and their processing catalysts (water, fire/lava, soul fire, etc. in front of the fan).
 - **Live casing swaps:** placing a casing on any machine (press, fan, etc.) re-skins it in place. Every casing
   variant stays registered as the base machine, so all recipes, catalysts and JEI entries work whatever the casing.
-- **Hydro dam (third water wheel type):** looks like a water wheel encased in concrete; sections connect
-  horizontally in 4-block sizes so a row of them reads as a spillway dam (piers with water pouring between them).
-  Placed against still or flowing water on one side; water comes out flowing one block lower on the opposite
-  side. Priority: aesthetics first, stress second (capacity/speed values to be decided).
+- **Hydro dam (third water wheel type):** a concrete spillway segment, 2 blocks high x 2 blocks deep x 1 wide,
+  that looks like a water wheel encased in concrete. Seen from the side, water enters at the top of the upstream
+  face and leaves at the bottom of the downstream face. Water against the upstream top (still or flowing) runs it;
+  water comes out flowing one block lower on the downstream side. Segments connect side by side indefinitely,
+  passing rotation along the row and adding their stress capacity together. No visible moving parts: only
+  the outgoing water and animated "fake" water inside the casing, flowing over the hidden mechanism. Must look
+  good sitting on stone or concrete. Priority: aesthetics first, stress second (values to be decided).
 - **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
   overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
