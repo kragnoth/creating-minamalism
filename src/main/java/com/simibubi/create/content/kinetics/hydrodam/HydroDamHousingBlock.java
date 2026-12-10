@@ -41,9 +41,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * shaft runs along the width axis through the centre of the master cell, so its ends line up with the
  * neighbouring housings and any shaft or cog placed at the end of a row.
  * <p>
- * Phase 6b (part): the master is a kinetic block with a shaft along the width axis. Its block entity renders
- * a normal Create shaft in the centre of the master cell (seen turning in the groove and through the holes in
- * the end faces) and passes rotation to neighbouring housings / shafts. Generating from the dam is not in yet.
+ * Phase 6b: the master is a kinetic block with a shaft along the width axis. Its block entity renders a normal
+ * Create shaft in the centre of the master cell (seen turning in the groove and through the holes in the end
+ * faces) and generates from the dams in its chain (see {@link HydroDamHousingBlockEntity}).
  * <p>
  * Placement snaps to an adjacent dam or housing: facing is copied from a dam or housing master directly
  * beside the new master (see {@link #snapFacing}); {@link HydroDamHousingBlockItem} moves the placement to the

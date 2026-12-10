@@ -6,6 +6,22 @@ sources and needs a `./gradlew runClient` check. Report compile errors or logs a
 
 ## Unreleased - Hydro dam spillway (looks first)
 
+### Phase 6b (part 2) - housings generate from chained dams
+Author's numbers: speed = a small water wheel's; stress = 2x a large water wheel's base; dams chain
+indefinitely like shafts and water wheels.
+- **Chain:** the unbroken row of dam and housing masters with the same facing along the width axis (any mix,
+  any order, followed up to 1024 segments each way, never into unloaded chunks). Each housing re-counts its
+  chain every 20 ticks (`HydroDamHousingBlockEntity.scanChain`).
+- **Output:** every dam in the chain with `flowing=true` adds 128 SU/RPM (new config entry
+  `stressCapacity.hydro_dam`, same number as the large wheel). The chain's total is split evenly between its
+  housings. Each housing turns at **8 RPM** (the small wheel's speed) while its chain has at least one flowing
+  dam, so each flowing dam = **1024 SU** (large wheel: 128 x 4 RPM = 512 SU). Housings side by side are one
+  network; housings separated by dams are separate networks, each with its share.
+- Direction is fixed (+8 along the shaft axis) so every housing in a row turns the same way and they never fight.
+- `HydroDamHousingBlockEntity` is now a `GeneratingKineticBlockEntity`; chain counts are saved with it.
+- **Not verified:** nothing compiled or run. Check: dry dams = no rotation; one flowing dam + one housing =
+  8 RPM, 1024 SU; adding dams to the row adds 1024 SU each; two housings in the chain split it.
+
 ### Phase 6b (part 1) - housing snaps to dams, visible shaft
 Author's notes on 6a: looks good, but it must auto-place to connect properly to the dam, and the shaft must be
 visible when placed, like Create's blocks with shafts inside.
