@@ -25,6 +25,8 @@ import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Port of Create's ProcessingRecipe onto the 26.1.2 Recipe interface.
@@ -33,13 +35,15 @@ import net.minecraft.world.item.crafting.RecipeType;
  * {@code getIngredients} are gone from Recipe (kept here as Create-side accessors),
  * {@code placementInfo}/{@code recipeBookCategory} are required (processing recipes are
  * never placeable or shown in the recipe book), and RecipeSerializer is a record.
- * Fluid inputs/outputs are not ported yet.
+ * Fluid inputs / outputs are NeoForge {@link SizedFluidIngredient} / {@link FluidStack}, as in Create.
  */
 public abstract class ProcessingRecipe<I extends RecipeInput, P extends ProcessingRecipeParams> implements Recipe<I> {
 
 	protected P params;
 	protected NonNullList<Ingredient> ingredients;
 	protected NonNullList<ProcessingOutput> results;
+	protected NonNullList<SizedFluidIngredient> fluidIngredients;
+	protected NonNullList<FluidStack> fluidResults;
 	protected int processingDuration;
 	protected HeatCondition requiredHeat;
 
@@ -50,6 +54,8 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 		this.params = params;
 		this.ingredients = params.ingredients;
 		this.results = params.results;
+		this.fluidIngredients = params.fluidIngredients;
+		this.fluidResults = params.fluidResults;
 		this.processingDuration = params.processingDuration;
 		this.requiredHeat = params.requiredHeat;
 		this.typeInfo = typeInfo;
@@ -61,6 +67,14 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 	protected abstract int getMaxInputCount();
 
 	protected abstract int getMaxOutputCount();
+
+	protected int getMaxFluidInputCount() {
+		return 0;
+	}
+
+	protected int getMaxFluidOutputCount() {
+		return 0;
+	}
 
 	protected boolean canRequireHeat() {
 		return false;
@@ -83,6 +97,14 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 			errors.add("Recipe has more item outputs (" + outputCount + ") than supported ("
 				+ getMaxOutputCount() + ").");
 
+		if (fluidIngredients.size() > getMaxFluidInputCount())
+			errors.add("Recipe has more fluid inputs (" + fluidIngredients.size() + ") than supported ("
+				+ getMaxFluidInputCount() + ").");
+
+		if (fluidResults.size() > getMaxFluidOutputCount())
+			errors.add("Recipe has more fluid outputs (" + fluidResults.size() + ") than supported ("
+				+ getMaxFluidOutputCount() + ").");
+
 		if (processingDuration > 0 && !canSpecifyDuration())
 			errors.add("Recipe specified a duration. Durations have no impact on this type of recipe.");
 
@@ -94,6 +116,14 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 
 	public P getParams() {
 		return params;
+	}
+
+	public NonNullList<SizedFluidIngredient> getFluidIngredients() {
+		return fluidIngredients;
+	}
+
+	public NonNullList<FluidStack> getFluidResults() {
+		return fluidResults;
 	}
 
 	public NonNullList<Ingredient> getIngredients() {

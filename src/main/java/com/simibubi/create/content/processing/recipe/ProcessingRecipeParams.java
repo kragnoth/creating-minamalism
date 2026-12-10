@@ -1,7 +1,10 @@
 package com.simibubi.create.content.processing.recipe;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -11,12 +14,17 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Port of Create's ProcessingRecipeParams.
  * <p>
- * Not ported yet: fluid ingredients and fluid results (Create allows
- * {@code Either<SizedFluidIngredient, Ingredient>} entries). They come with the basin.
+ * Ingredients and results are Create's {@code Either} lists: an entry is a fluid ({@link SizedFluidIngredient} /
+ * {@link FluidStack}) or an item. 26.1.2 / port JSON: a fluid ingredient is NeoForge's sized form,
+ * {@code {"ingredient": "minecraft:water", "amount": 250}} (or {@code "#c:milk"}), instead of Create's flat
+ * {@code {"type": "neoforge:single", "fluid": ..., "amount": ...}}; fluid results are unchanged
+ * ({@code {"id": "minecraft:lava", "amount": 50}}).
  * 26.1.2 ingredient JSON is {@code "minecraft:stone"} / {@code "#c:stones"}, not
  * {@code {"item": ...}}.
  */
@@ -27,26 +35,34 @@ public class ProcessingRecipeParams {
 
 	protected NonNullList<Ingredient> ingredients;
 	protected NonNullList<ProcessingOutput> results;
+	protected NonNullList<SizedFluidIngredient> fluidIngredients;
+	protected NonNullList<FluidStack> fluidResults;
 	protected int processingDuration;
 	protected HeatCondition requiredHeat;
 
 	protected ProcessingRecipeParams() {
 		ingredients = NonNullList.create();
 		results = NonNullList.create();
+		fluidIngredients = NonNullList.create();
+		fluidResults = NonNullList.create();
 		processingDuration = 0;
 		requiredHeat = HeatCondition.NONE;
 	}
 
 	protected static <P extends ProcessingRecipeParams> MapCodec<P> codec(Supplier<P> factory) {
 		return RecordCodecBuilder.mapCodec(instance -> instance.group(
-			Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(p -> p.ingredients),
-			ProcessingOutput.CODEC.listOf().fieldOf("results").forGetter(p -> p.results),
+			Codec.either(SizedFluidIngredient.CODEC, Ingredient.CODEC).listOf().fieldOf("ingredients")
+				.forGetter(ProcessingRecipeParams::ingredients),
+			Codec.either(FluidStack.CODEC, ProcessingOutput.CODEC).listOf().fieldOf("results")
+				.forGetter(ProcessingRecipeParams::results),
 			Codec.INT.optionalFieldOf("processing_time", 0).forGetter(p -> p.processingDuration),
 			HeatCondition.CODEC.optionalFieldOf("heat_requirement", HeatCondition.NONE).forGetter(p -> p.requiredHeat)
 		).apply(instance, (ingredients, results, processingDuration, requiredHeat) -> {
 			P params = factory.get();
-			params.ingredients.addAll(ingredients);
-			params.results.addAll(results);
+			ingredients.forEach(either -> either.ifRight(params.ingredients::add)
+				.ifLeft(params.fluidIngredients::add));
+			results.forEach(either -> either.ifRight(params.results::add)
+				.ifLeft(params.fluidResults::add));
 			params.processingDuration = processingDuration;
 			params.requiredHeat = requiredHeat;
 			return params;
@@ -63,11 +79,29 @@ public class ProcessingRecipeParams {
 			});
 	}
 
+	protected final List<Either<SizedFluidIngredient, Ingredient>> ingredients() {
+		List<Either<SizedFluidIngredient, Ingredient>> list = new ArrayList<>(ingredients.size() + fluidIngredients.size());
+		ingredients.forEach(ingredient -> list.add(Either.right(ingredient)));
+		fluidIngredients.forEach(ingredient -> list.add(Either.left(ingredient)));
+		return list;
+	}
+
+	protected final List<Either<FluidStack, ProcessingOutput>> results() {
+		List<Either<FluidStack, ProcessingOutput>> list = new ArrayList<>(results.size() + fluidResults.size());
+		results.forEach(result -> list.add(Either.right(result)));
+		fluidResults.forEach(result -> list.add(Either.left(result)));
+		return list;
+	}
+
 	protected void encode(RegistryFriendlyByteBuf buffer) {
 		Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list())
 			.encode(buffer, ingredients);
+		SizedFluidIngredient.STREAM_CODEC.apply(ByteBufCodecs.list())
+			.encode(buffer, fluidIngredients);
 		ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list())
 			.encode(buffer, results);
+		FluidStack.STREAM_CODEC.apply(ByteBufCodecs.list())
+			.encode(buffer, fluidResults);
 		ByteBufCodecs.VAR_INT.encode(buffer, processingDuration);
 		ByteBufCodecs.VAR_INT.encode(buffer, requiredHeat.ordinal());
 	}
@@ -75,7 +109,11 @@ public class ProcessingRecipeParams {
 	protected void decode(RegistryFriendlyByteBuf buffer) {
 		ingredients.addAll(Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list())
 			.decode(buffer));
+		fluidIngredients.addAll(SizedFluidIngredient.STREAM_CODEC.apply(ByteBufCodecs.list())
+			.decode(buffer));
 		results.addAll(ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list())
+			.decode(buffer));
+		fluidResults.addAll(FluidStack.STREAM_CODEC.apply(ByteBufCodecs.list())
 			.decode(buffer));
 		processingDuration = ByteBufCodecs.VAR_INT.decode(buffer);
 		requiredHeat = HeatCondition.values()[ByteBufCodecs.VAR_INT.decode(buffer)];

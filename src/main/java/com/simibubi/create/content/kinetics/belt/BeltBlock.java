@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity.CasingType;
@@ -84,7 +85,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * <p>
  * Andesite casing (static block-state models, covers drawn by the renderer) and the wrench / connector slicer are
  * in; brass casing waits for brass. Not yet: contraption transforms, packages, tunnels.
- * Washing dye off uses a water bucket only (Create accepts any item that empties water). Ticks on both sides, as in
+ * Washing dye off accepts any item that empties water (Create's GenericItemEmptying check). Ticks on both sides, as in
  * Create, so riding players are moved client-side and items move smoothly.
  */
 public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEntity>, SimpleWaterloggedBlock {
@@ -243,7 +244,10 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 
 		boolean isDye = stack.is(Tags.Items.DYES);
-		boolean hasWater = stack.is(Items.WATER_BUCKET);
+		boolean hasWater = GenericItemEmptying.emptyItem(level, stack, true)
+			.getFirst()
+			.getFluid()
+			.isSame(Fluids.WATER);
 		if (isDye || hasWater) {
 			BeltBlockEntity be = getBlockEntity(level, pos);
 			DyeColor dye = isDye ? DyeColor.getColor(stack) : null;

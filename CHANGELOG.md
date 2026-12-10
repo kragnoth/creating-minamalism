@@ -4,6 +4,24 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase L1: fluid foundation
+
+- `ProcessingRecipeParams` / `ProcessingRecipe`: fluid ingredients (`SizedFluidIngredient`) and fluid results
+  (`FluidStack`) as in Create (`Either` lists, `getFluidIngredients` / `getFluidResults`, per-type
+  `getMaxFluidInputCount` / `getMaxFluidOutputCount`, validated, synced). Existing recipes unchanged.
+  Port JSON: a fluid ingredient is NeoForge's sized form `{"ingredient": "minecraft:water", "amount": 250}`
+  (`"#c:milk"` for tags) instead of Create's flat `{"type": "neoforge:single", "fluid": ..., "amount": ...}`;
+  fluid results are Create's `{"id": "minecraft:lava", "amount": 50}`.
+- `foundation/blockEntity/behaviour/fluid/SmartFluidTankBehaviour` on the transfer API: N equal tanks as one
+  `FluidStacksResourceHandler` (`Tanks`, index = tank) for `Capabilities.Fluid.BLOCK`; enforce-variety,
+  insertion / extraction switches, `forceInsert` / `forceExtract`; smoothed fill level per tank for rendering;
+  lazy client sync (8 ticks); Create's save keys.
+- `content/fluids/transfer/GenericItemEmptying` (Create's API) through `Capabilities.Fluid.ITEM` on a one-item
+  scratch inventory in a transaction (bucket -> empty bucket, simulation-safe). Belts now wash dye with any item
+  that empties water, as in Create.
+- Player bucket use on fluid blocks will use NeoForge's `FluidUtil.interactWithFluidHandler`;
+  `GenericItemFilling` waits for the spout.
+
 ## Plan - Phase L: basin, mixer, compacting, heat
 
 Goal: Create's basin processing (mixing, compacting) and heat, the biggest remaining block of Create's main
