@@ -14,7 +14,9 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Gearbox, Vertical Gearbox | As in Create, incl. conversion recipes and vertical-gearbox drops |
 | Creative Motor | Right-click to step up speed (1-256 RPM), sneak-right-click to step down/reverse |
 | Andesite Alloy | Item + recipe |
-| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2) |
+| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions |
+| Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
+| Debug readout | TEMPORARY: right-click a kinetic block with a stick for speed / stress / capacity / network size (stands in for goggles) |
 
 ## How the port differs from Create 1.21.1
 
@@ -31,8 +33,8 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 ## Not ported yet (deliberately)
 
-- **Stress/capacity:** KineticNetwork and TorquePropagator are left out. The network id is only kept for
-  RotationPropagator's cycle detection, so nothing can overstress.
+- **Stress extras:** goggle tooltips and the red/green overstress colour flash (26.1.2 block model submits
+  take no colour; needs another approach).
 - **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement ghost previews, sound scapes,
   rotation indicator particles.
 - **Connections:** chain drives, gearshift/clutch, speed controller.

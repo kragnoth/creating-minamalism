@@ -3,6 +3,8 @@ package com.simibubi.create;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.simibubi.create.content.kinetics.KineticDebugReadout;
+import com.simibubi.create.content.kinetics.TorquePropagator;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
@@ -10,12 +12,14 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
  * Creating Minimalism - a minimal port of Create to Minecraft 26.1.2 / NeoForge.
  * <p>
- * First pass scope: the rotation network (shaft, cogwheel, large cogwheel, gearbox)
- * driven by the creative motor, plus andesite alloy and the basic crafting recipes.
+ * Current scope: the rotation and stress network (shaft, cogwheel, large cogwheel,
+ * gearboxes) driven by the creative motor, plus andesite alloy and basic recipes.
  */
 @Mod(Create.ID)
 public class Create {
@@ -24,6 +28,8 @@ public class Create {
 	public static final String NAME = "Creating Minimalism";
 	public static final Logger LOGGER = LogUtils.getLogger();
 
+	public static final TorquePropagator TORQUE_PROPAGATOR = new TorquePropagator();
+
 	public Create(IEventBus modEventBus, ModContainer modContainer) {
 		AllBlocks.register(modEventBus);
 		AllItems.register(modEventBus);
@@ -31,6 +37,19 @@ public class Create {
 		AllCreativeModeTabs.register(modEventBus);
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
+
+		NeoForge.EVENT_BUS.addListener(Create::onLoadWorld);
+		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
+		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
+	}
+
+	// Create: foundation.events.CommonEvents
+	private static void onLoadWorld(LevelEvent.Load event) {
+		TORQUE_PROPAGATOR.onLoadWorld(event.getLevel());
+	}
+
+	private static void onUnloadWorld(LevelEvent.Unload event) {
+		TORQUE_PROPAGATOR.onUnloadWorld(event.getLevel());
 	}
 
 	public static Identifier asResource(String path) {

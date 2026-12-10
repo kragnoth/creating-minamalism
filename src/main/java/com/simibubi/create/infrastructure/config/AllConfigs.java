@@ -1,18 +1,45 @@
 package com.simibubi.create.infrastructure.config;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.simibubi.create.Create;
+
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Minimal stand-in for Create's config tree (CServer/CKinetics). Only the values the
- * ported kinetic core reads are exposed. Registered as COMMON so it is always loaded.
+ * Minimal stand-in for Create's config tree (CServer/CKinetics/CStress). Only the values
+ * the ported code reads are exposed. Registered as COMMON so it is always loaded.
+ * <p>
+ * Stress defaults are Create's (set via CStress.setImpact/setCapacity in AllBlocks).
+ * When porting a new kinetic block, add its default to {@link #DEFAULT_IMPACTS} or
+ * {@link #DEFAULT_CAPACITIES}; blocks not listed have 0.
  */
 public class AllConfigs {
+
+	// Create's per-block defaults, in stress units at 1 RPM. Keyed by registry path in the create namespace.
+	private static final Map<String, Double> DEFAULT_IMPACTS = new LinkedHashMap<>();
+	private static final Map<String, Double> DEFAULT_CAPACITIES = new LinkedHashMap<>();
+
+	static {
+		DEFAULT_IMPACTS.put("shaft", 0d);
+		DEFAULT_IMPACTS.put("cogwheel", 0d);
+		DEFAULT_IMPACTS.put("large_cogwheel", 0d);
+		DEFAULT_IMPACTS.put("gearbox", 0d);
+
+		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
+	}
 
 	private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
 	static {
 		BUILDER.push("kinetics");
 	}
+
+	public static final ModConfigSpec.BooleanValue DISABLE_STRESS = BUILDER
+		.comment("Disable the Stress mechanic altogether.")
+		.define("disableStress", false);
 
 	public static final ModConfigSpec.IntValue MAX_ROTATION_SPEED = BUILDER
 		.comment("Maximum allowed rotation speed for any kinetic block (RPM).")
@@ -30,26 +57,63 @@ public class AllConfigs {
 		.comment("Minimum speed of rotation to be considered 'fast' (RPM).")
 		.defineInRange("fastSpeed", 100, 1, 65535);
 
+	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
+	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();
+
 	static {
+		BUILDER.comment("[in Stress Units]",
+				"Configure the individual stress impact of mechanical blocks. Note that this cost is doubled for every speed increase it receives.")
+			.push("stressImpact");
+		DEFAULT_IMPACTS.forEach((id, value) -> IMPACTS.put(id, BUILDER.defineInRange(id, value, 0, Double.MAX_VALUE)));
+		BUILDER.pop();
+
+		BUILDER.comment("[in Stress Units]", "Configure how much stress a source can accommodate for.")
+			.push("stressCapacity");
+		DEFAULT_CAPACITIES.forEach((id, value) -> CAPACITIES.put(id, BUILDER.defineInRange(id, value, 0, Double.MAX_VALUE)));
+		BUILDER.pop();
+
 		BUILDER.pop();
 	}
 
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
+	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
+		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
+	public static boolean disableStress() {
+		return get(DISABLE_STRESS);
+	}
+
 	public static int maxRotationSpeed() {
-		return SPEC.isLoaded() ? MAX_ROTATION_SPEED.get() : MAX_ROTATION_SPEED.getDefault();
+		return get(MAX_ROTATION_SPEED);
 	}
 
 	public static int kineticValidationFrequency() {
-		return SPEC.isLoaded() ? KINETIC_VALIDATION_FREQUENCY.get() : KINETIC_VALIDATION_FREQUENCY.getDefault();
+		return get(KINETIC_VALIDATION_FREQUENCY);
 	}
 
 	public static int mediumSpeed() {
-		return SPEC.isLoaded() ? MEDIUM_SPEED.get() : MEDIUM_SPEED.getDefault();
+		return get(MEDIUM_SPEED);
 	}
 
 	public static int fastSpeed() {
-		return SPEC.isLoaded() ? FAST_SPEED.get() : FAST_SPEED.getDefault();
+		return get(FAST_SPEED);
+	}
+
+	public static double getStressImpact(Identifier blockId) {
+		return lookup(IMPACTS, blockId);
+	}
+
+	public static double getStressCapacity(Identifier blockId) {
+		return lookup(CAPACITIES, blockId);
+	}
+
+	private static double lookup(Map<String, ModConfigSpec.DoubleValue> values, Identifier blockId) {
+		if (blockId == null || !Create.ID.equals(blockId.getNamespace()))
+			return 0;
+		ModConfigSpec.DoubleValue value = values.get(blockId.getPath());
+		return value == null ? 0 : get(value);
 	}
 
 }

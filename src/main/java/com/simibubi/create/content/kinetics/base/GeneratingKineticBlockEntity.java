@@ -1,14 +1,14 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.content.kinetics.KineticNetwork;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Port of Create's GeneratingKineticBlockEntity. Stress capacity bookkeeping is removed
- * along with the stress network (first pass); speed generation and overpowering logic
- * is unchanged.
+ * Port of Create's GeneratingKineticBlockEntity (goggle tooltip not ported yet).
  */
 public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 
@@ -16,6 +16,10 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 
 	public GeneratingKineticBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
+	}
+
+	protected void notifyStressCapacityChange(float capacity) {
+		getOrCreateNetwork().updateCapacityFor(this, capacity);
 	}
 
 	@Override
@@ -54,6 +58,13 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 		if (prevSpeed != speed)
 			applyNewSpeed(prevSpeed, speed);
 
+		if (hasNetwork() && speed != 0) {
+			KineticNetwork network = getOrCreateNetwork();
+			notifyStressCapacityChange(calculateAddedStressCapacity());
+			getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+			network.updateStress();
+		}
+
 		onSpeedChanged(prevSpeed);
 		sendData();
 	}
@@ -62,8 +73,11 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 
 		// Speed changed to 0
 		if (speed == 0) {
-			if (hasSource())
+			if (hasSource()) {
+				notifyStressCapacityChange(0);
+				getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
 				return;
+			}
 			detachKinetics();
 			setSpeed(0);
 			setNetwork(null);

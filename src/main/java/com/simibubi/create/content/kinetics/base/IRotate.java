@@ -10,8 +10,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Port of Create's IRotate. Wrench support (IWrenchable) and the stress tooltip
- * helpers are not part of the first pass.
+ * Port of Create's IRotate. Wrench support (IWrenchable) and the goggle tooltip text
+ * builders (LangBuilder) are not ported yet.
  */
 public interface IRotate {
 
@@ -61,6 +61,43 @@ public interface IRotate {
 			if (speed >= 1)
 				return SLOW;
 			return NONE;
+		}
+	}
+
+	enum StressImpact {
+		LOW(ChatFormatting.YELLOW, ChatFormatting.GREEN),
+		MEDIUM(ChatFormatting.GOLD, ChatFormatting.YELLOW),
+		HIGH(ChatFormatting.RED, ChatFormatting.GOLD),
+		OVERSTRESSED(ChatFormatting.RED, ChatFormatting.RED);
+
+		private final ChatFormatting absoluteColor;
+		private final ChatFormatting relativeColor;
+
+		StressImpact(ChatFormatting absoluteColor, ChatFormatting relativeColor) {
+			this.absoluteColor = absoluteColor;
+			this.relativeColor = relativeColor;
+		}
+
+		public ChatFormatting getAbsoluteColor() {
+			return absoluteColor;
+		}
+
+		public ChatFormatting getRelativeColor() {
+			return relativeColor;
+		}
+
+		public static StressImpact of(double stressPercent) {
+			if (stressPercent > 1)
+				return StressImpact.OVERSTRESSED;
+			if (stressPercent > .75d)
+				return StressImpact.HIGH;
+			if (stressPercent > .5d)
+				return StressImpact.MEDIUM;
+			return StressImpact.LOW;
+		}
+
+		public static boolean isEnabled() {
+			return !AllConfigs.disableStress();
 		}
 	}
 

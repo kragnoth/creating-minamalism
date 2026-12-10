@@ -5,8 +5,12 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
+import com.simibubi.create.Create;
+import com.simibubi.create.api.stress.BlockStressValues;
+import com.simibubi.create.content.kinetics.KineticNetwork;
 import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
+import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -15,6 +19,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,35 +29,51 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Port of Create's KineticBlockEntity.
+ * Port of Create's KineticBlockEntity, including the stress network
+ * ({@link KineticNetwork} via {@link Create#TORQUE_PROPAGATOR}).
  * <p>
- * First pass simplifications:
- * <ul>
- * <li>No stress/capacity: the "network" is only an id used for cycle detection by the
- * {@link RotationPropagator} (Create's KineticNetwork/TorquePropagator are not ported
- * yet), so nothing can be overstressed.</li>
- * <li>No goggle tooltips, sound scapes, sequenced gearshift context or Flywheel
- * visual updates.</li>
- * </ul>
+ * Not ported yet: goggle tooltips, sound scapes, rotation indicator particles, the
+ * sequenced gearshift context and Flywheel visual updates. The overstress colour flash
+ * is not ported either (26.1.2 block model submits take no colour); the overstress
+ * smoke/cloud puff is.
  */
 public class KineticBlockEntity extends SmartBlockEntity {
 
 	public @Nullable Long network;
 	public @Nullable BlockPos source;
+	public boolean networkDirty;
 	public boolean updateSpeed;
 	public int preventSpeedUpdate;
 
 	protected float speed;
+	protected float capacity;
+	protected float stress;
 	protected boolean overStressed;
 
 	private int flickerTally;
+	private int networkSize;
 	private int validationCountdown;
+	protected float lastStressApplied;
+	protected float lastCapacityProvided;
 
 	public KineticBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
 		super(typeIn, pos, state);
 		updateSpeed = true;
+	}
+
+	@Override
+	public void initialize() {
+		if (hasNetwork() && !level.isClientSide()) {
+			KineticNetwork network = getOrCreateNetwork();
+			if (!network.initialized)
+				network.initFromTE(capacity, stress, networkSize);
+			network.addSilently(this, lastCapacityProvided, lastStressApplied);
+		}
+
+		super.initialize();
 	}
 
 	@Override
@@ -72,6 +95,12 @@ public class KineticBlockEntity extends SmartBlockEntity {
 
 		if (getFlickerScore() > 0)
 			flickerTally = getFlickerScore() - 1;
+
+		if (networkDirty) {
+			if (hasNetwork())
+				getOrCreateNetwork().updateNetwork();
+			networkDirty = false;
+		}
 	}
 
 	private void validateKinetics() {
@@ -102,6 +131,38 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		}
 	}
 
+	public void updateFromNetwork(float maxStress, float currentStress, int networkSize) {
+		networkDirty = false;
+		this.capacity = maxStress;
+		this.stress = currentStress;
+		this.networkSize = networkSize;
+		boolean overStressed = maxStress < currentStress && StressImpact.isEnabled();
+		setChanged();
+
+		if (overStressed != this.overStressed) {
+			float prevSpeed = getSpeed();
+			this.overStressed = overStressed;
+			onSpeedChanged(prevSpeed);
+			sendData();
+		}
+	}
+
+	protected Block getStressConfigKey() {
+		return getBlockState().getBlock();
+	}
+
+	public float calculateStressApplied() {
+		float impact = (float) BlockStressValues.getImpact(getStressConfigKey());
+		this.lastStressApplied = impact;
+		return impact;
+	}
+
+	public float calculateAddedStressCapacity() {
+		float capacity = (float) BlockStressValues.getCapacity(getStressConfigKey());
+		this.lastCapacityProvided = capacity;
+		return capacity;
+	}
+
 	public void onSpeedChanged(float previousSpeed) {
 		boolean fromOrToZero = (previousSpeed == 0) != (getSpeed() == 0);
 		boolean directionSwap = !fromOrToZero && Math.signum(previousSpeed) != Math.signum(getSpeed());
@@ -117,8 +178,11 @@ public class KineticBlockEntity extends SmartBlockEntity {
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		super.preRemoveSideEffects(pos, state);
-		if (level != null && !level.isClientSide())
+		if (level != null && !level.isClientSide()) {
+			if (hasNetwork())
+				getOrCreateNetwork().remove(this);
 			detachKinetics();
+		}
 	}
 
 	@Override
@@ -131,8 +195,18 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		if (hasSource())
 			compound.store("Source", BlockPos.CODEC, source);
 
-		if (hasNetwork())
-			compound.putLong("Network", network);
+		if (hasNetwork()) {
+			ValueOutput networkTag = compound.child("Network");
+			networkTag.putLong("Id", this.network);
+			networkTag.putFloat("Stress", stress);
+			networkTag.putFloat("Capacity", capacity);
+			networkTag.putInt("Size", networkSize);
+
+			if (lastStressApplied != 0)
+				networkTag.putFloat("AddedStress", lastStressApplied);
+			if (lastCapacityProvided != 0)
+				networkTag.putFloat("AddedCapacity", lastCapacityProvided);
+		}
 
 		super.write(compound, clientPacket);
 	}
@@ -143,15 +217,50 @@ public class KineticBlockEntity extends SmartBlockEntity {
 
 	@Override
 	protected void read(ValueInput compound, boolean clientPacket) {
+		boolean overStressedBefore = overStressed;
 		clearKineticInformation();
 
 		speed = compound.getFloatOr("Speed", 0);
 		source = compound.read("Source", BlockPos.CODEC)
 			.orElse(null);
-		network = compound.getLong("Network")
-			.orElse(null);
+
+		compound.child("Network")
+			.ifPresent(networkTag -> {
+				network = networkTag.getLong("Id")
+					.orElse(null);
+				stress = networkTag.getFloatOr("Stress", 0);
+				capacity = networkTag.getFloatOr("Capacity", 0);
+				networkSize = networkTag.getIntOr("Size", 0);
+				lastStressApplied = networkTag.getFloatOr("AddedStress", 0);
+				lastCapacityProvided = networkTag.getFloatOr("AddedCapacity", 0);
+				overStressed = capacity < stress && StressImpact.isEnabled();
+			});
 
 		super.read(compound, clientPacket);
+
+		if (clientPacket && overStressedBefore != overStressed && speed != 0)
+			spawnOverStressedEffect();
+	}
+
+	/**
+	 * Create's KineticEffectHandler puff: smoke when the network becomes overstressed,
+	 * a small cloud when it recovers. Spawned straight from the client update packet.
+	 */
+	protected void spawnOverStressedEffect() {
+		if (level == null || !level.isClientSide())
+			return;
+		boolean overstressed = isOverStressed();
+		ParticleOptions particle = overstressed ? ParticleTypes.SMOKE : ParticleTypes.CLOUD;
+		float maxMotion = overstressed ? 0.2f : 0.075f;
+		int amount = overstressed ? 5 : 2;
+		RandomSource r = level.getRandom();
+		Vec3 position = Vec3.atCenterOf(worldPosition);
+		for (int i = 0; i < amount; i++) {
+			double mx = (r.nextFloat() - .5f) * 2 * maxMotion;
+			double my = (r.nextFloat() - .5f) * 2 * maxMotion;
+			double mz = (r.nextFloat() - .5f) * 2 * maxMotion;
+			level.addParticle(particle, position.x, position.y, position.z, mx, my, mz);
+		}
 	}
 
 	public float getGeneratedSpeed() {
@@ -208,8 +317,35 @@ public class KineticBlockEntity extends SmartBlockEntity {
 	public void setNetwork(@Nullable Long networkIn) {
 		if (Objects.equals(network, networkIn))
 			return;
+		if (network != null)
+			getOrCreateNetwork().remove(this);
+
 		network = networkIn;
 		setChanged();
+
+		if (networkIn == null)
+			return;
+
+		network = networkIn;
+		KineticNetwork network = getOrCreateNetwork();
+		network.initialized = true;
+		network.add(this);
+	}
+
+	public KineticNetwork getOrCreateNetwork() {
+		return Create.TORQUE_PROPAGATOR.getOrCreateNetworkFor(this);
+	}
+
+	public int getNetworkSize() {
+		return networkSize;
+	}
+
+	public float getNetworkStress() {
+		return stress;
+	}
+
+	public float getNetworkCapacity() {
+		return capacity;
 	}
 
 	public boolean hasNetwork() {
@@ -251,6 +387,9 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		KineticBlockEntity kineticBlockEntity = (KineticBlockEntity) blockEntity;
 		if (state.getBlock() instanceof KineticBlock kineticBlock
 			&& !kineticBlock.areStatesKineticallyEquivalent(currentState, state)) {
+			if (kineticBlockEntity.hasNetwork())
+				kineticBlockEntity.getOrCreateNetwork()
+					.remove(kineticBlockEntity);
 			kineticBlockEntity.detachKinetics();
 			kineticBlockEntity.removeSource();
 		}
@@ -266,6 +405,10 @@ public class KineticBlockEntity extends SmartBlockEntity {
 		source = null;
 		network = null;
 		overStressed = false;
+		stress = 0;
+		capacity = 0;
+		lastStressApplied = 0;
+		lastCapacityProvided = 0;
 	}
 
 	public int getFlickerScore() {
