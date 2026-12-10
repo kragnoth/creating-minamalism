@@ -40,6 +40,14 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 - **Connections:** chain drives, gearshift/clutch, speed controller.
 - **Other:** Ponder, JEI, and everything outside kinetics.
 
+## Planned additions (not in Create)
+
+- **Gear tooth skipping:** on slight overstress (e.g. up to 125% of capacity, configurable) a network
+  with meshing cogs doesn't stop. The cog mesh closest to the source slips: everything downstream of it
+  runs slower (roughly capacity / stress, so the load balances), with a stuttering spin and heavy smoke at
+  the slipping mesh. Networks with no cog mesh between source and load, or past the threshold, stop as in
+  Create.
+
 ## Building
 
 Open the folder in IntelliJ as a Gradle project. ModDevGradle downloads Minecraft 26.1.2 and NeoForge.
