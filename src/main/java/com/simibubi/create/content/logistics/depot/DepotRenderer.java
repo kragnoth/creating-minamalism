@@ -2,6 +2,7 @@ package com.simibubi.create.content.logistics.depot;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import org.jspecify.annotations.Nullable;
 
@@ -24,8 +25,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Port of Create's DepotRenderer onto the 26.1.2 extract/submit pipeline: the main stack
- * in the middle (a little pile for bigger stacks), output buffer items in a ring around it.
- * Flat items lie down, block items stand. Not ported: the slide-in animation and
+ * in the middle, output buffer items in a ring around it, each slot at its own random angle.
+ * Bigger stacks render as a pile (flat items fanned 10 degrees per layer, block items
+ * jittered sideways), so the pile visibly grows as crafts land. Flat items lie down,
+ * block items stand. Not ported: the slide-in animation and
  * camera-facing "upright" items.
  */
 public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, DepotRenderer.State> {
@@ -51,9 +54,13 @@ public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, Depo
 		state.mainCount = be.getHeldItem()
 			.getCount();
 		state.outputs.clear();
+		state.outputCounts.clear();
 		List<ItemStack> outputs = be.getOutputs();
-		for (int i = 0; i < outputs.size(); i++)
+		for (int i = 0; i < outputs.size(); i++) {
 			state.outputs.add(extract(be, outputs.get(i), seed + i + 1));
+			state.outputCounts.add(outputs.get(i)
+				.getCount());
+		}
 	}
 
 	private ItemStackRenderState extract(DepotBlockEntity be, ItemStack stack, int seed) {
@@ -68,16 +75,19 @@ public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, Depo
 		ms.translate(.5f, 13 / 16f, .5f);
 
 		if (!state.main.isEmpty())
-			submitItem(ms, collector, state.main, state.mainCount, 0, state.lightCoords);
+			submitItem(ms, collector, state.main, state.mainCount, 0, new Random(0), state.lightCoords);
 
 		for (int i = 0; i < state.outputs.size(); i++) {
 			ItemStackRenderState output = state.outputs.get(i);
 			if (output.isEmpty())
 				continue;
 			ms.pushPose();
+			ms.translate(0, i / 512f, 0); // Create's nudge: keeps overlapping outputs from z-fighting
 			ms.mulPose(Axis.YP.rotationDegrees(360 / 8f * i));
 			ms.translate(.35f, 0, 0);
-			submitItem(ms, collector, output, 1, 45 * i, state.lightCoords);
+			Random r = new Random(i + 1);
+			int angle = (int) (360 * r.nextFloat());
+			submitItem(ms, collector, output, state.outputCounts.get(i), angle, r, state.lightCoords);
 			ms.popPose();
 		}
 
@@ -85,7 +95,7 @@ public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, Depo
 	}
 
 	private static void submitItem(PoseStack ms, SubmitNodeCollector collector, ItemStackRenderState item, int stackSize,
-		int angle, int light) {
+		int angle, Random r, int light) {
 		boolean blockItem = item.usesBlockLight();
 		int count = Mth.log2(Math.max(stackSize, 1)) / 2;
 
@@ -94,7 +104,7 @@ public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, Depo
 		for (int i = 0; i <= count; i++) {
 			ms.pushPose();
 			if (blockItem) {
-				ms.translate(.0625f * i * .5f, 1 / 8f, .0625f * i * .5f);
+				ms.translate(r.nextFloat() * .0625f * i, 1 / 8f, r.nextFloat() * .0625f * i);
 				ms.scale(.5f, .5f, .5f);
 			} else {
 				ms.translate(0, 1 / 64f, 0);
@@ -114,6 +124,7 @@ public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, Depo
 		public ItemStackRenderState main = new ItemStackRenderState();
 		public int mainCount;
 		public final List<ItemStackRenderState> outputs = new ArrayList<>();
+		public final List<Integer> outputCounts = new ArrayList<>();
 	}
 
 }
