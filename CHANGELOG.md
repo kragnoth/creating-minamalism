@@ -4,6 +4,33 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase I: client feedback (goggles, wrench, particles, placement ghosts)
+
+Design (pushed before coding):
+- **Engineer's goggles** (`create:goggles`, Create recipe): head-slot item (26.1.2 `equippable`, worn model picked
+  by display context in the item model definition, so no custom baked model). Create's goggle API restored:
+  `api/equipment/goggles/IHaveGoggleInformation`, `IHaveHoveringInformation`, `IHaveCustomOverlayIcon`,
+  `IProxyHoveringInformation`, `GogglesItem.addIsWearingPredicate`. `GoggleOverlayRenderer` is a NeoForge GUI layer
+  (above the crosshair) with Create's layout, fade-in and offsets. Kinetic blocks show stress impact / capacity at
+  current speed, gauges their readings, and the hovering overstressed / too-slow warnings show without goggles, as
+  in Create. Port addition: client config `overlayWithoutGoggles` (default off).
+- **Wrench** (`create:wrench`, Create recipe, static model of Create's handle + gear): Create's `IWrenchable`
+  (`IRotate` extends it again, as in Create): right-click rotates, sneak-right-click picks up into the inventory,
+  sneak on an encased shaft / cog removes the casing, on an encased cog's axis face toggles that shaft end. Overrides
+  as in Create (water wheels, fan, casings, multiblock parts). `create:wrench_pickup` tag (vanilla entries).
+  Port change: the wrench runs from `onItemUseFirst` so blocks with an empty-hand action (millstone, gauges) cannot
+  take the click first in 26.1.2's interaction order. Other mods' wrenches (`c:tools/wrench`) work through Create's
+  `WrenchEventHandler`. The empty-hand casing stand-ins and the stick readout stay as extra inputs.
+- **Particles:** Create's `rotation_indicator` (glitter swirl around a block that is placed or whose generated speed
+  level changes; visible only with goggles, as in Create) and `air_flow` (fan current; replaces the dust stand-in,
+  coloured per processing type through `morphAirFlow`). 26.1.2 `SimpleAnimatedParticle` / `SpriteSet`, registered
+  with `RegisterParticleProvidersEvent`.
+- **Placement assist ghosts:** Catnip's `PlacementHelpers` (not available for 26.1.2) re-implemented in
+  `foundation/placement`: a helper registry, Create's `PoleHelper` (shaft extension along its axis, range from
+  config `placementAssistRange`, Create default 12) and the cogwheel helpers registered with it. Client side: a
+  translucent ghost of the block that would be placed (`SubmitCustomGeometryEvent`) and a small arrow by the crosshair
+  pointing at it (GUI layer). Client config `placementIndicator` (TRIANGLE / NONE) and `ghostPreviews`.
+
 ## Unreleased - Phase H: encased fan and fan processing
 
 Design (pushed before coding, `61a0b21`):
