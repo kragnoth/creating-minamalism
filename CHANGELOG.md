@@ -4,6 +4,27 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## In progress - Phase H: encased fan and fan processing
+
+Design (pushed before coding):
+- Port of Create's `encased_fan` (`EncasedFanBlock`, `EncasedFanBlockEntity`, `IAirCurrentSource`, `AirCurrent`,
+  `EncasedFanRenderer`) and fan processing (`FanProcessingType`, `FanProcessingTypeRegistry`,
+  `AllFanProcessingTypes`, `FanProcessing`, `SplashingRecipe`, `HauntingRecipe`), keeping Create's API, ids,
+  registry key (`create:fan_processing_type`, a NeoForge custom registry so other mods can register fan types the
+  Create way), tags (`create:fan_processing_catalysts/*`, `create:fan_transparent`) and config defaults
+  (push/pull 20, block check 30 ticks, argmax 256 RPM, processing time 150, 2 SU/RPM).
+- Catalysts are Create's: water = washing (`create:splashing`), lava = blasting (smelting or blasting recipe),
+  fire / campfire = smoking, soul fire / soul campfire = haunting (`create:haunting`). Tags drop entries for
+  blocks that are not ported (blaze burner, bars, copycats, sail frame).
+- Items in the air current are processed after `fanProcessingTime` (longer for bigger stacks); entities are pushed /
+  pulled and affected (burning, extinguishing, endermen hurt, horses haunted into skeleton horses).
+- Port changes: the air flow particle is drawn with vanilla dust coloured per processing type (Create's custom
+  AirFlowParticle is not ported yet); fan damage uses datapack damage types `create:fan_fire` / `create:fan_lava`
+  as in Create. Not ported: belt/depot processing under the fan (needs Create's transported item behaviour),
+  chutes, nozzle, the flying wind sound, advancements, Ponder.
+- New item `create:propeller` (Create recipe). JEI: washing and haunting categories; the fan is added as a
+  catalyst to JEI's vanilla smoking and blasting categories.
+
 ## Unreleased - Phase G: encasing and live casing swaps
 
 **Rule (author):** port additions must not change base Create behaviour or API, so the base port can keep
