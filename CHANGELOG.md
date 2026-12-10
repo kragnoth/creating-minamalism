@@ -4,6 +4,14 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Hand-off guide and dev checks
+
+- `docs/AGENT_GUIDE.md`: project rules, status, repo map, where the reference sources come from and how to ask
+  for them, static checks, 26.1.2 API notes. Linked from the README.
+- `tools/dev/check_imports.py`, `unused_imports.py` (scan all sources by default), `ed.py` (edit helpers).
+- Fixes found by a full scan: `BeltRenderer` imported `CameraRenderState` from the wrong package; two unused
+  imports in `foundation.lib.data.Couple`.
+
 ## Unreleased - Phase L1: fluid foundation
 
 - `ProcessingRecipeParams` / `ProcessingRecipe`: fluid ingredients (`SizedFluidIngredient`) and fluid results

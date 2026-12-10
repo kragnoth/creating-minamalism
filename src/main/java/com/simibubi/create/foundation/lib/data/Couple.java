@@ -2,13 +2,11 @@ package com.simibubi.create.foundation.lib.data;
 
 // Adapted from Catnip (MIT, (c) The Create Team; see licenses/Catnip-Ponder-LICENSE) via Create Fly's 26.1 port (CC0).
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.*;
 import net.minecraft.network.codec.StreamCodec;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.*;
 import java.util.stream.Stream;

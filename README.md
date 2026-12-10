@@ -1,5 +1,7 @@
 # Creating Minimalism
 
+> Agents / LLMs picking up this work: start with [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md).
+
 A minimal working copy of [Create](https://github.com/Creators-of-Create/Create), ported from the
 `mc1.21.1/dev` source to **Minecraft 26.1.2 / NeoForge 26.1.2.130** (Java 25, ModDevGradle).
 
