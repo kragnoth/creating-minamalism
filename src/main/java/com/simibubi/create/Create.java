@@ -55,7 +55,8 @@ public class Create {
 	 */
 	private static void onDatapackSync(OnDatapackSyncEvent event) {
 		event.sendRecipes(AllRecipeTypes.ITEM_APPLICATION.getType(), AllRecipeTypes.DEPLOYING.getType(),
-			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
+			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(), AllRecipeTypes.PRESSING.getType(),
+			AllRecipeTypes.MILLING.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

@@ -1,0 +1,107 @@
+package com.simibubi.create.compat.jei;
+
+import java.util.List;
+
+import com.simibubi.create.AllItems;
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.Create;
+import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
+import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.press.PressingRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
+
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.types.IRecipeHolderType;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
+
+/**
+ * Port of the parts of Create's CreateJEI plugin that match ported content. Only loaded
+ * when JEI is installed (JEI finds it through the @JeiPlugin annotation).
+ * <p>
+ * 26.1.2: recipes are server-only, so Create's types are synced to the client (see
+ * Create#onDatapackSync) and read here from {@link CreateRecipeAccess}. New machines add
+ * their category here as they are ported.
+ */
+@JeiPlugin
+public class CreateJEI implements IModPlugin {
+
+	private static final Identifier ID = Create.asResource("jei_plugin");
+
+	private IRecipeHolderType<PressingRecipe> pressing;
+	private IRecipeHolderType<MillingRecipe> milling;
+	private IRecipeHolderType<ManualApplicationRecipe> itemApplication;
+	private IRecipeHolderType<DeployerApplicationRecipe> deploying;
+	private IRecipeHolderType<SequencedAssemblyRecipe> sequencedAssembly;
+
+	@Override
+	public Identifier getPluginUid() {
+		return ID;
+	}
+
+	private void createTypes() {
+		if (pressing != null)
+			return;
+		pressing = IRecipeHolderType.create(AllRecipeTypes.PRESSING.<PressingRecipe>type());
+		milling = IRecipeHolderType.create(AllRecipeTypes.MILLING.<MillingRecipe>type());
+		itemApplication = IRecipeHolderType.create(AllRecipeTypes.ITEM_APPLICATION.<ManualApplicationRecipe>type());
+		deploying = IRecipeHolderType.create(AllRecipeTypes.DEPLOYING.<DeployerApplicationRecipe>type());
+		sequencedAssembly = IRecipeHolderType.create(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type());
+	}
+
+	@Override
+	public void registerCategories(IRecipeCategoryRegistration registration) {
+		createTypes();
+		IGuiHelper gui = registration.getJeiHelpers()
+			.getGuiHelper();
+		registration.addRecipeCategories(
+			new ProcessingCategory<>(pressing, Component.translatable("create.recipe.pressing"),
+				gui.createDrawableItemLike(AllItems.MECHANICAL_PRESS.get()), 1),
+			new ProcessingCategory<>(milling, Component.translatable("create.recipe.milling"),
+				gui.createDrawableItemLike(AllItems.WHEAT_FLOUR.get()), 1),
+			new ItemApplicationCategory<>(itemApplication, Component.translatable("create.recipe.item_application"),
+				gui.createDrawableItemLike(AllItems.ANDESITE_CASING.get())),
+			new ItemApplicationCategory<>(deploying, Component.translatable("create.recipe.deploying"),
+				gui.createDrawableItemLike(AllItems.DEPOT.get())),
+			new SequencedAssemblyCategory(sequencedAssembly,
+				gui.createDrawableItemLike(AllItems.PRECISION_MECHANISM.get())));
+	}
+
+	@Override
+	public void registerRecipes(IRecipeRegistration registration) {
+		createTypes();
+		registration.addRecipes(pressing, recipes(AllRecipeTypes.PRESSING.<PressingRecipe>type()));
+		registration.addRecipes(milling, recipes(AllRecipeTypes.MILLING.<MillingRecipe>type()));
+		registration.addRecipes(itemApplication,
+			recipes(AllRecipeTypes.ITEM_APPLICATION.<ManualApplicationRecipe>type()));
+		registration.addRecipes(deploying, recipes(AllRecipeTypes.DEPLOYING.<DeployerApplicationRecipe>type()));
+		registration.addRecipes(sequencedAssembly,
+			recipes(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type()));
+	}
+
+	@Override
+	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+		createTypes();
+		registration.addCraftingStation(pressing, AllItems.MECHANICAL_PRESS.get(), AllItems.DEPOT.get());
+		// No deployer yet: item application / deploying are done by hand on a depot
+		registration.addCraftingStation(itemApplication, AllItems.DEPOT.get());
+		registration.addCraftingStation(deploying, AllItems.DEPOT.get());
+		registration.addCraftingStation(sequencedAssembly, AllItems.DEPOT.get(), AllItems.MECHANICAL_PRESS.get());
+	}
+
+	private static <I extends RecipeInput, R extends Recipe<I>> List<RecipeHolder<R>> recipes(RecipeType<R> type) {
+		return List.copyOf(CreateRecipeAccess.clientByType(type));
+	}
+
+}

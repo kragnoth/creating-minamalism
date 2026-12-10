@@ -25,5 +25,15 @@
   "item.create.iron_sheet": "Iron Sheet",
   "item.create.copper_sheet": "Copper Sheet",
   "item.create.wheat_flour": "Wheat Flour",
-  "create.recipe.assembly.pressing": "Process in Press"
+  "create.recipe.assembly.pressing": "Process in Press",
+  "create.recipe.pressing": "Pressing",
+  "create.recipe.milling": "Milling",
+  "create.recipe.item_application": "Manual Item Application",
+  "create.recipe.deploying": "Deploying",
+  "create.recipe.processing.chance": "%1$s%% Chance",
+  "create.recipe.deploying.not_consumed": "Not Consumed",
+  "create.recipe.assembly.repeat": "Repeat Sequence %1$s Times",
+  "create.recipe.assembly.junk": "Random salvage",
+  "create.recipe.assembly.step": "Step %1$s: %2$s",
+  "create.recipe.depot_manual": "By hand on a Depot"
 }

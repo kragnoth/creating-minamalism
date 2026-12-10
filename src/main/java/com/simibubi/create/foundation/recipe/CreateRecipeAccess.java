@@ -46,6 +46,11 @@ public class CreateRecipeAccess {
 		return List.of();
 	}
 
+	/** All synced recipes of a type on the client (JEI). */
+	public static <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> clientByType(RecipeType<T> type) {
+		return clientRecipes.byType(type);
+	}
+
 	/** Client-side lookup of a synced recipe by id. */
 	public static @Nullable RecipeHolder<?> clientByKey(Identifier id) {
 		return clientRecipes.byKey(ResourceKey.create(Registries.RECIPE, id));

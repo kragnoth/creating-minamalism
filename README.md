@@ -22,6 +22,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Iron / Copper Sheet, Wheat Flour | Items for the pressing and milling recipes |
 | Recipe types | `create:item_application`, `create:deploying` (101 vanilla-item recipes), `create:sequenced_assembly` (precision mechanism), `create:pressing` (ingot -> sheet for iron/copper/gold, paths, paper), `create:milling` (Create's 47 vanilla recipes - loaded, but no millstone yet) |
 | Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions, mechanical press |
+| JEI (optional) | Categories for pressing, milling, item application, deploying and sequenced assembly (simplified: steps as slots, no animated machines). The dev client runs with JEI; the mod works without it |
 | Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
 | Debug readout | TEMPORARY: right-click a kinetic block with a stick for speed / stress / capacity / network size (stands in for goggles) |
 
@@ -46,7 +47,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 - **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement ghost previews, sound scapes,
   rotation indicator particles.
 - **Connections:** chain drives, gearshift/clutch, speed controller.
-- **Processing recipes:** fluid ingredients/results, JEI.
+- **Processing recipes:** fluid ingredients/results; Create's animated JEI machine drawings.
 - **Other:** Ponder, and everything not listed above.
 
 ## Planned additions (not in Create)
