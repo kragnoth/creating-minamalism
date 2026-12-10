@@ -4,6 +4,18 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase K3: belt rendering
+
+- `BeltRenderer` (Create's non-Flywheel path on the extract -> state -> submit pipeline): top and bottom belt
+  partials per segment (diagonal belts one model), Create's transforms, scrolling texture via
+  `SuperByteBuffer.shiftUVScrolling` with Create's scroll maths, dyed belts (16 colours), rotating pulleys on
+  start / end / pulley segments. First user of `foundation.lib` rendering.
+- `AllSpriteShifts` (belt entries, same pairs as Create), belt partials in `AllPartialModels`, dyed scroll
+  textures.
+- Port change: scroll and pulley angle use the port's kinetic render time (game time), as the other renderers
+  do, so the belt stays in step with its shafts.
+- Not yet: items on the belt (drawn with K2), casings and covers (K4).
+
 ## Unreleased - Phase K1: mechanical belt block and connector
 
 First step of belts (K1 block / placement, K2 transport, K3 rendering, K4 casings / slicer / extras, K5 belt
