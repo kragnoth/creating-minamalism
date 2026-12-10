@@ -6,6 +6,7 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
@@ -39,6 +40,7 @@ public class CreateClient {
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.HYDRO_DAM_HOUSING.get(), HydroDamHousingRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);

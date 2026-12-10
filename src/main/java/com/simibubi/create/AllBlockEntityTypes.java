@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
@@ -62,6 +63,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("mechanical_press", () -> new BlockEntityType<>(
 			(pos, state) -> new MechanicalPressBlockEntity(AllBlockEntityTypes.MECHANICAL_PRESS.get(), pos, state),
 			Set.of(AllBlocks.MECHANICAL_PRESS.get())));
+
+	public static final Supplier<BlockEntityType<HydroDamHousingBlockEntity>> HYDRO_DAM_HOUSING =
+		BLOCK_ENTITY_TYPES.register("hydro_dam_housing", () -> new BlockEntityType<>(
+			(pos, state) -> new HydroDamHousingBlockEntity(AllBlockEntityTypes.HYDRO_DAM_HOUSING.get(), pos, state),
+			Set.of(AllBlocks.HYDRO_DAM_HOUSING.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

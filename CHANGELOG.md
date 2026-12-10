@@ -6,6 +6,27 @@ sources and needs a `./gradlew runClient` check. Report compile errors or logs a
 
 ## Unreleased - Hydro dam spillway (looks first)
 
+### Phase 6b (part 1) - housing snaps to dams, visible shaft
+Author's notes on 6a: looks good, but it must auto-place to connect properly to the dam, and the shaft must be
+visible when placed, like Create's blocks with shafts inside.
+- **Snapping:** new `HydroDamHousingBlockItem`. Clicking any cell of a dam or housing (master or structure)
+  places the housing beside that segment's master, same facing, so all six cells line up. The side is the
+  clicked end face; on the top / upstream / downstream faces it is the half of the face you clicked. Fails if
+  the spot is taken. `HydroDamHousingBlock.getStateForPlacement` also copies the facing of a dam or housing
+  master directly beside it along the width (`snapFacing`), so placing it by hand next to one lines up too;
+  otherwise facing = the way the player looks, as before.
+- **Kinetics (relay only):** the housing master is now a `KineticBlock` + `IBE` with a new
+  `HydroDamHousingBlockEntity` (plain `KineticBlockEntity`) and block entity type `create:hydro_dam_housing`.
+  Rotation axis = the width axis; shaft connections on both end faces, so rows of housings and any shaft / cog
+  at a row end join one network. No generation yet (stress impact 0, no capacity).
+- **Shaft render:** `HydroDamHousingRenderer` draws a normal Create shaft through the centre of the master cell
+  and turns it with the network. The master model `d0h0` now has a 4x4 channel (y 6-10, z 6-10, full width)
+  so the shaft shows in the groove and through square holes in both end faces, like Create's machines.
+- The master is now `noOcclusion` so light reaches the shaft inside (an opaque full block has light 0 inside
+  and the shaft would render black).
+- **Still to do (6b part 2):** generation while the adjacent dam has `flowing=true`, speed / capacity numbers.
+- **Not verified:** nothing compiled or run.
+
 ### Phase 6a - hydro dam housing (looks and multiblock only)
 Author's brief for taking stress out of the dam (screenshot confirmed phase 5 works in game): a separate
 **housing** block, **2x3x1 like a dam segment**, placed next to a dam on either side; a powered (water-passing)

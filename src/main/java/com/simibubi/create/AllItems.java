@@ -1,6 +1,7 @@
 package com.simibubi.create;
 
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
@@ -40,7 +41,8 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> ANDESITE_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.ANDESITE_CASING);
 	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
 	public static final DeferredItem<BlockItem> HYDRO_DAM = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM);
-	public static final DeferredItem<BlockItem> HYDRO_DAM_HOUSING = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM_HOUSING);
+	public static final DeferredItem<HydroDamHousingBlockItem> HYDRO_DAM_HOUSING = ITEMS.registerItem("hydro_dam_housing",
+		p -> new HydroDamHousingBlockItem(AllBlocks.HYDRO_DAM_HOUSING.get(), p), p -> p.useBlockDescriptionPrefix());
 
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_PRESS = ITEMS.registerItem("mechanical_press",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_PRESS.get(), p), p -> p.useBlockDescriptionPrefix());

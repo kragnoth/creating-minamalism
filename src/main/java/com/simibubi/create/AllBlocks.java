@@ -118,6 +118,7 @@ public class AllBlocks {
 		"hydro_dam_housing", HydroDamHousingBlock::new, p -> p.strength(3.5f, 6.0f)
 			.sound(SoundType.NETHERITE_BLOCK)
 			.mapColor(MapColor.METAL)
+			.noOcclusion() // lets light in, so the shaft rendered inside isn't black
 			.pushReaction(PushReaction.BLOCK)
 			.requiresCorrectToolForDrops());
 

@@ -18,14 +18,11 @@
       "to": [
         16,
         16,
-        10
+        6
       ],
       "faces": {
         "north": {
           "texture": "#side"
-        },
-        "south": {
-          "texture": "#gback"
         },
         "east": {
           "texture": "#end"
@@ -38,6 +35,67 @@
         },
         "down": {
           "texture": "#side"
+        },
+        "south": {
+          "texture": "#gside"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        6,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#gback"
+        },
+        "up": {
+          "texture": "#gside"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "south": {
+          "texture": "#gback"
+        },
+        "down": {
+          "texture": "#gside"
         }
       }
     },
@@ -105,5 +163,6 @@
         }
       }
     }
-  ]
+  ],
+  "__comment": "Master cell. A 4x4 channel (y 6-10, z 6-10) runs the full width for the shaft the block entity renders; it opens into the groove and through both end faces."
 }
