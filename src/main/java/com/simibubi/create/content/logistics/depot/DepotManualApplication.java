@@ -54,7 +54,9 @@ public class DepotManualApplication {
 			return false;
 
 		ItemApplicationRecipe found = recipe.get();
-		List<ItemStack> results = found.rollResults(level.getRandom());
+		// Roll the full result list: ManualApplicationRecipe#rollResults leaves out a block
+		// result (in the world that becomes the placed block), which would lose it here.
+		List<ItemStack> results = found.rollResults(found.getRollableResults(), level.getRandom());
 
 		ItemStack remaining = target.copy();
 		remaining.shrink(1);
