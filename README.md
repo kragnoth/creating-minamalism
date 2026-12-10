@@ -83,6 +83,16 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   upstream face, turning in plain sight; its ends are ordinary shaft connections, so housings next to each other
   join into one network and add their stress capacity, and the end of a row takes any shaft or cog. Status:
   looks and multiblock done; the kinetics are phase 6b.
+- **Public casing API (later):** let other mods and modpack makers add casings, with the author supplying the
+  looks (models/textures). Code: a stable `com.simibubi.create.api.casing` package, e.g. one call
+  `CasingApi.registerEncasedSet(blocks, "brass", BRASS_CASING)` that registers the encased shaft / cogwheel /
+  large cogwheel in the caller's namespace, wires encasing, casing swaps and removal, and adds them to the
+  block entity types (`BlockEntityTypeAddBlocksEvent`); plus lookups (base, casing, variants). Also reachable
+  through NeoForge inter-mod messages for mods that don't want a compile dependency. Modpack makers: a startup
+  config file (e.g. `config/create-casings.json`, read before block registration, same file on server and
+  clients) that calls the same API, with looks from a resource pack. KubeJS startup support possibly later.
+  Datapacks/tags alone cannot add casings (blocks only register at startup). Until then: the port's own
+  casings only.
 - **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
   overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
