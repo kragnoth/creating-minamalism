@@ -47,6 +47,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Create shaft in the centre of the master cell (seen turning in the groove and through the holes in the end
  * faces) and generates from the dams in its chain (see {@link HydroDamHousingBlockEntity}).
  * <p>
+ * Placement: like the dam, the aimed cell becomes the front (see {@link HydroDamBlock#masterForFront}).
  * Placement snaps to an adjacent dam or housing: facing is copied from a dam or housing master directly
  * beside the new master (see {@link #snapFacing}); {@link HydroDamHousingBlockItem} moves the placement to the
  * right spot when the player clicks any cell of a dam or housing.
@@ -62,10 +63,18 @@ public class HydroDamHousingBlock extends KineticBlock implements IBE<HydroDamHo
 		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
 	}
 
-	/** Like Create's large water wheel: a multiblock the wrench cannot rotate (sneak still picks it up). */
+	/**
+	 * Not Create: the wrench mirrors the housing front to back along its 2-block depth axis, so it can be swapped
+	 * to match a flipped dam ({@link HydroDamFlip}). Sneak + right-click still picks it up.
+	 */
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-		return InteractionResult.PASS;
+		return HydroDamFlip.flip(context.getLevel(), context.getClickedPos(), state);
+	}
+
+	/** Where the master goes so that the front (downstream bottom cell) is at {@code front}. */
+	public static BlockPos masterForFront(BlockPos front, Direction facing) {
+		return HydroDamBlock.masterForFront(front, facing);
 	}
 
 	@Override

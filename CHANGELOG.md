@@ -4,6 +4,47 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Hydro dam placement, wrench mirror, crash and asset fixes
+
+Hydro dam (port addition, not in Create):
+
+- **Placement:** the cell the player aims at is now the dam's *front*: the downstream bottom cell, where the water
+  leaves. The segment extends back towards the player, so the intake (top, upstream) faces the player and the
+  outlet (bottom, downstream) faces away. Facing is unchanged (the way the player looks). New
+  `HydroDamBlockItem` moves the placement one block back (the master is the upstream bottom cell) and runs the
+  normal placement from there; `HydroDamBlock.masterForFront` holds the offset. `AllItems.HYDRO_DAM` is now a
+  `HydroDamBlockItem` (same id, model and lang key as before).
+- **Housing:** places the same way when it is not clicked onto an existing dam or housing. Clicking a dam or
+  housing still places the new housing beside it, lined up cell for cell, as before.
+- **Wrench:** right-click on any cell of a dam or housing mirrors the segment front to back along its 2-block depth
+  axis (`HydroDamFlip`). Both ends of the footprint swap, so it keeps the same six cells: the master moves one block
+  downstream and the facing flips. The old segment is removed without drops (a flowing dam takes its outlet water
+  source with it) and the mirrored one is placed in the same cells; a dam starts with `flowing=false` and picks the
+  water up again on its next check (within `CHECK_INTERVAL`). If something blocks the new master the old segment is
+  put back. Sneak + right-click picks the whole segment up (a dam now implements `IWrenchable`, its structure blocks
+  forward to the master like the housing's do). The housing's wrench used to do nothing; this replaces that.
+- Not done: no entity check on the five non-master cells when placing (same as before; the master cell is checked
+  by vanilla), and a housing placed next to a differently facing dam/housing still snaps to that facing, which can
+  move its footprint away from the aimed front.
+
+Fixes from the 2026-12-10 crash report and log:
+
+- **Crash:** `ValueSettingsClient` cached `Minecraft.getInstance()` in a final field when its static `INSTANCE` was
+  created during mod construction, when it can still be null. Every render frame then threw
+  `NullPointerException: Cannot read field "options" because "this.mc" is null`. It now fetches the instance where
+  it is used.
+- `data/create/recipe/crafting/kinetics/belt_connector.json`: shaped recipe keys are plain item id strings since
+  1.21.2 (`"D": "minecraft:dried_kelp"`), not `{"item": ...}` objects.
+- Goggles: `models/block/goggles.json` used an item-atlas texture (`create:item/goggles_model`) with block-atlas
+  textures, so the model failed to bake ("Multiple atlases used in model"). It now uses
+  `create:block/goggles_model` (a copy of the texture in `textures/block`).
+- Depot: loading a saved item that could not be decoded produced an empty `TransportedItemStack`, and
+  `BeltHelper.isItemUpright` then threw from `ItemAccess.forStack` ("Expected stack to be non-empty"), so the depot
+  lost its contents. `isItemUpright` returns false for empty stacks, and `DepotBehaviour.read` skips empty held and
+  incoming stacks.
+- Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
+  head, fan propeller); those models have no particle texture and do not need one.
+
 ## Unreleased - Hand-off guide and dev checks
 
 - `docs/AGENT_GUIDE.md`: project rules, status, repo map, where the reference sources come from and how to ask

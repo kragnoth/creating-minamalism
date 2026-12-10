@@ -246,13 +246,20 @@ public class DepotBehaviour extends BlockEntityBehaviour implements Clearable {
 	public void read(ValueInput compound, boolean clientPacket) {
 		heldItem = null;
 		compound.child("HeldItem")
-			.ifPresent(c -> heldItem = TransportedItemStack.read(c));
+			.ifPresent(c -> {
+				TransportedItemStack read = TransportedItemStack.read(c);
+				if (!read.stack.isEmpty())
+					heldItem = read;
+			});
 		processingOutputBuffer.clear();
 		processingOutputBuffer.deserialize(compound.childOrEmpty("OutputBuffer"));
 		if (canMergeItems()) {
 			incoming = new ArrayList<>();
-			for (ValueInput c : compound.childrenListOrEmpty("Incoming"))
-				incoming.add(TransportedItemStack.read(c));
+			for (ValueInput c : compound.childrenListOrEmpty("Incoming")) {
+				TransportedItemStack read = TransportedItemStack.read(c);
+				if (!read.stack.isEmpty())
+					incoming.add(read);
+			}
 		}
 	}
 

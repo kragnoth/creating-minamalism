@@ -17,7 +17,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * Housing item: clicking any cell of a hydro dam or housing places the new housing directly beside that
  * segment, lined up cell for cell and facing the same way. The side is the clicked end face; for a click on
  * the top, upstream or downstream face it is the half of the face that was clicked. Elsewhere it places
- * normally (facing = the way the player looks, or snapped to an adjacent master).
+ * normally: the aimed cell becomes the front (downstream bottom cell) and the housing extends back towards
+ * the player, like the dam ({@link HydroDamBlockItem}); facing is the way the player looks, or snapped to an
+ * adjacent master.
  */
 public class HydroDamHousingBlockItem extends BlockItem {
 
@@ -38,11 +40,11 @@ public class HydroDamHousingBlockItem extends BlockItem {
 		BlockState clickedState = level.getBlockState(clicked);
 		BlockPos master = masterOf(clicked, clickedState);
 		if (master == null)
-			return super.place(context);
+			return placeFrontAt(context);
 
 		Direction facing = HydroDamHousingBlock.masterFacing(level.getBlockState(master));
 		if (facing == null)
-			return super.place(context);
+			return placeFrontAt(context);
 
 		Direction across = facing.getClockWise();
 		Direction side;
@@ -62,6 +64,16 @@ public class HydroDamHousingBlockItem extends BlockItem {
 			.canBeReplaced())
 			return InteractionResult.FAIL;
 		return super.place(BlockPlaceContext.at(context, target, side));
+	}
+
+	/** Normal placement with the aimed cell as the front: the master goes one block back, against the look direction. */
+	private InteractionResult placeFrontAt(BlockPlaceContext context) {
+		Level level = context.getLevel();
+		BlockPos master = HydroDamHousingBlock.masterForFront(context.getClickedPos(), context.getHorizontalDirection());
+		if (level.isOutsideBuildHeight(master) || !level.getBlockState(master)
+			.canBeReplaced())
+			return InteractionResult.FAIL;
+		return super.place(BlockPlaceContext.at(context, master, context.getClickedFace()));
 	}
 
 	/** Master position of a dam / housing cell, or null if the state is neither. */

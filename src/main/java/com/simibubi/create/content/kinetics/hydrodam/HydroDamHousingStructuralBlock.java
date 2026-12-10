@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -68,10 +67,15 @@ public class HydroDamHousingStructuralBlock extends Block implements TiledBlock,
 		return new ItemStack(AllItems.HYDRO_DAM_HOUSING.get());
 	}
 
-	/** Create: the wrench cannot rotate a structural part; sneak-wrench picks up the whole housing via its master. */
+	/** Not Create: wrenching any cell mirrors the whole housing through its master (see {@link HydroDamFlip}). */
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-		return InteractionResult.PASS;
+		BlockPos clickedPos = context.getClickedPos();
+		Level level = context.getLevel();
+		if (!masterValid(level, clickedPos, state))
+			return InteractionResult.PASS;
+		BlockPos masterPos = getMaster(clickedPos, state);
+		return HydroDamFlip.flip(level, masterPos, level.getBlockState(masterPos));
 	}
 
 	@Override
@@ -81,9 +85,7 @@ public class HydroDamHousingStructuralBlock extends Block implements TiledBlock,
 
 		if (masterValid(level, clickedPos, state)) {
 			BlockPos masterPos = getMaster(clickedPos, state);
-			BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), masterPos,
-				context.isInside());
-			context = new UseOnContext(level, context.getPlayer(), context.getHand(), context.getItemInHand(), hit) {};
+			context = HydroDamFlip.contextOnMaster(context, masterPos);
 			state = level.getBlockState(masterPos);
 			if (state.getBlock() instanceof IWrenchable master)
 				return master.onSneakWrenched(state, context);

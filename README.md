@@ -34,11 +34,11 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | JEI (optional) | Categories for pressing, milling, item application, deploying and sequenced assembly (simplified: steps as slots, no animated machines). The dev client runs with JEI; the mod works without it |
 | Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
 | Engineer's Goggles | Create's goggles (head slot, worn model): looking at a kinetic block shows stress impact / capacity at current speed, gauges show their readings; overstressed / too-slow warnings show without goggles. Create's goggle API (`IHaveGoggleInformation`, `IHaveHoveringInformation`, `IProxyHoveringInformation`, `GogglesItem.addIsWearingPredicate`). Client config `overlayWithoutGoggles` (not in Create) |
-| Wrench | Create's wrench and `IWrenchable`: right-click rotates, sneak picks up into the inventory (also `create:wrench_pickup` vanilla blocks), sneak on an encased shaft / cog removes the casing, on an encased cog's axis face toggles that shaft end. Other mods' `c:tools/wrench` items work too |
+| Wrench | Create's wrench and `IWrenchable`: right-click rotates (on a hydro dam or housing it mirrors the segment front to back), sneak picks up into the inventory (also `create:wrench_pickup` vanilla blocks), sneak on an encased shaft / cog removes the casing, on an encased cog's axis face toggles that shaft end. Other mods' `c:tools/wrench` items work too |
 | Placement assist | Shaft on a shaft extends the line (Create's pole helper, up to `equipment.placementAssistRange` 12); cog on a cog meshes. A translucent ghost shows where it will go, with an arrow by the crosshair (client config `ghostPreviews`, `placementIndicator`) |
 | Particles | Create's rotation indicators (glitter swirl when a block is placed or a generator changes speed level; goggles only) and fan air flow particles |
 | Debug readout (not in Create) | Right-click a kinetic block with a stick for the server's speed / stress / capacity / network size / slip state |
-| Hydro dam (NOT in Create; no stress yet) | 2 deep x 3 high x 1 wide rectangular concrete segment with a fake-recess intake and outlet, deck with parapet, tiled Rust and Rebar concrete. Placeable, breakable as one piece. Water passes through; no rotation or stress yet - see the planned additions and CHANGELOG.md |
+| Hydro dam (NOT in Create; no stress yet) | 2 deep x 3 high x 1 wide rectangular concrete segment with a fake-recess intake and outlet, deck with parapet, tiled Rust and Rebar concrete. Placeable, breakable as one piece. Placement: the aimed cell becomes the front (where the water leaves) and the dam extends back towards you, intake facing you, outlet facing away. Wrench mirrors it front to back, sneak + wrench picks it up. Water passes through; no rotation or stress yet - see the planned additions and CHANGELOG.md |
 
 ## How the port differs from Create 1.21.1
 
@@ -90,6 +90,12 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   the 128 px Rust and Rebar concrete sheet is spread across the whole row. Water: water beside the intake makes the dam put a water source in front of the outlet, which flows away (removed again when the intake dries). Rotation and stress (segments side by side pass
   rotation along and add their capacity, values to be decided) are still to do; see CHANGELOG.md. Possible later:
   stairs-style placement variants (e.g. an arched layout).
+- **Hydro dam placement and wrench:** the cell you aim at becomes the dam's *front* (downstream bottom cell,
+  where the water leaves) and the segment extends back towards you, so the intake (top, upstream) faces you
+  and the outlet (bottom, downstream) faces away. The housing places the same way when it is not clicked onto an
+  existing dam or housing. The wrench mirrors a dam or housing front to back along its 2-block depth axis (it
+  keeps the same six cells; the master block moves one block), so a dam and housing can be swapped to match
+  quickly. Sneak + wrench picks the whole segment up. Not in Create.
 - **Hydro dam housing (stress output for the dam):** a weathered-metal (Rust and Rebar plating) 2 deep x 3 high x 1 wide
   box placed beside a dam on either side, facing the same way. A powered dam (water passing through) powers
   the housing with nothing between them. A drive shaft runs along the width axis in a groove across the housing's

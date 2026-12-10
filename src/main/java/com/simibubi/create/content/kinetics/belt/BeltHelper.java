@@ -37,6 +37,9 @@ public class BeltHelper {
 	public static final Map<Item, Boolean> uprightCache = new Object2BooleanOpenHashMap<>();
 
 	public static boolean isItemUpright(ItemStack stack) {
+		// ItemAccess.forStack throws on empty stacks (e.g. an unreadable saved item).
+		if (stack.isEmpty())
+			return false;
 		return uprightCache.computeIfAbsent(stack.getItem(), item -> {
 			boolean isFluidHandler = stack.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(stack)) != null;
 			boolean useUpright = stack.is(UPRIGHT_ON_BELT);

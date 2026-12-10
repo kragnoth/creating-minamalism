@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.model.TiledBlock;
 
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -37,8 +40,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * then flows away like any water. When the intake runs dry the source is taken away again, and
  * the water recedes. The interior is not real, nothing is consumed from the reservoir.
  * Not done yet: rotation / stress, animated water in the recesses.
+ * <p>
+ * Placement: the cell the player aims at becomes the <b>front</b> (the downstream bottom cell, where the water
+ * leaves), and the segment extends back towards the player, so the intake (top, upstream) faces the player and
+ * the outlet (bottom, downstream) faces away. {@link HydroDamBlockItem} moves the master (this block) one
+ * block upstream of the aimed cell to do that; see {@link #masterForFront}.
+ * <p>
+ * Wrench: right-click mirrors the segment front to back along its 2-block depth axis ({@link HydroDamFlip});
+ * sneak + right-click picks it up.
  */
-public class HydroDamBlock extends Block implements TiledBlock {
+public class HydroDamBlock extends Block implements TiledBlock, IWrenchable {
 
 	public static final MapCodec<HydroDamBlock> CODEC = simpleCodec(HydroDamBlock::new);
 
@@ -71,6 +82,17 @@ public class HydroDamBlock extends Block implements TiledBlock {
 		return HydroDamProfile.shape(state.getValue(FACING), HydroDamPart.D0H0);
 	}
 
+	/** Where the master (upstream bottom cell) goes so that the front (downstream bottom cell) is at {@code front}. */
+	public static BlockPos masterForFront(BlockPos front, Direction facing) {
+		return front.relative(facing.getOpposite());
+	}
+
+	/** Wrench: mirror front to back (the whole segment keeps its six cells; the master moves one block). */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return HydroDamFlip.flip(context.getLevel(), context.getClickedPos(), state);
+	}
+
 	/** The block that touches the intake: upstream of the top cell. */
 	public static BlockPos intakePos(BlockPos master, Direction facing) {
 		return master.above(2)
@@ -84,7 +106,8 @@ public class HydroDamBlock extends Block implements TiledBlock {
 
 	@Override
 	public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-		// The water leaves in the direction the player looks.
+		// The water leaves in the direction the player looks, so the intake faces the player.
+		// getClickedPos() is the master here: HydroDamBlockItem already moved it one block back from the aimed cell.
 		Direction facing = context.getHorizontalDirection();
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();

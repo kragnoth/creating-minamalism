@@ -3,13 +3,16 @@ package com.simibubi.create.content.kinetics.hydrodam;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.model.TiledBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -26,9 +29,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The five non-master cells of a {@link HydroDamBlock}. Unlike the water wheel's invisible
  * fillers these are drawn by their own block models (each cell of the spillway profile).
- * Breaking any cell breaks the whole segment.
+ * Breaking any cell breaks the whole segment. The wrench acts on the whole segment through its master:
+ * right-click mirrors it front to back, sneak + right-click picks it up.
  */
-public class HydroDamStructuralBlock extends Block implements TiledBlock {
+public class HydroDamStructuralBlock extends Block implements TiledBlock, IWrenchable {
 
 	public static final MapCodec<HydroDamStructuralBlock> CODEC = simpleCodec(HydroDamStructuralBlock::new);
 
@@ -61,6 +65,29 @@ public class HydroDamStructuralBlock extends Block implements TiledBlock {
 	@Override
 	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		return new ItemStack(AllItems.HYDRO_DAM.get());
+	}
+
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		BlockPos clickedPos = context.getClickedPos();
+		Level level = context.getLevel();
+		if (!masterValid(level, clickedPos, state))
+			return InteractionResult.PASS;
+		BlockPos masterPos = getMaster(clickedPos, state);
+		return HydroDamFlip.flip(level, masterPos, level.getBlockState(masterPos));
+	}
+
+	@Override
+	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+		BlockPos clickedPos = context.getClickedPos();
+		Level level = context.getLevel();
+		if (masterValid(level, clickedPos, state)) {
+			BlockPos masterPos = getMaster(clickedPos, state);
+			BlockState masterState = level.getBlockState(masterPos);
+			if (masterState.getBlock() instanceof IWrenchable master)
+				return master.onSneakWrenched(masterState, HydroDamFlip.contextOnMaster(context, masterPos));
+		}
+		return IWrenchable.super.onSneakWrenched(state, context);
 	}
 
 	public static BlockPos getMaster(BlockPos pos, BlockState state) {

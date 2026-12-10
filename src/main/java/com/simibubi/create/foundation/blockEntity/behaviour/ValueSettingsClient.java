@@ -75,7 +75,6 @@ public class ValueSettingsClient implements ValueSettingsInputHandler.ClientHook
 			hoverTicks--;
 		if (interactHeldTicks == -1)
 			return;
-
 		Minecraft mc = mc();
 		Player player = mc.player;
 

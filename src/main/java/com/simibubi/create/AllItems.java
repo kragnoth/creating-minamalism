@@ -4,6 +4,7 @@ import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlockItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
@@ -47,7 +48,8 @@ public class AllItems {
 	public static final DeferredItem<BeltConnectorItem> BELT_CONNECTOR =
 		ITEMS.registerItem("belt_connector", BeltConnectorItem::new);
 	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
-	public static final DeferredItem<BlockItem> HYDRO_DAM = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM);
+	public static final DeferredItem<HydroDamBlockItem> HYDRO_DAM = ITEMS.registerItem("hydro_dam",
+		p -> new HydroDamBlockItem(AllBlocks.HYDRO_DAM.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<HydroDamHousingBlockItem> HYDRO_DAM_HOUSING = ITEMS.registerItem("hydro_dam_housing",
 		p -> new HydroDamHousingBlockItem(AllBlocks.HYDRO_DAM_HOUSING.get(), p), p -> p.useBlockDescriptionPrefix());
 
