@@ -1,12 +1,10 @@
 package com.simibubi.create.content.kinetics.simpleRelays.encased;
 
-import com.mojang.serialization.Codec;
+import java.util.function.Supplier;
+
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
-import com.simibubi.create.content.decoration.encasing.CasingType;
-import com.simibubi.create.content.decoration.encasing.Casings;
 import com.simibubi.create.content.decoration.encasing.EncasedBlock;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
@@ -19,12 +17,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -39,98 +35,62 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 /**
- * Port of Create's EncasedCogwheelBlock (small and large) as ONE block per size for every casing
- * ({@link CasingType#PROPERTY}). Shaft ends ({@link #TOP_SHAFT} positive side, {@link #BOTTOM_SHAFT}
- * negative side) are picked up from adjacent shafts when encasing, as in Create.
- * <p>
- * No wrench yet: empty hand on a face along the axis toggles that shaft end (Create's wrench on an axis face);
- * sneak + empty hand removes the casing (Create's sneak-wrench). Right-click with another casing swaps it.
- * Contraption transforms and connected textures are not ported.
+ * Port of Create's EncasedCogwheelBlock (small and large): one block per casing and size, as in Create
+ * ({@code andesite_encased_cogwheel}, ...). Shaft ends ({@link #TOP_SHAFT} positive side, {@link #BOTTOM_SHAFT}
+ * negative side) are picked up from adjacent shafts when encasing. Not ported: the wrench (see
+ * CasingInteractions for the stand-ins), contraption transforms, schematic requirements, connected textures.
  */
 public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 	implements ICogWheel, IBE<SimpleKineticBlockEntity>, EncasedBlock {
-
-	public static final MapCodec<EncasedCogwheelBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-		Codec.BOOL.fieldOf("large")
-			.forGetter(b -> b.isLarge),
-		propertiesCodec())
-		.apply(i, EncasedCogwheelBlock::new));
 
 	public static final BooleanProperty TOP_SHAFT = BooleanProperty.create("top_shaft");
 	public static final BooleanProperty BOTTOM_SHAFT = BooleanProperty.create("bottom_shaft");
 
 	protected final boolean isLarge;
+	private final Supplier<Block> casing;
 
-	public EncasedCogwheelBlock(boolean large, Properties properties) {
+	public EncasedCogwheelBlock(Properties properties, boolean large, Supplier<Block> casing) {
 		super(properties);
 		isLarge = large;
+		this.casing = casing;
 		registerDefaultState(defaultBlockState().setValue(TOP_SHAFT, false)
-			.setValue(BOTTOM_SHAFT, false)
-			.setValue(CasingType.PROPERTY, CasingType.ANDESITE));
-	}
-
-	public static EncasedCogwheelBlock small(Properties properties) {
-		return new EncasedCogwheelBlock(false, properties);
-	}
-
-	public static EncasedCogwheelBlock large(Properties properties) {
-		return new EncasedCogwheelBlock(true, properties);
+			.setValue(BOTTOM_SHAFT, false));
 	}
 
 	@Override
 	protected MapCodec<? extends EncasedCogwheelBlock> codec() {
-		return CODEC;
+		return simpleCodec(p -> new EncasedCogwheelBlock(p, isLarge, casing));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(TOP_SHAFT, BOTTOM_SHAFT, CasingType.PROPERTY);
+		builder.add(TOP_SHAFT, BOTTOM_SHAFT);
 	}
 
+	/** Create picks cog or casing by the face aimed at; 26.1.2 gives no hit, so the cogwheel. */
 	@Override
 	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-		return new ItemStack(getBaseBlock());
+		return new ItemStack(isLarge ? AllBlocks.LARGE_COGWHEEL.get() : AllBlocks.COGWHEEL.get());
+	}
+
+	/** Create: encased cogs keep the axis of a small cog they are placed against. */
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		BlockState placedOn = context.getLevel()
+			.getBlockState(context.getClickedPos()
+				.relative(context.getClickedFace()
+					.getOpposite()));
+		BlockState stateForPlacement = super.getStateForPlacement(context);
+		if (ICogWheel.isSmallCog(placedOn))
+			stateForPlacement = stateForPlacement.setValue(AXIS, ((IRotate) placedOn.getBlock()).getRotationAxis(placedOn));
+		return stateForPlacement;
 	}
 
 	/** Create: hide faces between neighbouring encased cogs on the same axis. */
 	@Override
 	protected boolean skipRendering(BlockState state, BlockState adjacent, Direction direction) {
 		return state.getBlock() == adjacent.getBlock() && state.getValue(AXIS) == adjacent.getValue(AXIS);
-	}
-
-	@Override
-	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
-		InteractionHand hand, BlockHitResult hitResult) {
-		InteractionResult swap = Casings.trySwap(state, level, pos, stack);
-		if (swap.consumesAction())
-			return swap;
-		return InteractionResult.TRY_WITH_EMPTY_HAND;
-	}
-
-	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
-		BlockHitResult hitResult) {
-		if (!player.getMainHandItem()
-			.isEmpty())
-			return InteractionResult.PASS;
-
-		if (player.isShiftKeyDown()) {
-			if (!level.isClientSide())
-				unencase(state, level, pos);
-			return InteractionResult.SUCCESS;
-		}
-
-		Direction face = hitResult.getDirection();
-		if (face.getAxis() != state.getValue(AXIS))
-			return InteractionResult.PASS;
-		if (!level.isClientSide()) {
-			KineticBlockEntity.switchToBlockState(level, pos,
-				state.cycle(face.getAxisDirection() == AxisDirection.POSITIVE ? TOP_SHAFT : BOTTOM_SHAFT));
-			// Create's IWrenchable.playRotateSound
-			level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1, .75f);
-		}
-		return InteractionResult.SUCCESS;
 	}
 
 	@Override
@@ -205,19 +165,17 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 		return super.rotate(swapShaftsForRotation(state, rotation), rotation);
 	}
 
-	// EncasedBlock
-
 	@Override
-	public Block getBaseBlock() {
-		return isLarge ? AllBlocks.LARGE_COGWHEEL.get() : AllBlocks.COGWHEEL.get();
+	public Block getCasing() {
+		return casing.get();
 	}
 
 	/** Create's handleEncasing: shaft ends towards neighbours that have a shaft facing this block. */
 	@Override
-	public BlockState getEncasedState(BlockState baseState, Level level, BlockPos pos, CasingType casing) {
-		Axis axis = baseState.getValue(AXIS);
-		BlockState encasedState = defaultBlockState().setValue(AXIS, axis)
-			.setValue(CasingType.PROPERTY, casing);
+	public void handleEncasing(BlockState state, Level level, BlockPos pos, ItemStack heldItem, Player player,
+		InteractionHand hand, BlockHitResult ray) {
+		Axis axis = state.getValue(AXIS);
+		BlockState encasedState = defaultBlockState().setValue(AXIS, axis);
 		for (AxisDirection axisDirection : AxisDirection.values()) {
 			Direction d = Direction.fromAxisAndDirection(axis, axisDirection);
 			BlockState adjacentState = level.getBlockState(pos.relative(d));
@@ -227,13 +185,7 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 				continue;
 			encasedState = encasedState.cycle(axisDirection == AxisDirection.POSITIVE ? TOP_SHAFT : BOTTOM_SHAFT);
 		}
-		return encasedState;
-	}
-
-	@Override
-	public BlockState getBaseState(BlockState encasedState) {
-		return getBaseBlock().defaultBlockState()
-			.setValue(AXIS, encasedState.getValue(AXIS));
+		KineticBlockEntity.switchToBlockState(level, pos, encasedState);
 	}
 
 	@Override

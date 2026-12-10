@@ -52,7 +52,10 @@
   "block.create.millstone": "Millstone",
   "create.gui.stressometer.slipping": "Gears slipping: %1$s%% speed past the slip",
   "block.create.copper_casing": "Copper Casing",
-  "block.create.encased_shaft": "Encased Shaft",
-  "block.create.encased_cogwheel": "Encased Cogwheel",
-  "block.create.encased_large_cogwheel": "Encased Large Cogwheel"
+  "block.create.andesite_encased_shaft": "Andesite Encased Shaft",
+  "block.create.andesite_encased_cogwheel": "Andesite Encased Cogwheel",
+  "block.create.andesite_encased_large_cogwheel": "Andesite Encased Large Cogwheel",
+  "block.create.copper_encased_shaft": "Copper Encased Shaft",
+  "block.create.copper_encased_cogwheel": "Copper Encased Cogwheel",
+  "block.create.copper_encased_large_cogwheel": "Copper Encased Large Cogwheel"
 }

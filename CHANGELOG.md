@@ -6,52 +6,48 @@ sources and needs a `./gradlew runClient` check. Report compile errors or logs a
 
 ## Unreleased - Phase G: encasing and live casing swaps
 
-Design (written before coding and pushed first, so other agents can pick it up):
-- **Casing as a block state, not separate blocks.** Create registers one block per casing
-  (`andesite_encased_shaft`, `brass_encased_shaft`, ...). Author's rule: every casing variant must count as
-  the base machine so recipes, catalysts and JEI work whatever the casing. So here an encased block is ONE
-  block with a `casing` property (`CasingType`: andesite, copper; brass when brass exists). Ids:
-  `create:encased_shaft`, `create:encased_cogwheel`, `create:encased_large_cogwheel` (Create's model folder
-  names). They drop the base item (shaft / cogwheel / large cogwheel), as Create's encased blocks do.
-- **Encasing (Create):** right-click a shaft / cogwheel / large cogwheel with a casing item to encase it. The
-  casing is not used up (Create). Encased cogs pick up shaft ends towards adjacent shafts at encasing time.
-- **Live swap (not in Create):** right-click an encased block with a DIFFERENT casing item to swap the casing
-  in place (same block, block entity and network; kinetically equivalent, so no re-propagation). Same casing
-  item = normal block placement. Sneak to place casing blocks against encased blocks without swapping.
-  `Casings.trySwap` is the shared helper machines will use when they get the `casing` property.
-- **Wrench stand-ins (no wrench yet):** sneak + empty hand on an encased block removes the casing (Create's
-  sneak-wrench). Empty hand on an encased cog's axis face toggles the shaft end on that side (Create's wrench
-  on an axis face).
-- **Copper casing:** Create's `create:copper_casing` with its item application / deploying recipes (copper
-  ingot on a stripped log or wood). Copper encased cog side textures (not in Create) are generated from
-  Create's andesite ones by mapping the andesite casing palette to the copper casing palette
-  (`tools/recolor_casing.py`).
-- Connected textures (CT) are not ported; adjacent encased cogs hide shared faces like Create's skipRendering.
+**Rule (author):** port additions must not change base Create behaviour or API, so the base port can keep
+following Create and anyone building against Create's API is not trapped. Additions sit on top.
+(A first version, `80ff3a9`, made one encased block with a `casing` state; it changed Create's block ids and
+encasing API and could not be extended by other mods, so it was replaced the same day.)
 
-What landed:
-- `content/decoration/encasing/`: `CasingType` (enum + `casing` block state property; ANDESITE, COPPER),
-  `EncasedBlock` (base block, encase / unencase), `EncasingRegistry` (base block -> encased block, declared in
-  `AllBlocks` with suppliers), `Casings` (`tryEncase`, `trySwap`, `playEncaseSound`).
-- `content/kinetics/simpleRelays/encased/`: `EncasedShaftBlock`, `EncasedCogwheelBlock` (small + large, with
-  `top_shaft` / `bottom_shaft`), `EncasedShaftRenderer` (turning shaft), `EncasedCogRenderer` (shaftless cog +
-  half shafts; large cogs turn their shaft halves at the shaft angle). Block entities are
-  `SimpleKineticBlockEntity` with their own types `encased_shaft`, `encased_cogwheel`, `encased_large_cogwheel`.
-  Blocks are `noOcclusion` so light reaches the parts drawn inside.
-- `AbstractShaftBlock.useItemOn` (shaft and both cogwheels) encases on a casing item, otherwise PASS so cog
-  placement helpers and other items work as before.
-- New partial `cogwheel_shaftless`. Models: Create's encased templates + one small model per casing and shaft
-  state (`models/block/encased_*/<casing>_block*.json`); blockstates generated from Create's rotations with a
-  `casing` key. Textures: Create's andesite cog side textures, copper ones generated with
-  `tools/recolor_casing.py`. Loot drops the base item; axe + pickaxe tags; lang.
-- `create:copper_casing` block + item, recipes `item_application/copper_casing_from_log|wood` (the depot by hand
-  works with them; deployer later).
-- **For future machines:** give the block the `CasingType.PROPERTY`, add per-casing models to its blockstate and
-  call `Casings.trySwap` first in `useItemOn`. Recipes, catalysts and JEI keep working because the block, block
-  entity and item never change.
-- **Not verified:** nothing compiled or run. Test: encase shaft / cog / large cog with andesite and copper
-  casings; swap casing on an encased block while it turns (should not stop or flicker); sneak + empty hand
-  removes the casing; empty hand on a cog's axis face toggles that shaft end; break drops the base item;
-  encased cogs mesh with neighbouring cogs and with gear tooth skipping.
+**Create, ported as-is:**
+- `EncasableBlock`, `EncasedBlock` (`getCasing()`, `handleEncasing`), `EncasingRegistry.addVariant(base,
+  encased)` / `getVariants(base)`: Create's API, only 26.1.2 type changes (`ItemInteractionResult` ->
+  `InteractionResult`, PASS_TO_DEFAULT_BLOCK_INTERACTION -> TRY_WITH_EMPTY_HAND).
+- Create's blocks and ids, one block per casing: `andesite_encased_shaft`, `andesite_encased_cogwheel`,
+  `andesite_encased_large_cogwheel` (`EncasedShaftBlock`, `EncasedCogwheelBlock` with `top_shaft` /
+  `bottom_shaft`). Block entity types `encased_shaft`, `encased_cogwheel`, `encased_large_cogwheel` as in Create.
+  Stone properties, no occlusion, drop the base part, axe + pickaxe, Create's blockstates and models.
+- Shaft / cogwheel / large cogwheel `useItemOn` call `tryEncase` (Create; sneaking or no build permission skips).
+  Right-click with a casing encases; the casing is not used up. Encased cogs pick up shaft ends from
+  neighbouring shafts.
+- Renderers: `EncasedShaftRenderer` (turning shaft), `EncasedCogRenderer` (shaftless cog + half shafts;
+  large cogs turn the halves at the shaft angle). New partial `cogwheel_shaftless`.
+- `create:copper_casing` (Create block) + `item_application/copper_casing_from_log|wood`.
+
+**Port additions (not in Create), purely additive:**
+- `EncasingRegistry.addVariant(Supplier, Supplier)` (declare during registration, resolved on first lookup)
+  and `EncasingRegistry.getBase(encased)` (reverse lookup). Create's methods are untouched.
+- `copper_encased_shaft`, `copper_encased_cogwheel`, `copper_encased_large_cogwheel`: registered exactly like
+  Create's own variants (separate blocks, same classes, same block entity types). Side textures generated from
+  the andesite ones with `tools/recolor_casing.py`.
+- `CasingInteractions` (a `PlayerInteractEvent.RightClickBlock` listener, so no Create class is changed and it
+  works for any encased block registered through `EncasingRegistry`, including other mods' casings):
+  - **live casing swap:** right-click an encased block with the casing of another registered variant of the
+    same base -> becomes that variant, all shared block state carried over (`BlockHelper.copyProperties`).
+    Own casing or sneaking = untouched (normal placement, as in Create). The swap changes the block, so the
+    network re-attaches like any Create encasing does;
+  - **remove casing:** sneak + empty main hand -> back to the base block (Create's sneak-wrench stand-in);
+  - **shaft end toggle:** empty main hand on an encased cog's axis face (Create's wrench stand-in).
+  When the wrench is ported, these stay as extra inputs.
+- **How another mod (or a later port step) adds a casing:** register its encased blocks the Create way
+  (`EncasedShaftBlock(props, casingSupplier)` etc., `EncasingRegistry.addVariant(base, encased)`), add them to the
+  block entity types' valid blocks, give them blockstates/models. Encasing, swapping and removal then work
+  without further code. Brass will be done this way when brass is ported.
+- **Not verified:** nothing compiled or run. Test: encase shaft / cog / large cog with andesite and copper;
+  swap between them on a turning network; sneak + empty hand removes; axis-face toggle on encased cogs;
+  breaking drops the base part.
 
 ## Unreleased - Gear tooth skipping
 

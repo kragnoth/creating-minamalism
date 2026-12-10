@@ -12,8 +12,11 @@
     "create:speedometer",
     "create:stressometer",
     "create:copper_casing",
-    "create:encased_shaft",
-    "create:encased_cogwheel",
-    "create:encased_large_cogwheel"
+    "create:andesite_encased_shaft",
+    "create:andesite_encased_cogwheel",
+    "create:andesite_encased_large_cogwheel",
+    "create:copper_encased_shaft",
+    "create:copper_encased_cogwheel",
+    "create:copper_encased_large_cogwheel"
   ]
 }

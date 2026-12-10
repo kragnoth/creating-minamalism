@@ -1,6 +1,6 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
 
-import com.simibubi.create.content.decoration.encasing.Casings;
+import com.simibubi.create.content.decoration.encasing.EncasableBlock;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,25 +23,28 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 /**
  * Port of Create's AbstractShaftBlock + AbstractSimpleShaftBlock.
  * <p>
- * No waterlogging or brackets. Encasing: right-click with a casing (Phase G, {@link Casings}). The block itself is not part of the
+ * No waterlogging or brackets. Encasing as in Create ({@link EncasableBlock}). The block itself is not part of the
  * chunk mesh ({@link RenderShape#INVISIBLE}); the rotating model is drawn by
  * {@link com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer}, which
  * takes over from Create's Flywheel visuals.
  */
-public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock implements IBE<SimpleKineticBlockEntity> {
+public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock
+	implements IBE<SimpleKineticBlockEntity>, EncasableBlock {
 
 	public AbstractShaftBlock(Properties properties) {
 		super(properties);
 	}
 
-	/** Create's EncasableBlock#tryEncase: a casing item encases shafts and cogwheels (see EncasingRegistry). */
+	/** Create's ShaftBlock / CogWheelBlock useItemOn: encase with a casing (girders, placement helpers not ported). */
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hitResult) {
-		InteractionResult encased = Casings.tryEncase(state, level, pos, stack, player);
-		if (encased.consumesAction())
-			return encased;
-		return InteractionResult.PASS;
+		if (player.isShiftKeyDown() || !player.mayBuild())
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		InteractionResult result = tryEncase(state, level, pos, stack, player, hand, hitResult);
+		if (result.consumesAction())
+			return result;
+		return InteractionResult.TRY_WITH_EMPTY_HAND;
 	}
 
 	@Override

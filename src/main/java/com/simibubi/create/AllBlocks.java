@@ -94,23 +94,36 @@ public class AllBlocks {
 	public static final DeferredBlock<Block> COPPER_CASING = BLOCKS.registerBlock("copper_casing", Block::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
 
-	// Phase G: one block per encased kind, casing as a block state (CasingType); no items (made by encasing)
-	public static final DeferredBlock<EncasedShaftBlock> ENCASED_SHAFT = BLOCKS.registerBlock("encased_shaft",
-		EncasedShaftBlock::new, p -> wooden(p).noOcclusion()
-			.mapColor(MapColor.PODZOL));
+	// Phase G: Create's encased shaft / cogwheels, one block per casing as in Create (Create ids). Copper ones are
+	// a port addition (not in Create), registered the same way so they join encasing and casing swaps.
+	public static final DeferredBlock<EncasedShaftBlock> ANDESITE_ENCASED_SHAFT = encasedShaft("andesite", ANDESITE_CASING);
+	public static final DeferredBlock<EncasedShaftBlock> COPPER_ENCASED_SHAFT = encasedShaft("copper", COPPER_CASING);
+	public static final DeferredBlock<EncasedCogwheelBlock> ANDESITE_ENCASED_COGWHEEL =
+		encasedCogwheel("andesite", false, ANDESITE_CASING);
+	public static final DeferredBlock<EncasedCogwheelBlock> COPPER_ENCASED_COGWHEEL =
+		encasedCogwheel("copper", false, COPPER_CASING);
+	public static final DeferredBlock<EncasedCogwheelBlock> ANDESITE_ENCASED_LARGE_COGWHEEL =
+		encasedCogwheel("andesite", true, ANDESITE_CASING);
+	public static final DeferredBlock<EncasedCogwheelBlock> COPPER_ENCASED_LARGE_COGWHEEL =
+		encasedCogwheel("copper", true, COPPER_CASING);
 
-	public static final DeferredBlock<EncasedCogwheelBlock> ENCASED_COGWHEEL = BLOCKS.registerBlock("encased_cogwheel",
-		EncasedCogwheelBlock::small, p -> wooden(p).noOcclusion()
-			.mapColor(MapColor.PODZOL));
+	/** Create's BuilderTransformers.encasedBase: stone-like, no occlusion, drops the base part. */
+	private static DeferredBlock<EncasedShaftBlock> encasedShaft(String casing, DeferredBlock<Block> casingBlock) {
+		DeferredBlock<EncasedShaftBlock> block = BLOCKS.registerBlock(casing + "_encased_shaft",
+			p -> new EncasedShaftBlock(p, casingBlock::get), p -> stone(p).noOcclusion()
+				.mapColor(MapColor.PODZOL));
+		EncasingRegistry.addVariant(SHAFT, block);
+		return block;
+	}
 
-	public static final DeferredBlock<EncasedCogwheelBlock> ENCASED_LARGE_COGWHEEL = BLOCKS.registerBlock(
-		"encased_large_cogwheel", EncasedCogwheelBlock::large, p -> wooden(p).noOcclusion()
-			.mapColor(MapColor.PODZOL));
-
-	static {
-		EncasingRegistry.addVariant(SHAFT, ENCASED_SHAFT);
-		EncasingRegistry.addVariant(COGWHEEL, ENCASED_COGWHEEL);
-		EncasingRegistry.addVariant(LARGE_COGWHEEL, ENCASED_LARGE_COGWHEEL);
+	private static DeferredBlock<EncasedCogwheelBlock> encasedCogwheel(String casing, boolean large,
+		DeferredBlock<Block> casingBlock) {
+		DeferredBlock<EncasedCogwheelBlock> block = BLOCKS.registerBlock(
+			casing + (large ? "_encased_large_cogwheel" : "_encased_cogwheel"),
+			p -> new EncasedCogwheelBlock(p, large, casingBlock::get), p -> stone(p).noOcclusion()
+				.mapColor(MapColor.PODZOL));
+		EncasingRegistry.addVariant(large ? LARGE_COGWHEEL : COGWHEEL, block);
+		return block;
 	}
 
 	public static final DeferredBlock<DepotBlock> DEPOT = BLOCKS.registerBlock("depot", DepotBlock::new,

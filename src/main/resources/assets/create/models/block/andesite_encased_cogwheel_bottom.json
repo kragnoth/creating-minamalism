@@ -1,5 +1,5 @@
 {
-  "parent": "create:block/encased_cogwheel/block_top",
+  "parent": "create:block/encased_cogwheel/block_bottom",
   "textures": {
     "1": "minecraft:block/stripped_spruce_log_top",
     "4": "create:block/gearbox",

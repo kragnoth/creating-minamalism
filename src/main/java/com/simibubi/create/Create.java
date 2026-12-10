@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
+import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -48,6 +49,7 @@ public class Create {
 		NeoForge.EVENT_BUS.addListener(Create::onLoadWorld);
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
+		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(ManualApplicationRecipe::manualApplicationRecipesApplyInWorld);
 		NeoForge.EVENT_BUS.addListener(Create::onDatapackSync);
 	}
