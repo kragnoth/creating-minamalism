@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
+import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
@@ -102,6 +103,11 @@ public class AllBlockEntityTypes {
 			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get(), pos, state),
 			Set.of(AllBlocks.ANDESITE_ENCASED_LARGE_COGWHEEL.get(),
 				AllBlocks.COPPER_ENCASED_LARGE_COGWHEEL.get())));
+
+	public static final Supplier<BlockEntityType<EncasedFanBlockEntity>> ENCASED_FAN =
+		BLOCK_ENTITY_TYPES.register("encased_fan", () -> new BlockEntityType<>(
+			(pos, state) -> new EncasedFanBlockEntity(AllBlockEntityTypes.ENCASED_FAN.get(), pos, state),
+			Set.of(AllBlocks.ENCASED_FAN.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

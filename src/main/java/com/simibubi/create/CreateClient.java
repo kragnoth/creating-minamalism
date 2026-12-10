@@ -7,6 +7,7 @@ import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
+import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
@@ -52,6 +53,7 @@ public class CreateClient {
 		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get(), EncasedCogRenderer::large);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MILLSTONE.get(), MillstoneRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_FAN.get(), EncasedFanRenderer::new);
 		event.<GaugeBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.SPEEDOMETER.get(),
 			GaugeRenderer::speed);
 		event.<GaugeBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.STRESSOMETER.get(),

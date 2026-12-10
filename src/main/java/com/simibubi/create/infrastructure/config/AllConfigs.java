@@ -29,6 +29,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("gearbox", 0d);
 		DEFAULT_IMPACTS.put("mechanical_press", 8d);
 		DEFAULT_IMPACTS.put("millstone", 4d);
+		DEFAULT_IMPACTS.put("encased_fan", 2d);
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
@@ -105,6 +106,34 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// Create: CKinetics "encasedFan" group + CClient.fanParticleDensity (client option kept in common here)
+	static {
+		BUILDER.push("encasedFan");
+	}
+
+	public static final ModConfigSpec.IntValue FAN_PUSH_DISTANCE = BUILDER
+		.comment("Maximum distance in blocks Fans can push entities.")
+		.defineInRange("fanPushDistance", 20, 5, Integer.MAX_VALUE);
+	public static final ModConfigSpec.IntValue FAN_PULL_DISTANCE = BUILDER
+		.comment("Maximum distance in blocks from where Fans can pull entities.")
+		.defineInRange("fanPullDistance", 20, 5, Integer.MAX_VALUE);
+	public static final ModConfigSpec.IntValue FAN_BLOCK_CHECK_RATE = BUILDER
+		.comment("Game ticks between Fans checking for anything blocking their air flow.")
+		.defineInRange("fanBlockCheckRate", 30, 10, Integer.MAX_VALUE);
+	public static final ModConfigSpec.IntValue FAN_ROTATION_ARGMAX = BUILDER
+		.comment("[in Revolutions per Minute]", "Rotation speed at which the maximum stats of fans are reached.")
+		.defineInRange("fanRotationArgmax", 256, 64, Integer.MAX_VALUE);
+	public static final ModConfigSpec.IntValue FAN_PROCESSING_TIME = BUILDER
+		.comment("Game ticks required for a Fan-based processing recipe to take effect.")
+		.defineInRange("fanProcessingTime", 150, 0, Integer.MAX_VALUE);
+	public static final ModConfigSpec.DoubleValue FAN_PARTICLE_DENSITY = BUILDER
+		.comment("Higher density means more spawned air flow particles.")
+		.defineInRange("fanParticleDensity", .5, 0, 1);
+
+	static {
+		BUILDER.pop();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
@@ -137,6 +166,30 @@ public class AllConfigs {
 
 	public static int fastSpeed() {
 		return get(FAST_SPEED);
+	}
+
+	public static int fanPushDistance() {
+		return get(FAN_PUSH_DISTANCE);
+	}
+
+	public static int fanPullDistance() {
+		return get(FAN_PULL_DISTANCE);
+	}
+
+	public static int fanBlockCheckRate() {
+		return get(FAN_BLOCK_CHECK_RATE);
+	}
+
+	public static int fanRotationArgmax() {
+		return get(FAN_ROTATION_ARGMAX);
+	}
+
+	public static int fanProcessingTime() {
+		return get(FAN_PROCESSING_TIME);
+	}
+
+	public static double fanParticleDensity() {
+		return get(FAN_PARTICLE_DENSITY);
 	}
 
 	public static boolean bulkPressing() {

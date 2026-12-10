@@ -5,6 +5,7 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
+import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
@@ -137,6 +138,9 @@ public class AllBlocks {
 	public static final DeferredBlock<GaugeBlock> STRESSOMETER = BLOCKS.registerBlock("stressometer", GaugeBlock::stress,
 		p -> wooden(p).noOcclusion()
 			.mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<EncasedFanBlock> ENCASED_FAN = BLOCKS.registerBlock("encased_fan",
+		EncasedFanBlock::new, p -> stone(p).mapColor(MapColor.PODZOL));
 
 	public static final DeferredBlock<MillstoneBlock> MILLSTONE = BLOCKS.registerBlock("millstone", MillstoneBlock::new,
 		p -> stone(p).noOcclusion()

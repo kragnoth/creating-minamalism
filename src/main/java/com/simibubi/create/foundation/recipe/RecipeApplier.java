@@ -8,6 +8,8 @@ import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
@@ -45,6 +47,18 @@ public class RecipeApplier {
 					addToList(remainder.create(), stacks);
 			}
 		}
+		return stacks;
+	}
+
+	/**
+	 * Create's RecipeApplier for vanilla recipes (fan blasting / smoking): one assembled result per item in the
+	 * stack, merged.
+	 */
+	public static List<ItemStack> applyRecipeOn(Level level, ItemStack stackIn, AbstractCookingRecipe recipe) {
+		List<ItemStack> stacks = new ArrayList<>();
+		SingleRecipeInput input = new SingleRecipeInput(stackIn.copyWithCount(1));
+		for (int i = 0; i < stackIn.getCount(); i++)
+			addToList(recipe.assemble(input), stacks);
 		return stacks;
 	}
 

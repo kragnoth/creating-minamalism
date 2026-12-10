@@ -35,6 +35,8 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.HYDRO_DAM_HOUSING.get());
 			output.accept(AllItems.MECHANICAL_PRESS.get());
 			output.accept(AllItems.MILLSTONE.get());
+			output.accept(AllItems.ENCASED_FAN.get());
+			output.accept(AllItems.PROPELLER.get());
 			output.accept(AllItems.SPEEDOMETER.get());
 			output.accept(AllItems.STRESSOMETER.get());
 			output.accept(AllItems.WHEAT_FLOUR.get());

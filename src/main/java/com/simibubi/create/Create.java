@@ -8,6 +8,8 @@ import com.simibubi.create.content.kinetics.TorquePropagator;
 import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import com.simibubi.create.api.registry.CreateBuiltInRegistries;
+import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
@@ -43,6 +45,8 @@ public class Create {
 		AllDataComponents.register(modEventBus);
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
+		modEventBus.addListener(CreateBuiltInRegistries::register);
+		AllFanProcessingTypes.REGISTER.register(modEventBus);
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
 
@@ -61,7 +65,7 @@ public class Create {
 	private static void onDatapackSync(OnDatapackSyncEvent event) {
 		event.sendRecipes(AllRecipeTypes.ITEM_APPLICATION.getType(), AllRecipeTypes.DEPLOYING.getType(),
 			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(), AllRecipeTypes.PRESSING.getType(),
-			AllRecipeTypes.MILLING.getType());
+			AllRecipeTypes.MILLING.getType(), AllRecipeTypes.SPLASHING.getType(), AllRecipeTypes.HAUNTING.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

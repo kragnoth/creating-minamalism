@@ -57,5 +57,15 @@
   "block.create.andesite_encased_large_cogwheel": "Andesite Encased Large Cogwheel",
   "block.create.copper_encased_shaft": "Copper Encased Shaft",
   "block.create.copper_encased_cogwheel": "Copper Encased Cogwheel",
-  "block.create.copper_encased_large_cogwheel": "Copper Encased Large Cogwheel"
+  "block.create.copper_encased_large_cogwheel": "Copper Encased Large Cogwheel",
+  "block.create.encased_fan": "Encased Fan",
+  "item.create.propeller": "Propeller",
+  "create.recipe.fan_washing": "Bulk Washing",
+  "create.recipe.fan_haunting": "Bulk Haunting",
+  "create.recipe.fan_smoking": "Bulk Smoking",
+  "create.recipe.fan_blasting": "Bulk Blasting",
+  "death.attack.create.fan_fire": "%1$s got smoked by an Encased Fan",
+  "death.attack.create.fan_fire.player": "%1$s was thrown into a smoker by %2$s",
+  "death.attack.create.fan_lava": "%1$s was incinerated by an Encased Fan",
+  "death.attack.create.fan_lava.player": "%1$s was thrown into a smelter by %2$s"
 }

@@ -1,0 +1,23 @@
+package com.simibubi.create.api.registry;
+
+import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+
+import net.minecraft.core.Registry;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
+
+/**
+ * Port of Create's CreateBuiltInRegistries (only the registries ported so far). 26.1.2 / NeoForge: custom
+ * registries are built with {@link RegistryBuilder} and announced in {@link NewRegistryEvent}; other mods register
+ * entries with a DeferredRegister on the same key, exactly as with Create.
+ */
+public class CreateBuiltInRegistries {
+
+	public static final Registry<FanProcessingType> FAN_PROCESSING_TYPE =
+		new RegistryBuilder<>(CreateRegistries.FAN_PROCESSING_TYPE).create();
+
+	public static void register(NewRegistryEvent event) {
+		event.register(FAN_PROCESSING_TYPE);
+	}
+
+}

@@ -4,9 +4,9 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
-## In progress - Phase H: encased fan and fan processing
+## Unreleased - Phase H: encased fan and fan processing
 
-Design (pushed before coding):
+Design (pushed before coding, `61a0b21`):
 - Port of Create's `encased_fan` (`EncasedFanBlock`, `EncasedFanBlockEntity`, `IAirCurrentSource`, `AirCurrent`,
   `EncasedFanRenderer`) and fan processing (`FanProcessingType`, `FanProcessingTypeRegistry`,
   `AllFanProcessingTypes`, `FanProcessing`, `SplashingRecipe`, `HauntingRecipe`), keeping Create's API, ids,
@@ -24,6 +24,26 @@ Design (pushed before coding):
   chutes, nozzle, the flying wind sound, advancements, Ponder.
 - New item `create:propeller` (Create recipe). JEI: washing and haunting categories; the fan is added as a
   catalyst to JEI's vanilla smoking and blasting categories.
+
+What landed:
+- `api/registry/CreateRegistries`, `CreateBuiltInRegistries` (NeoForge `RegistryBuilder`, announced in
+  `NewRegistryEvent`): `create:fan_processing_type`. `AllFanProcessingTypes.REGISTER` (DeferredRegister) holds
+  blasting / haunting / smoking / splashing; other mods add types with their own DeferredRegister on the same key.
+  `FanProcessingTypeRegistry` sorts by priority lazily on first use.
+- `content/kinetics/fan/`: `EncasedFanBlock` (client ticker added), `EncasedFanBlockEntity`, `IAirCurrentSource`,
+  `AirCurrent`, `EncasedFanRenderer` (half shaft + propeller, lit from the blocks behind / in front);
+  `processing/`: `FanProcessingType`, `FanProcessingTypeRegistry`, `AllFanProcessingTypes`, `FanProcessing`,
+  `SplashingRecipe`, `HauntingRecipe`.
+- `RecipeApplier.applyRecipeOn(level, stack, AbstractCookingRecipe)` for vanilla cooking recipes.
+- Config `encasedFan` section (Create defaults) + `fanParticleDensity`; `stressImpact.encased_fan = 2`.
+- Data: catalyst tags, `fan_transparent`, damage types `create:fan_fire` / `fan_lava` (+ `bypasses_armor`,
+  `is_fire`), 9 washing and 19 haunting recipes (vanilla-only ones), propeller + fan crafting, loot, lang.
+- Recipe sync: splashing and haunting are sent to clients (JEI).
+- JEI: "Bulk Washing" and "Bulk Haunting" categories with the fan as catalyst; the fan is also a catalyst on JEI's
+  vanilla smelting, smoking and blasting tabs.
+- **Not verified:** nothing compiled or run. Test: fan pushes / pulls items and mobs (range grows with RPM);
+  gravel through water -> flint; raw iron through lava -> ingot; raw food through fire or a campfire -> cooked;
+  soul sand through soul fire; burning mobs extinguished by water; horse in soul fire turns into a skeleton horse.
 
 ## Unreleased - Phase G: encasing and live casing swaps
 

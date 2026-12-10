@@ -7,6 +7,8 @@ import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
+import com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe;
+import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
@@ -14,6 +16,7 @@ import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.types.IRecipeHolderType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -44,6 +47,8 @@ public class CreateJEI implements IModPlugin {
 	private IRecipeHolderType<ManualApplicationRecipe> itemApplication;
 	private IRecipeHolderType<DeployerApplicationRecipe> deploying;
 	private IRecipeHolderType<SequencedAssemblyRecipe> sequencedAssembly;
+	private IRecipeHolderType<SplashingRecipe> fanWashing;
+	private IRecipeHolderType<HauntingRecipe> fanHaunting;
 
 	@Override
 	public Identifier getPluginUid() {
@@ -58,6 +63,8 @@ public class CreateJEI implements IModPlugin {
 		itemApplication = IRecipeHolderType.create(AllRecipeTypes.ITEM_APPLICATION.<ManualApplicationRecipe>type());
 		deploying = IRecipeHolderType.create(AllRecipeTypes.DEPLOYING.<DeployerApplicationRecipe>type());
 		sequencedAssembly = IRecipeHolderType.create(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type());
+		fanWashing = IRecipeHolderType.create(AllRecipeTypes.SPLASHING.<SplashingRecipe>type());
+		fanHaunting = IRecipeHolderType.create(AllRecipeTypes.HAUNTING.<HauntingRecipe>type());
 	}
 
 	@Override
@@ -75,7 +82,11 @@ public class CreateJEI implements IModPlugin {
 			new ItemApplicationCategory<>(deploying, Component.translatable("create.recipe.deploying"),
 				gui.createDrawableItemLike(AllItems.DEPOT.get())),
 			new SequencedAssemblyCategory(sequencedAssembly,
-				gui.createDrawableItemLike(AllItems.PRECISION_MECHANISM.get())));
+				gui.createDrawableItemLike(AllItems.PRECISION_MECHANISM.get())),
+			new ProcessingCategory<>(fanWashing, Component.translatable("create.recipe.fan_washing"),
+				gui.createDrawableItemLike(net.minecraft.world.item.Items.WATER_BUCKET), 1),
+			new ProcessingCategory<>(fanHaunting, Component.translatable("create.recipe.fan_haunting"),
+				gui.createDrawableItemLike(net.minecraft.world.item.Items.SOUL_CAMPFIRE), 1));
 	}
 
 	@Override
@@ -88,6 +99,8 @@ public class CreateJEI implements IModPlugin {
 		registration.addRecipes(deploying, recipes(AllRecipeTypes.DEPLOYING.<DeployerApplicationRecipe>type()));
 		registration.addRecipes(sequencedAssembly,
 			recipes(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type()));
+		registration.addRecipes(fanWashing, recipes(AllRecipeTypes.SPLASHING.<SplashingRecipe>type()));
+		registration.addRecipes(fanHaunting, recipes(AllRecipeTypes.HAUNTING.<HauntingRecipe>type()));
 	}
 
 	@Override
@@ -95,6 +108,12 @@ public class CreateJEI implements IModPlugin {
 		createTypes();
 		registration.addCraftingStation(pressing, AllItems.MECHANICAL_PRESS.get(), AllItems.DEPOT.get());
 		registration.addCraftingStation(milling, AllItems.MILLSTONE.get());
+		// Fan processing: Create has its own "Bulk Smoking / Blasting" categories; here the fan joins vanilla's
+		registration.addCraftingStation(fanWashing, AllItems.ENCASED_FAN.get());
+		registration.addCraftingStation(fanHaunting, AllItems.ENCASED_FAN.get());
+		registration.addCraftingStation(RecipeTypes.SMOKING, AllItems.ENCASED_FAN.get());
+		registration.addCraftingStation(RecipeTypes.BLASTING, AllItems.ENCASED_FAN.get());
+		registration.addCraftingStation(RecipeTypes.SMELTING, AllItems.ENCASED_FAN.get());
 		// No deployer yet: item application / deploying are done by hand on a depot
 		registration.addCraftingStation(itemApplication, AllItems.DEPOT.get());
 		registration.addCraftingStation(deploying, AllItems.DEPOT.get());
