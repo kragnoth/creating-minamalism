@@ -58,6 +58,11 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   heavy smoke at the slipping mesh. Decisions: with several sources, the slipping mesh is the one nearest
   the strongest source; gearboxes count as a mesh (they contain gears). Shaft-only paths, or stress past
   the threshold, stop as in Create. Build after the millstone and press (phases E/F).
+- **Encased behaviour, native to the port:** Create's encasing (shafts/cogs in casings), including encased
+  fans and their processing catalysts (water, fire/lava, soul fire, etc. in front of the fan).
+- **Live casing swaps:** placing a casing on any machine (press, fan, etc.) re-skins it in place. Every casing
+  variant stays registered as the base machine, so all recipes, catalysts and JEI entries work whatever the casing.
+- **Third water wheel type:** made for the look of building huge hydro dams. Design to be settled.
 - **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
   overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
