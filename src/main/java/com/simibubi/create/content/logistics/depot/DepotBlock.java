@@ -26,7 +26,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Port of Create's DepotBlock (+ SharedDepotBlockMethods#onUse) with one addition for
  * this port: right-clicking the top with an item that a deploying / item application /
  * sequenced assembly step accepts applies it by hand, like a deployer would (see
- * {@link DepotManualApplication}). Sneak to place/swap the item instead.
+ * {@link DepotManualApplication}). To put such an item down on an occupied depot, take the
+ * depot's item off first (vanilla never calls block use while sneaking with an item in
+ * hand, so sneaking can't be used to choose).
  * <p>
  * Not ported yet: waterlogging, catching dropped items, comparator output, wrench.
  */
@@ -75,7 +77,7 @@ public class DepotBlock extends Block implements IBE<DepotBlockEntity> {
 			return InteractionResult.PASS;
 
 		// Port addition: work the item on the depot by hand
-		if (!stack.isEmpty() && !player.isShiftKeyDown()
+		if (!stack.isEmpty()
 			&& DepotManualApplication.tryApply(level, pos, be, player, hand, stack)) {
 			be.sendData();
 			return InteractionResult.SUCCESS;
