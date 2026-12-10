@@ -4,6 +4,27 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Plan - Phase L: basin, mixer, compacting, heat
+
+Goal: Create's basin processing (mixing, compacting) and heat, the biggest remaining block of Create's main
+recipes. K5 (belt slipping) is shelved as flavour. Sub-steps, each pushed on its own:
+
+- **L1 fluid foundation:** fluid ingredients / results in `ProcessingRecipeParams` (Create's `Either` lists,
+  NeoForge `SizedFluidIngredient` / `FluidStack`), `SmartFluidTankBehaviour` on the transfer API
+  (`FluidStacksResourceHandler`, `Capabilities.Fluid.BLOCK`), bucket / bottle emptying and filling helpers
+  (Create's `GenericItemEmptying` / `GenericItemFilling` subset through `Capabilities.Fluid.ITEM`).
+- **L2 basin:** `BasinBlock` / `BasinBlockEntity` (9-slot item input / output, 2 input + 2 output tanks, transfer
+  API capabilities, outputs spouted to the side or kept, wrench to pick the output side, overflow buffer), the
+  deferred `FilteringBehaviour` (recipe filter value box), `BasinRenderer` (items, fluid surface),
+  `BasinOperatingBlockEntity` and `BasinRecipe` matching.
+- **L3 mixer:** `MechanicalMixerBlock` / block entity / renderer, `MixingRecipe`, automatic shapeless mixing.
+- **L4 compacting:** press basin mode (hooks already in `PressingBehaviour`), `CompactingRecipe`, automatic
+  2x2 / 3x3 packing.
+- **L5 heat:** blaze burner (empty / fed / heated / superheated with blaze cake later), `HeatLevel` checks.
+
+Recipes: Create's mixing / compacting data copied where every ingredient exists in the port. Brass needs zinc,
+which is not ported (ore, raw / crushed zinc, ingot, worldgen); that is its own phase after L.
+
 ## Unreleased - Phase K4: belt casings, covers and slicer
 
 - Andesite casing on belts (right-click with andesite casing, not consumed, as in Create; wrench removes it):
