@@ -29,8 +29,6 @@ public class ValueSettingsClient implements ValueSettingsInputHandler.ClientHook
 
 	public static final ValueSettingsClient INSTANCE = new ValueSettingsClient();
 
-	private final Minecraft mc;
-
 	public int interactHeldTicks = -1;
 	public @Nullable BlockPos interactHeldPos = null;
 	public @Nullable BehaviourType<?> interactHeldBehaviour = null;
@@ -41,8 +39,10 @@ public class ValueSettingsClient implements ValueSettingsInputHandler.ClientHook
 	public int hoverTicks;
 	public int hoverWarmup;
 
-	public ValueSettingsClient() {
-		mc = Minecraft.getInstance();
+	// Do NOT cache Minecraft.getInstance() in a field: INSTANCE is created during mod construction,
+	// when the Minecraft instance can still be null.
+	private static Minecraft mc() {
+		return Minecraft.getInstance();
 	}
 
 	@Override
@@ -75,6 +75,8 @@ public class ValueSettingsClient implements ValueSettingsInputHandler.ClientHook
 			hoverTicks--;
 		if (interactHeldTicks == -1)
 			return;
+
+		Minecraft mc = mc();
 		Player player = mc.player;
 
 		if (!ValueSettingsInputHandler.canInteract(player) || mc.level == null || interactHeldPos == null
@@ -114,7 +116,7 @@ public class ValueSettingsClient implements ValueSettingsInputHandler.ClientHook
 	}
 
 	public void showHoverTip(List<MutableComponent> tip) {
-		if (mc.screen != null)
+		if (mc().screen != null)
 			return;
 		if (hoverWarmup < 6) {
 			hoverWarmup += 2;
@@ -126,6 +128,7 @@ public class ValueSettingsClient implements ValueSettingsInputHandler.ClientHook
 	}
 
 	public void render(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
+		Minecraft mc = mc();
 		if (mc.options.hideGui || !ValueSettingsInputHandler.canInteract(mc.player))
 			return;
 		List<MutableComponent> tip = lastHoverTip;
