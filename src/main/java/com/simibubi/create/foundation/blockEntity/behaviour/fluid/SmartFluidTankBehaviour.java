@@ -213,6 +213,11 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 			set(index, FluidResource.of(stack), stack.getAmount());
 		}
 
+		/** Overwrites a tank without change callbacks (loading saved / synced data). */
+		void loadFluid(int index, FluidStack stack) {
+			stacks.set(index, stack);
+		}
+
 		@Override
 		public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
 			if (!insertionAllowed && !bypass)
@@ -315,7 +320,7 @@ public class SmartFluidTankBehaviour extends BlockEntityBehaviour {
 		void read(ValueInput compound, boolean clientPacket) {
 			FluidStack stack = compound.read("TankContent", FluidStack.OPTIONAL_CODEC)
 				.orElse(FluidStack.EMPTY);
-			handler.stacks.set(index, stack);
+			handler.loadFluid(index, stack);
 			fluidLevel.read(compound.childOrEmpty("Level"), clientPacket);
 			if (!stack.isEmpty())
 				renderedFluid = stack;

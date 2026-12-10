@@ -9,6 +9,8 @@ sources and needs a `./gradlew runClient` check. Report compile errors or logs a
 - `docs/AGENT_GUIDE.md`: project rules, status, repo map, where the reference sources come from and how to ask
   for them, static checks, 26.1.2 API notes. Linked from the README.
 - `tools/dev/check_imports.py`, `unused_imports.py` (scan all sources by default), `ed.py` (edit helpers).
+- Compile fix: `SmartFluidTankBehaviour.TankSegment.read` wrote `StacksResourceHandler.stacks` from outside the
+  handler subclass (protected); it now goes through `Tanks.loadFluid`.
 - Fixes found by a full scan: `BeltRenderer` imported `CameraRenderState` from the wrong package; two unused
   imports in `foundation.lib.data.Couple`.
 
