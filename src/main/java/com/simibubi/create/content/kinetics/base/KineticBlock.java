@@ -1,7 +1,11 @@
 package com.simibubi.create.content.kinetics.base;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -12,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * Port of Create's KineticBlock.
  * <p>
  * 26.1.2: {@code onRemove} no longer exists on blocks; removal is handled by
- * {@link KineticBlockEntity#preRemoveSideEffects}. Advancement and rotation-indicator
- * hooks in {@code setPlacedBy} are left out of the first pass.
+ * {@link KineticBlockEntity#preRemoveSideEffects}. {@code setPlacedBy} queues the rotation indicator particles
+ * (advancements are not ported).
  */
 public abstract class KineticBlock extends Block implements IRotate {
 
@@ -52,6 +56,19 @@ public abstract class KineticBlock extends Block implements IRotate {
 		if (oldState.getBlock() != newState.getBlock())
 			return false;
 		return getRotationAxis(newState) == getRotationAxis(oldState);
+	}
+
+	@Override
+	public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+		super.setPlacedBy(worldIn, pos, state, placer, stack);
+		if (worldIn.isClientSide())
+			return;
+
+		BlockEntity blockEntity = worldIn.getBlockEntity(pos);
+		if (!(blockEntity instanceof KineticBlockEntity kbe))
+			return;
+
+		kbe.effects.queueRotationIndicators();
 	}
 
 	public float getParticleTargetRadius() {

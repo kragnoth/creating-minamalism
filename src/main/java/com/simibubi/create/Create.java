@@ -3,16 +3,18 @@ package com.simibubi.create;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.simibubi.create.api.registry.CreateBuiltInRegistries;
+import com.simibubi.create.content.decoration.encasing.CasingInteractions;
+import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
-import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
-import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
-import com.simibubi.create.api.registry.CreateBuiltInRegistries;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
+import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -43,6 +45,7 @@ public class Create {
 		AllCreativeModeTabs.register(modEventBus);
 		AllRecipeTypes.register(modEventBus);
 		AllDataComponents.register(modEventBus);
+		AllParticleTypes.register(modEventBus);
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
@@ -54,6 +57,7 @@ public class Create {
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
+		NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, WrenchEventHandler::useOwnWrenchLogicForCreateBlocks);
 		NeoForge.EVENT_BUS.addListener(ManualApplicationRecipe::manualApplicationRecipesApplyInWorld);
 		NeoForge.EVENT_BUS.addListener(Create::onDatapackSync);
 	}

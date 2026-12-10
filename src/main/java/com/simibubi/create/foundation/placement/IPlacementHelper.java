@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Stand-in for Catnip's {@code net.createmod.catnip.placement.IPlacementHelper}
- * (placement logic only - the ghost preview renderer is not ported).
+ * (placement logic; the client ghost preview is {@code PlacementClient}).
  */
 public interface IPlacementHelper {
 

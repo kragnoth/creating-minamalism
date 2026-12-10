@@ -1,14 +1,22 @@
 package com.simibubi.create.content.kinetics.base;
 
-import com.simibubi.create.content.kinetics.KineticNetwork;
+import java.util.List;
 
+import com.simibubi.create.content.kinetics.KineticNetwork;
+import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
+import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
+import com.simibubi.create.foundation.utility.CreateLang;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Port of Create's GeneratingKineticBlockEntity (goggle tooltip not ported yet).
+ * Port of Create's GeneratingKineticBlockEntity.
  */
 public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 
@@ -40,6 +48,39 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 	}
 
 	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		if (!StressImpact.isEnabled())
+			return added;
+
+		float stressBase = calculateAddedStressCapacity();
+		if (Mth.equal(stressBase, 0))
+			return added;
+
+		CreateLang.translate("gui.goggles.generator_stats")
+			.forGoggles(tooltip);
+		CreateLang.translate("tooltip.capacityProvided")
+			.style(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+
+		float speed = getTheoreticalSpeed();
+		if (speed != getGeneratedSpeed() && speed != 0)
+			stressBase *= getGeneratedSpeed() / speed;
+
+		float stressTotal = Math.abs(stressBase * speed);
+
+		CreateLang.number(stressTotal)
+			.translate("generic.unit.stress")
+			.style(ChatFormatting.AQUA)
+			.space()
+			.add(CreateLang.translate("gui.goggles.at_current_speed")
+				.style(ChatFormatting.DARK_GRAY))
+			.forGoggles(tooltip, 1);
+
+		return true;
+	}
+
+	@Override
 	public void tick() {
 		super.tick();
 		if (reActivateSource) {
@@ -55,8 +96,16 @@ public abstract class GeneratingKineticBlockEntity extends KineticBlockEntity {
 		if (level == null || level.isClientSide())
 			return;
 
-		if (prevSpeed != speed)
+		if (prevSpeed != speed) {
+			if (!hasSource()) {
+				SpeedLevel levelBefore = SpeedLevel.of(this.speed);
+				SpeedLevel levelafter = SpeedLevel.of(speed);
+				if (levelBefore != levelafter)
+					effects.queueRotationIndicators();
+			}
+
 			applyNewSpeed(prevSpeed, speed);
+		}
 
 		if (hasNetwork() && speed != 0) {
 			KineticNetwork network = getOrCreateNetwork();

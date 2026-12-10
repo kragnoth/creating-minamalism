@@ -6,7 +6,10 @@ import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.encasing.EncasedBlock;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
@@ -18,12 +21,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -32,13 +38,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 
 /**
  * Port of Create's EncasedCogwheelBlock (small and large): one block per casing and size, as in Create
  * ({@code andesite_encased_cogwheel}, ...). Shaft ends ({@link #TOP_SHAFT} positive side, {@link #BOTTOM_SHAFT}
- * negative side) are picked up from adjacent shafts when encasing. Not ported: the wrench (see
- * CasingInteractions for the stand-ins), contraption transforms, schematic requirements, connected textures.
+ * negative side) are picked up from adjacent shafts when encasing. Wrench as in Create: rotate, toggle a shaft end on an axis face, sneak to remove the casing.
+ * Not ported: contraption transforms, schematic requirements, connected textures.
  */
 public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 	implements ICogWheel, IBE<SimpleKineticBlockEntity>, EncasedBlock {
@@ -139,17 +144,71 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 
 	/** Create's swapShaftsForRotation, for rotations around Y. */
 	public BlockState swapShaftsForRotation(BlockState state, Rotation rotation) {
+		return swapShaftsForRotation(state, rotation, Axis.Y);
+	}
+
+	/** Create's swapShaftsForRotation(state, rotation, rotationAxis). */
+	public BlockState swapShaftsForRotation(BlockState state, Rotation rotation, Axis rotationAxis) {
 		if (rotation == Rotation.NONE)
 			return state;
 		Axis axis = state.getValue(AXIS);
-		if (axis == Axis.Y)
+		if (axis == rotationAxis)
 			return state;
 		if (rotation == Rotation.CLOCKWISE_180)
 			return swapShafts(state);
 		boolean clockwise = rotation == Rotation.CLOCKWISE_90;
-		if (axis == Axis.X && !clockwise || axis == Axis.Z && clockwise)
-			return swapShafts(state);
+		if (rotationAxis == Axis.X) {
+			if (axis == Axis.Z && !clockwise || axis == Axis.Y && clockwise)
+				return swapShafts(state);
+		} else if (rotationAxis == Axis.Y) {
+			if (axis == Axis.X && !clockwise || axis == Axis.Z && clockwise)
+				return swapShafts(state);
+		} else if (rotationAxis == Axis.Z) {
+			if (axis == Axis.Y && !clockwise || axis == Axis.X && clockwise)
+				return swapShafts(state);
+		}
 		return state;
+	}
+
+	/** Create: wrench on an axis face toggles that shaft end; elsewhere it rotates. */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		if (context.getClickedFace()
+			.getAxis() != state.getValue(AXIS))
+			return super.onWrenched(state, context);
+
+		Level level = context.getLevel();
+		if (level.isClientSide())
+			return InteractionResult.SUCCESS;
+
+		BlockPos pos = context.getClickedPos();
+		KineticBlockEntity.switchToBlockState(level, pos, state.cycle(context.getClickedFace()
+			.getAxisDirection() == AxisDirection.POSITIVE ? TOP_SHAFT : BOTTOM_SHAFT));
+		IWrenchable.playRotateSound(level, pos);
+		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
+		originalState = swapShaftsForRotation(originalState, Rotation.CLOCKWISE_90, targetedFace.getAxis());
+		return originalState.setValue(AXIS, Direction.fromAxisAndDirection(originalState.getValue(AXIS), AxisDirection.POSITIVE)
+			.getClockWise(targetedFace.getAxis())
+			.getAxis());
+	}
+
+	/** Create: sneak-wrench takes the casing off. */
+	@Override
+	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+		Level level = context.getLevel();
+		if (level.isClientSide())
+			return InteractionResult.SUCCESS;
+		Block base = EncasingRegistry.getBase(this);
+		if (base == null)
+			base = isLarge ? AllBlocks.LARGE_COGWHEEL.get() : AllBlocks.COGWHEEL.get();
+		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, context.getClickedPos(), Block.getId(state));
+		KineticBlockEntity.switchToBlockState(level, context.getClickedPos(), base.defaultBlockState()
+			.setValue(AXIS, state.getValue(AXIS)));
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

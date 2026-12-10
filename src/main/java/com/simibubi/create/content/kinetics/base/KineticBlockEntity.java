@@ -6,22 +6,30 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.Create;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.content.kinetics.KineticNetwork;
 import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.content.kinetics.slip.GearSlipping;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.item.TooltipHelper;
+import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.simibubi.create.infrastructure.config.CClient;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -36,16 +44,18 @@ import net.minecraft.world.phys.Vec3;
  * Port of Create's KineticBlockEntity, including the stress network
  * ({@link KineticNetwork} via {@link Create#TORQUE_PROPAGATOR}).
  * <p>
- * Not ported yet: goggle tooltips, sound scapes, rotation indicator particles, the
- * sequenced gearshift context and Flywheel visual updates. The overstress colour flash
+ * Goggle tooltips and rotation indicator particles ({@link KineticEffectHandler}) since phase I.
+ * Not ported yet: sound scapes, the sequenced gearshift context and Flywheel visual updates. The overstress colour flash
  * is not ported either (26.1.2 block model submits take no colour); the overstress
  * smoke/cloud puff is.
  */
-public class KineticBlockEntity extends SmartBlockEntity {
+public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IHaveHoveringInformation {
 
 	public @Nullable Long network;
 	public @Nullable BlockPos source;
 	public boolean networkDirty;
+	/** Create's KineticEffectHandler (rotation indicator particles). */
+	public final KineticEffectHandler effects;
 	public boolean updateSpeed;
 	public int preventSpeedUpdate;
 
@@ -73,6 +83,7 @@ public class KineticBlockEntity extends SmartBlockEntity {
 
 	public KineticBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
 		super(typeIn, pos, state);
+		effects = new KineticEffectHandler(this);
 		updateSpeed = true;
 	}
 
@@ -94,6 +105,7 @@ public class KineticBlockEntity extends SmartBlockEntity {
 			attachKinetics();
 
 		super.tick();
+		effects.tick();
 
 		preventSpeedUpdate = 0;
 
@@ -493,6 +505,72 @@ public class KineticBlockEntity extends SmartBlockEntity {
 
 	public boolean isOverStressed() {
 		return overStressed;
+	}
+
+	// Goggles (Create: KineticBlockEntity.addToTooltip / addToGoggleTooltip / addStressImpactStats)
+
+	@Override
+	public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		boolean notFastEnough = !isSpeedRequirementFulfilled() && getSpeed() != 0;
+
+		if (overStressed && CClient.enableOverstressedTooltip()) {
+			CreateLang.translate("gui.stressometer.overstressed")
+				.style(ChatFormatting.GOLD)
+				.forGoggles(tooltip);
+			Component hint = CreateLang.translateDirect("gui.contraptions.network_overstressed");
+			for (Component component : TooltipHelper.cutTextComponent(hint))
+				CreateLang.builder()
+					.add(component)
+					.forGoggles(tooltip);
+			return true;
+		}
+
+		if (notFastEnough) {
+			CreateLang.translate("tooltip.speedRequirement")
+				.style(ChatFormatting.GOLD)
+				.forGoggles(tooltip);
+			Component hint = CreateLang.translateDirect("gui.contraptions.not_fast_enough", getBlockState().getBlock()
+				.getName());
+			for (Component component : TooltipHelper.cutTextComponent(hint))
+				CreateLang.builder()
+					.add(component)
+					.forGoggles(tooltip);
+			return true;
+		}
+
+		return false;
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		if (!StressImpact.isEnabled())
+			return false;
+		float stressAtBase = calculateStressApplied();
+		if (Mth.equal(stressAtBase, 0))
+			return false;
+
+		CreateLang.translate("gui.goggles.kinetic_stats")
+			.forGoggles(tooltip);
+
+		addStressImpactStats(tooltip, stressAtBase);
+
+		return true;
+	}
+
+	protected void addStressImpactStats(List<Component> tooltip, float stressAtBase) {
+		CreateLang.translate("tooltip.stressImpact")
+			.style(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+
+		float stressTotal = stressAtBase * Math.abs(getTheoreticalSpeed());
+
+		CreateLang.number(stressTotal)
+			.translate("generic.unit.stress")
+			.style(ChatFormatting.AQUA)
+			.space()
+			.add(CreateLang.translate("gui.goggles.at_current_speed")
+				.style(ChatFormatting.DARK_GRAY))
+			.forGoggles(tooltip, 1);
 	}
 
 	// Custom Propagation

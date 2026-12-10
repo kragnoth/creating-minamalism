@@ -15,7 +15,9 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -127,6 +129,12 @@ public class LargeWaterWheelBlock extends RotatedPillarKineticBlock implements I
 		LargeWaterWheelBlockEntity be = getBlockEntity(pLevel, pPos);
 		if (be != null)
 			be.determineAndApplyFlowScore();
+	}
+
+	/** Create: the large wheel cannot be rotated with the wrench (sneak still picks it up). */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return InteractionResult.PASS;
 	}
 
 	@Override

@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.foundation.placement.IPlacementHelper;
+import com.simibubi.create.foundation.placement.PlacementHelpers;
 import com.simibubi.create.foundation.placement.PlacementOffset;
 
 import net.minecraft.core.BlockPos;
@@ -28,19 +29,22 @@ import net.minecraft.world.phys.Vec3;
  * places the new one in a meshing position (same axis next to a small cog, diagonal for
  * small/large, perpendicular for large/large). Sneak to place normally.
  * <p>
- * Not ported yet: the "integrated cog" helpers (for machines with a built-in cog, none of
- * which exist here) and the ghost placement preview.
+ * The helpers are registered with {@link PlacementHelpers} (as in Create), so the client shows their ghost preview.
+ * Not ported yet: the "integrated cog" helpers (for machines with a built-in cog, none of which exist here).
  */
 public class CogwheelBlockItem extends BlockItem {
 
 	boolean large;
+
+	private static final int placementHelperId = PlacementHelpers.register(new SmallCogHelper());
+	private static final int largePlacementHelperId = PlacementHelpers.register(new LargeCogHelper());
 
 	private final IPlacementHelper placementHelper;
 
 	public CogwheelBlockItem(CogWheelBlock block, Properties builder) {
 		super(block, builder);
 		large = block.isLarge;
-		placementHelper = large ? new LargeCogHelper() : new SmallCogHelper();
+		placementHelper = PlacementHelpers.get(large ? largePlacementHelperId : placementHelperId);
 	}
 
 	@Override

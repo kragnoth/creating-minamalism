@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * TEMPORARY stand-in for Create's engineer's goggles until they are ported: right-click a
- * kinetic block with a stick to see its speed and its network's stress in the action bar.
- * Values are read on the server, so they reflect the real network state.
+ * Debug readout (not in Create; was the goggles stand-in before phase I): right-click a kinetic block with a stick
+ * to see its speed, its network's stress, size and gear slip state in the action bar. Values are read on the
+ * server, so they reflect the real network state even where the goggle overlay only has synced client values.
  */
 public class KineticDebugReadout {
 

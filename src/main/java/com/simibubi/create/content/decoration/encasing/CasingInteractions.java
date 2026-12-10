@@ -27,12 +27,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * <li><b>Live casing swap:</b> right-click an encased block with the casing of another registered variant of
  * the same base block: it becomes that variant (all shared block state properties carried over). Clicking
  * with its own casing, or sneaking, does nothing here (normal block placement, as in Create).</li>
- * <li><b>Remove casing (wrench stand-in):</b> sneak + right-click with an empty main hand turns an encased
- * block back into its base block (Create does this with a sneak-wrench; the wrench is not ported yet).</li>
- * <li><b>Shaft end toggle (wrench stand-in):</b> right-click an encased cogwheel's axis face with an empty main
+ * <li><b>Remove casing (extra input):</b> sneak + right-click with an empty main hand turns an encased
+ * block back into its base block (Create does this with a sneak-wrench, which also works since phase I).</li>
+ * <li><b>Shaft end toggle (extra input):</b> right-click an encased cogwheel's axis face with an empty main
  * hand to toggle the shaft end on that side (Create: wrench on that face).</li>
  * </ul>
- * Once the wrench is ported, the two stand-ins can stay as extra inputs.
+ * The wrench (phase I) does both the Create way; the two empty-hand inputs stay as extras.
  */
 public class CasingInteractions {
 

@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.decoration.encasing.EncasedBlock;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
@@ -15,11 +16,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -27,8 +31,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Port of Create's EncasedShaftBlock (+ AbstractEncasedShaftBlock): one block per casing, as in Create
- * ({@code andesite_encased_shaft}, ...). Not ported: waterlogging, the wrench (see CasingInteractions for the
- * stand-in), schematic item requirements, connected textures.
+ * ({@code andesite_encased_shaft}, ...). Sneak-wrench removes the casing (Create). Not ported: waterlogging,
+ * schematic item requirements, connected textures.
  */
 public class EncasedShaftBlock extends RotatedPillarKineticBlock implements IBE<SimpleKineticBlockEntity>, EncasedBlock {
 
@@ -73,6 +77,20 @@ public class EncasedShaftBlock extends RotatedPillarKineticBlock implements IBE<
 	@Override
 	public BlockEntityType<? extends SimpleKineticBlockEntity> getBlockEntityType() {
 		return AllBlockEntityTypes.ENCASED_SHAFT.get();
+	}
+
+	/** Create: sneak-wrench takes the casing off (the casing item is not returned, as in Create). */
+	@Override
+	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+		Level level = context.getLevel();
+		if (level.isClientSide())
+			return InteractionResult.SUCCESS;
+		Block base = EncasingRegistry.getBase(this);
+		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, context.getClickedPos(), Block.getId(state));
+		KineticBlockEntity.switchToBlockState(level, context.getClickedPos(),
+			(base != null ? base : AllBlocks.SHAFT.get()).defaultBlockState()
+				.setValue(AXIS, state.getValue(AXIS)));
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

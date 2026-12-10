@@ -23,14 +23,18 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Gear tooth skipping (not in Create) | Config `kinetics.gearSlipping` (on for testing) / `gearSlipThreshold` 1.25: up to 125% load the first gear mesh from the strongest source slips (smoke, grinding) and everything past it runs at capacity / stress speed instead of stopping |
 | Millstone | Create's millstone: throw items on top or use hoppers/chutes; right-click empty-handed takes outputs (or the input if none); sneak + empty hand takes both. 4 SU/RPM |
 | Encased Fan | Create's fan: pushes / pulls entities and items (range scales with RPM); items in the air are washed (water), blasted (lava), smoked (fire / campfire) or haunted (soul fire / soul campfire). 2 SU/RPM. Propeller item. Belt/depot processing under the fan, chutes and the nozzle are not ported |
-| Speedometer / Stressometer | Create's gauges (dial, colours, comparator output). Right-click with an empty hand for the exact reading: RPM at that gauge, or the network's used / total SU |
+| Speedometer / Stressometer | Create's gauges (dial, colours, comparator output). Goggles show Create's readout; right-click with an empty hand for the exact reading in the action bar: RPM at that gauge, or the network's used / total SU |
 | Mechanical Press | Presses loose items on the ground below it, and the item on a depot two blocks below (one per cycle unless `recipes.bulkPressing` is on; extra results go to the depot's output buffer). Runs pressing steps of sequenced assemblies. Sneak-right-click the top of a depot with the press to place it two blocks up. 8 SU impact. Basin compacting isn't ported |
 | Iron / Copper Sheet, Wheat Flour | Items for the pressing and milling recipes |
 | Recipe types | `create:item_application`, `create:deploying` (101 vanilla-item recipes), `create:sequenced_assembly` (precision mechanism), `create:pressing` (ingot -> sheet for iron/copper/gold, paths, paper), `create:milling` (Create's 47 vanilla recipes, run by the millstone), `create:splashing` / `create:haunting` (fan) |
-| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions, mechanical press |
+| Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions, mechanical press, wrench, goggles |
 | JEI (optional) | Categories for pressing, milling, item application, deploying and sequenced assembly (simplified: steps as slots, no animated machines). The dev client runs with JEI; the mod works without it |
 | Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
-| Debug readout | TEMPORARY: right-click a kinetic block with a stick for speed / stress / capacity / network size (stands in for goggles) |
+| Engineer's Goggles | Create's goggles (head slot, worn model): looking at a kinetic block shows stress impact / capacity at current speed, gauges show their readings; overstressed / too-slow warnings show without goggles. Create's goggle API (`IHaveGoggleInformation`, `IHaveHoveringInformation`, `IProxyHoveringInformation`, `GogglesItem.addIsWearingPredicate`). Client config `overlayWithoutGoggles` (not in Create) |
+| Wrench | Create's wrench and `IWrenchable`: right-click rotates, sneak picks up into the inventory (also `create:wrench_pickup` vanilla blocks), sneak on an encased shaft / cog removes the casing, on an encased cog's axis face toggles that shaft end. Other mods' `c:tools/wrench` items work too |
+| Placement assist | Shaft on a shaft extends the line (Create's pole helper, up to `equipment.placementAssistRange` 12); cog on a cog meshes. A translucent ghost shows where it will go, with an arrow by the crosshair (client config `ghostPreviews`, `placementIndicator`) |
+| Particles | Create's rotation indicators (glitter swirl when a block is placed or a generator changes speed level; goggles only) and fan air flow particles |
+| Debug readout (not in Create) | Right-click a kinetic block with a stick for the server's speed / stress / capacity / network size / slip state |
 | Hydro dam (NOT in Create; no stress yet) | 2 deep x 3 high x 1 wide rectangular concrete segment with a fake-recess intake and outlet, deck with parapet, tiled Rust and Rebar concrete. Placeable, breakable as one piece. Water passes through; no rotation or stress yet - see the planned additions and CHANGELOG.md |
 
 ## How the port differs from Create 1.21.1
@@ -43,17 +47,19 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | CompoundTag `read`/`write` | `ValueInput`/`ValueOutput` |
 | `IBE.onRemove` -> `remove()` | `BlockEntity.preRemoveSideEffects` |
 | Behaviours (`BeltProcessingBehaviour` etc.) | Plain helper objects; the press polls the depot below it instead of the depot pushing items to the press |
-| Catnip `Iterate`, `VoxelShaper`, placement helpers | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (no ghost preview) |
+| Catnip `Iterate`, `VoxelShaper`, placement helpers, `LangBuilder` | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (`PlacementHelpers` registry + `PlacementClient` ghost / indicator), `foundation.utility.LangBuilder` / `CreateLang` (subset) |
+| Goggle overlay as a `LayeredDraw` layer, `GogglesModel` | NeoForge GUI layer on `GuiGraphicsExtractor`; worn model picked by `display_context` in the item model definition |
+| Wrench `useOn` | `onItemUseFirst` (26.1.2 runs a block's empty-hand action before the item's `useOn`) |
 | `DirectionProperty` | `EnumProperty<Direction>` |
 | `ResourceLocation` | `Identifier` |
 | Rust and Rebar's `TiledModel` (BakedModelWrapper, 1.21.1) | `TiledBlockStateModel` (a `DelegateBlockStateModel` wrapping the baked block state model, installed in `ModelEvent.ModifyBakingResult`): 128 px textures are 8x8 block sheets whose UVs are recomputed from world position |
 
 ## Not ported yet (deliberately)
 
-- **Stress extras:** goggle tooltips and the red/green overstress colour flash (26.1.2 block model submits
-  take no colour; needs another approach).
-- **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement ghost previews, sound scapes,
-  rotation indicator particles.
+- **Stress extras:** the red/green overstress colour flash (26.1.2 block model submits take no colour; needs
+  another approach).
+- **Behaviours:** scroll value boxes (and the wrench gear spinning with them), brackets, sound scapes, the goggles
+  config screen and custom overlay colours.
 - **Connections:** chain drives, gearshift/clutch, speed controller.
 - **Processing recipes:** fluid ingredients/results; Create's animated JEI machine drawings.
 - **Other:** Ponder, and everything not listed above.

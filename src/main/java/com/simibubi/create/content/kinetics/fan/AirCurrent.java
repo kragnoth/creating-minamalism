@@ -14,12 +14,9 @@ import com.simibubi.create.infrastructure.config.AllConfigs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -35,9 +32,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Port of Create's AirCurrent: the column of air in front of a fan, split into segments by processing type,
  * pushing / pulling entities and processing item entities in it.
  * <p>
- * Port changes: Create's AirFlowParticle is not ported; the client spawns vanilla dust coloured by the segment's
- * processing type ({@link FanProcessingType#morphAirFlow}) plus that type's extra particles, drifting with the
- * flow. Belt / depot handlers (TransportedItemStackHandlerBehaviour), copycat materials, the flying wind sound and
+ * Particles: Create's AirFlowParticle (phase I) follows the current and is coloured by the segment's processing type
+ * ({@link FanProcessingType#morphAirFlow}); it replaced the vanilla dust stand-in of phase H. Belt / depot handlers (TransportedItemStackHandlerBehaviour), copycat materials, the flying wind sound and
  * the server-side "flying kick" reset are not ported.
  */
 public class AirCurrent {
@@ -69,50 +65,17 @@ public class AirCurrent {
 		tickAffectedEntities(world);
 	}
 
-	/** Stand-in for Create's AirFlowParticle: one coloured dust per tick (density config) drifting along the flow. */
+	/** Create: one AirFlowParticle per tick at the fan end of the current (density from config). */
 	protected void spawnAirFlowParticle(Level world) {
-		RandomSource random = world.getRandom();
-		if (random.nextFloat() >= AllConfigs.fanParticleDensity() || maxDistance <= 0)
+		if (direction == null)
 			return;
-		Vec3i normal = direction.getUnitVec3i();
-		Vec3 flow = Vec3.atLowerCornerOf(pushing ? normal : direction.getOpposite()
-			.getUnitVec3i());
-		float offset = .5f + random.nextFloat() * maxDistance;
+		float offset = pushing ? 0.5f : maxDistance + .5f;
 		Vec3 pos = Vec3.atCenterOf(source.getAirCurrentPos())
-			.add(Vec3.atLowerCornerOf(normal)
-				.scale(offset))
-			.add((random.nextFloat() - .5f) * .6f, (random.nextFloat() - .5f) * .6f, (random.nextFloat() - .5f) * .6f);
-		float speed = Mth.clamp(Math.abs(source.getSpeed()) / 256f, .05f, .4f);
-
-		int[] color = { 0xEEEEEE };
-		float[] alpha = { .5f };
-		List<Object[]> extras = new ArrayList<>();
-		FanProcessingType type = getTypeAt(offset - .5f);
-		if (type != null)
-			type.morphAirFlow(new FanProcessingType.AirFlowParticleAccess() {
-				@Override
-				public void setColor(int c) {
-					color[0] = c;
-				}
-
-				@Override
-				public void setAlpha(float a) {
-					alpha[0] = a;
-				}
-
-				@Override
-				public void spawnExtraParticle(ParticleOptions options, float speedMultiplier) {
-					extras.add(new Object[] { options, speedMultiplier });
-				}
-			}, random);
-
-		Vec3 motion = flow.scale(speed);
-		world.addParticle(new DustParticleOptions(color[0], .6f + alpha[0] * .4f), pos.x, pos.y, pos.z, motion.x, motion.y,
-			motion.z);
-		for (Object[] extra : extras) {
-			Vec3 m = motion.scale((float) extra[1]);
-			world.addParticle((ParticleOptions) extra[0], pos.x, pos.y, pos.z, m.x, m.y, m.z);
-		}
+			.add(Vec3.atLowerCornerOf(direction.getUnitVec3i())
+				.scale(offset));
+		if (world.getRandom()
+			.nextFloat() < AllConfigs.fanParticleDensity())
+			world.addParticle(new AirFlowParticleData(source.getAirCurrentPos()), pos.x, pos.y, pos.z, 0, 0, 0);
 	}
 
 	protected void tickAffectedEntities(@Nullable Level world) {

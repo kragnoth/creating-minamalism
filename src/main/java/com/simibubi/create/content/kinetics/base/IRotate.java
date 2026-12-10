@@ -1,5 +1,11 @@
 package com.simibubi.create.content.kinetics.base;
 
+import java.util.Locale;
+
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.foundation.item.TooltipHelper;
+import com.simibubi.create.foundation.utility.CreateLang;
+import com.simibubi.create.foundation.utility.LangBuilder;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.ChatFormatting;
@@ -10,10 +16,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Port of Create's IRotate. Wrench support (IWrenchable) and the goggle tooltip text
- * builders (LangBuilder) are not ported yet.
+ * Port of Create's IRotate (extends IWrenchable, as in Create). The goggle text builders take plain Components
+ * instead of Catnip's LangBuilder.
  */
-public interface IRotate {
+public interface IRotate extends IWrenchable {
 
 	enum SpeedLevel {
 		NONE(ChatFormatting.DARK_GRAY, 0x000000, 0),
@@ -50,6 +56,29 @@ public interface IRotate {
 				case SLOW -> 1;
 				case NONE -> 0;
 			};
+		}
+
+		/** Create's getFormattedSpeedText: progress bar, level name and RPM, struck through when overstressed. */
+		public static LangBuilder getFormattedSpeedText(float speed, boolean overstressed) {
+			SpeedLevel speedLevel = of(speed);
+			LangBuilder builder = CreateLang.text(TooltipHelper.makeProgressBar(3, speedLevel.ordinal()));
+
+			builder.translate("tooltip.speedRequirement." + speedLevel.name()
+					.toLowerCase(Locale.ROOT))
+				.space()
+				.text("(")
+				.add(CreateLang.number(Math.abs(speed)))
+				.space()
+				.translate("generic.unit.rpm")
+				.text(")")
+				.space();
+
+			if (overstressed)
+				builder.style(ChatFormatting.DARK_GRAY, ChatFormatting.STRIKETHROUGH);
+			else
+				builder.style(speedLevel.getTextColor());
+
+			return builder;
 		}
 
 		public static SpeedLevel of(float speed) {
@@ -94,6 +123,16 @@ public interface IRotate {
 			if (stressPercent > .5d)
 				return StressImpact.MEDIUM;
 			return StressImpact.LOW;
+		}
+
+		/** Create's getFormattedStressText: progress bar, level name and percentage. */
+		public static LangBuilder getFormattedStressText(double stressPercent) {
+			StressImpact stressLevel = of(stressPercent);
+			return CreateLang.text(TooltipHelper.makeProgressBar(3, Math.min(stressLevel.ordinal() + 1, 3)))
+				.translate("tooltip.stressImpact." + stressLevel.name()
+					.toLowerCase(Locale.ROOT))
+				.text(String.format(Locale.ROOT, " (%s%%) ", (int) (stressPercent * 100)))
+				.style(stressLevel.getRelativeColor());
 		}
 
 		public static boolean isEnabled() {

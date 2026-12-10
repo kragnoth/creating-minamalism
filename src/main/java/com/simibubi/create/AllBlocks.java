@@ -1,20 +1,21 @@
 package com.simibubi.create;
 
+import com.simibubi.create.content.decoration.encasing.CasingBlock;
+import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
+import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
-import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
-import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
-import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
@@ -89,10 +90,10 @@ public class AllBlocks {
 			.noLootTable());
 
 	// Create's CasingBlock adds wrench/connected-texture behaviour; a plain block for now.
-	public static final DeferredBlock<Block> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", Block::new,
+	public static final DeferredBlock<CasingBlock> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", CasingBlock::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
 
-	public static final DeferredBlock<Block> COPPER_CASING = BLOCKS.registerBlock("copper_casing", Block::new,
+	public static final DeferredBlock<CasingBlock> COPPER_CASING = BLOCKS.registerBlock("copper_casing", CasingBlock::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
 
 	// Phase G: Create's encased shaft / cogwheels, one block per casing as in Create (Create ids). Copper ones are
@@ -109,7 +110,7 @@ public class AllBlocks {
 		encasedCogwheel("copper", true, COPPER_CASING);
 
 	/** Create's BuilderTransformers.encasedBase: stone-like, no occlusion, drops the base part. */
-	private static DeferredBlock<EncasedShaftBlock> encasedShaft(String casing, DeferredBlock<Block> casingBlock) {
+	private static DeferredBlock<EncasedShaftBlock> encasedShaft(String casing, DeferredBlock<? extends Block> casingBlock) {
 		DeferredBlock<EncasedShaftBlock> block = BLOCKS.registerBlock(casing + "_encased_shaft",
 			p -> new EncasedShaftBlock(p, casingBlock::get), p -> stone(p).noOcclusion()
 				.mapColor(MapColor.PODZOL));
@@ -118,7 +119,7 @@ public class AllBlocks {
 	}
 
 	private static DeferredBlock<EncasedCogwheelBlock> encasedCogwheel(String casing, boolean large,
-		DeferredBlock<Block> casingBlock) {
+		DeferredBlock<? extends Block> casingBlock) {
 		DeferredBlock<EncasedCogwheelBlock> block = BLOCKS.registerBlock(
 			casing + (large ? "_encased_large_cogwheel" : "_encased_cogwheel"),
 			p -> new EncasedCogwheelBlock(p, large, casingBlock::get), p -> stone(p).noOcclusion()

@@ -41,8 +41,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Port of Create's GaugeBlock (speedometer and stressometer).
  * <p>
  * Changes: shapes are built from the same model boxes and blockstate rotations as the block models
- * (Create's GaugeShaper / VoxelShaper are not ported); the client ticker animates the dial. Engineer's goggles
- * are not ported, so right-clicking a gauge with an empty hand shows its exact reading in the action bar
+ * (Create's GaugeShaper / VoxelShaper are not ported); the client ticker animates the dial. Engineer's goggles show
+ * the reading as in Create (phase I); right-clicking a gauge with an empty hand also shows it in the action bar
  * (see {@link GaugeBlockEntity#getReading}). Comparator output and dial particles are as in Create.
  */
 public class GaugeBlock extends DirectionalAxisKineticBlock implements IBE<GaugeBlockEntity> {

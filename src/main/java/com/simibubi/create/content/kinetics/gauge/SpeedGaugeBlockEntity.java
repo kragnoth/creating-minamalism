@@ -1,6 +1,9 @@
 package com.simibubi.create.content.kinetics.gauge;
 
+import java.util.List;
+
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
+import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.ChatFormatting;
@@ -57,6 +60,17 @@ public class SpeedGaugeBlockEntity extends GaugeBlockEntity {
 		return text.append(Component.literal(fmt(Math.abs(speed)) + " ")
 			.append(Component.translatable("create.generic.unit.rpm"))
 			.withStyle(level.getTextColor()));
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		CreateLang.translate("gui.speedometer.title")
+			.style(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+		SpeedLevel.getFormattedSpeedText(speed, isOverStressed())
+			.forGoggles(tooltip);
+		return true;
 	}
 
 }

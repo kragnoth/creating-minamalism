@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.fan;
 
+
+
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -11,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -21,7 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
 
-/** Port of Create's EncasedFanBlock (chute placement and wrench hook not ported). */
+/** Port of Create's EncasedFanBlock (chute placement not ported). */
 public class EncasedFanBlock extends DirectionalKineticBlock implements IBE<EncasedFanBlockEntity> {
 
 	public static final MapCodec<EncasedFanBlock> CODEC = simpleCodec(EncasedFanBlock::new);
@@ -61,6 +64,12 @@ public class EncasedFanBlock extends DirectionalKineticBlock implements IBE<Enca
 			preferredFacing = context.getNearestLookingDirection();
 		return defaultBlockState().setValue(FACING, context.getPlayer() != null && context.getPlayer()
 			.isShiftKeyDown() ? preferredFacing : preferredFacing.getOpposite());
+	}
+
+	@Override
+	public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
+		blockUpdate(context.getLevel(), context.getClickedPos());
+		return newState;
 	}
 
 	protected void blockUpdate(LevelAccessor worldIn, BlockPos pos) {

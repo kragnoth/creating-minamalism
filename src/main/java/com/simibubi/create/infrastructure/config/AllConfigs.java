@@ -134,10 +134,27 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// Create: CEquipment.placementAssistRange
+	static {
+		BUILDER.push("equipment");
+	}
+
+	public static final ModConfigSpec.IntValue PLACEMENT_ASSIST_RANGE = BUILDER
+		.comment("The maximum amount of blocks a shaft can be extended by placement assist (placing a shaft on a shaft).")
+		.defineInRange("placementAssistRange", 12, 3, Integer.MAX_VALUE);
+
+	static {
+		BUILDER.pop();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
 		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
+	public static int placementAssistRange() {
+		return get(PLACEMENT_ASSIST_RANGE);
 	}
 
 	public static boolean gearSlipping() {

@@ -31,6 +31,45 @@ Design (pushed before coding):
   translucent ghost of the block that would be placed (`SubmitCustomGeometryEvent`) and a small arrow by the crosshair
   pointing at it (GUI layer). Client config `placementIndicator` (TRIANGLE / NONE) and `ghostPreviews`.
 
+What landed:
+- **Goggles:** `api/equipment/goggles/` (`IHaveCustomOverlayIcon`, `IHaveGoggleInformation`,
+  `IHaveHoveringInformation`, `IProxyHoveringInformation`); `content/equipment/goggles/GogglesItem`,
+  `GoggleOverlayRenderer` (GUI layer `create:goggle_info` above the crosshair, Create's layout and fade, vanilla
+  tooltip colours). `KineticBlockEntity` implements both interfaces (Create's overstressed / not-fast-enough hover
+  text, kinetic stats); `GeneratingKineticBlockEntity` adds generator stats; gauges add Create's speed / stress
+  readouts (stressometer also shows gear slipping). Water wheel and hydro dam housing structural parts proxy the
+  overlay to their master. Item: `create:goggles` (Create recipe), worn model `block/goggles` picked for the
+  `head` display context in `items/goggles.json` (two glass UVs clamped from 17 to 16 for 26.1.2).
+- **Text helpers:** `foundation/utility/LangBuilder` + `CreateLang` (Catnip / Create subset, same method names) and
+  `foundation/item/TooltipHelper` (`makeProgressBar`, `cutTextComponent`, wraps by character count).
+  `IRotate.SpeedLevel.getFormattedSpeedText`, `StressImpact.getFormattedStressText` restored.
+- **Wrench:** `content/equipment/wrench/IWrenchable` (Create's, `IRotate` extends it again), `WrenchItem`
+  (`onItemUseFirst`), `WrenchEventHandler` (other mods' `c:tools/wrench`, HIGH priority). Overrides as in Create:
+  encased shaft / cog (remove casing via `EncasingRegistry.getBase`, cog shaft-end toggle, shaft swap on rotate),
+  fan (`updateAfterWrenched` refreshes the air current), large water wheel (no rotate), water wheel structure
+  (redirect to master). Port additions in the same style: hydro dam housing (no rotate) and its structure (redirect),
+  depot (`IWrenchable`, sneak pickup as in Create). Casings are Create's `CasingBlock` (no rotate, sneak pickup). Sounds
+  play the vanilla events Create's `WRENCH_ROTATE` / `WRENCH_REMOVE` wrap. Data: `create:wrench` (Create recipe,
+  composite item model of Create's handle + gear), `c:tools/wrench`, `create:wrench_pickup` (vanilla entries).
+- **Particles:** `AllParticleTypes` (`create:rotation_indicator`, `create:air_flow`), `RotationIndicatorParticleData`
+  / `RotationIndicatorParticle`, `KineticEffectHandler` (server countdown, `sendParticles`; queued from
+  `KineticBlock.setPlacedBy` and on a generator's speed level change), `AirFlowParticleData` / `AirFlowParticle`
+  (`AirCurrent` spawns it as in Create; the dust stand-in is gone). Particle JSONs use vanilla `glitter_*` /
+  `generic_*` sprites as in Create. Providers registered in `CreateClient`.
+- **Placement assist:** `foundation/placement/PlacementHelpers` (registry), `PoleHelper`, `ShaftBlock` pole helper +
+  `useItemOn`, cog helpers registered in `CogwheelBlockItem`; `PlacementClient` (client tick target, ghost through
+  `SubmitCustomGeometryEvent` with `RenderTypes.entityTranslucent` on the block atlas at 50% alpha fading in over 5
+  ticks, crosshair arrow GUI layer `create:placement_indicator`). Config `equipment.placementAssistRange` (common).
+- **Configs:** new client config `create-client.toml` (`infrastructure/config/CClient`): `goggles.overlayOffsetX/Y`,
+  `enableOverstressedTooltip`, `overlayWithoutGoggles`; `placementAssist.ghostPreviews`, `placementIndicator`.
+- Kept as extra inputs: stick readout (now a server-side debug readout), empty-hand casing removal / shaft toggle,
+  empty-hand gauge readout.
+- **Not verified:** nothing compiled or run. Test: goggles on the head (model position), overlay on a press / fan /
+  water wheel / housing / gauges with and without goggles, overstress hint without goggles; wrench rotate on cogs,
+  gearbox, press, fan, gauges; sneak-wrench pickup (and casings, redstone); encased cog shaft toggle; placing a
+  shaft on a shaft (ghost + arrow), cog on cog; glitter swirl when placing with goggles on; fan wind particles
+  coloured in water / lava / fire / soul fire.
+
 ## Unreleased - Phase H: encased fan and fan processing
 
 Design (pushed before coding, `61a0b21`):

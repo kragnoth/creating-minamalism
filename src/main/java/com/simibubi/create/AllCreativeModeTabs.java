@@ -20,6 +20,8 @@ public class AllCreativeModeTabs {
 			.getDefaultInstance())
 		.displayItems((parameters, output) -> {
 			output.accept(AllItems.ANDESITE_ALLOY.get());
+			output.accept(AllItems.WRENCH.get());
+			output.accept(AllItems.GOGGLES.get());
 			output.accept(AllItems.SHAFT.get());
 			output.accept(AllItems.COGWHEEL.get());
 			output.accept(AllItems.LARGE_COGWHEEL.get());

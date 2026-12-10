@@ -2,6 +2,7 @@ package com.simibubi.create.content.logistics.depot;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.core.BlockPos;
@@ -30,9 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * depot's item off first (vanilla never calls block use while sneaking with an item in
  * hand, so sneaking can't be used to choose).
  * <p>
- * Not ported yet: waterlogging, catching dropped items, comparator output, wrench.
+ * Not ported yet: waterlogging, catching dropped items, comparator output. Wrench (phase I): sneak-wrench picks it up, as in Create.
  */
-public class DepotBlock extends Block implements IBE<DepotBlockEntity> {
+public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrenchable {
 
 	public static final MapCodec<DepotBlock> CODEC = simpleCodec(DepotBlock::new);
 

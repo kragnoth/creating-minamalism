@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      { "type": "minecraft:model", "model": "create:item/wrench/item" },
+      { "type": "minecraft:model", "model": "create:item/wrench/gear" }
+    ]
+  }
+}

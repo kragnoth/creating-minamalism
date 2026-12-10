@@ -1,6 +1,11 @@
 package com.simibubi.create.content.kinetics.gauge;
 
+import java.util.List;
+
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
+import com.simibubi.create.foundation.item.TooltipHelper;
+import com.simibubi.create.foundation.utility.CreateLang;
+import com.simibubi.create.foundation.utility.LangBuilder;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -95,6 +100,58 @@ public class StressGaugeBlockEntity extends GaugeBlockEntity {
 					.append(Component.translatable("create.generic.unit.stress"))
 					.withStyle(colour));
 		return text;
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		if (!StressImpact.isEnabled())
+			return false;
+
+		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+
+		double capacity = getNetworkCapacity();
+		double stressFraction = getNetworkStress() / (capacity == 0 ? 1 : capacity);
+
+		CreateLang.translate("gui.stressometer.title")
+			.style(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+
+		if (getTheoreticalSpeed() == 0)
+			CreateLang.text(TooltipHelper.makeProgressBar(3, 0))
+				.translate("gui.stressometer.no_rotation")
+				.style(ChatFormatting.DARK_GRAY)
+				.forGoggles(tooltip);
+		else {
+			StressImpact.getFormattedStressText(stressFraction)
+				.forGoggles(tooltip);
+			CreateLang.translate("gui.stressometer.capacity")
+				.style(ChatFormatting.GRAY)
+				.forGoggles(tooltip);
+
+			double remainingCapacity = capacity - getNetworkStress();
+
+			LangBuilder stressTip = CreateLang.number(remainingCapacity)
+				.translate("generic.unit.stress")
+				.style(StressImpact.of(stressFraction)
+					.getRelativeColor());
+
+			if (remainingCapacity != capacity)
+				stressTip.text(ChatFormatting.GRAY, " / ")
+					.add(CreateLang.number(capacity)
+						.translate("generic.unit.stress")
+						.style(ChatFormatting.DARK_GRAY));
+
+			stressTip.forGoggles(tooltip, 1);
+
+			// Not in Create: gear tooth skipping
+			if (isNetworkSlipping())
+				CreateLang.translate("gui.stressometer.slipping",
+						Math.round(capacity / (getNetworkStress() == 0 ? 1 : getNetworkStress()) * 100))
+					.style(ChatFormatting.GOLD)
+					.forGoggles(tooltip);
+		}
+
+		return true;
 	}
 
 }

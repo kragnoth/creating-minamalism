@@ -1,47 +1,86 @@
 package com.simibubi.create;
 
-import com.simibubi.create.content.kinetics.base.KineticRenderState;
-import com.simibubi.create.content.logistics.depot.DepotRenderer;
-import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
-import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
-import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
-import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
-import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
-import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
-import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
-import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
-import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
-import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogRenderer;
-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftRenderer;
-import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
-import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
-import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
-import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
-import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
-import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
-
 import java.util.ArrayList;
 import java.util.Map;
 
+import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
+import com.simibubi.create.content.kinetics.base.KineticRenderState;
+import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
+import com.simibubi.create.content.kinetics.fan.AirFlowParticle;
+import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
+import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
+import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
+import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
+import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
+import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
+import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogRenderer;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftRenderer;
+import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
+import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
+import com.simibubi.create.content.logistics.depot.DepotRenderer;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
 import com.simibubi.create.foundation.model.TiledBlock;
 import com.simibubi.create.foundation.model.TiledBlockStateModel;
+import com.simibubi.create.foundation.placement.PlacementClient;
+import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
+import com.simibubi.create.infrastructure.config.CClient;
 
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
+
+	public CreateClient(ModContainer modContainer) {
+		modContainer.registerConfig(ModConfig.Type.CLIENT, CClient.SPEC);
+	}
+
+	@SubscribeEvent
+	static void registerParticles(RegisterParticleProvidersEvent event) {
+		event.registerSpriteSet(AllParticleTypes.ROTATION_INDICATOR.get(), RotationIndicatorParticle.Factory::new);
+		event.registerSpriteSet(AllParticleTypes.AIR_FLOW.get(), AirFlowParticle.Factory::new);
+	}
+
+	@SubscribeEvent
+	static void registerGuiLayers(RegisterGuiLayersEvent event) {
+		event.registerAbove(VanillaGuiLayers.CROSSHAIR, Create.asResource("goggle_info"),
+			GoggleOverlayRenderer::renderOverlay);
+		event.registerAbove(VanillaGuiLayers.CROSSHAIR, Create.asResource("placement_indicator"),
+			PlacementClient::renderIndicator);
+	}
+
+	@SubscribeEvent
+	static void onClientTick(ClientTickEvent.Post event) {
+		PlacementClient.tick();
+	}
+
+	@SubscribeEvent
+	static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
+		PlacementClient.submitGhost(event);
+	}
 
 	@SubscribeEvent
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

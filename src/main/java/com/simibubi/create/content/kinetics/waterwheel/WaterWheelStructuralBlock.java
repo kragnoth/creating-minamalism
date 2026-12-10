@@ -3,13 +3,17 @@ package com.simibubi.create.content.kinetics.waterwheel;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -20,6 +24,7 @@ import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Port of Create's WaterWheelStructuralBlock: invisible filler blocks around a large
@@ -29,7 +34,7 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
  * wrench handling, goggle proxying and the crack/destroy particle redirection to the
  * wheel (client block extensions).
  */
-public class WaterWheelStructuralBlock extends DirectionalBlock {
+public class WaterWheelStructuralBlock extends DirectionalBlock implements IWrenchable, IProxyHoveringInformation {
 
 	public static final MapCodec<WaterWheelStructuralBlock> CODEC = simpleCodec(WaterWheelStructuralBlock::new);
 
@@ -91,6 +96,36 @@ public class WaterWheelStructuralBlock extends DirectionalBlock {
 			.hasScheduledTick(pCurrentPos, this))
 			ticks.scheduleTick(pCurrentPos, this, 1);
 		return pState;
+	}
+
+	/** Create: the wrench cannot rotate a structural part; sneak-wrench picks up the whole wheel via its master. */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return InteractionResult.PASS;
+	}
+
+	@Override
+	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+		BlockPos clickedPos = context.getClickedPos();
+		Level level = context.getLevel();
+
+		if (stillValid(level, clickedPos, state, false)) {
+			BlockPos masterPos = getMaster(level, clickedPos, state);
+			BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), masterPos,
+				context.isInside());
+			context = new UseOnContext(level, context.getPlayer(), context.getHand(), context.getItemInHand(), hit) {};
+			state = level.getBlockState(masterPos);
+			if (state.getBlock() instanceof IWrenchable master)
+				return master.onSneakWrenched(state, context);
+		}
+
+		return IWrenchable.super.onSneakWrenched(state, context);
+	}
+
+	/** Create: the goggle overlay shows the wheel's information. */
+	@Override
+	public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+		return stillValid(level, pos, state, false) ? getMaster(level, pos, state) : pos;
 	}
 
 	public static BlockPos getMaster(BlockGetter level, BlockPos pos, BlockState state) {

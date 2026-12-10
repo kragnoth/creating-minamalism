@@ -3,13 +3,17 @@ package com.simibubi.create.content.kinetics.hydrodam;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.model.TiledBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -20,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -28,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * The five non-master cells of a {@link HydroDamHousingBlock}, drawn by their own block models.
  * Breaking any cell breaks the whole housing.
  */
-public class HydroDamHousingStructuralBlock extends Block implements TiledBlock {
+public class HydroDamHousingStructuralBlock extends Block implements TiledBlock, IWrenchable, IProxyHoveringInformation {
 
 	public static final MapCodec<HydroDamHousingStructuralBlock> CODEC = simpleCodec(HydroDamHousingStructuralBlock::new);
 
@@ -61,6 +66,36 @@ public class HydroDamHousingStructuralBlock extends Block implements TiledBlock 
 	@Override
 	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
 		return new ItemStack(AllItems.HYDRO_DAM_HOUSING.get());
+	}
+
+	/** Create: the wrench cannot rotate a structural part; sneak-wrench picks up the whole housing via its master. */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return InteractionResult.PASS;
+	}
+
+	@Override
+	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+		BlockPos clickedPos = context.getClickedPos();
+		Level level = context.getLevel();
+
+		if (masterValid(level, clickedPos, state)) {
+			BlockPos masterPos = getMaster(clickedPos, state);
+			BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), masterPos,
+				context.isInside());
+			context = new UseOnContext(level, context.getPlayer(), context.getHand(), context.getItemInHand(), hit) {};
+			state = level.getBlockState(masterPos);
+			if (state.getBlock() instanceof IWrenchable master)
+				return master.onSneakWrenched(state, context);
+		}
+
+		return IWrenchable.super.onSneakWrenched(state, context);
+	}
+
+	/** Like Create's water wheel parts: the goggle overlay shows the housing's information. */
+	@Override
+	public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+		return masterValid(level, pos, state) ? getMaster(pos, state) : pos;
 	}
 
 	public static BlockPos getMaster(BlockPos pos, BlockState state) {
