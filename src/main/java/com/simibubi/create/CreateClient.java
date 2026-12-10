@@ -6,6 +6,7 @@ import java.util.Map;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
+import com.simibubi.create.content.kinetics.belt.BeltRenderer;
 import com.simibubi.create.content.kinetics.fan.AirFlowParticle;
 import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
@@ -119,6 +120,7 @@ public class CreateClient {
 			GaugeRenderer::stress);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.HYDRO_DAM_HOUSING.get(), HydroDamHousingRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.BELT.get(), BeltRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);
 		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(

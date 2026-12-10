@@ -39,6 +39,12 @@ public class AllPartialModels {
 	private static final List<DirectionalPartial> ALL_DIRECTIONAL = new ArrayList<>();
 
 	public static final Partial SHAFT_HALF = block("shaft_half");
+
+	public static final Partial BELT_PULLEY = block("belt_pulley"), BELT_START = block("belt/start"),
+		BELT_MIDDLE = block("belt/middle"), BELT_END = block("belt/end"), BELT_START_BOTTOM = block("belt/start_bottom"),
+		BELT_MIDDLE_BOTTOM = block("belt/middle_bottom"), BELT_END_BOTTOM = block("belt/end_bottom"),
+		BELT_DIAGONAL_START = block("belt/diagonal_start"), BELT_DIAGONAL_MIDDLE = block("belt/diagonal_middle"),
+		BELT_DIAGONAL_END = block("belt/diagonal_end");
 	public static final Partial GAUGE_DIAL = block("gauge/dial");
 	public static final Partial MILLSTONE_COG = block("millstone/inner");
 	public static final Partial ENCASED_FAN_INNER = block("encased_fan/propeller");
