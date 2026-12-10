@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create:block/hydro_dam_housing/d0h0"
+    },
+    "facing=east": {
+      "model": "create:block/hydro_dam_housing/d0h0",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create:block/hydro_dam_housing/d0h0",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create:block/hydro_dam_housing/d0h0",
+      "y": 270
+    }
+  }
+}

@@ -40,6 +40,7 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> ANDESITE_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.ANDESITE_CASING);
 	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
 	public static final DeferredItem<BlockItem> HYDRO_DAM = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM);
+	public static final DeferredItem<BlockItem> HYDRO_DAM_HOUSING = ITEMS.registerSimpleBlockItem(AllBlocks.HYDRO_DAM_HOUSING);
 
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_PRESS = ITEMS.registerItem("mechanical_press",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_PRESS.get(), p), p -> p.useBlockDescriptionPrefix());

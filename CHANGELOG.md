@@ -6,6 +6,40 @@ sources and needs a `./gradlew runClient` check. Report compile errors or logs a
 
 ## Unreleased - Hydro dam spillway (looks first)
 
+### Phase 6a - hydro dam housing (looks and multiblock only)
+Author's brief for taking stress out of the dam (screenshot confirmed phase 5 works in game): a separate
+**housing** block, **2x3x1 like a dam segment**, placed next to a dam on either side; a powered (water-passing)
+dam powers the housing with nothing moving between them; the housing looks like **weathered metal from Rust and
+Rebar**; it must show a **visible moving part**; how stress leaves it was left to the assistant.
+Decision (phase 6b implements it):
+- **Output = a drive shaft along the width axis**, through the centre of the master (bottom upstream) cell, with
+  standard shaft ends on both width faces. Housings next to each other join into one network automatically (shaft
+  ends face each other) and add their capacities; a housing at the end of a row has a free end where any shaft or
+  cog can be attached. Housings are only powered by the dam directly next to them (same facing).
+- **Moving part = that same shaft**, seen rotating inside a groove across the housing's upstream face at the
+  bottom, running the full width, so a row of housings shows one continuous turning driveshaft. Real rotating
+  shaft model, not a texture. (Chosen over an embedded gear / chain drive because the shaft and the output
+  connection are then the same object, so what you see is what connects.)
+This pass (no kinetics yet):
+- New blocks `create:hydro_dam_housing` (master, bottom upstream cell) and `create:hydro_dam_housing_structure`
+  (five other cells, same `HydroDamPart` layout and `facing` convention as the dam, so a housing placed by the
+  same player from the same spot lines up with a dam). `HydroDamHousingBlock`, `HydroDamHousingStructuralBlock`:
+  placement needs all six cells free, breaking any cell breaks all, the master drops the item, full-cube
+  hitboxes, `PushReaction.BLOCK`, pickaxe tag, lang, item, creative tab.
+- **Textures** (Rust and Rebar, 128 px sheets, tiled across the row by `TiledBlockStateModel`): sides and ends
+  `riveted_rusted_plating` (grey plates with rust), top `tread_plate`. New 16 px dark groove textures
+  `hydro_dam_housing_groove_back/side` (the plating darkened) for the groove interior; 16 px crops for the icon.
+- **Groove:** in the master cell's upstream face, 6 px tall (y 5-11 of the cell), 6 px deep, across the whole
+  width, so it continues from housing to housing. The shaft will sit at y 8, 8 px behind the face (its front
+  face flush with the groove's back wall at z 10), 4 px square like Create's shaft.
+- Models `models/block/hydro_dam_housing/d{0,1}h{0,1,2}.json`, blockstates for both blocks, item model with the
+  whole assembly.
+- **Next (6b):** `HydroDamHousingBlockEntity` (a `GeneratingKineticBlockEntity` like the creative motor),
+  shaft connections on the two width faces, generated speed/capacity only while the adjacent dam has
+  `flowing=true`, a renderer that turns the shaft in the groove, a block entity type + renderer registration,
+  and numbers for speed and stress capacity per housing.
+- **Not verified:** nothing compiled or run.
+
 ### Phase 5 - water pass-through, plain concrete ends
 Author's verdict on phase 4: the look is good (bay size, recess darkness and parapet height all fine). Asked
 why the segment had "random fake rebar" on its sides, and to read Rust and Rebar's models more closely.
@@ -152,7 +186,7 @@ older 2x2x1. Three high gives crest / chute / foot zones like the reference dam 
 ### Still to do for the hydro dam (in order)
 1. Water is passed through as a source at the outlet (phase 5); still to do: animated fake water in the
    recesses, and placement variants like stairs (e.g. arched layouts) - not now.
-2. Rotation and stress: segments side by side pass rotation along the row and add capacity.
+2. Rotation and stress via the housing (phase 6b, see above).
 3. Then gear tooth skipping and the rest of the README's planned list.
 
 ## 0.1.0 - first pass (before this changelog)

@@ -2,6 +2,8 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
@@ -106,6 +108,23 @@ public class AllBlocks {
 			.sound(SoundType.STONE)
 			.mapColor(MapColor.STONE)
 			.noOcclusion()
+			.pushReaction(PushReaction.BLOCK)
+			.requiresCorrectToolForDrops()
+			.noLootTable());
+
+	// Not in Create: weathered-metal housing that stands beside a hydro dam and will turn its flow into rotation
+	// (phase 6a: looks and multiblock only).
+	public static final DeferredBlock<HydroDamHousingBlock> HYDRO_DAM_HOUSING = BLOCKS.registerBlock(
+		"hydro_dam_housing", HydroDamHousingBlock::new, p -> p.strength(3.5f, 6.0f)
+			.sound(SoundType.NETHERITE_BLOCK)
+			.mapColor(MapColor.METAL)
+			.pushReaction(PushReaction.BLOCK)
+			.requiresCorrectToolForDrops());
+
+	public static final DeferredBlock<HydroDamHousingStructuralBlock> HYDRO_DAM_HOUSING_STRUCTURE =
+		BLOCKS.registerBlock("hydro_dam_housing_structure", HydroDamHousingStructuralBlock::new, p -> p.strength(3.5f, 6.0f)
+			.sound(SoundType.NETHERITE_BLOCK)
+			.mapColor(MapColor.METAL)
 			.pushReaction(PushReaction.BLOCK)
 			.requiresCorrectToolForDrops()
 			.noLootTable());

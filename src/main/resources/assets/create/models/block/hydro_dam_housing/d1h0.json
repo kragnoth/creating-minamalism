@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/hydro_dam_housing_top",
+    "top": "create:block/hydro_dam_housing_top",
+    "side": "create:block/hydro_dam_housing_side",
+    "end": "create:block/hydro_dam_housing_side",
+    "gback": "create:block/hydro_dam_housing_groove_back",
+    "gside": "create:block/hydro_dam_housing_groove_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ]
+}

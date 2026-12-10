@@ -16,6 +16,8 @@
   "block.create.depot": "Depot",
   "block.create.hydro_dam": "Hydro Dam",
   "block.create.hydro_dam_structure": "Hydro Dam",
+  "block.create.hydro_dam_housing": "Hydro Dam Housing",
+  "block.create.hydro_dam_housing_structure": "Hydro Dam Housing",
   "item.create.golden_sheet": "Golden Sheet",
   "item.create.precision_mechanism": "Precision Mechanism",
   "item.create.incomplete_precision_mechanism": "Incomplete Precision Mechanism",

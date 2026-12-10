@@ -72,6 +72,12 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   the 128 px Rust and Rebar concrete sheet is spread across the whole row. Water: water beside the intake makes the dam put a water source in front of the outlet, which flows away (removed again when the intake dries). Rotation and stress (segments side by side pass
   rotation along and add their capacity, values to be decided) are still to do; see CHANGELOG.md. Possible later:
   stairs-style placement variants (e.g. an arched layout).
+- **Hydro dam housing (stress output for the dam):** a weathered-metal (Rust and Rebar plating) 2 deep x 3 high x 1 wide
+  box placed beside a dam on either side, facing the same way. A powered dam (water passing through) powers
+  the housing with nothing between them. A drive shaft runs along the width axis in a groove across the housing's
+  upstream face, turning in plain sight; its ends are ordinary shaft connections, so housings next to each other
+  join into one network and add their stress capacity, and the end of a row takes any shaft or cog. Status:
+  looks and multiblock done; the kinetics are phase 6b.
 - **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
   overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
