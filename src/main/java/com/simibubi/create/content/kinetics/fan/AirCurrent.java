@@ -6,9 +6,14 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mojang.datafixers.util.Pair;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessing;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.utility.Iterate;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.core.BlockPos;
@@ -33,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * pushing / pulling entities and processing item entities in it.
  * <p>
  * Particles: Create's AirFlowParticle (phase I) follows the current and is coloured by the segment's processing type
- * ({@link FanProcessingType#morphAirFlow}); it replaced the vanilla dust stand-in of phase H. Belt / depot handlers (TransportedItemStackHandlerBehaviour), copycat materials, the flying wind sound and
+ * ({@link FanProcessingType#morphAirFlow}); it replaced the vanilla dust stand-in of phase H. Belt / depot handlers (TransportedItemStackHandlerBehaviour) are processed since phase J. Copycat materials, the flying wind sound and
  * the server-side "flying kick" reset are not ported.
  */
 public class AirCurrent {
@@ -44,6 +49,8 @@ public class AirCurrent {
 	public AABB bounds = new AABB(0, 0, 0, 0, 0, 0);
 	public List<AirCurrentSegment> segments = new ArrayList<>();
 	public @Nullable Direction direction;
+	protected List<Pair<TransportedItemStackHandlerBehaviour, @Nullable FanProcessingType>> affectedItemHandlers =
+		new ArrayList<>();
 	public boolean pushing;
 	public float maxDistance;
 
@@ -63,6 +70,53 @@ public class AirCurrent {
 			spawnAirFlowParticle(world);
 
 		tickAffectedEntities(world);
+		tickAffectedHandlers();
+	}
+
+	/** Create: processes items on belts / depots in the current (both sides: the client only shows particles). */
+	public void tickAffectedHandlers() {
+		for (Pair<TransportedItemStackHandlerBehaviour, FanProcessingType> pair : affectedItemHandlers) {
+			TransportedItemStackHandlerBehaviour handler = pair.getFirst();
+			Level world = handler.getWorld();
+			FanProcessingType processingType = pair.getSecond();
+			if (processingType == null || world == null)
+				continue;
+
+			handler.handleProcessingOnAllItems(transported -> {
+				if (world.isClientSide()) {
+					processingType.spawnProcessingParticles(world, handler.getWorldPositionOf(transported));
+					return TransportedResult.doNothing();
+				}
+				return FanProcessing.applyProcessing(transported, world, processingType);
+			});
+		}
+	}
+
+	public void findAffectedHandlers() {
+		Level world = source.getAirCurrentWorld();
+		BlockPos start = source.getAirCurrentPos();
+		affectedItemHandlers.clear();
+		if (world == null || direction == null)
+			return;
+		int limit = getLimit();
+		for (int i = 1; i <= limit; i++) {
+			FanProcessingType segmentType = getTypeAt(i - 1);
+			for (int offset : Iterate.zeroAndOne) {
+				BlockPos pos = start.relative(direction, i)
+					.below(offset);
+				TransportedItemStackHandlerBehaviour behaviour =
+					BlockEntityBehaviour.get(world, pos, TransportedItemStackHandlerBehaviour.TYPE);
+				if (behaviour != null) {
+					FanProcessingType type = FanProcessingType.getAt(world, pos);
+					if (type == null)
+						type = segmentType;
+					affectedItemHandlers.add(Pair.of(behaviour, type));
+				}
+				if (direction.getAxis()
+					.isVertical())
+					break;
+			}
+		}
 	}
 
 	/** Create: one AirFlowParticle per tick at the fan end of the current (density from config). */
@@ -140,6 +194,7 @@ public class AirCurrent {
 		if (source.getSpeed() == 0) {
 			maxDistance = 0;
 			segments.clear();
+			affectedItemHandlers.clear();
 			bounds = new AABB(0, 0, 0, 0, 0, 0);
 			return;
 		}
@@ -202,6 +257,8 @@ public class AirCurrent {
 				bounds = new AABB(start.relative(direction)).contract(scale.x, scale.y, scale.z)
 					.move(scale);
 		}
+
+		findAffectedHandlers();
 	}
 
 	public static float getFlowLimit(Level world, BlockPos start, float max, Direction facing) {

@@ -1,5 +1,7 @@
 package com.simibubi.create;
 
+import java.util.Random;
+
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -12,6 +14,7 @@ import com.simibubi.create.content.kinetics.belt.BeltHelper;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
@@ -37,6 +40,7 @@ public class Create {
 	public static final String ID = "create";
 	public static final String NAME = "Creating Minimalism";
 	public static final Logger LOGGER = LogUtils.getLogger();
+	public static final Random RANDOM = new Random();
 
 	public static final TorquePropagator TORQUE_PROPAGATOR = new TorquePropagator();
 
@@ -50,6 +54,7 @@ public class Create {
 		AllParticleTypes.register(modEventBus);
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
+		modEventBus.addListener(DepotBlockEntity::registerCapabilities);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
 		AllFanProcessingTypes.REGISTER.register(modEventBus);
 

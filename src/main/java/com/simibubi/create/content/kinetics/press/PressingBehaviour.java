@@ -3,7 +3,14 @@ package com.simibubi.create.content.kinetics.press;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import org.jspecify.annotations.Nullable;
+
+import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -23,24 +30,26 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Port of Create's PressingBehaviour. Create's version is a BeltProcessingBehaviour that
- * belts and depots call into; this port has no behaviour system or belts yet, so the press
- * looks at the block two below itself instead: a depot there (Create's Mode.BELT, the
- * depot being a one-slot belt) or loose items on the ground one block below (Mode.WORLD).
+ * Port of Create's PressingBehaviour: a {@link BeltProcessingBehaviour} that belts and depots two blocks below call
+ * into (Mode.BELT, via {@link BeltPressingCallbacks}), and that presses loose items on the ground one block below
+ * (Mode.WORLD). Since phase J it is a real block entity behaviour again (registered in the press's
+ * {@code addBehaviours}, with Create's {@link PressingBehaviourSpecifics}); before that the press polled the depot.
  * Basin compacting is not ported.
  * <p>
  * The cycle is Create's: 240 ticks, the item is pressed at the halfway point, speed sets
  * how fast the ticks advance. The client runs the same animation and waits at the halfway
  * point for the server's packet (which also carries the item particles).
  */
-public class PressingBehaviour {
+public class PressingBehaviour extends BeltProcessingBehaviour {
+
+	public static final BehaviourType<PressingBehaviour> TYPE = new BehaviourType<>();
 
 	public static final int CYCLE = 240;
 	public static final int ENTITY_SCAN = 10;
 
 	public List<ItemStack> particleItems = new ArrayList<>();
 
-	private final MechanicalPressBlockEntity be;
+	public PressingBehaviourSpecifics specifics;
 	public int prevRunningTicks;
 	public int runningTicks;
 	public boolean running;
@@ -49,18 +58,41 @@ public class PressingBehaviour {
 
 	int entityScanCooldown;
 
-	public PressingBehaviour(MechanicalPressBlockEntity be) {
-		this.be = be;
-		mode = Mode.WORLD;
-		entityScanCooldown = ENTITY_SCAN;
+	/** Create's PressingBehaviourSpecifics (basin hooks kept for API parity; the basin is not ported). */
+	public interface PressingBehaviourSpecifics {
+		public boolean tryProcessInBasin(boolean simulate);
+
+		public boolean tryProcessOnBelt(TransportedItemStack input, @Nullable List<ItemStack> outputList,
+			boolean simulate);
+
+		public boolean tryProcessInWorld(ItemEntity itemEntity, boolean simulate);
+
+		public boolean canProcessInBulk();
+
+		public void onPressingCompleted();
+
+		public int getParticleAmount();
+
+		public float getKineticSpeed();
 	}
 
+	public <T extends SmartBlockEntity & PressingBehaviourSpecifics> PressingBehaviour(T be) {
+		super(be);
+		this.specifics = be;
+		mode = Mode.WORLD;
+		entityScanCooldown = ENTITY_SCAN;
+		whenItemEnters((s, i) -> BeltPressingCallbacks.onItemReceived(s, i, this));
+		whileItemHeld((s, i) -> BeltPressingCallbacks.whenItemHeld(s, i, this));
+	}
+
+	@Override
 	public void read(ValueInput compound, boolean clientPacket) {
 		running = compound.getBooleanOr("Running", false);
 		int modeIndex = compound.getIntOr("Mode", 0);
 		mode = Mode.values()[Mth.clamp(modeIndex, 0, Mode.values().length - 1)];
 		finished = compound.getBooleanOr("Finished", false);
 		prevRunningTicks = runningTicks = compound.getIntOr("Ticks", 0);
+		super.read(compound, clientPacket);
 
 		if (clientPacket) {
 			compound.read("ParticleItems", ItemStack.CODEC.listOf())
@@ -69,11 +101,13 @@ public class PressingBehaviour {
 		}
 	}
 
+	@Override
 	public void write(ValueOutput compound, boolean clientPacket) {
 		compound.putBoolean("Running", running);
 		compound.putInt("Mode", mode.ordinal());
 		compound.putBoolean("Finished", finished);
 		compound.putInt("Ticks", runningTicks);
+		super.write(compound, clientPacket);
 
 		if (clientPacket) {
 			List<ItemStack> particles = particleItems.stream()
@@ -101,21 +135,23 @@ public class PressingBehaviour {
 		prevRunningTicks = 0;
 		runningTicks = 0;
 		particleItems.clear();
-		be.sendData();
+		blockEntity.sendData();
 	}
 
 	public boolean inWorld() {
 		return mode == Mode.WORLD;
 	}
 
-	public boolean onDepot() {
-		return mode == Mode.BELT;
+	public boolean onBasin() {
+		return mode == Mode.BASIN;
 	}
 
 	/** Runs on both sides (the press block registers a client ticker for the animation). */
+	@Override
 	public void tick() {
-		Level level = be.getLevel();
-		BlockPos worldPosition = be.getBlockPos();
+		super.tick();
+		Level level = getWorld();
+		BlockPos worldPosition = getPos();
 
 		if (!running || level == null) {
 			if (level != null && !level.isClientSide())
@@ -128,15 +164,14 @@ public class PressingBehaviour {
 			return;
 		}
 
-		if (runningTicks == CYCLE / 2 && be.getSpeed() != 0) {
+		if (runningTicks == CYCLE / 2 && specifics.getKineticSpeed() != 0) {
 			if (inWorld())
 				applyInWorld();
-			if (onDepot())
-				applyOnDepot();
+			// Mode.BELT: the belt / depot below applies the recipe (BeltPressingCallbacks.whenItemHeld)
 
 			if (!level.isClientSide()) {
 				playActivationSound(level, worldPosition);
-				be.sendData();
+				blockEntity.sendData();
 			}
 		}
 
@@ -144,8 +179,8 @@ public class PressingBehaviour {
 			finished = true;
 			running = false;
 			particleItems.clear();
-			entityScanCooldown = 0; // Create: the depot hands over the next item right away
-			be.sendData();
+			specifics.onPressingCompleted();
+			blockEntity.sendData();
 			return;
 		}
 
@@ -160,7 +195,7 @@ public class PressingBehaviour {
 	}
 
 	private void lookForWork(Level level, BlockPos worldPosition) {
-		if (be.getSpeed() == 0)
+		if (specifics.getKineticSpeed() == 0)
 			return;
 
 		if (entityScanCooldown > 0)
@@ -169,19 +204,15 @@ public class PressingBehaviour {
 			return;
 		entityScanCooldown = ENTITY_SCAN;
 
-		// Create: the depot below pushes its item to the press as soon as it arrives. Here the
-		// press polls it with the entity scan (right after a cycle ends, then every 10 ticks).
-		if (level.getBlockEntity(worldPosition.below(2)) instanceof DepotBlockEntity depot) {
-			if (be.tryProcessOnDepot(depot, true))
-				start(Mode.BELT);
+		// Create: a belt or depot below hands its items over itself (BeltPressingCallbacks)
+		if (BlockEntityBehaviour.get(level, worldPosition.below(2), TransportedItemStackHandlerBehaviour.TYPE) != null)
 			return;
-		}
 
 		for (ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class,
 			new AABB(worldPosition.below()).deflate(.125f))) {
 			if (!itemEntity.isAlive() || !itemEntity.onGround())
 				continue;
-			if (!be.tryProcessInWorld(itemEntity, true))
+			if (!specifics.tryProcessInWorld(itemEntity, true))
 				continue;
 			start(Mode.WORLD);
 			return;
@@ -197,26 +228,16 @@ public class PressingBehaviour {
 			level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, .15f, .75f);
 			return;
 		}
-		float pitch = .75f + (Math.abs(be.getSpeed()) / 1024f);
+		float pitch = .75f + (Math.abs(specifics.getKineticSpeed()) / 1024f);
 		level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, .125f * .5f, pitch);
 		level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, .5f * .5f, pitch);
 	}
 
-	protected void applyOnDepot() {
-		Level level = be.getLevel();
-		particleItems.clear();
-		if (level == null || level.isClientSide())
-			return;
-		if (level.getBlockEntity(be.getBlockPos()
-			.below(2)) instanceof DepotBlockEntity depot)
-			be.tryProcessOnDepot(depot, false);
-	}
-
 	protected void applyInWorld() {
-		Level level = be.getLevel();
-		BlockPos worldPosition = be.getBlockPos();
+		Level level = getWorld();
+		BlockPos worldPosition = getPos();
 		AABB bb = new AABB(worldPosition.below(1));
-		boolean bulk = be.canProcessInBulk();
+		boolean bulk = specifics.canProcessInBulk();
 
 		particleItems.clear();
 
@@ -228,14 +249,14 @@ public class PressingBehaviour {
 				continue;
 
 			entityScanCooldown = 0;
-			be.tryProcessInWorld(itemEntity, false);
+			specifics.tryProcessInWorld(itemEntity, false);
 			if (!bulk)
 				break;
 		}
 	}
 
 	public int getRunningTickSpeed() {
-		float speed = be.getSpeed();
+		float speed = specifics.getKineticSpeed();
 		if (speed == 0)
 			return 0;
 		return (int) Mth.lerp(Mth.clamp(Math.abs(speed) / 512f, 0, 1), 1, 60);
@@ -245,7 +266,7 @@ public class PressingBehaviour {
 		if (particleItems.isEmpty())
 			return;
 
-		BlockPos worldPosition = be.getBlockPos();
+		BlockPos worldPosition = getPos();
 
 		if (mode == Mode.BELT)
 			particleItems.forEach(stack -> makePressingParticleEffect(Vec3.atCenterOf(worldPosition.below(2))
@@ -258,11 +279,11 @@ public class PressingBehaviour {
 	}
 
 	public void makePressingParticleEffect(Vec3 pos, ItemStack stack) {
-		makePressingParticleEffect(pos, stack, be.getParticleAmount());
+		makePressingParticleEffect(pos, stack, specifics.getParticleAmount());
 	}
 
 	public void makePressingParticleEffect(Vec3 pos, ItemStack stack, int amount) {
-		Level level = be.getLevel();
+		Level level = getWorld();
 		if (level == null || !level.isClientSide() || stack.isEmpty())
 			return;
 		ItemParticleOption particle = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack));
@@ -278,6 +299,11 @@ public class PressingBehaviour {
 	static Vec3 offsetRandomly(RandomSource r, float radius) {
 		return new Vec3((r.nextFloat() - .5f) * 2 * radius, (r.nextFloat() - .5f) * 2 * radius,
 			(r.nextFloat() - .5f) * 2 * radius);
+	}
+
+	@Override
+	public BehaviourType<?> getType() {
+		return TYPE;
 	}
 
 	/** Head travel per mode, as in Create (BASIN kept for when the basin is ported). */

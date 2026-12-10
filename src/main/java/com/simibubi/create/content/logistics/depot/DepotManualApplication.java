@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Optional;
 
 import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.Create;
+import com.simibubi.create.content.kinetics.belt.BeltHelper;
+import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationInput;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
@@ -41,9 +45,12 @@ import net.minecraft.world.level.Level;
  */
 public class DepotManualApplication {
 
-	public static boolean tryApply(Level level, BlockPos pos, DepotBlockEntity be, Player player, InteractionHand hand,
+	public static boolean tryApply(Level level, BlockPos pos, DepotBehaviour depot, Player player, InteractionHand hand,
 		ItemStack heldItem) {
-		ItemStack target = be.getHeldItem();
+		TransportedItemStack transported = depot.getHeldItem();
+		if (transported == null)
+			return false;
+		ItemStack target = transported.stack;
 		if (target.isEmpty())
 			return false;
 
@@ -58,11 +65,27 @@ public class DepotManualApplication {
 		// result (in the world that becomes the placed block), which would lose it here.
 		List<ItemStack> results = found.rollResults(found.getRollableResults(), level.getRandom());
 
-		ItemStack remaining = target.copy();
-		remaining.shrink(1);
-		be.setHeldItem(remaining.isEmpty() ? ItemStack.EMPTY : remaining);
-		for (ItemStack result : results)
-			be.addResult(result);
+		// As Create's BeltDeployerCallbacks.activate: results get random angles (the visual shuffle when several
+		// items come out), the rest of the stack stays held, extras go to the depot's output buffer.
+		List<TransportedItemStack> collect = results.stream()
+			.filter(stack -> !stack.isEmpty())
+			.map(stack -> {
+				TransportedItemStack copy = transported.copy();
+				boolean centered = BeltHelper.isItemUpright(stack);
+				copy.stack = stack;
+				copy.locked = false;
+				copy.angle = centered ? 180 : Create.RANDOM.nextInt(360);
+				return copy;
+			})
+			.toList();
+
+		TransportedItemStack left = transported.copy();
+		left.stack.shrink(1);
+		TransportedResult result = left.stack.isEmpty() ? TransportedResult.convertTo(collect)
+			: TransportedResult.convertToAndLeaveHeld(collect, left);
+		if (collect.isEmpty() && left.stack.isEmpty())
+			result = TransportedResult.removeItem();
+		depot.transportedHandler.handleProcessingOnItem(transported, result);
 
 		Item appliedItem = heldItem.getItem();
 		ManualApplicationRecipe.consumeHeldItem(player, hand, heldItem, found.shouldKeepHeldItem());

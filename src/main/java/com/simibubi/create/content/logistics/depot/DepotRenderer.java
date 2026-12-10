@@ -8,6 +8,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.simibubi.create.content.kinetics.belt.BeltHelper;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -18,18 +20,20 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Port of Create's DepotRenderer onto the 26.1.2 extract/submit pipeline: the main stack
- * in the middle, output buffer items in a ring around it, each slot at its own random angle.
- * Bigger stacks render as a pile (flat items fanned 10 degrees per layer, block items
- * jittered sideways), so the pile visibly grows as crafts land. Flat items lie down,
- * block items stand. Not ported: the slide-in animation and
- * camera-facing "upright" items.
+ * Port of Create's DepotRenderer on the 26.1.2 render-state pipeline: the held and incoming
+ * {@link TransportedItemStack}s slide in from the side they were inserted from (interpolated belt position / side
+ * offset) at their own angle; processing outputs sit in a ring around the centre at seeded random angles. Upright
+ * items ({@code create:upright_on_belt}, fluid containers) face the camera.
+ * <p>
+ * 26.1.2: Create's "is gui3d" check uses {@link ItemStackRenderState#usesBlockLight()}; Flywheel's nudge is a tiny
+ * y offset per entry.
  */
 public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, DepotRenderer.State> {
 
@@ -48,83 +52,151 @@ public class DepotRenderer implements BlockEntityRenderer<DepotBlockEntity, Depo
 	public void extractRenderState(DepotBlockEntity be, State state, float partialTicks, Vec3 cameraPosition,
 		ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
 		BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
+		state.main.clear();
+		state.outputs.clear();
+		DepotBehaviour depotBehaviour = be.getDepotBehaviour();
+		if (depotBehaviour == null)
+			return;
+
+		Vec3 itemPosition = Vec3.atCenterOf(be.getBlockPos());
+		Vec3 diff = itemPosition.subtract(cameraPosition);
+		state.cameraYRot = (float) (Mth.atan2(diff.x, diff.z) + Math.PI);
 		int seed = (int) be.getBlockPos()
 			.asLong();
-		state.main = extract(be, be.getHeldItem(), seed);
-		state.mainCount = be.getHeldItem()
-			.getCount();
-		state.outputs.clear();
-		state.outputCounts.clear();
-		List<ItemStack> outputs = be.getOutputs();
-		for (int i = 0; i < outputs.size(); i++) {
-			state.outputs.add(extract(be, outputs.get(i), seed + i + 1));
-			state.outputCounts.add(outputs.get(i)
-				.getCount());
+
+		List<TransportedItemStack> mains = new ArrayList<>(depotBehaviour.incoming);
+		if (depotBehaviour.heldItem != null)
+			mains.add(depotBehaviour.heldItem);
+
+		for (TransportedItemStack tis : mains) {
+			if (tis.stack.isEmpty())
+				continue;
+			Entry entry = new Entry();
+			float offset = Mth.lerp(partialTicks, tis.prevBeltPosition, tis.beltPosition);
+			float sideOffset = Mth.lerp(partialTicks, tis.prevSideOffset, tis.sideOffset);
+			if (tis.insertedFrom.getAxis()
+				.isHorizontal()) {
+				Vec3 offsetVec = Vec3.atLowerCornerOf(tis.insertedFrom.getOpposite()
+						.getUnitVec3i())
+					.scale(.5f - offset);
+				boolean alongX = tis.insertedFrom.getClockWise()
+					.getAxis() == Direction.Axis.X;
+				if (!alongX)
+					sideOffset *= -1;
+				entry.x = (float) offsetVec.x + (alongX ? sideOffset : 0);
+				entry.z = (float) offsetVec.z + (alongX ? 0 : sideOffset);
+			}
+			fill(be, entry, tis.stack, tis.angle, seed++);
+			state.main.add(entry);
+		}
+
+		DepotBehaviour.OutputBuffer buffer = depotBehaviour.processingOutputBuffer;
+		for (int i = 0; i < buffer.getSlots(); i++) {
+			ItemStack stack = buffer.getStackInSlot(i);
+			if (stack.isEmpty())
+				continue;
+			Entry entry = new Entry();
+			entry.slot = i;
+			Random r = new Random(i + 1);
+			int angle = (int) (360 * r.nextFloat());
+			fill(be, entry, stack, entry.upright ? angle + 90 : angle, seed++);
+			if (entry.upright)
+				entry.angle = angle + 90;
+			state.outputs.add(entry);
 		}
 	}
 
-	private ItemStackRenderState extract(DepotBlockEntity be, ItemStack stack, int seed) {
-		ItemStackRenderState itemState = new ItemStackRenderState();
-		itemModelResolver.updateForTopItem(itemState, stack, ItemDisplayContext.FIXED, be.getLevel(), null, seed);
-		return itemState;
+	private void fill(DepotBlockEntity be, Entry entry, ItemStack stack, int angle, int seed) {
+		itemModelResolver.updateForTopItem(entry.item, stack, ItemDisplayContext.FIXED, be.getLevel(), null, seed);
+		entry.count = stack.getCount();
+		entry.angle = angle;
+		entry.upright = BeltHelper.isItemUpright(stack);
 	}
 
 	@Override
 	public void submit(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
 		ms.pushPose();
-		ms.translate(.5f, 13 / 16f, .5f);
+		ms.translate(.5f, 15 / 16f, .5f);
 
-		if (!state.main.isEmpty())
-			submitItem(ms, collector, state.main, state.mainCount, 0, new Random(0), state.lightCoords);
-
-		for (int i = 0; i < state.outputs.size(); i++) {
-			ItemStackRenderState output = state.outputs.get(i);
-			if (output.isEmpty())
-				continue;
+		// Render main items
+		for (Entry entry : state.main) {
 			ms.pushPose();
-			ms.translate(0, i / 512f, 0); // Create's nudge: keeps overlapping outputs from z-fighting
+			ms.translate(entry.x, 0, entry.z);
+			renderItem(ms, collector, state.lightCoords, entry, new Random(0), state.cameraYRot);
+			ms.popPose();
+		}
+
+		// Render output items
+		for (Entry entry : state.outputs) {
+			int i = entry.slot;
+			ms.pushPose();
+			ms.translate(0, i / 512f, 0); // Flywheel nudge: keeps overlapping outputs from z-fighting
 			ms.mulPose(Axis.YP.rotationDegrees(360 / 8f * i));
 			ms.translate(.35f, 0, 0);
-			Random r = new Random(i + 1);
-			int angle = (int) (360 * r.nextFloat());
-			submitItem(ms, collector, output, state.outputCounts.get(i), angle, r, state.lightCoords);
+			if (entry.upright)
+				ms.mulPose(Axis.YP.rotationDegrees(-(360 / 8f * i)));
+			renderItem(ms, collector, state.lightCoords, entry, new Random(i + 1), state.cameraYRot);
 			ms.popPose();
 		}
 
 		ms.popPose();
 	}
 
-	private static void submitItem(PoseStack ms, SubmitNodeCollector collector, ItemStackRenderState item, int stackSize,
-		int angle, Random r, int light) {
+	/** Create's DepotRenderer.renderItem. */
+	private static void renderItem(PoseStack ms, SubmitNodeCollector collector, int light, Entry entry, Random r,
+		float cameraYRot) {
+		ItemStackRenderState item = entry.item;
+		int count = Mth.log2(Math.max(entry.count, 1)) / 2;
 		boolean blockItem = item.usesBlockLight();
-		int count = Mth.log2(Math.max(stackSize, 1)) / 2;
+		boolean renderUpright = entry.upright;
 
 		ms.pushPose();
-		ms.mulPose(Axis.YP.rotationDegrees(angle));
+		ms.mulPose(Axis.YP.rotationDegrees(entry.angle));
+
+		if (renderUpright) {
+			ms.mulPose(Axis.YP.rotation(cameraYRot));
+			ms.translate(0, 3 / 32d, -1 / 16f);
+		}
+
 		for (int i = 0; i <= count; i++) {
 			ms.pushPose();
-			if (blockItem) {
-				ms.translate(r.nextFloat() * .0625f * i, 1 / 8f, r.nextFloat() * .0625f * i);
-				ms.scale(.5f, .5f, .5f);
-			} else {
-				ms.translate(0, 1 / 64f, 0);
+			if (blockItem)
+				ms.translate(r.nextFloat() * .0625f * i, 0, r.nextFloat() * .0625f * i);
+
+			ms.scale(.5f, .5f, .5f);
+
+			if (!blockItem && !renderUpright) {
+				ms.translate(0, -3 / 16f, 0);
 				ms.mulPose(Axis.XP.rotationDegrees(90));
-				ms.scale(.5f, .5f, .5f);
 			}
 			item.submit(ms, collector, light, OverlayTexture.NO_OVERLAY, 0);
 			ms.popPose();
-			ms.translate(0, blockItem ? 1 / 64f : 1 / 32f, 0);
-			if (!blockItem)
-				ms.mulPose(Axis.YP.rotationDegrees(10));
+
+			if (!renderUpright) {
+				if (!blockItem)
+					ms.mulPose(Axis.YP.rotationDegrees(10));
+				ms.translate(0, blockItem ? 1 / 64d : 1 / 16d, 0);
+			} else
+				ms.translate(0, 0, -1 / 16f);
 		}
+
 		ms.popPose();
 	}
 
+	public static class Entry {
+		public final ItemStackRenderState item = new ItemStackRenderState();
+		public int count;
+		public int angle;
+		public boolean upright;
+		public float x;
+		public float z;
+		public int slot;
+	}
+
 	public static class State extends BlockEntityRenderState {
-		public ItemStackRenderState main = new ItemStackRenderState();
-		public int mainCount;
-		public final List<ItemStackRenderState> outputs = new ArrayList<>();
-		public final List<Integer> outputCounts = new ArrayList<>();
+		public final List<Entry> main = new ArrayList<>();
+		public final List<Entry> outputs = new ArrayList<>();
+		public float cameraYRot;
 	}
 
 }
