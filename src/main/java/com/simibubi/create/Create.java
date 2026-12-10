@@ -8,6 +8,7 @@ import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
+import com.simibubi.create.content.kinetics.belt.BeltHelper;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
@@ -21,6 +22,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
@@ -57,6 +59,7 @@ public class Create {
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
+		NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> BeltHelper.clearUprightCache());
 		NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, WrenchEventHandler::useOwnWrenchLogicForCreateBlocks);
 		NeoForge.EVENT_BUS.addListener(ManualApplicationRecipe::manualApplicationRecipesApplyInWorld);
 		NeoForge.EVENT_BUS.addListener(Create::onDatapackSync);

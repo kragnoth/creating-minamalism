@@ -16,6 +16,7 @@ import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.content.kinetics.slip.GearSlipping;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.item.TooltipHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -505,6 +506,10 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 	public boolean isOverStressed() {
 		return overStressed;
+	}
+
+	@Override
+	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 	}
 
 	// Goggles (Create: KineticBlockEntity.addToTooltip / addToGoggleTooltip / addStressImpactStats)

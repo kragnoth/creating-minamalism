@@ -1,0 +1,122 @@
+package com.simibubi.create.content.kinetics.belt.behaviour;
+
+import java.util.function.Supplier;
+
+import org.jspecify.annotations.Nullable;
+
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+
+/**
+ * Port of Create's DirectBeltInputBehaviour (API unchanged): lets belts, chutes, funnels, ejectors etc. hand a
+ * {@link TransportedItemStack} straight to this block entity.
+ * <p>
+ * 26.1.2: the default insertion goes through the transfer API ({@code Capabilities.Item.BLOCK}) instead of
+ * IItemHandler. Port: belt funnels are not ported, so {@link #tryExportingToBeltFunnel} always returns null.
+ */
+public class DirectBeltInputBehaviour extends BlockEntityBehaviour {
+
+	public static final BehaviourType<DirectBeltInputBehaviour> TYPE = new BehaviourType<>();
+
+	private InsertionCallback tryInsert;
+	private OccupiedPredicate isOccupied;
+	private AvailabilityPredicate canInsert;
+	private Supplier<Boolean> supportsBeltFunnels;
+
+	public DirectBeltInputBehaviour(SmartBlockEntity be) {
+		super(be);
+		tryInsert = this::defaultInsertionCallback;
+		canInsert = d -> true;
+		isOccupied = d -> false;
+		supportsBeltFunnels = () -> false;
+	}
+
+	public DirectBeltInputBehaviour allowingBeltFunnelsWhen(Supplier<Boolean> pred) {
+		supportsBeltFunnels = pred;
+		return this;
+	}
+
+	public DirectBeltInputBehaviour allowingBeltFunnels() {
+		supportsBeltFunnels = () -> true;
+		return this;
+	}
+
+	public DirectBeltInputBehaviour onlyInsertWhen(AvailabilityPredicate pred) {
+		canInsert = pred;
+		return this;
+	}
+
+	public DirectBeltInputBehaviour considerOccupiedWhen(OccupiedPredicate pred) {
+		isOccupied = pred;
+		return this;
+	}
+
+	public DirectBeltInputBehaviour setInsertionHandler(InsertionCallback callback) {
+		tryInsert = callback;
+		return this;
+	}
+
+	private ItemStack defaultInsertionCallback(TransportedItemStack inserted, Direction side, boolean simulate) {
+		ResourceHandler<ItemResource> handler = blockEntity.getLevel()
+			.getCapability(Capabilities.Item.BLOCK, blockEntity.getBlockPos(), side);
+		if (handler == null)
+			return inserted.stack;
+		return ItemUtil.insertItemReturnRemaining(handler, inserted.stack.copy(), simulate, null);
+	}
+
+	// TODO: verify that this side is consistent across all calls
+	public boolean canInsertFromSide(Direction side) {
+		return canInsert.test(side);
+	}
+
+	public boolean isOccupied(Direction side) {
+		return isOccupied.test(side);
+	}
+
+	public ItemStack handleInsertion(ItemStack stack, Direction side, boolean simulate) {
+		return handleInsertion(new TransportedItemStack(stack), side, simulate);
+	}
+
+	public ItemStack handleInsertion(TransportedItemStack stack, Direction side, boolean simulate) {
+		return tryInsert.apply(stack, side, simulate);
+	}
+
+	@Override
+	public BehaviourType<?> getType() {
+		return TYPE;
+	}
+
+	@FunctionalInterface
+	public interface InsertionCallback {
+		public ItemStack apply(TransportedItemStack stack, Direction side, boolean simulate);
+	}
+
+	@FunctionalInterface
+	public interface OccupiedPredicate {
+		public boolean test(Direction side);
+	}
+
+	@FunctionalInterface
+	public interface AvailabilityPredicate {
+		public boolean test(Direction side);
+	}
+
+	/** Create: hands the stack to a pulling belt funnel above. Belt funnels are not ported: always null. */
+	public @Nullable ItemStack tryExportingToBeltFunnel(ItemStack stack, @Nullable Direction side, boolean simulate) {
+		return null;
+	}
+
+	public boolean canSupportBeltFunnels() {
+		return supportsBeltFunnels.get();
+	}
+
+}
