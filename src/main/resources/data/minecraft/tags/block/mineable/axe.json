@@ -8,6 +8,8 @@
     "create:water_wheel_structure",
     "create:andesite_casing",
     "create:depot",
-    "create:mechanical_press"
+    "create:mechanical_press",
+    "create:speedometer",
+    "create:stressometer"
   ]
 }

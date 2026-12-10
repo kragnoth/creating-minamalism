@@ -14,6 +14,8 @@
     "create:hydro_dam_structure",
     "create:hydro_dam_housing",
     "create:hydro_dam_housing_structure",
-    "create:mechanical_press"
+    "create:mechanical_press",
+    "create:speedometer",
+    "create:stressometer"
   ]
 }

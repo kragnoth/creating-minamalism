@@ -4,6 +4,22 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Speedometer and stressometer
+
+- Ported Create's gauges: `create:speedometer` and `create:stressometer` (`GaugeBlock`, `GaugeBlockEntity`,
+  `SpeedGaugeBlockEntity`, `StressGaugeBlockEntity`, `GaugeRenderer`) plus `DirectionalAxisKineticBlock`.
+  Create's models, blockstates, texture, recipes (compass over andesite casing; the two convert into each other),
+  placement rules (snap the shaft to the block clicked), dial behaviour, colours, dust particles and
+  comparator output are unchanged.
+- **Reading values:** goggles are not ported, so right-click a gauge with an empty hand to get the exact
+  reading in the action bar. Speedometer: the speed at that gauge (after any gearing), coloured by speed level.
+  Stressometer: the network's used / total stress in SU, percent, and remaining capacity (or Overstressed /
+  No Rotation).
+- Port changes: shapes are built from the model boxes with the blockstate rotations (Create's VoxelShaper /
+  GaugeShaper not ported); the dial animates from a client ticker; ComputerCraft peripherals, display
+  sources and advancements are left out.
+- **Not verified:** nothing compiled or run.
+
 ## Unreleased - Hydro dam spillway (looks first)
 
 ### Phase 6b (part 2) - housings generate from chained dams

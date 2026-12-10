@@ -5,6 +5,8 @@ import java.util.function.Supplier;
 
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
+import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
+import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
@@ -68,6 +70,16 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("hydro_dam_housing", () -> new BlockEntityType<>(
 			(pos, state) -> new HydroDamHousingBlockEntity(AllBlockEntityTypes.HYDRO_DAM_HOUSING.get(), pos, state),
 			Set.of(AllBlocks.HYDRO_DAM_HOUSING.get())));
+
+	public static final Supplier<BlockEntityType<SpeedGaugeBlockEntity>> SPEEDOMETER =
+		BLOCK_ENTITY_TYPES.register("speedometer", () -> new BlockEntityType<>(
+			(pos, state) -> new SpeedGaugeBlockEntity(AllBlockEntityTypes.SPEEDOMETER.get(), pos, state),
+			Set.of(AllBlocks.SPEEDOMETER.get())));
+
+	public static final Supplier<BlockEntityType<StressGaugeBlockEntity>> STRESSOMETER =
+		BLOCK_ENTITY_TYPES.register("stressometer", () -> new BlockEntityType<>(
+			(pos, state) -> new StressGaugeBlockEntity(AllBlockEntityTypes.STRESSOMETER.get(), pos, state),
+			Set.of(AllBlocks.STRESSOMETER.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

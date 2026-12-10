@@ -39,6 +39,9 @@ public class AllPartialModels {
 	private static final List<DirectionalPartial> ALL_DIRECTIONAL = new ArrayList<>();
 
 	public static final Partial SHAFT_HALF = block("shaft_half");
+	public static final Partial GAUGE_DIAL = block("gauge/dial");
+	public static final Partial GAUGE_HEAD_SPEED = block("gauge/speedometer/head");
+	public static final Partial GAUGE_HEAD_STRESS = block("gauge/stressometer/head");
 
 	public static final DirectionalPartial
 		SHAFTLESS_LARGE_COGWHEEL = directionalBlock("large_cogwheel_shaftless"),

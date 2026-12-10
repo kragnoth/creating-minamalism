@@ -39,5 +39,14 @@
   "create.recipe.assembly.repeat": "Repeat Sequence %1$s Times",
   "create.recipe.assembly.junk": "Random salvage",
   "create.recipe.assembly.step": "Step %1$s: %2$s",
-  "create.recipe.depot_manual": "By hand on a Depot"
+  "create.recipe.depot_manual": "By hand on a Depot",
+  "block.create.speedometer": "Speedometer",
+  "block.create.stressometer": "Stressometer",
+  "create.gui.speedometer.title": "Rotation Speed",
+  "create.gui.stressometer.title": "Network Stress",
+  "create.gui.stressometer.capacity": "Remaining Capacity",
+  "create.gui.stressometer.overstressed": "Overstressed",
+  "create.gui.stressometer.no_rotation": "No Rotation",
+  "create.generic.unit.rpm": "RPM",
+  "create.generic.unit.stress": "su"
 }
