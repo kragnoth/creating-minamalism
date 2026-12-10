@@ -33,7 +33,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 - **Stress/capacity:** KineticNetwork and TorquePropagator are left out. The network id is only kept for
   RotationPropagator's cycle detection, so nothing can overstress.
-- **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement helpers, sound scapes,
+- **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement ghost previews, sound scapes,
   rotation indicator particles.
 - **Connections:** chain drives, gearshift/clutch, speed controller.
 - **Other:** Ponder, JEI, and everything outside kinetics.
