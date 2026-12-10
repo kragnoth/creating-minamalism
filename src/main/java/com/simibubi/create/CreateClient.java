@@ -9,6 +9,7 @@ import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
+import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
@@ -42,6 +43,7 @@ public class CreateClient {
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.MILLSTONE.get(), MillstoneRenderer::new);
 		event.<GaugeBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.SPEEDOMETER.get(),
 			GaugeRenderer::speed);
 		event.<GaugeBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.STRESSOMETER.get(),

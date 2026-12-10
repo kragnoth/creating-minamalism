@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
+import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
@@ -39,6 +40,8 @@ public class Create {
 		AllCreativeModeTabs.register(modEventBus);
 		AllRecipeTypes.register(modEventBus);
 		AllDataComponents.register(modEventBus);
+
+		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
 

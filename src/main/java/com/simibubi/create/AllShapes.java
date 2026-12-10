@@ -41,6 +41,9 @@ public class AllShapes {
 		Block.box(0, 3, 3, 14, 13, 13)); // EAST
 
 	/** Create: CASING_14PX.get(DOWN) - what players collide with / outline on the press. */
+	/** Create: MILLSTONE. */
+	public static final VoxelShape MILLSTONE = Shapes.or(Block.box(0, 0, 0, 16, 6, 16), Block.box(2, 6, 2, 14, 16, 14));
+
 	public static final VoxelShape CASING_14PX_DOWN = Block.box(0, 2, 0, 16, 16, 16);
 
 	/** Create: a full block with the middle column cut out, so items below are reachable. */

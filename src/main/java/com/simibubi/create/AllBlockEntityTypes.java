@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
+import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
@@ -80,6 +81,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("stressometer", () -> new BlockEntityType<>(
 			(pos, state) -> new StressGaugeBlockEntity(AllBlockEntityTypes.STRESSOMETER.get(), pos, state),
 			Set.of(AllBlocks.STRESSOMETER.get())));
+
+	public static final Supplier<BlockEntityType<MillstoneBlockEntity>> MILLSTONE =
+		BLOCK_ENTITY_TYPES.register("millstone", () -> new BlockEntityType<>(
+			(pos, state) -> new MillstoneBlockEntity(AllBlockEntityTypes.MILLSTONE.get(), pos, state),
+			Set.of(AllBlocks.MILLSTONE.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

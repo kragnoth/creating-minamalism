@@ -28,6 +28,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("large_cogwheel", 0d);
 		DEFAULT_IMPACTS.put("gearbox", 0d);
 		DEFAULT_IMPACTS.put("mechanical_press", 8d);
+		DEFAULT_IMPACTS.put("millstone", 4d);
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);

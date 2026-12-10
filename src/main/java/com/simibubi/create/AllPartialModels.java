@@ -40,6 +40,7 @@ public class AllPartialModels {
 
 	public static final Partial SHAFT_HALF = block("shaft_half");
 	public static final Partial GAUGE_DIAL = block("gauge/dial");
+	public static final Partial MILLSTONE_COG = block("millstone/inner");
 	public static final Partial GAUGE_HEAD_SPEED = block("gauge/speedometer/head");
 	public static final Partial GAUGE_HEAD_STRESS = block("gauge/stressometer/head");
 

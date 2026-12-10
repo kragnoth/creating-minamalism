@@ -48,5 +48,6 @@
   "create.gui.stressometer.overstressed": "Overstressed",
   "create.gui.stressometer.no_rotation": "No Rotation",
   "create.generic.unit.rpm": "RPM",
-  "create.generic.unit.stress": "su"
+  "create.generic.unit.stress": "su",
+  "block.create.millstone": "Millstone"
 }

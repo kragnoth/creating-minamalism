@@ -4,6 +4,23 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Millstone (phase E)
+
+- Ported Create's millstone (`MillstoneBlock`, `MillstoneBlockEntity`, `MillstoneRenderer`): small cog with a
+  shaft input from below, 4 SU/RPM impact, Create's models, recipe (cogwheel / andesite casing / `#c:stones`),
+  processing speed (`|RPM| / 16` per tick, at least 1), Create's milling durations and chances, grinding
+  particles, stops while any output slot holds 64. JEI: millstone is the milling category's machine and icon.
+- **Inventory, Create's rules:** 1 input slot, 9 output slots. Items thrown on top go in. Through the item
+  capability (hoppers, chutes, other mods) only millable items can be inserted, only into the input, and only
+  outputs can be extracted. Contents drop when the block is broken.
+- **By hand:** empty-hand right-click is Create's: takes all outputs, or the input when there are no outputs.
+  **Sneak + empty hand** (author's request) takes outputs and input at once.
+- **26.1.2 transfer API:** NeoForge's IItemHandler / ItemStackHandler are replaced by `ResourceHandler<ItemResource>`
+  (`Capabilities.Item.BLOCK`, registered in `Create`); inventories are `ItemStacksResourceHandler`s that save,
+  sync and mark dirty on change; Create's `MillstoneInventoryHandler` is a `CombinedResourceHandler`.
+- Not ported: belt input (no belts), milling ambience sound, advancement.
+- **Not verified:** nothing compiled or run.
+
 ## Unreleased - Speedometer and stressometer
 
 - Ported Create's gauges: `create:speedometer` and `create:stressometer` (`GaugeBlock`, `GaugeBlockEntity`,

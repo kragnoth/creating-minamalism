@@ -69,7 +69,7 @@ public class CreateJEI implements IModPlugin {
 			new ProcessingCategory<>(pressing, Component.translatable("create.recipe.pressing"),
 				gui.createDrawableItemLike(AllItems.MECHANICAL_PRESS.get()), 1),
 			new ProcessingCategory<>(milling, Component.translatable("create.recipe.milling"),
-				gui.createDrawableItemLike(AllItems.WHEAT_FLOUR.get()), 1),
+				gui.createDrawableItemLike(AllItems.MILLSTONE.get()), 1),
 			new ItemApplicationCategory<>(itemApplication, Component.translatable("create.recipe.item_application"),
 				gui.createDrawableItemLike(AllItems.ANDESITE_CASING.get())),
 			new ItemApplicationCategory<>(deploying, Component.translatable("create.recipe.deploying"),
@@ -94,6 +94,7 @@ public class CreateJEI implements IModPlugin {
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
 		createTypes();
 		registration.addCraftingStation(pressing, AllItems.MECHANICAL_PRESS.get(), AllItems.DEPOT.get());
+		registration.addCraftingStation(milling, AllItems.MILLSTONE.get());
 		// No deployer yet: item application / deploying are done by hand on a depot
 		registration.addCraftingStation(itemApplication, AllItems.DEPOT.get());
 		registration.addCraftingStation(deploying, AllItems.DEPOT.get());

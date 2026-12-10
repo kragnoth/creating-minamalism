@@ -44,6 +44,7 @@ public class AllItems {
 	public static final DeferredItem<HydroDamHousingBlockItem> HYDRO_DAM_HOUSING = ITEMS.registerItem("hydro_dam_housing",
 		p -> new HydroDamHousingBlockItem(AllBlocks.HYDRO_DAM_HOUSING.get(), p), p -> p.useBlockDescriptionPrefix());
 
+	public static final DeferredItem<BlockItem> MILLSTONE = ITEMS.registerSimpleBlockItem(AllBlocks.MILLSTONE);
 	public static final DeferredItem<BlockItem> SPEEDOMETER = ITEMS.registerSimpleBlockItem(AllBlocks.SPEEDOMETER);
 	public static final DeferredItem<BlockItem> STRESSOMETER = ITEMS.registerSimpleBlockItem(AllBlocks.STRESSOMETER);
 
