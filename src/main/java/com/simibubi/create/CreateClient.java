@@ -1,6 +1,10 @@
 package com.simibubi.create;
 
 import com.simibubi.create.content.kinetics.base.KineticRenderState;
+import com.simibubi.create.content.logistics.depot.DepotRenderer;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
+import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
@@ -8,12 +12,15 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntit
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -24,10 +31,27 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.WATER_WHEEL.get(), WaterWheelRenderer::standard);
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), WaterWheelRenderer::large);
+	}
+
+	@SubscribeEvent
+	static void onRecipesReceived(RecipesReceivedEvent event) {
+		CreateRecipeAccess.setClientRecipes(event.getRecipeMap());
+	}
+
+	@SubscribeEvent
+	static void onTooltip(ItemTooltipEvent event) {
+		SequencedAssembly assembly = event.getItemStack()
+			.get(AllDataComponents.SEQUENCED_ASSEMBLY.get());
+		if (assembly == null)
+			return;
+		RecipeHolder<?> holder = CreateRecipeAccess.clientByKey(assembly.id());
+		if (holder != null && holder.value() instanceof SequencedAssemblyRecipe recipe)
+			recipe.appendTooltip(event.getItemStack(), event.getToolTip());
 	}
 
 	@SubscribeEvent

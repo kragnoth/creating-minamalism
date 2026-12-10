@@ -15,6 +15,10 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Water Wheel, Large Water Wheel | Create's flow detection (8 / 4 RPM, 32 / 128 SU capacity). Always spruce - the plank re-skin isn't ported yet |
 | Creative Motor | Right-click to step up speed (1-256 RPM), sneak-right-click to step down/reverse |
 | Andesite Alloy | Item + recipe |
+| Andesite Casing | Right-click a stripped log / stripped wood with andesite alloy (Create's `create:item_application`) |
+| Depot | Holds a stack plus an output buffer; right-click to take / put down |
+| Manual depot application (NOT in Create) | Right-click a depot holding an item a deployer would apply: runs the deploying step by hand. Works for `create:deploying`, `create:item_application` and sequenced assembly deploying steps - e.g. precision mechanisms without brass/deployers. Sneak to place/swap instead |
+| Recipe types | `create:item_application`, `create:deploying` (101 vanilla-item recipes), `create:sequenced_assembly` (precision mechanism) |
 | Recipes | andesite alloy, shaft, cogwheel, large cogwheel (x2), gearbox conversions |
 | Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
 | Debug readout | TEMPORARY: right-click a kinetic block with a stick for speed / stress / capacity / network size (stands in for goggles) |
@@ -39,7 +43,8 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 - **Behaviours:** scroll value boxes, goggles, wrench, brackets, encasing, placement ghost previews, sound scapes,
   rotation indicator particles.
 - **Connections:** chain drives, gearshift/clutch, speed controller.
-- **Other:** Ponder, JEI, and everything outside kinetics.
+- **Processing recipes:** fluid ingredients/results, JEI.
+- **Other:** Ponder, and everything not listed above.
 
 ## Planned additions (not in Create)
 

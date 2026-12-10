@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
+import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.resources.Identifier;
@@ -13,6 +14,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 /**
@@ -35,12 +37,25 @@ public class Create {
 		AllItems.register(modEventBus);
 		AllBlockEntityTypes.register(modEventBus);
 		AllCreativeModeTabs.register(modEventBus);
+		AllRecipeTypes.register(modEventBus);
+		AllDataComponents.register(modEventBus);
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
 
 		NeoForge.EVENT_BUS.addListener(Create::onLoadWorld);
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
+		NeoForge.EVENT_BUS.addListener(ManualApplicationRecipe::manualApplicationRecipesApplyInWorld);
+		NeoForge.EVENT_BUS.addListener(Create::onDatapackSync);
+	}
+
+	/**
+	 * 26.1.2: recipes are server-only unless requested. Item application, deploying and
+	 * sequenced assembly are needed on the client (interaction prediction, tooltips).
+	 */
+	private static void onDatapackSync(OnDatapackSyncEvent event) {
+		event.sendRecipes(AllRecipeTypes.ITEM_APPLICATION.getType(), AllRecipeTypes.DEPLOYING.getType(),
+			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

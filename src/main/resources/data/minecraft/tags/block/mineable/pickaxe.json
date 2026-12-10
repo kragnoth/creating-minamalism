@@ -7,6 +7,8 @@
     "create:creative_motor",
     "create:water_wheel",
     "create:large_water_wheel",
-    "create:water_wheel_structure"
+    "create:water_wheel_structure",
+    "create:andesite_casing",
+    "create:depot"
   ]
 }

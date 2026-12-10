@@ -8,6 +8,7 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -50,6 +51,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("large_water_wheel", () -> new BlockEntityType<>(
 			(pos, state) -> new LargeWaterWheelBlockEntity(AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), pos, state),
 			Set.of(AllBlocks.LARGE_WATER_WHEEL.get())));
+
+	public static final Supplier<BlockEntityType<DepotBlockEntity>> DEPOT =
+		BLOCK_ENTITY_TYPES.register("depot", () -> new BlockEntityType<>(
+			(pos, state) -> new DepotBlockEntity(AllBlockEntityTypes.DEPOT.get(), pos, state),
+			Set.of(AllBlocks.DEPOT.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

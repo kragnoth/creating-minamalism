@@ -11,5 +11,14 @@
   "item.create.vertical_gearbox": "Vertical Gearbox",
   "block.create.water_wheel": "Water Wheel",
   "block.create.large_water_wheel": "Large Water Wheel",
-  "block.create.water_wheel_structure": "Large Water Wheel"
+  "block.create.water_wheel_structure": "Large Water Wheel",
+  "block.create.andesite_casing": "Andesite Casing",
+  "block.create.depot": "Depot",
+  "item.create.golden_sheet": "Golden Sheet",
+  "item.create.precision_mechanism": "Precision Mechanism",
+  "item.create.incomplete_precision_mechanism": "Incomplete Precision Mechanism",
+  "create.recipe.sequenced_assembly": "Recipe Sequence",
+  "create.recipe.assembly.progress": "Progress: %1$s/%2$s",
+  "create.recipe.assembly.next": "Next: %1$s",
+  "create.recipe.assembly.deploying_item": "Deploy %1$s"
 }

@@ -1,0 +1,74 @@
+package com.simibubi.create;
+
+import java.util.function.Supplier;
+
+import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
+import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Port of the parts of Create's AllRecipeTypes that exist so far. Ids match Create's.
+ * 26.1.2: RecipeSerializer is a record of (MapCodec, StreamCodec).
+ */
+public class AllRecipeTypes {
+
+	public static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, Create.ID);
+	public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
+		DeferredRegister.create(Registries.RECIPE_SERIALIZER, Create.ID);
+
+	public static final Entry ITEM_APPLICATION =
+		new Entry("item_application", () -> ItemApplicationRecipe.serializer(ManualApplicationRecipe::new));
+	public static final Entry DEPLOYING =
+		new Entry("deploying", () -> ItemApplicationRecipe.serializer(DeployerApplicationRecipe::new));
+	public static final Entry SEQUENCED_ASSEMBLY = new Entry("sequenced_assembly", () -> SequencedAssemblyRecipe.SERIALIZER);
+
+	public static void register(IEventBus modEventBus) {
+		TYPES.register(modEventBus);
+		SERIALIZERS.register(modEventBus);
+	}
+
+	public static class Entry implements IRecipeTypeInfo {
+
+		private final Identifier id;
+		private final DeferredHolder<RecipeType<?>, RecipeType<?>> type;
+		private final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<?>> serializer;
+
+		Entry(String name, Supplier<RecipeSerializer<?>> serializerFactory) {
+			this.id = Create.asResource(name);
+			this.type = TYPES.register(name, () -> RecipeType.simple(id));
+			this.serializer = SERIALIZERS.register(name, serializerFactory);
+		}
+
+		@Override
+		public Identifier getId() {
+			return id;
+		}
+
+		@Override
+		public RecipeSerializer<?> getSerializer() {
+			return serializer.get();
+		}
+
+		@Override
+		public RecipeType<?> getType() {
+			return type.get();
+		}
+
+		@SuppressWarnings("unchecked")
+		public <T extends Recipe<?>> RecipeType<T> type() {
+			return (RecipeType<T>) type.get();
+		}
+	}
+
+}

@@ -7,7 +7,9 @@ import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
+import com.simibubi.create.content.logistics.depot.DepotBlock;
 
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -74,6 +76,14 @@ public class AllBlocks {
 			.mapColor(MapColor.DIRT)
 			.pushReaction(PushReaction.BLOCK)
 			.noLootTable());
+
+	// Create's CasingBlock adds wrench/connected-texture behaviour; a plain block for now.
+	public static final DeferredBlock<Block> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", Block::new,
+		p -> wooden(p).mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<DepotBlock> DEPOT = BLOCKS.registerBlock("depot", DepotBlock::new,
+		p -> stone(p).mapColor(MapColor.COLOR_GRAY)
+			.noOcclusion());
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

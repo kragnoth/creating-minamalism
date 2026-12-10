@@ -3,6 +3,7 @@ package com.simibubi.create;
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -34,6 +35,14 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> WATER_WHEEL = ITEMS.registerSimpleBlockItem(AllBlocks.WATER_WHEEL);
 	public static final DeferredItem<LargeWaterWheelBlockItem> LARGE_WATER_WHEEL = ITEMS.registerItem("large_water_wheel",
 		p -> new LargeWaterWheelBlockItem(AllBlocks.LARGE_WATER_WHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
+
+	public static final DeferredItem<BlockItem> ANDESITE_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.ANDESITE_CASING);
+	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
+
+	public static final DeferredItem<Item> GOLDEN_SHEET = ITEMS.registerSimpleItem("golden_sheet");
+	public static final DeferredItem<Item> PRECISION_MECHANISM = ITEMS.registerSimpleItem("precision_mechanism");
+	public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_PRECISION_MECHANISM =
+		ITEMS.registerItem("incomplete_precision_mechanism", SequencedAssemblyItem::new);
 
 	public static void register(IEventBus modEventBus) {
 		ITEMS.register(modEventBus);
