@@ -1,0 +1,8 @@
+{
+  "parent": "create:block/belt_casing/horizontal_start",
+  "textures": {
+    "4": "create:block/belt/andesite_belt_casing",
+    "8": "create:block/gearbox",
+    "particle": "create:block/andesite_casing"
+  }
+}

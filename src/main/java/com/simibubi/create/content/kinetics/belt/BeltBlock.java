@@ -11,6 +11,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity.CasingType;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.BeltMovementHandler.TransportedEntityInfo;
 import com.simibubi.create.foundation.block.IBE;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -58,6 +60,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
@@ -79,7 +82,8 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * actually changed); waterlogging uses vanilla's {@link SimpleWaterloggedBlock}; the casing=false model is Create's
  * empty particle model (the belt is drawn by its renderer).
  * <p>
- * Not yet: casings, covers, the wrench / connector slicer and contraption transforms (K4), packages, tunnels.
+ * Andesite casing (static block-state models, covers drawn by the renderer) and the wrench / connector slicer are
+ * in; brass casing waits for brass. Not yet: contraption transforms, packages, tunnels.
  * Washing dye off uses a water bucket only (Create accepts any item that empties water). Ticks on both sides, as in
  * Create, so riding players are moved client-side and items move smoothly.
  */
@@ -246,6 +250,24 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 			return be != null && be.applyColor(dye) ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 
+		if (stack.is(AllItems.BELT_CONNECTOR.get()))
+			return BeltSlicer.useConnector(state, level, pos, player, hand, hitResult);
+
+		if (stack.is(AllItems.ANDESITE_CASING.get())) {
+			BeltBlockEntity be = getBlockEntity(level, pos);
+			if (be == null)
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
+			be.setCasingType(CasingType.ANDESITE);
+			updateCoverProperty(level, pos, level.getBlockState(pos));
+
+			SoundType soundType = AllBlocks.ANDESITE_CASING.get()
+				.defaultBlockState()
+				.getSoundType(level, pos, player);
+			level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS,
+				(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+			return InteractionResult.SUCCESS;
+		}
+
 		if (stack.is(AllItems.SHAFT.get())) {
 			if (state.getValue(PART) != BeltPart.MIDDLE)
 				return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -293,6 +315,24 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		Level world = context.getLevel();
 		Player player = context.getPlayer();
 		BlockPos pos = context.getClickedPos();
+
+		// Create routes the wrench through BeltBlock.useItemOn first (slicer), then the wrench's own use
+		if (player != null && !player.isShiftKeyDown() && player.mayBuild()) {
+			BlockHitResult hit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos,
+				context.isInside());
+			InteractionResult sliced = BeltSlicer.useWrench(state, world, pos, player, context.getHand(), hit);
+			if (sliced != InteractionResult.TRY_WITH_EMPTY_HAND)
+				return sliced;
+		}
+
+		if (state.getValue(CASING)) {
+			if (world.isClientSide())
+				return InteractionResult.SUCCESS;
+			BeltBlockEntity be = getBlockEntity(world, pos);
+			if (be != null)
+				be.setCasingType(CasingType.NONE);
+			return InteractionResult.SUCCESS;
+		}
 
 		if (state.getValue(PART) == BeltPart.PULLEY) {
 			if (world.isClientSide())
@@ -443,7 +483,31 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
 		if (state.getValue(WATERLOGGED))
 			ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+		if (direction == Direction.UP && level instanceof Level world)
+			updateCoverProperty(world, pos, state);
 		return state;
+	}
+
+	public void updateCoverProperty(LevelAccessor world, BlockPos pos, BlockState state) {
+		if (world.isClientSide())
+			return;
+		if (state.getValue(CASING) && state.getValue(SLOPE) == BeltSlope.HORIZONTAL) {
+			BeltBlockEntity be = getBlockEntity(world, pos);
+			if (be != null)
+				be.setCovered(isBlockCoveringBelt(world, pos.above()));
+		}
+	}
+
+	/** Create's rule (crushing wheels, funnels and tunnels are excluded there; not ported yet). */
+	public static boolean isBlockCoveringBelt(LevelAccessor world, BlockPos pos) {
+		BlockState blockState = world.getBlockState(pos);
+		VoxelShape collisionShape = blockState.getCollisionShape(world, pos);
+		if (collisionShape.isEmpty())
+			return false;
+		AABB bounds = collisionShape.bounds();
+		if (bounds.getXsize() < .5f || bounds.getZsize() < .5f)
+			return false;
+		return !(bounds.minY > 0);
 	}
 
 	@Override

@@ -4,6 +4,20 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Phase K4: belt casings, covers and slicer
+
+- Andesite casing on belts (right-click with andesite casing, not consumed, as in Create; wrench removes it):
+  static block-state models (`belt_casing/andesite/*`, generated as texture overrides of Create's casing models,
+  same rotations as Create's blockstate). Port change: Create's `BeltModel` shifts brass casing UVs to andesite
+  through model data; here the andesite look is baked into the block state, and brass waits for brass.
+- Covers: a horizontal cased belt under a full block shows Create's andesite cover (`isBlockCoveringBelt`,
+  updated from `updateShape`), drawn by the belt renderer instead of `BeltModel`.
+- `BeltSlicer` (Create's rules): wrench shortens a belt from either end or splits it (uses a connector and shafts
+  from the inventory unless creative, items move to the new controllers); a connector on a belt end extends it or
+  merges it with a compatible belt (flipping the other belt and its items if needed). Routed from `onWrenched`
+  (the port's wrench uses `onItemUseFirst`) and `useItemOn`. No hover outline feedback yet.
+- Not ported: brass casing / cover, contraption transforms.
+
 ## Unreleased - Phase K2: belt transport
 
 - `transport/BeltInventory` (Create's, `ValueOutput` / `ValueInput`, same keys): items move along the belt, queue

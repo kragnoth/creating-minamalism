@@ -88,6 +88,7 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 		public boolean hasPulley;
 		public Direction.Axis axis = Direction.Axis.Y;
 		public float pulleyAngle;
+		public boolean covered;
 		public final List<ItemEntry> items = new ArrayList<>();
 		public float itemStartX, itemStartY, itemStartZ;
 		public boolean slopeAlongX;
@@ -111,6 +112,7 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 		state.renderTime = KineticBlockEntityRenderer.getRenderTime(be.getLevel(), partialTicks);
 		state.color = be.color.orElse(null);
 		state.hasPulley = be.hasPulley();
+		state.covered = blockState.getValue(BeltBlock.CASING) && be.covered;
 		state.axis = KineticBlockEntityRenderer.getRotationAxisOf(be);
 		state.pulleyAngle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), state.axis, partialTicks);
 		extractItems(be, state, partialTicks, cameraPosition);
@@ -320,6 +322,15 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 			// Diagonal belts do not have a separate bottom model
 			if (diagonal)
 				break;
+		}
+
+		// Create draws the cover in BeltModel; here the casing is a block-state model and the cover is drawn here
+		if (state.covered) {
+			boolean coverAlongX = facing.getAxis() == Direction.Axis.X;
+			CachedBuffers.partial(coverAlongX ? AllPartialModels.ANDESITE_BELT_COVER_X
+				: AllPartialModels.ANDESITE_BELT_COVER_Z, blockState)
+				.light(light)
+				.submit(ms, collector);
 		}
 
 		if (state.hasPulley) {

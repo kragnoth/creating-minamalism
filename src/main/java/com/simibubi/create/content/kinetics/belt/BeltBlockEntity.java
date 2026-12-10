@@ -36,6 +36,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -50,8 +52,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  * rotation propagation along the chain, and the movement-direction helpers. Save keys match Create.
  * <p>
  * Also the controller's {@link BeltInventory}, the per-segment item capability (transfer API), insertion from the
- * sides and from above, and moving entities riding the belt (ticked on both sides). Not yet: casing / cover
- * handling (K4), brass tunnels and funnels, the inventory version tracker.
+ * sides and from above, and moving entities riding the belt (ticked on both sides), and the casing type / cover
+ * flag. Not yet: brass tunnels and funnels, the inventory version tracker.
  */
 public class BeltBlockEntity extends KineticBlockEntity {
 
@@ -491,6 +493,33 @@ public class BeltBlockEntity extends KineticBlockEntity {
 			return isController();
 		BlockState state = getBlockState();
 		return state.hasProperty(BeltBlock.PART) && state.getValue(BeltBlock.PART) == BeltPart.START;
+	}
+
+	/**
+	 * Create's setCasingType. Port change: the casing look comes from the block state (andesite casing models), so
+	 * the client needs no model-data update; brass casing is kept in the enum for when brass is ported.
+	 */
+	public void setCasingType(CasingType type) {
+		if (casing == type)
+			return;
+
+		BlockState blockState = getBlockState();
+		boolean shouldBlockHaveCasing = type != CasingType.NONE;
+
+		if (level.isClientSide()) {
+			casing = type;
+			return;
+		}
+
+		if (casing != CasingType.NONE)
+			level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, worldPosition, Block.getId(AllBlocks.ANDESITE_CASING.get()
+				.defaultBlockState()));
+		if (blockState.getValue(BeltBlock.CASING) != shouldBlockHaveCasing)
+			KineticBlockEntity.switchToBlockState(level, worldPosition,
+				blockState.setValue(BeltBlock.CASING, shouldBlockHaveCasing));
+		casing = type;
+		setChanged();
+		sendData();
 	}
 
 	public void setCovered(boolean blockCoveringBelt) {
