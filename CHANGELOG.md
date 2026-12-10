@@ -1,0 +1,162 @@
+# Changelog
+
+Newest first. Updated on every pass. Nothing below has been compiled or run by the assistant (its sandbox
+cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
+sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
+
+## Unreleased - Hydro dam spillway (looks first)
+
+### Phase 5 - water pass-through, plain concrete ends
+Author's verdict on phase 4: the look is good (bay size, recess darkness and parapet height all fine). Asked
+why the segment had "random fake rebar" on its sides, and to read Rust and Rebar's models more closely.
+- **What the rebar in Rust and Rebar is** (read from its blockstates/models): `rebar_concrete` is six random
+  faces per block: each face is picked from 8 weighted variants, 6 plain `face_0/1` and 2 `face_broken_0/1`.
+  A broken face is a spalled pocket 10 x 8 px and 3 px deep (texture `rebar_concrete_broken`) with two rebar rods
+  inside (`rebar_rod`: one horizontal, one vertical or a second horizontal). Those are the small window-like
+  rectangles with brown bars in the author's screenshot. `weathered_concrete` is a plain cube_all. Slabs, stairs
+  and walls have `*_stubs` models: rod ends sticking out of tops and post ends. Rust-brown comes from the
+  rod / bundle / cage textures only, never from the concrete sheets.
+- **Where the fake rebar on our block came from:** it was mine, not Rust and Rebar's. The row-end texture
+  `hydro_dam_end.png` (four rebar stubs in dark pockets, made in phase 1) was a guess. Removed: the ends now use
+  the same tiled `hydro_dam_side` sheet as the faces, so they are plain concrete. `hydro_dam_end.png` is deleted
+  (delete it from your own project too if you extracted over it). R&R's random broken-face pockets are NOT used
+  (the author wants low noise); they could become an optional variant later.
+- **Pass-through (`HydroDamBlock`):** new `flowing` boolean state. The master polls with a scheduled tick every
+  10 ticks. If the block touching the intake (the one upstream of the top cell, `master + 2 up - facing`) has any
+  water (`FluidTags.WATER`, source or flowing), a water SOURCE block is placed at the outlet (`master + 2 *
+  facing`, the block in front of the bottom downstream cell) if that spot is replaceable, and `flowing` becomes
+  true. That source then flows away like normal water. When the intake has no water and `flowing` is true, the
+  outlet source is removed again (only if it is a water source) and the water recedes on its own. Breaking
+  the dam also removes its outlet source. Never forces chunks to load (skips if the intake or outlet is unloaded).
+- **Notes:** nothing is taken from the reservoir (the outlet source is new water, as if the water flowed
+  through); chained dams work because flowing water counts as intake water. `isRandomlyTicking` + `randomTick`
+  re-schedule the poll if a tick was lost, so dams placed before this phase start working by themselves.
+- **Blockstate:** `blockstates/hydro_dam.json` now has `facing` x `flowing` (8 entries, same model for both
+  values for now; the "flowing" model is where the animated water in the recesses will go).
+- **Not verified:** nothing compiled or run. Things to check in game: dry intake does nothing; water next to
+  the intake produces a water source in front of the outlet; removing the water or the dam removes it; two dams in
+  a row pass water along; no water appears when the outlet is blocked by a solid block.
+
+### Phase 4 - rectangular box with fake-recess intake and outlet (replaces the phase 3 profile)
+Author's answers to the mockup (`docs/hydro_dam_mockup.png`): the bay size is fine as drawn, lay segments out
+square side by side for now (stairs-style placement variants such as an arch may come later, players can fake
+curves themselves), no rail or lamp blocks, as little visual noise as possible, and the interior should NOT be
+hollow - fake it with a recess of darker pixels (small, rarely looked at up close).
+- **Shape:** every segment is now a plain 16 x 48 x 32 px box (2 deep x 3 high x 1 wide). Nothing else
+  sticks out. `HydroDamProfile` is rewritten: the old 16-column height table and the stepped shapes are gone.
+- **Hitboxes:** full cubes, except the two top cells: the walkway sits 2 px below the top (y = 14/16) with a
+  4 px parapet on the upstream edge (D0 cell) and on the downstream edge (D1 cell). The recesses are not in
+  the shape (they are decoration), so collision stays a simple box.
+- **Intake (D0H2, upstream face):** a recess 12 px wide (x 2-14, i.e. 2 px piers each side, 4 px between
+  neighbours), 10 px tall (y 34-44 of the 48 px height), 4 px deep. Water level in the reservoir is meant to sit
+  just above the slot's top edge.
+- **Outlet (D1H0, downstream face):** same recess, 12 px wide, y 2-12, 4 px deep, with a 2 px floor so nothing
+  shows through to the ground.
+- **Fake interior:** the recess back and sides use two new 16 px textures, `hydro_dam_recess_back.png`
+  (concrete at about a third brightness, darker towards the top) and `hydro_dam_recess_side.png` (darker still),
+  both made from a crop of `weathered_concrete`. No real interior, no channel, no sloped chute.
+- **Models:** `models/block/hydro_dam/d{0,1}h{0,1,2}.json` regenerated. D0H0, D0H1 and D1H1 are single
+  full cubes, D1H2 is deck + parapet, D0H2 and D1H0 are built from a back block plus a ring of piers, sill and
+  lintel around the recess. D1H2 now has geometry (before it was empty). `models/block/hydro_dam.json` and
+  `models/item/hydro_dam.json` are the whole assembly again (16 elements; the item uses 16 px item textures).
+- **Unchanged:** the multiblock logic (`HydroDamBlock`, `HydroDamStructuralBlock`, `HydroDamPart`), blockstates,
+  the tiling wrapper and the 128 px sheets: the big concrete faces still tile across the whole chain, the
+  recess textures are 16 px and are not tiled.
+- **Not verified:** nothing compiled or run. Check in game that the chain reads as one wall, that the recess
+  depth/darkness looks right, and that the parapet / walkway heights feel good to walk on.
+
+### Design correction (superseded by phase 4)
+After seeing phases 1-3 in game the author said the look is wrong. What was built: a stepped ogee profile,
+so each block's silhouette was a wedge. What is wanted: **a self-contained rectangular 2 deep x 3 high x 1 wide
+box** that, placed side by side, forms a long chain whose combined look is a hydro dam. Reference photos
+received this pass: an arch dam with stepped chutes and buttress ribs, a wall of piers with openings at the
+waterline, a hollow buttress dam with an internal chute, and a gated spillway with piers and water curtains.
+Working interpretation (mockup `hydro_dam_mockup.png`, not yet confirmed by the author):
+- every block is a full rectangular box; nothing sticks out of the 16 x 48 x 32 px envelope;
+- water passes THROUGH the box: an intake slot in the upstream face near the top (water level just under its
+  top edge), an internal chute (flat run, slope, level run), an outlet mouth in the downstream face at the
+  bottom, where flowing water leaves;
+- 2 px piers on each side of every block, so neighbours form 4 px piers and the bays repeat like the photos;
+- flat walkway deck with a low parapet on both edges, kept inside the 3-block height.
+Open questions for the author: bay width (6 of 8 voxels in the mockup), deck details (rail / lamp blocks from
+Rust and Rebar?), and whether the intake and outlet should be arched or square.
+The phase 3 profile (`HydroDamProfile`, cell models) will be replaced once the author confirms the look; the
+tiling, placement, break and multiblock code stays.
+
+### Phase 3 - 2 deep x 3 high x 1 wide multiblock with the spillway profile (look superseded by phase 4; the multiblock logic stays)
+Footprint decision (left to the assistant by the author): **2 deep x 3 high x 1 wide**, replacing the README's
+older 2x2x1. Three high gives crest / chute / foot zones like the reference dam photos.
+
+- **Profile** (`HydroDamProfile`): 16 columns of 2 px along the flow (32 px = 2 blocks, upstream first), each
+  giving the concrete's top height out of 48 px: `40 40 40 39 38 36 35 32 30 27 25 22 18 15 12 10`. Flat crest
+  (a few px under a source block's water surface), ogee chute, small lip at the foot. The block models were
+  generated from these numbers, and the hitboxes are built from them, so the two always match. If the profile
+  is changed, regenerate the six cell models.
+- **`HydroDamPart`** enum: the six cells D0H0..D1H2 (D = depth, 0 upstream; H = height, 2 = crest).
+  `offset(facing)` gives a cell's position relative to the master.
+- **`HydroDamBlock`** (master = bottom upstream cell, D0H0), now with:
+  - `facing` = the direction the water leaves (the way the player looks when placing);
+  - `getStateForPlacement` returns null (placement fails) unless all five other cells are replaceable and
+    inside build height (water counts as replaceable);
+  - `onPlace` (server) fills the five other cells with structure blocks;
+  - `affectNeighborsAfterRemoval` clears the structure blocks again;
+  - profile-based `getShape`; `rotate` / `mirror` deliberately do nothing (they would orphan the structure);
+  - registered `noOcclusion` + `PushReaction.BLOCK` (stepped shape, no piston moving).
+- **`HydroDamStructuralBlock`** (`create:hydro_dam_structure`): properties `facing` and `part` (the five
+  non-master parts). Own shape per part, drawn by its own block model (unlike the water wheel's invisible
+  fillers). Breaking any cell destroys the master (which drops the item); in creative nothing drops.
+  Middle-click gives the dam item. No loot table.
+- **Models:** `models/block/hydro_dam/d{0,1}h{0,1,2}.json` (one per cell, facing north; merged runs of equal
+  height, so 1-3 elements per cell), `blockstates/hydro_dam.json` (master) and `hydro_dam_structure.json`
+  (4 facings x 5 parts). `models/block/hydro_dam.json` is now the whole assembly in one model, and
+  `models/item/hydro_dam.json` is the same assembly with 16 px item textures and display transforms, so the
+  inventory icon shows the entire spillway.
+- **Known / by design:** the top downstream cell (D1H2) has no geometry (the chute is below 32 px there), so
+  it has an empty shape and cannot be clicked; it is reserved for the falling water. Structure blocks are
+  checked only when something is removed (no neighbour-update validation yet).
+- Registered `hydro_dam_structure` in `AllBlocks`; lang entry "Hydro Dam"; added to the pickaxe tag.
+
+### Phase 2 - tiled 128 px texture sheets (port of Rust and Rebar's TiledModel)
+- Rust and Rebar's concrete textures are 128x128 sheets = 8x8 blocks of 16 px, made so a wall shows one
+  continuous, randomised-looking surface across many blocks (not meant for a single block). Its 1.21.1
+  `TiledModel` recomputes each face's UVs from the block's world position.
+- **`foundation/model/TiledBlock`**: marker interface for blocks that use sheets.
+- **`foundation/model/TiledBlockStateModel`**: 26.1.2 port. A `DelegateBlockStateModel` (NeoForge) that wraps
+  each `BlockStateModelPart`, and for every quad whose sprite is in the `create` namespace and wider than 16 px
+  (square), rebuilds the four packed UVs from `pos + quad position`: across/down chosen by face axis (Z faces:
+  x,-y; X faces: z,-y; Y faces: x,z), the face's centre picks the tile, `floorMod` wraps it over the sheet.
+  Items and falling blocks have no position and use the sheet's first tile. Returns no geometry key (the
+  default), so it is never cached.
+- **`CreateClient.wrapTiledModels`** (`ModelEvent.ModifyBakingResult`): wraps the baked model of every state of
+  a `TiledBlock`. **Assumption to verify:** the `blockStateModels()` map must be writable in that event; if
+  startup throws, another hook is needed.
+- Textures that must not tile (the row-end texture and the item icon textures) are plain 16 px.
+
+### Phase 1 - the placeable block
+- New block/item `create:hydro_dam` (first a single textured cube; replaced by the multiblock in phase 3):
+  `HydroDamBlock`, registered in `AllBlocks`, `AllItems`, the creative tab; blockstate, block/item models,
+  `items/hydro_dam.json`, loot table, pickaxe tag, lang.
+- Textures from the Rust and Rebar assets, copied under new names:
+  - `hydro_dam_top.png` (128, from `weathered_concrete`) for tops and bottoms;
+  - `hydro_dam_side.png` (128, from `rebar_concrete`, the cracked one) for upstream/downstream faces;
+  - `hydro_dam_end.png` (16 px, a crop of `weathered_concrete` with four dark pockets holding rebar ends
+    taken from `rebar_bundle_top`) for the ends of a row;
+  - `hydro_dam_item_top.png` / `hydro_dam_item_side.png` (16 px crops) for the item icon.
+
+### Reference material received
+- Rust and Rebar source + assets (`rustandrebar.zip`, `assets.zip`), NeoForge 26.1.x source
+  (`NeoForge-26_1_x.zip`), decompiled 26.1.2 Minecraft (`26_1_2-source.zip`; `minecraft_decompiled.zip` is the
+  old 1.21.1 decompile and is not used), three spillway reference photos (crest with stepped sill teeth,
+  piers with water sheets, a full gravity dam).
+
+### Still to do for the hydro dam (in order)
+1. Water is passed through as a source at the outlet (phase 5); still to do: animated fake water in the
+   recesses, and placement variants like stairs (e.g. arched layouts) - not now.
+2. Rotation and stress: segments side by side pass rotation along the row and add capacity.
+3. Then gear tooth skipping and the rest of the README's planned list.
+
+## 0.1.0 - first pass (before this changelog)
+Shaft, cogwheels, gearbox / vertical gearbox, water wheels, creative motor, andesite alloy and casing, depot
+(plus manual depot application), mechanical press, sheets and flour, the stress network, recipe types
+(item application, deploying, sequenced assembly, pressing, milling) and optional JEI categories. See the
+README feature table.

@@ -13,7 +13,15 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntit
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 
+import java.util.ArrayList;
+import java.util.Map;
+
+import com.simibubi.create.foundation.model.TiledBlock;
+import com.simibubi.create.foundation.model.TiledBlockStateModel;
+
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -54,6 +62,18 @@ public class CreateClient {
 		RecipeHolder<?> holder = CreateRecipeAccess.clientByKey(assembly.id());
 		if (holder != null && holder.value() instanceof SequencedAssemblyRecipe recipe)
 			recipe.appendTooltip(event.getItemStack(), event.getToolTip());
+	}
+
+	/** Spread 128 px concrete sheets over the world grid (see TiledBlockStateModel). */
+	@SubscribeEvent
+	static void wrapTiledModels(ModelEvent.ModifyBakingResult event) {
+		Map<BlockState, BlockStateModel> models = event.getBakingResult()
+			.blockStateModels();
+		for (BlockState state : new ArrayList<>(models.keySet())) {
+			BlockStateModel model = models.get(state);
+			if (state.getBlock() instanceof TiledBlock && !(model instanceof TiledBlockStateModel))
+				models.put(state, new TiledBlockStateModel(model));
+		}
 	}
 
 	@SubscribeEvent

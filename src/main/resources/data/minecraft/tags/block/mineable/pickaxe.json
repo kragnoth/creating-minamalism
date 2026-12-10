@@ -10,6 +10,8 @@
     "create:water_wheel_structure",
     "create:andesite_casing",
     "create:depot",
+    "create:hydro_dam",
+    "create:hydro_dam_structure",
     "create:mechanical_press"
   ]
 }

@@ -25,6 +25,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | JEI (optional) | Categories for pressing, milling, item application, deploying and sequenced assembly (simplified: steps as slots, no animated machines). The dev client runs with JEI; the mod works without it |
 | Stress network | Create's KineticNetwork/TorquePropagator: capacity, impact, overstress (network stops, smoke puff). Values in the common config (`kinetics.stressImpact` / `kinetics.stressCapacity`) |
 | Debug readout | TEMPORARY: right-click a kinetic block with a stick for speed / stress / capacity / network size (stands in for goggles) |
+| Hydro dam (NOT in Create; no stress yet) | 2 deep x 3 high x 1 wide rectangular concrete segment with a fake-recess intake and outlet, deck with parapet, tiled Rust and Rebar concrete. Placeable, breakable as one piece. Water passes through; no rotation or stress yet - see the planned additions and CHANGELOG.md |
 
 ## How the port differs from Create 1.21.1
 
@@ -39,6 +40,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Catnip `Iterate`, `VoxelShaper`, placement helpers | `foundation.utility.Iterate`, hand-written `AllShapes`, `foundation.placement` (no ghost preview) |
 | `DirectionProperty` | `EnumProperty<Direction>` |
 | `ResourceLocation` | `Identifier` |
+| Rust and Rebar's `TiledModel` (BakedModelWrapper, 1.21.1) | `TiledBlockStateModel` (a `DelegateBlockStateModel` wrapping the baked block state model, installed in `ModelEvent.ModifyBakingResult`): 128 px textures are 8x8 block sheets whose UVs are recomputed from world position |
 
 ## Not ported yet (deliberately)
 
@@ -62,13 +64,14 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   fans and their processing catalysts (water, fire/lava, soul fire, etc. in front of the fan).
 - **Live casing swaps:** placing a casing on any machine (press, fan, etc.) re-skins it in place. Every casing
   variant stays registered as the base machine, so all recipes, catalysts and JEI entries work whatever the casing.
-- **Hydro dam (third water wheel type):** a concrete spillway segment, 2 blocks high x 2 blocks deep x 1 wide,
-  that looks like a water wheel encased in concrete. Seen from the side, water enters at the top of the upstream
-  face and leaves at the bottom of the downstream face. Water against the upstream top (still or flowing) runs it;
-  water comes out flowing one block lower on the downstream side. Segments connect side by side indefinitely,
-  passing rotation along the row and adding their stress capacity together. No visible moving parts: only
-  the outgoing water and animated "fake" water inside the casing, flowing over the hidden mechanism. Must look
-  good sitting on stone or concrete. Priority: aesthetics first, stress second (values to be decided).
+- **Hydro dam (third water wheel type) - spillway:** a self-contained **rectangular 2 deep (along the flow) x 3
+  high x 1 wide** concrete box. Placed side by side, the segments form a long chain that reads as a hydro dam.
+  **Looks are the priority, stress is secondary.** Each segment has an intake recess near the top of the upstream
+  face and an outlet recess at the bottom of the downstream face; the interior is not hollow, the recesses are
+  faked with darker pixels. Thin piers sit between neighbours, the top is a flat walkway with a low parapet, and
+  the 128 px Rust and Rebar concrete sheet is spread across the whole row. Water: water beside the intake makes the dam put a water source in front of the outlet, which flows away (removed again when the intake dries). Rotation and stress (segments side by side pass
+  rotation along and add their capacity, values to be decided) are still to do; see CHANGELOG.md. Possible later:
+  stairs-style placement variants (e.g. an arched layout).
 - **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
   overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
@@ -86,4 +89,5 @@ See `LICENSE.md`, Create's own licence:
 - **Code:** MIT, (c) The Create Team / The Creators of Create.
 - **Assets** (textures and models from Create's `src/main/resources/assets`): All Rights Reserved, The Create Team.
 
+The hydro dam's concrete and rebar textures come from the author's own Rust and Rebar mod.
 The 26.1.2 port work is by Kragnoth.

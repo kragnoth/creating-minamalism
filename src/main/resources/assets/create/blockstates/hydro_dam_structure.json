@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,part=d0h1": {
+      "model": "create:block/hydro_dam/d0h1"
+    },
+    "facing=north,part=d0h2": {
+      "model": "create:block/hydro_dam/d0h2"
+    },
+    "facing=north,part=d1h0": {
+      "model": "create:block/hydro_dam/d1h0"
+    },
+    "facing=north,part=d1h1": {
+      "model": "create:block/hydro_dam/d1h1"
+    },
+    "facing=north,part=d1h2": {
+      "model": "create:block/hydro_dam/d1h2"
+    },
+    "facing=east,part=d0h1": {
+      "model": "create:block/hydro_dam/d0h1",
+      "y": 90
+    },
+    "facing=east,part=d0h2": {
+      "model": "create:block/hydro_dam/d0h2",
+      "y": 90
+    },
+    "facing=east,part=d1h0": {
+      "model": "create:block/hydro_dam/d1h0",
+      "y": 90
+    },
+    "facing=east,part=d1h1": {
+      "model": "create:block/hydro_dam/d1h1",
+      "y": 90
+    },
+    "facing=east,part=d1h2": {
+      "model": "create:block/hydro_dam/d1h2",
+      "y": 90
+    },
+    "facing=south,part=d0h1": {
+      "model": "create:block/hydro_dam/d0h1",
+      "y": 180
+    },
+    "facing=south,part=d0h2": {
+      "model": "create:block/hydro_dam/d0h2",
+      "y": 180
+    },
+    "facing=south,part=d1h0": {
+      "model": "create:block/hydro_dam/d1h0",
+      "y": 180
+    },
+    "facing=south,part=d1h1": {
+      "model": "create:block/hydro_dam/d1h1",
+      "y": 180
+    },
+    "facing=south,part=d1h2": {
+      "model": "create:block/hydro_dam/d1h2",
+      "y": 180
+    },
+    "facing=west,part=d0h1": {
+      "model": "create:block/hydro_dam/d0h1",
+      "y": 270
+    },
+    "facing=west,part=d0h2": {
+      "model": "create:block/hydro_dam/d0h2",
+      "y": 270
+    },
+    "facing=west,part=d1h0": {
+      "model": "create:block/hydro_dam/d1h0",
+      "y": 270
+    },
+    "facing=west,part=d1h1": {
+      "model": "create:block/hydro_dam/d1h1",
+      "y": 270
+    },
+    "facing=west,part=d1h2": {
+      "model": "create:block/hydro_dam/d1h2",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,8 @@
 package com.simibubi.create;
 
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
+import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
@@ -89,6 +91,24 @@ public class AllBlocks {
 	public static final DeferredBlock<MechanicalPressBlock> MECHANICAL_PRESS = BLOCKS.registerBlock("mechanical_press",
 		MechanicalPressBlock::new, p -> stone(p).noOcclusion()
 			.mapColor(MapColor.PODZOL));
+
+	// Not in Create: concrete spillway that turns falling water into rotation (phase 1: static block).
+	public static final DeferredBlock<HydroDamBlock> HYDRO_DAM = BLOCKS.registerBlock("hydro_dam",
+		HydroDamBlock::new, p -> p.strength(3.0f, 6.0f)
+			.sound(SoundType.STONE)
+			.mapColor(MapColor.STONE)
+			.noOcclusion()
+			.pushReaction(PushReaction.BLOCK)
+			.requiresCorrectToolForDrops());
+
+	public static final DeferredBlock<HydroDamStructuralBlock> HYDRO_DAM_STRUCTURE =
+		BLOCKS.registerBlock("hydro_dam_structure", HydroDamStructuralBlock::new, p -> p.strength(3.0f, 6.0f)
+			.sound(SoundType.STONE)
+			.mapColor(MapColor.STONE)
+			.noOcclusion()
+			.pushReaction(PushReaction.BLOCK)
+			.requiresCorrectToolForDrops()
+			.noLootTable());
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

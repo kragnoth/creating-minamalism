@@ -30,6 +30,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.CREATIVE_MOTOR.get());
 			output.accept(AllItems.ANDESITE_CASING.get());
 			output.accept(AllItems.DEPOT.get());
+			output.accept(AllItems.HYDRO_DAM.get());
 			output.accept(AllItems.MECHANICAL_PRESS.get());
 			output.accept(AllItems.WHEAT_FLOUR.get());
 			output.accept(AllItems.COPPER_SHEET.get());

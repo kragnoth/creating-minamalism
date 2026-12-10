@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,flowing=false": {
+      "model": "create:block/hydro_dam/d0h0"
+    },
+    "facing=north,flowing=true": {
+      "model": "create:block/hydro_dam/d0h0"
+    },
+    "facing=east,flowing=false": {
+      "model": "create:block/hydro_dam/d0h0",
+      "y": 90
+    },
+    "facing=east,flowing=true": {
+      "model": "create:block/hydro_dam/d0h0",
+      "y": 90
+    },
+    "facing=south,flowing=false": {
+      "model": "create:block/hydro_dam/d0h0",
+      "y": 180
+    },
+    "facing=south,flowing=true": {
+      "model": "create:block/hydro_dam/d0h0",
+      "y": 180
+    },
+    "facing=west,flowing=false": {
+      "model": "create:block/hydro_dam/d0h0",
+      "y": 270
+    },
+    "facing=west,flowing=true": {
+      "model": "create:block/hydro_dam/d0h0",
+      "y": 270
+    }
+  }
+}

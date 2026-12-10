@@ -14,6 +14,8 @@
   "block.create.water_wheel_structure": "Large Water Wheel",
   "block.create.andesite_casing": "Andesite Casing",
   "block.create.depot": "Depot",
+  "block.create.hydro_dam": "Hydro Dam",
+  "block.create.hydro_dam_structure": "Hydro Dam",
   "item.create.golden_sheet": "Golden Sheet",
   "item.create.precision_mechanism": "Precision Mechanism",
   "item.create.incomplete_precision_mechanism": "Incomplete Precision Mechanism",
