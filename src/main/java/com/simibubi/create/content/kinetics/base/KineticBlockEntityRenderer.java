@@ -24,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -42,6 +43,12 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 
 	public KineticBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
 		this.blockModelResolver = context.blockModelResolver();
+	}
+
+	/** Large cogs and gearbox shafts reach past the block, so cull with a box one block bigger. */
+	@Override
+	public AABB getRenderBoundingBox(T blockEntity) {
+		return new AABB(blockEntity.getBlockPos()).inflate(1);
 	}
 
 	@Override

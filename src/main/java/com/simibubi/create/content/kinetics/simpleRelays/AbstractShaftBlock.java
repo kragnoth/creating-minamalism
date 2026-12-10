@@ -1,7 +1,6 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
 
 import com.simibubi.create.AllBlockEntityTypes;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 
@@ -22,7 +21,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
  * {@link com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer}, which
  * takes over from Create's Flywheel visuals.
  */
-public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock implements IBE<KineticBlockEntity> {
+public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock implements IBE<SimpleKineticBlockEntity> {
 
 	public AbstractShaftBlock(Properties properties) {
 		super(properties);
@@ -39,12 +38,12 @@ public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock imple
 	}
 
 	@Override
-	public Class<KineticBlockEntity> getBlockEntityClass() {
-		return KineticBlockEntity.class;
+	public Class<SimpleKineticBlockEntity> getBlockEntityClass() {
+		return SimpleKineticBlockEntity.class;
 	}
 
 	@Override
-	public BlockEntityType<? extends KineticBlockEntity> getBlockEntityType() {
+	public BlockEntityType<? extends SimpleKineticBlockEntity> getBlockEntityType() {
 		return AllBlockEntityTypes.SIMPLE_KINETIC.get();
 	}
 

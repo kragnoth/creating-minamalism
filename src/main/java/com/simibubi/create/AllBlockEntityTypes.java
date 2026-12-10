@@ -3,9 +3,9 @@ package com.simibubi.create;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -24,9 +24,9 @@ public class AllBlockEntityTypes {
 	public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
 		DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Create.ID);
 
-	public static final Supplier<BlockEntityType<KineticBlockEntity>> SIMPLE_KINETIC =
+	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> SIMPLE_KINETIC =
 		BLOCK_ENTITY_TYPES.register("simple_kinetic", () -> new BlockEntityType<>(
-			(pos, state) -> new KineticBlockEntity(AllBlockEntityTypes.SIMPLE_KINETIC.get(), pos, state),
+			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.SIMPLE_KINETIC.get(), pos, state),
 			Set.of(AllBlocks.SHAFT.get(), AllBlocks.COGWHEEL.get(), AllBlocks.LARGE_COGWHEEL.get())));
 
 	public static final Supplier<BlockEntityType<CreativeMotorBlockEntity>> MOTOR =
