@@ -15,7 +15,10 @@ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTank
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.item.SmartInventory;
+import com.simibubi.create.foundation.lib.animation.LerpedFloat;
+import com.simibubi.create.foundation.lib.animation.LerpedFloat.Chaser;
 import com.simibubi.create.foundation.lib.data.Couple;
+import com.simibubi.create.foundation.lib.data.IntAttached;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.foundation.utility.Iterate;
 
@@ -75,6 +78,14 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	List<Direction> disabledSpoutputs;
 	Direction preferredSpoutput;
+	public static final int OUTPUT_ANIMATION_TIME = 10;
+
+	LerpedFloat ingredientRotationSpeed;
+	LerpedFloat ingredientRotation;
+	boolean areFluidsMoving;
+	final List<IntAttached<ItemStack>> visualizedOutputItems = Collections.synchronizedList(new ArrayList<>());
+	final List<IntAttached<FluidStack>> visualizedOutputFluids = Collections.synchronizedList(new ArrayList<>());
+
 	protected List<ItemStack> spoutputBuffer;
 	protected List<FluidStack> spoutputFluidBuffer;
 	int recipeBackupCheck;
@@ -88,6 +99,10 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			.withMaxStackSize(Item.ABSOLUTE_MAX_STACK_SIZE);
 		itemCapability = new CombinedResourceHandler<>(List.of(inputInventory, outputInventory));
 		contentsChanged = true;
+		ingredientRotation = LerpedFloat.angular()
+			.startWithValue(0);
+		ingredientRotationSpeed = LerpedFloat.linear()
+			.startWithValue(0);
 
 		invs = Couple.create(inputInventory, outputInventory);
 		tanks = Couple.create(inputTank, outputTank);
@@ -135,6 +150,14 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			.orElse(List.of()));
 		spoutputFluidBuffer = new ArrayList<>(input.read("FluidOverflow", FluidStack.OPTIONAL_CODEC.listOf())
 			.orElse(List.of()));
+
+		if (!clientPacket)
+			return;
+
+		input.read("VisualizedItems", ItemStack.OPTIONAL_CODEC.listOf())
+			.ifPresent(list -> list.forEach(stack -> visualizedOutputItems.add(IntAttached.with(OUTPUT_ANIMATION_TIME, stack))));
+		input.read("VisualizedFluids", FluidStack.OPTIONAL_CODEC.listOf())
+			.ifPresent(list -> list.forEach(stack -> visualizedOutputFluids.add(IntAttached.with(OUTPUT_ANIMATION_TIME, stack))));
 	}
 
 	@Override
@@ -147,6 +170,20 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		output.store("DisabledSpoutput", Direction.CODEC.listOf(), disabledSpoutputs);
 		output.store("Overflow", ItemStack.OPTIONAL_CODEC.listOf(), spoutputBuffer);
 		output.store("FluidOverflow", FluidStack.OPTIONAL_CODEC.listOf(), spoutputFluidBuffer);
+
+		if (!clientPacket)
+			return;
+
+		synchronized (visualizedOutputItems) {
+			output.store("VisualizedItems", ItemStack.OPTIONAL_CODEC.listOf(),
+				visualizedOutputItems.stream().map(IntAttached::getValue).toList());
+			visualizedOutputItems.clear();
+		}
+		synchronized (visualizedOutputFluids) {
+			output.store("VisualizedFluids", FluidStack.OPTIONAL_CODEC.listOf(),
+				visualizedOutputFluids.stream().map(IntAttached::getValue).toList());
+			visualizedOutputFluids.clear();
+		}
 	}
 
 	@Override
@@ -259,6 +296,13 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	public void tick() {
 		super.tick();
 
+		if (level.isClientSide()) {
+			tickVisualizedOutputs();
+			ingredientRotationSpeed.tickChaser();
+			ingredientRotation.setValue(ingredientRotation.getValue() + ingredientRotationSpeed.getValue());
+			return;
+		}
+
 		if ((!spoutputBuffer.isEmpty() || !spoutputFluidBuffer.isEmpty()) && !level.isClientSide())
 			tryClearingSpoutputOverflow();
 		if (!contentsChanged)
@@ -316,6 +360,8 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			update = true;
 
 			remainder = ItemUtil.insertItemReturnRemaining(targetInv, itemStack.copy(), false, null);
+			if (visualizedOutputItems.size() < 3)
+				visualizedOutputItems.add(IntAttached.withZero(itemStack.copyWithCount(itemStack.getCount() - remainder.getCount())));
 			if (remainder.isEmpty())
 				iterator.remove();
 			else
@@ -337,6 +383,8 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			if (FluidHelper.fill(targetTank, fluidStack, true) != fluidStack.getAmount())
 				break;
 			FluidHelper.fill(targetTank, fluidStack, false);
+			if (visualizedOutputFluids.size() < 3)
+				visualizedOutputFluids.add(IntAttached.withZero(fluidStack.copy()));
 			update = true;
 			iterator.remove();
 		}
@@ -345,6 +393,24 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			notifyChangeOfContents();
 			sendData();
 		}
+	}
+
+	private void tickVisualizedOutputs() {
+		visualizedOutputFluids.forEach(IntAttached::decrement);
+		visualizedOutputItems.forEach(IntAttached::decrement);
+		visualizedOutputFluids.removeIf(IntAttached::isOrBelowZero);
+		visualizedOutputItems.removeIf(IntAttached::isOrBelowZero);
+	}
+
+	public boolean areFluidsMoving() {
+		return areFluidsMoving;
+	}
+
+	/** Create: the mixer stirs the ingredients while it processes. */
+	public boolean setAreFluidsMoving(boolean areFluidsMoving) {
+		this.areFluidsMoving = areFluidsMoving;
+		ingredientRotationSpeed.chase(areFluidsMoving ? 20 : 0, .1f, Chaser.EXP);
+		return areFluidsMoving;
 	}
 
 	public float getTotalFluidUnits(float partialTicks) {

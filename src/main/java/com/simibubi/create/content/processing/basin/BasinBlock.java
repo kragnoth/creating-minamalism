@@ -1,5 +1,7 @@
 package com.simibubi.create.content.processing.basin;
 
+import org.jspecify.annotations.Nullable;
+
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -66,6 +69,16 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 	public BasinBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(defaultBlockState().setValue(FACING, Direction.DOWN));
+	}
+
+	/** Ticks on both sides: the client animates ingredients and outputs (Create's basin ticks everywhere). */
+	@Override
+	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
+		BlockEntityType<S> type) {
+		return (l, p, s, be) -> {
+			if (be instanceof BasinBlockEntity basin)
+				basin.tick();
+		};
 	}
 
 	@Override

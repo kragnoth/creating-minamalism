@@ -24,6 +24,7 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntit
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.simibubi.create.content.logistics.depot.DepotRenderer;
+import com.simibubi.create.content.processing.basin.BasinRenderer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
@@ -121,6 +122,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.HYDRO_DAM_HOUSING.get(), HydroDamHousingRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BELT.get(), BeltRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.BASIN.get(), BasinRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);
 		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
