@@ -40,8 +40,14 @@ public abstract class KineticBlock extends Block implements IRotate {
 				return;
 			if (state.hasBlockEntity() != oldState.hasBlockEntity())
 				return;
-			if (!areStatesKineticallyEquivalent(oldState, state))
+			if (!areStatesKineticallyEquivalent(oldState, state)) {
+				// Same block, same block entity, but the connections changed (e.g. a wrench turning a gearbox from
+				// the Y axis to a horizontal one). The block entity survives the state change with its network and
+				// source already cleared (switchToBlockState), and updateSpeed was cleared by its last attachKinetics,
+				// so without this it would never rejoin the network.
+				kineticBlockEntity.updateSpeed = true;
 				return;
+			}
 
 			kineticBlockEntity.preventSpeedUpdate = 2;
 		}

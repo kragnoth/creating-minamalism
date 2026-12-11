@@ -4,6 +4,21 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Wrench-rotated kinetic blocks rejoin the network (6.1.1)
+
+- **Bug:** wrenching a gearbox from the Y axis to the horizontal one (gearbox <-> vertical gearbox) left it
+  disconnected: it stopped turning, passed nothing on, and stayed that way. Any kinetic block rotated in place by
+  the wrench to a different axis had the same problem.
+- **Cause:** `KineticBlockEntity.switchToBlockState` clears the block entity's source and network before the
+  state change and relies on `tick()` calling `attachKinetics()` afterwards, which only happens while `updateSpeed`
+  is true. The block entity survives a state change of the same block, and `attachKinetics()` sets `updateSpeed`
+  to false, so nothing set it back. `KineticBlock.onPlace` only wrote `preventSpeedUpdate`, which nothing reads.
+- **Fix:** `KineticBlock.onPlace` sets `updateSpeed = true` when the old and new state of the same block are not
+  kinetically equivalent, so the next tick re-attaches and propagates into the block with its new connections.
+  Equivalent changes (for example an encased cogwheel's shaft-end toggle) are unaffected.
+- Checked against this repo's code only (the Create and NeoForge reference sources were not in the uploads), so
+  vanilla's handling of a same-block state change and the original Create code were not compared. Not compiled.
+
 ## Unreleased - Merge of the basin pass and the fix pass (6.1.0)
 
 Combined `creating-minamalism-main` (L2a basin) with `creating-minamalism` (hydro dam placement / wrench mirror and the
