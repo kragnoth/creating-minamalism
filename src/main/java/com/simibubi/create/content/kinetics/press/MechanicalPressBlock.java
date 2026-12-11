@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.core.BlockPos;
@@ -25,10 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * Port of Create's MechanicalPressBlock. The basin check in canSurvive is left out until
- * the basin is ported.
- */
+/** Port of Create's MechanicalPressBlock. */
 public class MechanicalPressBlock extends HorizontalKineticBlock implements IBE<MechanicalPressBlockEntity> {
 
 	public static final MapCodec<MechanicalPressBlock> CODEC = simpleCodec(MechanicalPressBlock::new);
@@ -40,6 +38,11 @@ public class MechanicalPressBlock extends HorizontalKineticBlock implements IBE<
 	@Override
 	protected MapCodec<? extends MechanicalPressBlock> codec() {
 		return CODEC;
+	}
+
+	@Override
+	protected boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos) {
+		return !BasinBlock.isBasin(worldIn, pos.below());
 	}
 
 	@Override

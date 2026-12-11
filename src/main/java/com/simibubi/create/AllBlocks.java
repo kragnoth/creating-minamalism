@@ -11,6 +11,7 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
@@ -168,6 +169,10 @@ public class AllBlocks {
 	public static final DeferredBlock<MechanicalPressBlock> MECHANICAL_PRESS = BLOCKS.registerBlock("mechanical_press",
 		MechanicalPressBlock::new, p -> stone(p).noOcclusion()
 			.mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<MechanicalMixerBlock> MECHANICAL_MIXER = BLOCKS.registerBlock("mechanical_mixer",
+		MechanicalMixerBlock::new, p -> stone(p).noOcclusion()
+			.mapColor(MapColor.STONE));
 
 	// Not in Create: concrete spillway that turns falling water into rotation (phase 1: static block).
 	public static final DeferredBlock<HydroDamBlock> HYDRO_DAM = BLOCKS.registerBlock("hydro_dam",

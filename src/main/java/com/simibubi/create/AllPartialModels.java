@@ -60,6 +60,8 @@ public class AllPartialModels {
 		WATER_WHEEL = directionalBlock("water_wheel/wheel");
 
 	public static final DirectionalPartial MECHANICAL_PRESS_HEAD = horizontalBlock("mechanical_press/head");
+	public static final Partial MECHANICAL_MIXER_POLE = block("mechanical_mixer/pole"),
+		MECHANICAL_MIXER_HEAD = block("mechanical_mixer/head");
 
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));

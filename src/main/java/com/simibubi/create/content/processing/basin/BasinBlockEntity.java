@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
+import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
@@ -213,8 +216,14 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public void lazyTick() {
 		super.lazyTick();
-		if (level.isClientSide())
+		if (level.isClientSide()) {
+			// Create: the ingredients spin while the mixer above stirs
+			if (level.getBlockEntity(worldPosition.above(2)) instanceof MechanicalMixerBlockEntity mixer)
+				setAreFluidsMoving(mixer.running && mixer.runningTicks <= 20);
+			else
+				setAreFluidsMoving(false);
 			return;
+		}
 		updateSpoutput();
 		if (recipeBackupCheck-- > 0)
 			return;
@@ -309,6 +318,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			return;
 
 		contentsChanged = false;
+		getOperator().ifPresent(be -> be.basinChecker.scheduleUpdate());
 
 		// A basin spouting into a basin below it: the receiver may now have a recipe
 		for (Direction offset : Iterate.horizontalDirections) {
@@ -442,6 +452,22 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		if (totalUnits < 1)
 			return 0;
 		return totalUnits;
+	}
+
+	private Optional<BasinOperatingBlockEntity> getOperator() {
+		if (level == null)
+			return Optional.empty();
+		if (level.getBlockEntity(worldPosition.above(2)) instanceof BasinOperatingBlockEntity operator)
+			return Optional.of(operator);
+		return Optional.empty();
+	}
+
+	/**
+	 * Create's getHeatLevel (blaze burner below). Phase L5 ports the burner; until then a basin is never heated
+	 * (0 = none, 1 = heated, 2 = superheated, as {@link HeatCondition#testBlazeBurner} reads it).
+	 */
+	public int getHeatLevel() {
+		return 0;
 	}
 
 	public void notifyChangeOfContents() {

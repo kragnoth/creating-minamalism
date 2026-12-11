@@ -18,6 +18,7 @@
     "create:copper_encased_shaft",
     "create:copper_encased_cogwheel",
     "create:copper_encased_large_cogwheel",
-    "create:encased_fan"
+    "create:encased_fan",
+    "create:mechanical_mixer"
   ]
 }

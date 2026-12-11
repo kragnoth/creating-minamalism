@@ -8,7 +8,9 @@ import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
+import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
@@ -44,6 +46,10 @@ public class AllRecipeTypes {
 		new Entry("splashing", () -> StandardProcessingRecipe.<SplashingRecipe>serializer(SplashingRecipe::new));
 	public static final Entry HAUNTING =
 		new Entry("haunting", () -> StandardProcessingRecipe.<HauntingRecipe>serializer(HauntingRecipe::new));
+	public static final Entry BASIN =
+		new Entry("basin", () -> StandardProcessingRecipe.<BasinRecipe>serializer(BasinRecipe::new));
+	public static final Entry MIXING =
+		new Entry("mixing", () -> StandardProcessingRecipe.<MixingRecipe>serializer(MixingRecipe::new));
 	public static final Entry SEQUENCED_ASSEMBLY = new Entry("sequenced_assembly", () -> SequencedAssemblyRecipe.SERIALIZER);
 
 	public static void register(IEventBus modEventBus) {

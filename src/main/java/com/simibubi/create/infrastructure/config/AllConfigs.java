@@ -29,6 +29,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("gearbox", 0d);
 		DEFAULT_IMPACTS.put("mechanical_press", 8d);
 		DEFAULT_IMPACTS.put("millstone", 4d);
+		DEFAULT_IMPACTS.put("mechanical_mixer", 4d);
 		DEFAULT_IMPACTS.put("encased_fan", 2d);
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
@@ -75,6 +76,11 @@ public class AllConfigs {
 	public static final ModConfigSpec.IntValue FAST_SPEED = BUILDER
 		.comment("Minimum speed of rotation to be considered 'fast' (RPM).")
 		.defineInRange("fastSpeed", 100, 1, 65535);
+
+	// Create: CRecipes.allowShapelessInMixer
+	public static final ModConfigSpec.BooleanValue ALLOW_SHAPELESS_IN_MIXER = BUILDER
+		.comment("When true, allows any shapeless crafting recipes to be processed by a Mechanical Mixer + Basin.")
+		.define("allowShapelessInMixer", true);
 
 	// Create: CKinetics.maxBeltLength
 	public static final ModConfigSpec.IntValue MAX_BELT_LENGTH = BUILDER

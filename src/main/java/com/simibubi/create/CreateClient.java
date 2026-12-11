@@ -15,6 +15,7 @@ import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
@@ -127,6 +128,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BASIN.get(), BasinRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_MIXER.get(), MechanicalMixerRenderer::new);
 		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.WATER_WHEEL.get(), WaterWheelRenderer::standard);
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(

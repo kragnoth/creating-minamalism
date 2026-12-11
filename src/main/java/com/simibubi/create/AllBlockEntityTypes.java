@@ -10,6 +10,7 @@ import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
@@ -74,6 +75,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("basin", () -> new BlockEntityType<>(
 			(pos, state) -> new BasinBlockEntity(AllBlockEntityTypes.BASIN.get(), pos, state),
 			Set.of(AllBlocks.BASIN.get())));
+
+	public static final Supplier<BlockEntityType<MechanicalMixerBlockEntity>> MECHANICAL_MIXER =
+		BLOCK_ENTITY_TYPES.register("mechanical_mixer", () -> new BlockEntityType<>(
+			(pos, state) -> new MechanicalMixerBlockEntity(AllBlockEntityTypes.MECHANICAL_MIXER.get(), pos, state),
+			Set.of(AllBlocks.MECHANICAL_MIXER.get())));
 
 	public static final Supplier<BlockEntityType<MechanicalPressBlockEntity>> MECHANICAL_PRESS =
 		BLOCK_ENTITY_TYPES.register("mechanical_press", () -> new BlockEntityType<>(

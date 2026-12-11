@@ -38,6 +38,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.HYDRO_DAM.get());
 			output.accept(AllItems.HYDRO_DAM_HOUSING.get());
 			output.accept(AllItems.MECHANICAL_PRESS.get());
+			output.accept(AllItems.MECHANICAL_MIXER.get());
 			output.accept(AllItems.MILLSTONE.get());
 			output.accept(AllItems.ENCASED_FAN.get());
 			output.accept(AllItems.PROPELLER.get());
@@ -46,6 +47,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.WHEAT_FLOUR.get());
 			output.accept(AllItems.COPPER_SHEET.get());
 			output.accept(AllItems.IRON_SHEET.get());
+			output.accept(AllItems.WHISK.get());
 			output.accept(AllItems.GOLDEN_SHEET.get());
 			output.accept(AllItems.PRECISION_MECHANISM.get());
 		})

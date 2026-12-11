@@ -74,8 +74,8 @@ All of the following is pushed. Details are in `CHANGELOG.md`.
 
 | Step | What it covers |
 |---|---|
-| L2 Basin | L2a block and block entity (done), L2b renderer (done), L2c `FilteringBehaviour`, L2d `BasinOperatingBlockEntity`, `BasinRecipe` |
-| L3 Mixer | Mixer and mixing recipes |
+| L2 Basin | L2a block and block entity (done), L2b renderer (done), L2c `FilteringBehaviour`, L2d `BasinOperatingBlockEntity`, `BasinRecipe` (done) |
+| L3 Mixer | Mixer and mixing recipes (done) |
 | L4 Compacting | Press compacting and packing |
 | L5 Heat | Blaze burner and heat levels |
 

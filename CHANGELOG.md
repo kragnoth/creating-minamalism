@@ -114,6 +114,32 @@ Fixes from the 2026-12-10 crash report and log:
 - Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
   head, fan propeller); those models have no particle texture and do not need one.
 
+## Unreleased - Phase L2d + L3: basin recipes and the mechanical mixer
+
+- `BasinRecipe` (Create's matching / application): every item ingredient takes one item from a slot, fluid
+  ingredients drain from tanks, heat checked, outputs must fit (`acceptOutputs`). On the transfer API: the
+  simulation pass counts, the real pass extracts in one transaction. Shapeless crafting recipes use
+  `placementInfo()` ingredients and `assemble` on the consumed items (26.1.2 has no `getIngredients` /
+  `getResultItem`); remainders from the crafting recipe, or vanilla's default ones for basin recipes. Recipe types
+  `create:basin` and `create:mixing` registered.
+- `BasinOperatingBlockEntity` (Create's) + `DeferralBehaviour` (`foundation/blockEntity/behaviour/simple`) +
+  `foundation/recipe/RecipeFinder` (server recipes passing a machine's static filter, cached per machine kind,
+  cleared on datapack sync). No recipe trie (Create's fast lookup). The basin now wakes the machine above when its
+  contents change, and spins its ingredients on the client while the mixer stirs.
+- Mechanical mixer (`create:mechanical_mixer`, stress 4, medium speed): Create's block, block entity (lower head,
+  mix for a speed / duration dependent time, apply, rise or continue), renderer (cog, pole, spinning whisk head on
+  `SuperByteBuffer`), whisk item, recipes (mixer, whisk), loot, lang, mining tags. Runs mixing recipes and, with
+  `allowShapelessInMixer` (new config, default true), shapeless crafting recipes with more than one ingredient that
+  are not 2x2 / 3x3 of one item (those are left to compacting), skipping `_manual_only` ids.
+- Mixing recipes ported: andesite alloy, mud (dirt / coarse dirt / rooted dirt + 250 mB water), lava from cobblestone
+  (superheated; will not run until the blaze burner, L5). Skipped: brass and zinc andesite alloy (no zinc), and
+  recipes needing Create fluids or items not ported (chocolate, honey, tea, dough, cardboard pulp).
+- Placement: `AssemblyOperatorBlockItem` (press and mixer) now also targets basins and flat belts, as in Create;
+  the press and mixer cannot be placed directly on a basin (Create's `canSurvive`).
+- Port changes: no filter yet (L2c, every recipe passes), no heat yet (L5, `getHeatLevel` is 0), no potion brewing,
+  no fluid spill particles, no advancement; the mixing sound is played as Create's two vanilla parts; the client
+  runs only the mixer's animation half of the tick.
+
 ## Unreleased - Basin bucket fix
 
 - Right-clicking a basin with a bucket placed the fluid in the world as well as into the basin: `useItemOn` returned

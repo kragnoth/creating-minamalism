@@ -94,5 +94,7 @@
   "item.create.belt_connector": "Mechanical Belt",
   "block.create.basin": "Basin",
   "create.gui.goggles.basin_contents": "Basin Contents:",
-  "create.generic.unit.millibuckets": "mB"
+  "create.generic.unit.millibuckets": "mB",
+  "block.create.mechanical_mixer": "Mechanical Mixer",
+  "item.create.whisk": "Whisk"
 }
