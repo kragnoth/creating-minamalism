@@ -413,6 +413,11 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		return areFluidsMoving;
 	}
 
+	/** Read-only check on the (client-synced) tanks. */
+	public boolean fluidCapabilityIsEmpty() {
+		return inputTank.isEmpty() && outputTank.isEmpty();
+	}
+
 	public float getTotalFluidUnits(float partialTicks) {
 		int renderedFluids = 0;
 		float totalUnits = 0;

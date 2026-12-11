@@ -114,6 +114,14 @@ Fixes from the 2026-12-10 crash report and log:
 - Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
   head, fan propeller); those models have no particle texture and do not need one.
 
+## Unreleased - Basin bucket fix
+
+- Right-clicking a basin with a bucket placed the fluid in the world as well as into the basin: `useItemOn` returned
+  early on the client, so the client went on to the bucket's own use. The basin now answers on both sides, as
+  Create does: any fluid container (`FluidHelper.isFluidContainer`, the item's `Capabilities.Fluid.ITEM`) and a
+  sponge over a non-empty basin are consumed on the client too; the server does the work. A fluid container that
+  cannot be used on the basin (e.g. full basin) also does nothing else, as in Create.
+
 ## Unreleased - Belt polish: connector preview, item culling
 
 - `BeltConnectorHandler` (Create's, client tick): with a first shaft chosen, dust particles trace the belt to the

@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
@@ -97,6 +98,17 @@ public class FluidHelper {
 				transaction.commit();
 			return drained;
 		}
+	}
+
+	/**
+	 * Whether the item holds or can hold fluid (Create's {@code canItemBeEmptied || canItemBeFilled}): it exposes
+	 * {@code Capabilities.Fluid.ITEM}. Checked on a copy, so nothing is changed.
+	 */
+	public static boolean isFluidContainer(ItemStack stack) {
+		if (stack.isEmpty())
+			return false;
+		ItemStack copy = stack.copyWithCount(1);
+		return copy.getCapability(Capabilities.Fluid.ITEM, ItemAccess.forStack(copy)) != null;
 	}
 
 }

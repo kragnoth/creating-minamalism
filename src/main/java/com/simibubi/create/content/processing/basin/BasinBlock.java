@@ -5,7 +5,6 @@ import org.jspecify.annotations.Nullable;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.foundation.block.IBE;
@@ -105,15 +104,27 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hitResult) {
 		BasinBlockEntity be = getBlockEntity(level, pos);
-		if (be == null || stack.isEmpty() || level.isClientSide())
+		if (be == null || stack.isEmpty())
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
+
+		// Create answers on both sides: any fluid container is consumed by the basin, so the client never goes on to
+		// the item's own use (a bucket placing its fluid in the world). The work itself is done on the server.
+		boolean fluidContainer = FluidHelper.isFluidContainer(stack);
+		if (level.isClientSide()) {
+			if (fluidContainer)
+				return InteractionResult.SUCCESS;
+			if (stack.is(Items.SPONGE) && !be.fluidCapabilityIsEmpty())
+				return InteractionResult.SUCCESS;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
 
 		if (FluidHelper.tryEmptyItemIntoBE(level, player, hand, stack, be))
 			return InteractionResult.SUCCESS_SERVER;
 		// Buckets and any other fluid container: fill the item from the basin, or empty it into the basin
 		if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, (Direction) null, null))
 			return InteractionResult.SUCCESS_SERVER;
-		if (GenericItemEmptying.canItemBeEmptied(level, stack))
+		// Create: a fluid container that could not be used here still does nothing else
+		if (fluidContainer)
 			return InteractionResult.SUCCESS_SERVER;
 
 		if (stack.is(Items.SPONGE)) {
