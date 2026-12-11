@@ -46,6 +46,9 @@ public class AllBlocks {
 			.sound(SoundType.STONE);
 	}
 
+	// forceSolidOff is deprecated in vanilla but still the only switch: without it a vertical shaft's full-height
+	// collision box counts as "solid" (fluids, mob pathing), unlike Create.
+	@SuppressWarnings("deprecation")
 	public static final DeferredBlock<ShaftBlock> SHAFT = BLOCKS.registerBlock("shaft", ShaftBlock::new,
 		p -> stone(p).mapColor(MapColor.METAL)
 			.sound(SoundType.METAL)
