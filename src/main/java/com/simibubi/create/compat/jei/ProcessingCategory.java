@@ -58,7 +58,7 @@ public class ProcessingCategory<R extends ProcessingRecipe<?, ?>> extends Abstra
 			int x = outputX + (i % 2) * 19;
 			int y = twoRows ? 2 + (i / 2) * 19 : 12;
 			builder.addOutputSlot(x, y)
-				.setOutputSlotBackground()
+				.setStandardSlotBackground()
 				.add(output.getStack())
 				.addRichTooltipCallback((view, tooltip) -> addChance(tooltip, output.getChance()));
 		}

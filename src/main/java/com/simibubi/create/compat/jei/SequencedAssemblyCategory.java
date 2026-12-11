@@ -89,7 +89,7 @@ public class SequencedAssemblyCategory extends AbstractRecipeCategory<RecipeHold
 			float chance = totalWeight == 0 ? 1 : output.getChance() / totalWeight;
 			boolean junk = i > 0;
 			builder.addOutputSlot(OUTPUTS_X + (i % 3) * 19, 4 + (i / 3) * 19)
-				.setOutputSlotBackground()
+				.setStandardSlotBackground()
 				.add(output.getStack())
 				.addRichTooltipCallback((view, tooltip) -> {
 					if (junk)
