@@ -114,6 +114,13 @@ Fixes from the 2026-12-10 crash report and log:
 - Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
   head, fan propeller); those models have no particle texture and do not need one.
 
+## Unreleased - Deprecated API cleanup
+
+- Moved off NeoForge-deprecated vanilla overloads: `getCloneItemStack` (seven blocks) now override NeoForge's
+  player-aware version; `BlockState.getSoundType()` -> `getSoundType(level, pos, entity)` (casing interactions,
+  encasable blocks, press activation sound); `Block.shouldRenderFace(state, neighbour, face)` -> NeoForge's
+  level / position overload (gauge dial faces). No behaviour change.
+
 ## Unreleased - Phase L2b: basin renderer
 
 - `BasinRenderer` (Create's): fluids as side-by-side boxes (width by share, height eased by total amount), item

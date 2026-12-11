@@ -46,7 +46,7 @@ public interface EncasableBlock {
 
 	default void playEncaseSound(Level level, BlockPos pos) {
 		BlockState newState = level.getBlockState(pos);
-		SoundType soundType = newState.getSoundType();
+		SoundType soundType = newState.getSoundType(level, pos, null);
 		level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F,
 			soundType.getPitch() * 0.8F);
 	}

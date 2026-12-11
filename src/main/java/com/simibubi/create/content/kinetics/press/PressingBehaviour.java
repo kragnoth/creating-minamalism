@@ -224,7 +224,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		// Create's AllSoundEvents.MECHANICAL_PRESS_ACTIVATION(_ON_BELT) are compounds of
 		// these vanilla sounds.
 		if (level.getBlockState(pos.below(2))
-			.getSoundType() == SoundType.WOOL) {
+			.getSoundType(level, pos.below(2), null) == SoundType.WOOL) {
 			level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, .75f, 1f);
 			level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, .15f, .75f);
 			return;

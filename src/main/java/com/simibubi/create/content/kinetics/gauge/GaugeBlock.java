@@ -164,8 +164,8 @@ public class GaugeBlock extends DirectionalAxisKineticBlock implements IBE<Gauge
 			return false;
 		if (getRotationAxis(state) == Axis.Y && face != state.getValue(FACING))
 			return false;
-		// 26.1.2: shouldRenderFace takes the neighbour state
-		return Block.shouldRenderFace(state, world.getBlockState(pos.relative(face)), face);
+		// 26.1.2: shouldRenderFace takes the neighbour state; NeoForge's overload adds the level and position
+		return Block.shouldRenderFace(world, pos, state, world.getBlockState(pos.relative(face)), face);
 	}
 
 	@Override

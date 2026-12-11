@@ -108,7 +108,7 @@ public class CasingInteractions {
 
 	private static void playSound(Level level, BlockPos pos) {
 		var soundType = level.getBlockState(pos)
-			.getSoundType();
+			.getSoundType(level, pos, null);
 		level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F,
 			soundType.getPitch() * 0.8F);
 	}
