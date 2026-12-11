@@ -75,7 +75,8 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 
 	/** Create picks cog or casing by the face aimed at; 26.1.2 gives no hit, so the cogwheel. */
 	@Override
-	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
+		boolean includeData, Player player) {
 		return new ItemStack(isLarge ? AllBlocks.LARGE_COGWHEEL.get() : AllBlocks.COGWHEEL.get());
 	}
 

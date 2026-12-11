@@ -60,7 +60,8 @@ public class EncasedShaftBlock extends RotatedPillarKineticBlock implements IBE<
 
 	/** Create picks the shaft or the casing by the face aimed at; 26.1.2 gives no hit, so the shaft. */
 	@Override
-	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
+		boolean includeData, Player player) {
 		return new ItemStack(AllBlocks.SHAFT.get());
 	}
 

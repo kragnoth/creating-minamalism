@@ -63,7 +63,8 @@ public class HydroDamStructuralBlock extends Block implements TiledBlock, IWrenc
 	}
 
 	@Override
-	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
+		boolean includeData, Player player) {
 		return new ItemStack(AllItems.HYDRO_DAM.get());
 	}
 

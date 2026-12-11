@@ -9,6 +9,7 @@ import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
@@ -39,10 +40,11 @@ public class GearboxBlock extends RotatedPillarKineticBlock implements IBE<Gearb
 	}
 
 	@Override
-	protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
+		boolean includeData, Player player) {
 		if (state.getValue(AXIS)
 			.isVertical())
-			return super.getCloneItemStack(level, pos, state, includeData);
+			return super.getCloneItemStack(level, pos, state, includeData, player);
 		return new ItemStack(AllItems.VERTICAL_GEARBOX.get());
 	}
 
