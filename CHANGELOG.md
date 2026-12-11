@@ -114,6 +114,13 @@ Fixes from the 2026-12-10 crash report and log:
 - Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
   head, fan propeller); those models have no particle texture and do not need one.
 
+## Unreleased - Belt item light fix
+
+- Items leaving the end of a sloped belt turned dark for a moment: the light was read from one block below (down
+  slopes) or above (up slopes) the next belt, because the segment's height kept stepping past the belt's end.
+  The height is now clamped to the belt, as `BeltHelper.getPositionForOffset` does. Create has the same formula;
+  this is a port fix to a visual glitch (light only, no movement change).
+
 ## Unreleased - Phase L2d + L3: basin recipes and the mechanical mixer
 
 - `BasinRecipe` (Create's matching / application): every item ingredient takes one item from a slot, fluid

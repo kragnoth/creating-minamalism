@@ -177,9 +177,13 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 				^ beltFacing.getAxisDirection() == AxisDirection.POSITIVE) == (beltFacing.getAxis() == Direction.Axis.Z);
 			entry.slopeAngle = entry.onSlope ? tiltForward ? -45 : 45 : 0;
 
+			// Light from the segment the item is over. Port fix: Create moves up / down a full step for every segment,
+			// so an item leaving the end of a slope sampled the block below (or above) the next belt and went dark;
+			// the height is clamped to the belt, as BeltHelper.getPositionForOffset does.
 			int segment = (int) Math.floor(offset);
+			int rise = Mth.clamp(segment, 0, be.beltLength - 1) * verticality;
 			mutablePos.set(be.getBlockPos())
-				.move(directionVec.getX() * segment, verticality * segment, directionVec.getZ() * segment);
+				.move(directionVec.getX() * segment, rise, directionVec.getZ() * segment);
 			entry.light = LevelRenderer.getLightCoords(be.getLevel(), mutablePos);
 
 			entry.upright = BeltHelper.isItemUpright(transported.stack);
