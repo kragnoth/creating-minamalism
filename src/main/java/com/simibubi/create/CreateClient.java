@@ -7,6 +7,7 @@ import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
 import com.simibubi.create.content.kinetics.belt.BeltRenderer;
+import com.simibubi.create.content.kinetics.belt.item.BeltConnectorHandler;
 import com.simibubi.create.content.kinetics.fan.AirFlowParticle;
 import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
@@ -89,6 +90,7 @@ public class CreateClient {
 	static void onClientTick(ClientTickEvent.Post event) {
 		AnimationTickHolder.tick(Minecraft.getInstance());
 		PlacementClient.tick();
+		BeltConnectorHandler.tick();
 		ValueSettingsClient.INSTANCE.tick();
 		ScrollValueRenderer.tick();
 	}

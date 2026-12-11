@@ -114,6 +114,13 @@ Fixes from the 2026-12-10 crash report and log:
 - Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
   head, fan propeller); those models have no particle texture and do not need one.
 
+## Unreleased - Belt polish: connector preview, item culling
+
+- `BeltConnectorHandler` (Create's, client tick): with a first shaft chosen, dust particles trace the belt to the
+  targeted shaft or block, green if it can connect, red if not; the first shaft sparkles when nothing is targeted.
+- `BeltRenderer`: items outside the view frustum are skipped (Create's `shouldCullItem`), using the camera render
+  state's cull frustum; matters because the controller draws the whole belt.
+
 ## Unreleased - Deprecated API cleanup
 
 - Moved off NeoForge-deprecated vanilla overloads: `getCloneItemStack` (seven blocks) now override NeoForge's

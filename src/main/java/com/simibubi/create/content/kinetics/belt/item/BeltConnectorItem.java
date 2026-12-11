@@ -34,8 +34,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * same axis, within {@code maxBeltLength}), and the belt is built between them. The first shaft is remembered in
  * the {@code create:belt_first_shaft} data component; sneak-use clears it.
  * <p>
- * Port changes: no advancement; the client-side connection preview (Create's BeltConnectorHandler) is not ported
- * yet.
+ * Port change: no advancement. The client-side connection preview is {@link BeltConnectorHandler}.
  */
 public class BeltConnectorItem extends BlockItem {
 

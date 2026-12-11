@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -77,6 +78,8 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 		public int angle;
 		public int count;
 		public int light;
+		/** World-space item position, for frustum culling. */
+		public double worldX, worldY, worldZ;
 	}
 
 	public static class BeltRenderState extends BlockEntityRenderState {
@@ -188,6 +191,9 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 			entry.angle = transported.angle;
 			Vec3 itemPos = beltStartOffset.add(Vec3.atLowerCornerOf(be.getBlockPos()))
 				.add(offsetVec);
+			entry.worldX = itemPos.x;
+			entry.worldY = itemPos.y;
+			entry.worldZ = itemPos.z;
 			entry.count = itemPos.distanceTo(cameraPosition) < 16
 				? Mth.log2(Math.max(transported.stack.getCount(), 1)) / 2
 				: 0;
@@ -197,14 +203,28 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 		}
 	}
 
-	private static void submitItems(BeltRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+	private static void submitItems(BeltRenderState state, PoseStack ms, SubmitNodeCollector collector,
+		Frustum frustum) {
 		if (state.items.isEmpty())
 			return;
 		ms.pushPose();
 		ms.translate(state.itemStartX, state.itemStartY, state.itemStartZ);
-		for (ItemEntry entry : state.items)
+		for (ItemEntry entry : state.items) {
+			if (shouldCullItem(entry, frustum))
+				continue;
 			submitItem(entry, state.slopeAlongX, ms, collector);
+		}
 		ms.popPose();
+	}
+
+	/**
+	 * Create's SafeBlockEntityRenderer.shouldCullItem: skip items whose half-block box is outside the view frustum (the
+	 * controller draws the whole belt, so its own culling box is large). 26.1.2: the frustum comes from the camera
+	 * render state.
+	 */
+	private static boolean shouldCullItem(ItemEntry entry, Frustum frustum) {
+		return !frustum.isVisible(new AABB(entry.worldX - .25, entry.worldY - .25, entry.worldZ - .25,
+			entry.worldX + .25, entry.worldY + .25, entry.worldZ + .25));
 	}
 
 	/** Create's BeltRenderer.renderItem (without the shadow). */
@@ -256,7 +276,7 @@ public class BeltRenderer implements BlockEntityRenderer<BeltBlockEntity, BeltRe
 	public void submit(BeltRenderState state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
 		if (!state.valid)
 			return;
-		submitItems(state, ms, collector);
+		submitItems(state, ms, collector, camera.cullFrustum);
 
 		BlockState blockState = state.belt;
 		BeltSlope beltSlope = blockState.getValue(BeltBlock.SLOPE);
