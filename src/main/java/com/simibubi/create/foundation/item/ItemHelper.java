@@ -3,6 +3,7 @@ package com.simibubi.create.foundation.item;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -42,6 +43,32 @@ public class ItemHelper {
 				continue;
 			Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), resource.toStack(amount));
 		}
+	}
+
+	/** Create's ItemHelper.calcRedstoneFromInventory: 0-15 from how full the slots are (empty = 0). */
+	public static int calcRedstoneFromInventory(ResourceHandler<ItemResource> inv) {
+		if (inv == null)
+			return 0;
+		int slots = inv.size();
+		if (slots == 0)
+			return 0;
+		float fullness = 0;
+		int used = 0;
+		for (int slot = 0; slot < slots; slot++) {
+			ItemResource resource = inv.getResource(slot);
+			int amount = inv.getAmountAsInt(slot);
+			if (resource.isEmpty() || amount <= 0)
+				continue;
+			long limit = inv.getCapacityAsLong(slot, resource);
+			if (limit <= 0)
+				continue;
+			fullness += (float) amount / Math.min(resource.getMaxStackSize(), limit);
+			used++;
+		}
+		if (used == 0)
+			return 0;
+		fullness /= slots;
+		return Mth.floor(fullness * 14) + 1;
 	}
 
 }

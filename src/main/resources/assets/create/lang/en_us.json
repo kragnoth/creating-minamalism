@@ -91,5 +91,8 @@
   "create.gui.value_settings.release_to_confirm": "Release %1$s to Confirm",
   "create.logistics.filter.any_amount_short": "Any",
   "block.create.belt": "Mechanical Belt",
-  "item.create.belt_connector": "Mechanical Belt"
+  "item.create.belt_connector": "Mechanical Belt",
+  "block.create.basin": "Basin",
+  "create.gui.goggles.basin_contents": "Basin Contents:",
+  "create.generic.unit.millibuckets": "mB"
 }

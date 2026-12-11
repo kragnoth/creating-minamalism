@@ -21,6 +21,7 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
+import com.simibubi.create.content.processing.basin.BasinBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -138,6 +139,13 @@ public class AllBlocks {
 	public static final DeferredBlock<DepotBlock> DEPOT = BLOCKS.registerBlock("depot", DepotBlock::new,
 		p -> stone(p).mapColor(MapColor.COLOR_GRAY)
 			.noOcclusion());
+
+	public static final DeferredBlock<BasinBlock> BASIN = BLOCKS.registerBlock("basin", BasinBlock::new,
+		p -> stone(p).strength(2.0f, 6.0f)
+			.sound(SoundType.NETHERITE_BLOCK)
+			.mapColor(MapColor.COLOR_GRAY)
+			.noOcclusion()
+			.requiresCorrectToolForDrops());
 
 	public static final DeferredBlock<GaugeBlock> SPEEDOMETER = BLOCKS.registerBlock("speedometer", GaugeBlock::speed,
 		p -> wooden(p).noOcclusion()

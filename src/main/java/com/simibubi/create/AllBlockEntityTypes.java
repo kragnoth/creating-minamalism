@@ -16,6 +16,7 @@ import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntit
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -68,6 +69,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("depot", () -> new BlockEntityType<>(
 			(pos, state) -> new DepotBlockEntity(AllBlockEntityTypes.DEPOT.get(), pos, state),
 			Set.of(AllBlocks.DEPOT.get())));
+
+	public static final Supplier<BlockEntityType<BasinBlockEntity>> BASIN =
+		BLOCK_ENTITY_TYPES.register("basin", () -> new BlockEntityType<>(
+			(pos, state) -> new BasinBlockEntity(AllBlockEntityTypes.BASIN.get(), pos, state),
+			Set.of(AllBlocks.BASIN.get())));
 
 	public static final Supplier<BlockEntityType<MechanicalPressBlockEntity>> MECHANICAL_PRESS =
 		BLOCK_ENTITY_TYPES.register("mechanical_press", () -> new BlockEntityType<>(

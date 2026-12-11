@@ -16,6 +16,7 @@ import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import com.simibubi.create.foundation.networking.AllPackets;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -58,6 +59,7 @@ public class Create {
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 		modEventBus.addListener(DepotBlockEntity::registerCapabilities);
+		modEventBus.addListener(BasinBlockEntity::registerCapabilities);
 		modEventBus.addListener(BeltBlockEntity::registerCapabilities);
 		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);

@@ -4,6 +4,60 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Merge of the basin pass and the fix pass (6.1.0)
+
+Combined `creating-minamalism-main` (L2a basin) with `creating-minamalism` (hydro dam placement / wrench mirror and the
+crash, depot, goggles, recipe and compile fixes below). The two sets touch different files; the only shared file is
+`AllItems.java` (basin item line and the `HydroDamBlockItem` registration). `mod_version` bumped 6.0.12 -> 6.1.0.
+Not compiled.
+
+## Unreleased - Phase L2a: the basin (storage and output)
+
+First of four L2 steps (L2a basin core, L2b renderer, L2c recipe filter, L2d operator and `BasinRecipe`
+matching). The basin now exists, stores things, takes items and fluids and delivers outputs; nothing processes
+yet and it has no renderer, so its contents are only visible through goggles (and the comparator).
+Owner's rule for this and later passes: where it helps, the port may add to base Create behaviour as long as the
+public method names and signatures that third-party addons call stay the same. Nothing in this pass changes an
+existing signature; the additions are new helper methods only (`ItemHelper.calcRedstoneFromInventory`).
+
+- **`BasinBlock`** (port of Create's): `facing` hopper property (DOWN = own output buffer, horizontal = spouts to
+  that side), shapes (`AllShapes.BASIN_BLOCK_SHAPE` / `BASIN_RAYTRACE_SHAPE` / `BASIN_COLLISION_SHAPE`, which item
+  entities use so they fall in), items thrown onto it land in the input slots, comparator output from the
+  input inventory, wrench (`onWrenched`) picks the spout side / disables a side, and `canOutputTo` allows free
+  space next to the basin with a belt (or other direct belt input) below it. Player interaction: held bucket or any
+  fluid item (`FluidHelper.tryEmptyItemIntoBE`, `FluidUtil.interactWithFluidHandler`, `GenericItemEmptying`),
+  sponge drains all tanks, empty hand returns every item to the player (`useWithoutItem`).
+- **`BasinBlockEntity`**: `inputInventory` / `outputInventory` (9 slots, stacks up to 99 even for non-stackable
+  items), `inputTank` / `outputTank` (`SmartFluidTankBehaviour`, 2 tanks of 1000 mB each; output tanks refuse
+  outside insertion), `DirectBeltInputBehaviour` for belts, capabilities `Capabilities.Item.BLOCK` (input +
+  output combined) and `Capabilities.Fluid.BLOCK` (output + input combined) through `CombinedResourceHandler`.
+  Output handling as in Create: `acceptOutputs` (simulate or execute), spout buffers (`Overflow`,
+  `FluidOverflow`) retried every tick into the target inventory / tank (`tryClearingSpoutputOverflow`), and
+  `updateSpoutput` re-targeting (including moving buffered outputs to the new side). `getTanks`, `getInvs`,
+  `getTotalFluidUnits` are there for the renderer. Goggles show the basin contents. Same save keys as Create
+  (`InputItems`, `OutputItems`, `PreferredSpoutput`, `DisabledSpoutput`, `Overflow`, `FluidOverflow`); the lists
+  are codec-encoded instead of NBT lists.
+- **`SmartInventory`** (new, foundation.item): Create's class on the transfer API (`ItemStacksResourceHandler`):
+  insertion / extraction switches, custom stack size, change callback, and the old stack-style helpers
+  (`insertItem`, `extractItem`, `getStackInSlot`, `setStackInSlot`, `getSlots`) as small wrappers over
+  transactions. **`BasinInventory`**: one slot per item (unless `packagerMode`), notifies the basin on any change.
+- **`FluidHelper`** (new, foundation.fluid): `tryEmptyItemIntoBE`, plus `fill` / `drain` helpers that replace
+  `IFluidHandler.fill / drain` with a transaction (`SmartFluidTankBehaviour.Tanks` are filled with
+  `forceInsert`, as Create's `forceFill`).
+- **Assets and data**: textures `basin`, `basin_canal` and models `basin/block`, `basin/block_directional`
+  copied from Create (particle texture changed to the basin texture, `industrial_iron_block` is not ported),
+  blockstate, item definition, loot table, crafting recipe (7 andesite alloy), lang ("Basin", goggle header,
+  millibuckets unit), pickaxe tag, creative tab entry.
+- **Not in this step:** renderer, fluid particles and visualized output animations (L2b); recipe filter value box
+  on the basin side (L2c); `BasinOperatingBlockEntity`, the `canSurvive` check that forbids a basin under an
+  operator, and `BasinRecipe` matching (L2d); funnels (basin never outputs into one); the contraption movement
+  behaviour; Create's `InvManipulationBehaviour` fallback (only block item capabilities are used for target
+  inventories); `GenericItemFilling` (filling items from the basin uses NeoForge's `FluidUtil`).
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, `check_model_uvs.py` 0 faces out of
+  range, JSON valid. Not compiled. Things to test: place a basin, right-click with a water / lava bucket (fills,
+  empties back), throw items onto it, empty-hand click returns them, hopper / belt into it, wrench the sides with a
+  belt below a neighbouring block, goggles contents, sponge.
+
 ## Unreleased - Hydro dam placement, wrench mirror, crash and asset fixes
 
 Hydro dam (port addition, not in Create):
@@ -82,7 +136,7 @@ recipes. K5 (belt slipping) is shelved as flavour. Sub-steps, each pushed on its
   NeoForge `SizedFluidIngredient` / `FluidStack`), `SmartFluidTankBehaviour` on the transfer API
   (`FluidStacksResourceHandler`, `Capabilities.Fluid.BLOCK`), bucket / bottle emptying and filling helpers
   (Create's `GenericItemEmptying` / `GenericItemFilling` subset through `Capabilities.Fluid.ITEM`).
-- **L2 basin:** `BasinBlock` / `BasinBlockEntity` (9-slot item input / output, 2 input + 2 output tanks, transfer
+- **L2 basin (L2a done: block, block entity, storage and output; L2b renderer, L2c filter, L2d operator and recipe matching still to do):** `BasinBlock` / `BasinBlockEntity` (9-slot item input / output, 2 input + 2 output tanks, transfer
   API capabilities, outputs spouted to the side or kept, wrench to pick the output side, overflow buffer), the
   deferred `FilteringBehaviour` (recipe filter value box), `BasinRenderer` (items, fluid surface),
   `BasinOperatingBlockEntity` and `BasinRecipe` matching.

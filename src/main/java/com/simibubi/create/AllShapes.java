@@ -16,6 +16,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class AllShapes {
 
+	/** Create: shape(0, 2, 0, 16, 16, 16).erase(2, 2, 2, 14, 16, 14).add(2, 0, 2, 14, 2, 14). */
+	public static final VoxelShape BASIN_BLOCK_SHAPE = Shapes.or(
+		Shapes.join(Block.box(0, 2, 0, 16, 16, 16), Block.box(2, 2, 2, 14, 16, 14), BooleanOp.ONLY_FIRST),
+		Block.box(2, 0, 2, 14, 2, 14));
+
+	/** Create: shape(0, 2, 0, 16, 16, 16).add(2, 0, 2, 14, 2, 14). */
+	public static final VoxelShape BASIN_RAYTRACE_SHAPE =
+		Shapes.or(Block.box(0, 2, 0, 16, 16, 16), Block.box(2, 0, 2, 14, 2, 14));
+
+	/** Create: shape(0, 2, 0, 16, 13, 16).erase(2, 5, 2, 14, 16, 14).add(2, 0, 2, 14, 2, 14); what item entities collide with. */
+	public static final VoxelShape BASIN_COLLISION_SHAPE = Shapes.or(
+		Shapes.join(Block.box(0, 2, 0, 16, 13, 16), Block.box(2, 5, 2, 14, 16, 14), BooleanOp.ONLY_FIRST),
+		Block.box(2, 0, 2, 14, 2, 14));
+
 	public static final Map<Axis, VoxelShape> SIX_VOXEL_POLE = axisMap(
 		Block.box(0, 5, 5, 16, 11, 11),
 		Block.box(5, 0, 5, 11, 16, 11),
