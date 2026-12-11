@@ -58,18 +58,29 @@ public class FluidHelper {
 	}
 
 	/**
-	 * Fills {@code fluid} into a handler and returns the amount that went in. Handlers made by
-	 * {@link SmartFluidTankBehaviour} are filled with {@code forceInsert}, as Create does with its
-	 * InternalFluidHandler.forceFill (so output tanks that forbid outside insertion still take outputs).
+	 * Fills {@code fluid} into a handler, respecting its insertion rules (Create's {@code IFluidHandler.fill}), and
+	 * returns the amount that went in.
 	 */
 	public static int fill(ResourceHandler<FluidResource> handler, FluidStack fluid, boolean simulate) {
 		if (fluid.isEmpty())
 			return 0;
 		try (Transaction transaction = Transaction.openRoot()) {
-			FluidResource resource = FluidResource.of(fluid);
-			int filled = handler instanceof SmartFluidTankBehaviour.Tanks tanks
-				? tanks.forceInsert(resource, fluid.getAmount(), transaction)
-				: handler.insert(resource, fluid.getAmount(), transaction);
+			int filled = handler.insert(FluidResource.of(fluid), fluid.getAmount(), transaction);
+			if (!simulate)
+				transaction.commit();
+			return filled;
+		}
+	}
+
+	/**
+	 * Create's {@code InternalFluidHandler.forceFill}: fills a block entity's own tanks even where outside insertion
+	 * is forbidden (machine outputs). Only for the owner's tanks; outside handlers go through {@link #fill}.
+	 */
+	public static int forceFill(SmartFluidTankBehaviour.Tanks tanks, FluidStack fluid, boolean simulate) {
+		if (fluid.isEmpty())
+			return 0;
+		try (Transaction transaction = Transaction.openRoot()) {
+			int filled = tanks.forceInsert(FluidResource.of(fluid), fluid.getAmount(), transaction);
 			if (!simulate)
 				transaction.commit();
 			return filled;

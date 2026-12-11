@@ -114,6 +114,13 @@ Fixes from the 2026-12-10 crash report and log:
 - Harmless in the same log: "Missing texture references ... particle" on partial models (belt, gauge dial, press
   head, fan propeller); those models have no particle texture and do not need one.
 
+## Unreleased - FluidHelper fill fix
+
+- `FluidHelper.fill` force-inserted into any `SmartFluidTankBehaviour.Tanks` handler, so the basin pushing fluid
+  into a neighbour's tanks would have ignored that neighbour's insertion switch (Create's `fill` respects it). `fill`
+  now always respects the handler; machine outputs into their own tanks use the new `FluidHelper.forceFill`
+  (Create's `InternalFluidHandler.forceFill`). No current caller changes behaviour.
+
 ## Unreleased - Hand-off guide and dev checks
 
 - `docs/AGENT_GUIDE.md`: project rules, status, repo map, where the reference sources come from and how to ask
