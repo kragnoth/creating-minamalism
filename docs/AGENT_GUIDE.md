@@ -37,6 +37,9 @@ NeoForge 26.1.2.130**. The goal is Create's main machines and recipes. It is not
 9. Gear slipping (a port addition) is on in config for testing. It will probably be off by default at release.
 10. Licence: Create 6 code is "All Rights Reserved" upstream. The README's "MIT" line is probably wrong. This has
     been flagged to the owner. Do not change it unless he asks.
+11. **JEI as you go.** Every new recipe type gets a JEI category in `compat/jei/CreateJEI.java` (usually a
+    `ProcessingCategory`, which handles item and fluid slots and heat) with its machines as catalysts, and its
+    type is added to the client sync in `Create.onDatapackSync` (JEI reads recipes from `CreateRecipeAccess`).
 
 ## 3. Status (2026-12-10)
 

@@ -98,7 +98,8 @@ public class Create {
 		event.sendRecipes(AllRecipeTypes.ITEM_APPLICATION.getType(), AllRecipeTypes.DEPLOYING.getType(),
 			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(), AllRecipeTypes.PRESSING.getType(),
 			AllRecipeTypes.MILLING.getType(), AllRecipeTypes.SPLASHING.getType(), AllRecipeTypes.HAUNTING.getType(),
-			AllRecipeTypes.FILLING.getType(), AllRecipeTypes.EMPTYING.getType());
+			AllRecipeTypes.FILLING.getType(), AllRecipeTypes.EMPTYING.getType(), AllRecipeTypes.CRUSHING.getType(),
+			AllRecipeTypes.MIXING.getType(), AllRecipeTypes.COMPACTING.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

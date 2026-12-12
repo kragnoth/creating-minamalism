@@ -4,6 +4,22 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - JEI for crushing, mixing, compacting, filling and emptying (6.7.1)
+
+`mod_version` 6.7.0 -> 6.7.1. Nothing here is compiled.
+
+- **New JEI categories** (`compat/jei/CreateJEI`): Crushing (crushing wheel; the wheel is also a milling catalyst,
+  as it runs milling recipes), Mixing (mixer, basin), Compacting (press, basin), Filling by Spout (spout), Item
+  Draining (item drain). Create's lang keys (`create.recipe.crushing`, `mixing`, `packing`, `spout_filling`,
+  `draining`, `heat_requirement.*`).
+- **`ProcessingCategory`** now lays inputs out in rows of three and outputs in two columns, sized from the
+  category's maximum slot counts, shows fluid ingredients (every fluid of the ingredient, at its amount) and fluid
+  results, and writes the heat requirement (Heated / Super-Heated, in Create's colours) under the arrow. Existing
+  categories keep their old shape.
+- **Client sync:** crushing, mixing and compacting recipes are now sent to clients too (JEI only; the machines
+  run on the server).
+- **Agent guide:** new owner rule 11, JEI categories are added with every new recipe type.
+
 ## Unreleased - Spout and item drain (6.7.0)
 
 Create's spout and item drain, with the filling and emptying recipe types. `mod_version` 6.6.1 -> 6.7.0. Nothing here

@@ -5,11 +5,16 @@ import java.util.List;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.fluids.transfer.EmptyingRecipe;
+import com.simibubi.create.content.fluids.transfer.FillingRecipe;
+import com.simibubi.create.content.kinetics.crusher.CrushingRecipe;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.mixer.CompactingRecipe;
+import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
@@ -49,6 +54,11 @@ public class CreateJEI implements IModPlugin {
 	private IRecipeHolderType<SequencedAssemblyRecipe> sequencedAssembly;
 	private IRecipeHolderType<SplashingRecipe> fanWashing;
 	private IRecipeHolderType<HauntingRecipe> fanHaunting;
+	private IRecipeHolderType<CrushingRecipe> crushing;
+	private IRecipeHolderType<MixingRecipe> mixing;
+	private IRecipeHolderType<CompactingRecipe> compacting;
+	private IRecipeHolderType<FillingRecipe> filling;
+	private IRecipeHolderType<EmptyingRecipe> emptying;
 
 	@Override
 	public Identifier getPluginUid() {
@@ -65,6 +75,11 @@ public class CreateJEI implements IModPlugin {
 		sequencedAssembly = IRecipeHolderType.create(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type());
 		fanWashing = IRecipeHolderType.create(AllRecipeTypes.SPLASHING.<SplashingRecipe>type());
 		fanHaunting = IRecipeHolderType.create(AllRecipeTypes.HAUNTING.<HauntingRecipe>type());
+		crushing = IRecipeHolderType.create(AllRecipeTypes.CRUSHING.<CrushingRecipe>type());
+		mixing = IRecipeHolderType.create(AllRecipeTypes.MIXING.<MixingRecipe>type());
+		compacting = IRecipeHolderType.create(AllRecipeTypes.COMPACTING.<CompactingRecipe>type());
+		filling = IRecipeHolderType.create(AllRecipeTypes.FILLING.<FillingRecipe>type());
+		emptying = IRecipeHolderType.create(AllRecipeTypes.EMPTYING.<EmptyingRecipe>type());
 	}
 
 	@Override
@@ -86,7 +101,17 @@ public class CreateJEI implements IModPlugin {
 			new ProcessingCategory<>(fanWashing, Component.translatable("create.recipe.fan_washing"),
 				gui.createDrawableItemLike(net.minecraft.world.item.Items.WATER_BUCKET), 1),
 			new ProcessingCategory<>(fanHaunting, Component.translatable("create.recipe.fan_haunting"),
-				gui.createDrawableItemLike(net.minecraft.world.item.Items.SOUL_CAMPFIRE), 1));
+				gui.createDrawableItemLike(net.minecraft.world.item.Items.SOUL_CAMPFIRE), 1),
+			new ProcessingCategory<>(crushing, Component.translatable("create.recipe.crushing"),
+				gui.createDrawableItemLike(AllItems.CRUSHING_WHEEL.get()), 1, 8),
+			new ProcessingCategory<>(mixing, Component.translatable("create.recipe.mixing"),
+				gui.createDrawableItemLike(AllItems.MECHANICAL_MIXER.get()), 9, 4),
+			new ProcessingCategory<>(compacting, Component.translatable("create.recipe.packing"),
+				gui.createDrawableItemLike(AllItems.MECHANICAL_PRESS.get()), 9, 4),
+			new ProcessingCategory<>(filling, Component.translatable("create.recipe.spout_filling"),
+				gui.createDrawableItemLike(AllItems.SPOUT.get()), 2, 1),
+			new ProcessingCategory<>(emptying, Component.translatable("create.recipe.draining"),
+				gui.createDrawableItemLike(AllItems.ITEM_DRAIN.get()), 1, 2));
 	}
 
 	@Override
@@ -101,13 +126,23 @@ public class CreateJEI implements IModPlugin {
 			recipes(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type()));
 		registration.addRecipes(fanWashing, recipes(AllRecipeTypes.SPLASHING.<SplashingRecipe>type()));
 		registration.addRecipes(fanHaunting, recipes(AllRecipeTypes.HAUNTING.<HauntingRecipe>type()));
+		registration.addRecipes(crushing, recipes(AllRecipeTypes.CRUSHING.<CrushingRecipe>type()));
+		registration.addRecipes(mixing, recipes(AllRecipeTypes.MIXING.<MixingRecipe>type()));
+		registration.addRecipes(compacting, recipes(AllRecipeTypes.COMPACTING.<CompactingRecipe>type()));
+		registration.addRecipes(filling, recipes(AllRecipeTypes.FILLING.<FillingRecipe>type()));
+		registration.addRecipes(emptying, recipes(AllRecipeTypes.EMPTYING.<EmptyingRecipe>type()));
 	}
 
 	@Override
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
 		createTypes();
 		registration.addCraftingStation(pressing, AllItems.MECHANICAL_PRESS.get(), AllItems.DEPOT.get());
-		registration.addCraftingStation(milling, AllItems.MILLSTONE.get());
+		registration.addCraftingStation(milling, AllItems.MILLSTONE.get(), AllItems.CRUSHING_WHEEL.get());
+		registration.addCraftingStation(crushing, AllItems.CRUSHING_WHEEL.get());
+		registration.addCraftingStation(mixing, AllItems.MECHANICAL_MIXER.get(), AllItems.BASIN.get());
+		registration.addCraftingStation(compacting, AllItems.MECHANICAL_PRESS.get(), AllItems.BASIN.get());
+		registration.addCraftingStation(filling, AllItems.SPOUT.get());
+		registration.addCraftingStation(emptying, AllItems.ITEM_DRAIN.get());
 		// Fan processing: Create has its own "Bulk Smoking / Blasting" categories; here the fan joins vanilla's
 		registration.addCraftingStation(fanWashing, AllItems.ENCASED_FAN.get());
 		registration.addCraftingStation(fanHaunting, AllItems.ENCASED_FAN.get());
