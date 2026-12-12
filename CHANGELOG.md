@@ -4,6 +4,20 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Belt-fed horizontal crushing wheels (6.7.2)
+
+`mod_version` 6.7.1 -> 6.7.2. Nothing here is compiled.
+
+- **Missed in Z2:** Create's `BeltCrusherInteractionHandler` (`content/kinetics/belt/transport`) is ported and
+  called from `BeltInventory` (after the "no movement" check, where Create calls it). A crushing wheel controller
+  directly above a belt segment that faces the belt's direction of travel now takes the item in as it crosses the
+  segment's middle; items wait there while the controller is busy, then the results come back out onto the belt
+  ahead (the controller's existing output). Before this, items slid underneath untouched.
+- **Port changes:** insertion through `ItemUtil.insertItemReturnRemaining` into the controller's
+  `ProcessingInventory`; the client only holds the item at the entry point and leaves the insertion to the server.
+- To test: Create's standard build (belt, gearboxes, vertical-axis wheels beside the block above the belt, turning
+  inward along the belt's direction): items stop under the wheels, get crushed, results continue on the belt.
+
 ## Unreleased - JEI for crushing, mixing, compacting, filling and emptying (6.7.1)
 
 `mod_version` 6.7.0 -> 6.7.1. Nothing here is compiled.

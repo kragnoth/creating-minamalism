@@ -168,6 +168,10 @@ public class BeltInventory {
 			if (noMovement)
 				continue;
 
+			// Horizontal Crushing Wheels
+			if (BeltCrusherInteractionHandler.checkForCrushers(this, currentItem, nextOffset))
+				continue;
+
 			// Apply Movement
 			currentItem.beltPosition += limitedMovement;
 			float diffToMiddle = currentItem.getTargetSideOffset() - currentItem.sideOffset;
