@@ -291,7 +291,7 @@ public class FilteringBehaviour extends BlockEntityBehaviour implements ValueSet
 			return;
 
 		if (!setFilter(side, toApply)) {
-			player.displayClientMessage(CreateLang.translateDirect("logistics.filter.invalid_item"), true);
+			player.sendOverlayMessage(CreateLang.translateDirect("logistics.filter.invalid_item"));
 			level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, .5f,
 				.5f);
 			return;

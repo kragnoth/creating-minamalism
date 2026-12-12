@@ -16,6 +16,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class AllShapes {
 
+	/** Create: HEATER_BLOCK_SHAPE. */
+	public static final VoxelShape HEATER_BLOCK_SHAPE = Block.box(1, 0, 1, 15, 14, 15);
+
+	/** Create: HEATER_BLOCK_SPECIAL_COLLISION_SHAPE (what the empty collision context sees: the low base). */
+	public static final VoxelShape HEATER_BLOCK_SPECIAL_COLLISION_SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+
 	/** Create: shape(0, 2, 0, 16, 16, 16).erase(2, 2, 2, 14, 16, 14).add(2, 0, 2, 14, 2, 14). */
 	public static final VoxelShape BASIN_BLOCK_SHAPE = Shapes.or(
 		Shapes.join(Block.box(0, 2, 0, 16, 16, 16), Block.box(2, 2, 2, 14, 16, 14), BooleanOp.ONLY_FIRST),

@@ -4,6 +4,12 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Compile fix after the merge pass (6.6.1)
+
+- `AllShapes`: `HEATER_BLOCK_SHAPE` and `HEATER_BLOCK_SPECIAL_COLLISION_SHAPE` restored (Create's boxes). The base
+  tree's burner used them but its `AllShapes` had lost them; the liquidburner tree still had them.
+- `FilteringBehaviour`: `displayClientMessage(text, true)` -> `sendOverlayMessage(text)` (26.1.2 name).
+
 ## Unreleased - Merge pass: three agent trees folded into main (6.6.1)
 
 Three trees from other agents were merged onto main (2578407). `mod_version` 6.6.0 -> 6.6.1. Nothing here is compiled.
