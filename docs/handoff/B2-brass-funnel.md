@@ -33,7 +33,7 @@ Nothing else in Java should change. The filter slot is drawn and clicked by the 
 
 ## Data / assets
 
-Copy from Create, same way 6.9.0 did the andesite ones (see that commit: `git show --stat <6.9.0 commit>`):
+Copy from Create, same way 6.9.0 did the andesite ones (see that commit: `git show --stat cb5a68e`):
 - `blockstates/brass_funnel.json`, `brass_belt_funnel.json`
 - `models/block/brass_funnel_*.json`, `brass_belt_funnel_*.json` (the parents `funnel/*` and `belt_funnel/*` are
   already in the port). Add `"render_type": "minecraft:cutout"` after `"parent"` in each, like the andesite ones.
