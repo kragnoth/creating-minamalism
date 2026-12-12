@@ -12,12 +12,16 @@
     "create:speedometer",
     "create:stressometer",
     "create:copper_casing",
+    "create:brass_casing",
     "create:andesite_encased_shaft",
     "create:andesite_encased_cogwheel",
     "create:andesite_encased_large_cogwheel",
     "create:copper_encased_shaft",
     "create:copper_encased_cogwheel",
     "create:copper_encased_large_cogwheel",
+    "create:brass_encased_shaft",
+    "create:brass_encased_cogwheel",
+    "create:brass_encased_large_cogwheel",
     "create:encased_fan",
     "create:mechanical_mixer"
   ]

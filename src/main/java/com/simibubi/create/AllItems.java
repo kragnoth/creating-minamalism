@@ -50,6 +50,7 @@ public class AllItems {
 
 	public static final DeferredItem<BlockItem> ANDESITE_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.ANDESITE_CASING);
 	public static final DeferredItem<BlockItem> COPPER_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.COPPER_CASING);
+	public static final DeferredItem<BlockItem> BRASS_CASING = ITEMS.registerSimpleBlockItem(AllBlocks.BRASS_CASING);
 	public static final DeferredItem<BeltConnectorItem> BELT_CONNECTOR =
 		ITEMS.registerItem("belt_connector", BeltConnectorItem::new);
 	public static final DeferredItem<BlockItem> DEPOT = ITEMS.registerSimpleBlockItem(AllBlocks.DEPOT);
@@ -80,6 +81,9 @@ public class AllItems {
 	public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
 	public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
 	public static final DeferredItem<Item> ZINC_NUGGET = ITEMS.registerSimpleItem("zinc_nugget");
+	public static final DeferredItem<BlockItem> BRASS_BLOCK = ITEMS.registerSimpleBlockItem(AllBlocks.BRASS_BLOCK);
+	public static final DeferredItem<Item> BRASS_INGOT = ITEMS.registerSimpleItem("brass_ingot");
+	public static final DeferredItem<Item> BRASS_NUGGET = ITEMS.registerSimpleItem("brass_nugget");
 	public static final DeferredItem<Item> CRUSHED_ZINC = ITEMS.registerSimpleItem("crushed_raw_zinc");
 
 	// Phase Z2: what the crushing wheels produce
@@ -126,6 +130,7 @@ public class AllItems {
 
 	public static final DeferredItem<Item> WHEAT_FLOUR = ITEMS.registerSimpleItem("wheat_flour");
 	public static final DeferredItem<Item> COPPER_SHEET = ITEMS.registerSimpleItem("copper_sheet");
+	public static final DeferredItem<Item> BRASS_SHEET = ITEMS.registerSimpleItem("brass_sheet");
 	public static final DeferredItem<Item> IRON_SHEET = ITEMS.registerSimpleItem("iron_sheet");
 	public static final DeferredItem<Item> WHISK = ITEMS.registerSimpleItem("whisk");
 	public static final DeferredItem<Item> GOLDEN_SHEET = ITEMS.registerSimpleItem("golden_sheet");

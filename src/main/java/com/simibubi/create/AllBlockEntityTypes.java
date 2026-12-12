@@ -181,18 +181,21 @@ public class AllBlockEntityTypes {
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_SHAFT =
 		BLOCK_ENTITY_TYPES.register("encased_shaft", () -> new BlockEntityType<>(
 			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_SHAFT.get(), pos, state),
-			Set.of(AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllBlocks.COPPER_ENCASED_SHAFT.get())));
+			Set.of(AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllBlocks.COPPER_ENCASED_SHAFT.get(),
+				AllBlocks.BRASS_ENCASED_SHAFT.get())));
 
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_COGWHEEL =
 		BLOCK_ENTITY_TYPES.register("encased_cogwheel", () -> new BlockEntityType<>(
 			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_COGWHEEL.get(), pos, state),
-			Set.of(AllBlocks.ANDESITE_ENCASED_COGWHEEL.get(), AllBlocks.COPPER_ENCASED_COGWHEEL.get())));
+			Set.of(AllBlocks.ANDESITE_ENCASED_COGWHEEL.get(), AllBlocks.COPPER_ENCASED_COGWHEEL.get(),
+				AllBlocks.BRASS_ENCASED_COGWHEEL.get())));
 
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_LARGE_COGWHEEL =
 		BLOCK_ENTITY_TYPES.register("encased_large_cogwheel", () -> new BlockEntityType<>(
 			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get(), pos, state),
 			Set.of(AllBlocks.ANDESITE_ENCASED_LARGE_COGWHEEL.get(),
-				AllBlocks.COPPER_ENCASED_LARGE_COGWHEEL.get())));
+				AllBlocks.COPPER_ENCASED_LARGE_COGWHEEL.get(),
+				AllBlocks.BRASS_ENCASED_LARGE_COGWHEEL.get())));
 
 	public static final Supplier<BlockEntityType<EncasedFanBlockEntity>> ENCASED_FAN =
 		BLOCK_ENTITY_TYPES.register("encased_fan", () -> new BlockEntityType<>(

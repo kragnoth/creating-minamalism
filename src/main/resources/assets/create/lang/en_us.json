@@ -160,5 +160,13 @@
   "create.tooltip.chute.header": "Chute Information",
   "create.tooltip.chute.items_move_down": "Items move Downward",
   "create.tooltip.chute.items_move_up": "Items move Upward",
-  "create.tooltip.chute.no_fans_attached": "No attached fans"
+  "create.tooltip.chute.no_fans_attached": "No attached fans",
+  "item.create.brass_ingot": "Brass Ingot",
+  "item.create.brass_nugget": "Brass Nugget",
+  "item.create.brass_sheet": "Brass Sheet",
+  "block.create.brass_block": "Block of Brass",
+  "block.create.brass_casing": "Brass Casing",
+  "block.create.brass_encased_shaft": "Brass Encased Shaft",
+  "block.create.brass_encased_cogwheel": "Brass Encased Cogwheel",
+  "block.create.brass_encased_large_cogwheel": "Brass Encased Large Cogwheel"
 }

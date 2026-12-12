@@ -32,6 +32,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.CREATIVE_MOTOR.get());
 			output.accept(AllItems.ANDESITE_CASING.get());
 			output.accept(AllItems.COPPER_CASING.get());
+			output.accept(AllItems.BRASS_CASING.get());
 			output.accept(AllItems.BELT_CONNECTOR.get());
 			output.accept(AllItems.DEPOT.get());
 			output.accept(AllItems.BASIN.get());
@@ -54,6 +55,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.STRESSOMETER.get());
 			output.accept(AllItems.WHEAT_FLOUR.get());
 			output.accept(AllItems.COPPER_SHEET.get());
+			output.accept(AllItems.BRASS_SHEET.get());
 			output.accept(AllItems.IRON_SHEET.get());
 			output.accept(AllItems.WHISK.get());
 			output.accept(AllItems.GOLDEN_SHEET.get());
@@ -66,6 +68,9 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.RAW_ZINC.get());
 			output.accept(AllItems.ZINC_INGOT.get());
 			output.accept(AllItems.ZINC_NUGGET.get());
+			output.accept(AllItems.BRASS_BLOCK.get());
+			output.accept(AllItems.BRASS_INGOT.get());
+			output.accept(AllItems.BRASS_NUGGET.get());
 			output.accept(AllItems.CRUSHED_ZINC.get());
 			output.accept(AllItems.CRUSHED_IRON.get());
 			output.accept(AllItems.CRUSHED_COPPER.get());

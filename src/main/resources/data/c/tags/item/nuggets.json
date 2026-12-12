@@ -1,6 +1,7 @@
 {
   "values": [
     "create:zinc_nugget",
+    "#c:nuggets/brass",
     "create:experience_nugget"
   ]
 }
