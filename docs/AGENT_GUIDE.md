@@ -41,7 +41,7 @@ NeoForge 26.1.2.130**. The goal is Create's main machines and recipes. It is not
     `ProcessingCategory`, which handles item and fluid slots and heat) with its machines as catalysts, and its
     type is added to the client sync in `Create.onDatapackSync` (JEI reads recipes from `CreateRecipeAccess`).
 
-## 3. Status (2026-12-10)
+## 3. Status (2026-12-12)
 
 All of the following is pushed. Details are in `CHANGELOG.md`.
 
@@ -85,8 +85,14 @@ All of the following is pushed. Details are in `CHANGELOG.md`.
 Zinc materials and worldgen landed in 6.5.0 (Z1); 6.5.2 merged the separate L5a / L5b burner branch into the 6.5.1 tree
 (see its CHANGELOG entry: only the `FakePlayer` fuel rule was missing). The recipes that still need heat (honey, tea,
 chocolate, brass) wait for their fluids / items. Crushing wheels (Z2) landed in 6.6.0. Next: the natural stones (asurine, crimsite, limestone, ochrum, scoria, scorchia, veridium; their worldgen and recycling recipes), then brass. Then
-the deployer and saw, then funnels, chutes and tunnels. Inventory manipulation arrives with its first users; the list / attribute filter
+the deployer and saw, then tunnels. Inventory manipulation arrives with its first users; the list / attribute filter
 items (L2c-2) can land any time after L5.
+
+**Landed since (6.6.1 to 6.9.0, all uncompiled unless the owner says so):** spout and item drain (6.7.0); JEI
+categories for crushing, mixing, compacting, filling, emptying (6.7.1); belt-fed horizontal crushing wheels
+(6.7.2); fluid pipes, glass / encased pipes, mechanical pump, fluid tank (6.8.0); andesite funnel, belt funnel,
+chute, industrial iron block, the inventory manipulation behaviours (6.9.0, owner-tested in game).
+Hand-off tasks for other agents are in `docs/handoff/`.
 
 ## 4. Repo map
 
