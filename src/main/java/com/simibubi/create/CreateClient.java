@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Map;
 
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
 import com.simibubi.create.content.kinetics.belt.BeltRenderer;
@@ -14,6 +15,7 @@ import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
@@ -27,10 +29,12 @@ import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.simibubi.create.content.logistics.depot.DepotRenderer;
 import com.simibubi.create.content.processing.basin.BasinRenderer;
+import com.simibubi.create.content.processing.burner.BlazeBurnerRenderer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
 import com.simibubi.create.foundation.lib.animation.AnimationTickHolder;
 import com.simibubi.create.foundation.lib.render.CachedBuffers;
@@ -94,6 +98,7 @@ public class CreateClient {
 		BeltConnectorHandler.tick();
 		ValueSettingsClient.INSTANCE.tick();
 		ScrollValueRenderer.tick();
+		FilteringRenderer.tick();
 	}
 
 	@SubscribeEvent
@@ -105,6 +110,7 @@ public class CreateClient {
 	static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
 		PlacementClient.submitGhost(event);
 		ScrollValueRenderer.submit(event);
+		FilteringRenderer.submit(event);
 	}
 
 	@SubscribeEvent
@@ -117,6 +123,8 @@ public class CreateClient {
 		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get(), EncasedCogRenderer::large);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MILLSTONE.get(), MillstoneRenderer::new);
+		event.<CrushingWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
+			AllBlockEntityTypes.CRUSHING_WHEEL.get(), KineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_FAN.get(), EncasedFanRenderer::new);
 		event.<GaugeBlockEntity, KineticRenderState>registerBlockEntityRenderer(AllBlockEntityTypes.SPEEDOMETER.get(),
 			GaugeRenderer::speed);
@@ -129,6 +137,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_MIXER.get(), MechanicalMixerRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.HEATER.get(), BlazeBurnerRenderer::new);
 		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.WATER_WHEEL.get(), WaterWheelRenderer::standard);
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(

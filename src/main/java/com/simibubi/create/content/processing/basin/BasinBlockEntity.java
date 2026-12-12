@@ -6,13 +6,19 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
+import org.jspecify.annotations.Nullable;
+
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
-import com.simibubi.create.content.processing.recipe.HeatCondition;
+import com.simibubi.create.Create;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.fluid.FluidHelper;
@@ -22,13 +28,16 @@ import com.simibubi.create.foundation.lib.animation.LerpedFloat;
 import com.simibubi.create.foundation.lib.animation.LerpedFloat.Chaser;
 import com.simibubi.create.foundation.lib.data.Couple;
 import com.simibubi.create.foundation.lib.data.IntAttached;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +47,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -60,12 +70,17 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * {@code Capabilities.Fluid.BLOCK}) built with {@code CombinedResourceHandler}; fluid moves go through
  * {@link FluidHelper} (transactions); the goggle tooltip uses the port's {@code CreateLang}.
  * <p>
- * Not ported yet (later L2 steps / other features): the recipe filter ({@code FilteringBehaviour}) and the operator
- * hook ({@code BasinOperatingBlockEntity}, L2c/L2d), the renderer and fluid particles and the visualized output
- * animations (L2b), the mixer / heat hooks (L3, L5), and the {@code InvManipulationBehaviour} fallback for target
- * inventories (only block item capabilities are used for now).
+ * The recipe filter is a {@link FilteringBehaviour} (ghost item on a horizontal side, set by right-clicking it;
+ * {@link #getFilter()}), and a target block's own non-recipe filter is honoured when spouting into it.
+ * <p>
+ * The heat comes from {@link #getHeatLevel()} (burner, campfire, lava or magma below). Not ported yet: the fluid particles and the {@code InvManipulationBehaviour}
+ * fallback for target inventories (only block item capabilities are used for now).
  */
 public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, Clearable {
+
+	/** Create's {@code PASSIVE_BOILER_HEATERS}: blocks that heat a basin above them to "smouldering". */
+	public static final TagKey<Block> PASSIVE_BOILER_HEATERS =
+		TagKey.create(Registries.BLOCK, Create.asResource("passive_boiler_heaters"));
 
 	public BasinInventory inputInventory;
 	public SmartFluidTankBehaviour inputTank;
@@ -82,6 +97,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	List<Direction> disabledSpoutputs;
 	Direction preferredSpoutput;
 	public static final int OUTPUT_ANIMATION_TIME = 10;
+	private FilteringBehaviour filtering;
 
 	LerpedFloat ingredientRotationSpeed;
 	LerpedFloat ingredientRotation;
@@ -92,6 +108,8 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	protected List<ItemStack> spoutputBuffer;
 	protected List<FluidStack> spoutputFluidBuffer;
 	int recipeBackupCheck;
+
+	private @Nullable HeatLevel cachedHeatLevel;
 
 	public BasinBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -126,6 +144,9 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		behaviours.add(new DirectBeltInputBehaviour(this));
+		filtering = new FilteringBehaviour(this, new BasinValueBox()).withCallback(newFilter -> contentsChanged = true)
+			.forRecipes();
+		behaviours.add(filtering);
 
 		inputTank = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 2, 1000, true)
 			.whenFluidUpdates(() -> contentsChanged = true);
@@ -194,6 +215,7 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		spoutputBuffer.clear();
 		inputInventory.clearContent();
 		outputInventory.clearContent();
+		filtering.setFilter(ItemStack.EMPTY);
 	}
 
 	@Override
@@ -303,6 +325,8 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	@Override
 	public void tick() {
+		cachedHeatLevel = null;
+
 		super.tick();
 
 		if (level.isClientSide()) {
@@ -342,11 +366,15 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 		ResourceHandler<ItemResource> targetInv = null;
 		ResourceHandler<FluidResource> targetTank = null;
+		FilteringBehaviour filter = null;
 		if (direction != Direction.DOWN) {
 			BlockPos targetPos = worldPosition.below()
 				.relative(direction);
 			targetInv = level.getCapability(Capabilities.Item.BLOCK, targetPos, direction.getOpposite());
 			targetTank = level.getCapability(Capabilities.Fluid.BLOCK, targetPos, direction.getOpposite());
+			filter = BlockEntityBehaviour.get(level, targetPos, FilteringBehaviour.TYPE);
+			if (filter != null && filter.isRecipeFilter())
+				filter = null; // Do not test spout outputs against the recipe filter
 		}
 
 		boolean update = false;
@@ -366,6 +394,8 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 			ItemStack remainder = ItemUtil.insertItemReturnRemaining(targetInv, itemStack, true, null);
 			if (remainder.getCount() == itemStack.getCount())
+				continue;
+			if (filter != null && !filter.test(itemStack))
 				continue;
 			update = true;
 
@@ -462,16 +492,34 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		return Optional.empty();
 	}
 
+	/** Create's getHeatLevelOf: a burner's own level, or smouldering for a lit fire, campfire, lava or magma below. */
+	public static HeatLevel getHeatLevelOf(BlockState state) {
+		if (state.hasProperty(BlazeBurnerBlock.HEAT_LEVEL))
+			return state.getValue(BlazeBurnerBlock.HEAT_LEVEL);
+		return state.is(PASSIVE_BOILER_HEATERS) && BlockHelper.isNotUnheated(state) ? HeatLevel.SMOULDERING
+			: HeatLevel.NONE;
+	}
+
 	/**
-	 * Create's getHeatLevel (blaze burner below). Phase L5 ports the burner; until then a basin is never heated
-	 * (0 = none, 1 = heated, 2 = superheated, as {@link HeatCondition#testBlazeBurner} reads it).
+	 * Create's getHeatLevel: what heats this basin, read from the block below. Cached for the tick (cleared at the
+	 * start of {@link #tick()}).
 	 */
-	public int getHeatLevel() {
-		return 0;
+	public HeatLevel getHeatLevel() {
+		if (cachedHeatLevel == null) {
+			if (level == null)
+				return HeatLevel.NONE;
+			cachedHeatLevel = getHeatLevelOf(level.getBlockState(worldPosition.below()));
+		}
+		return cachedHeatLevel;
 	}
 
 	public void notifyChangeOfContents() {
 		contentsChanged = true;
+	}
+
+	/** The recipe filter: only recipes whose result passes it run in this basin (empty = every recipe). */
+	public FilteringBehaviour getFilter() {
+		return filtering;
 	}
 
 	public SmartInventory getInputInventory() {
@@ -618,4 +666,20 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 		return true;
 	}
 
+
+	/** Create: the recipe filter's slot, on the upper part of every horizontal side. */
+	static class BasinValueBox extends ValueBoxTransform.Sided {
+
+		@Override
+		protected Vec3 getSouthLocation() {
+			return voxelSpace(8, 12, 16.05);
+		}
+
+		@Override
+		public boolean isSideActive(BlockState state, Direction direction) {
+			return direction.getAxis()
+				.isHorizontal();
+		}
+
+	}
 }

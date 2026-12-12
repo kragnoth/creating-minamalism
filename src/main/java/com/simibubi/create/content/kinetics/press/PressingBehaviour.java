@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -35,7 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * into (Mode.BELT, via {@link BeltPressingCallbacks}), and that presses loose items on the ground one block below
  * (Mode.WORLD). Since phase J it is a real block entity behaviour again (registered in the press's
  * {@code addBehaviours}, with Create's {@link PressingBehaviourSpecifics}); before that the press polled the depot.
- * Basin compacting is not ported.
+ * In basin mode (a basin two blocks below) the press head presses on the basin and applies its recipe
+ * ({@link PressingBehaviourSpecifics#tryProcessInBasin}), which is how compacting works.
  * <p>
  * The cycle is Create's: 240 ticks, the item is pressed at the halfway point, speed sets
  * how fast the ticks advance. The client runs the same animation and waits at the halfway
@@ -59,7 +61,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 
 	int entityScanCooldown;
 
-	/** Create's PressingBehaviourSpecifics (basin hooks kept for API parity; the basin is not ported). */
+	/** Create's PressingBehaviourSpecifics. */
 	public interface PressingBehaviourSpecifics {
 		public boolean tryProcessInBasin(boolean simulate);
 
@@ -168,6 +170,8 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		if (runningTicks == CYCLE / 2 && specifics.getKineticSpeed() != 0) {
 			if (inWorld())
 				applyInWorld();
+			if (onBasin())
+				applyOnBasin();
 			// Mode.BELT: the belt / depot below applies the recipe (BeltPressingCallbacks.whenItemHeld)
 
 			if (!level.isClientSide()) {
@@ -208,6 +212,9 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		// Create: a belt or depot below hands its items over itself (BeltPressingCallbacks)
 		if (BlockEntityBehaviour.get(level, worldPosition.below(2), TransportedItemStackHandlerBehaviour.TYPE) != null)
 			return;
+		// ... and so does a basin (the operator base class starts basin mode)
+		if (BasinBlock.isBasin(level, worldPosition.below(2)))
+			return;
 
 		for (ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class,
 			new AABB(worldPosition.below()).deflate(.125f))) {
@@ -232,6 +239,15 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		float pitch = .75f + (Math.abs(specifics.getKineticSpeed()) / 1024f);
 		level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, .125f * .5f, pitch);
 		level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, .5f * .5f, pitch);
+	}
+
+	protected void applyOnBasin() {
+		Level level = getWorld();
+		if (level == null || level.isClientSide())
+			return;
+		particleItems.clear();
+		if (specifics.tryProcessInBasin(false))
+			blockEntity.sendData();
 	}
 
 	protected void applyInWorld() {
@@ -269,6 +285,8 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 
 		BlockPos worldPosition = getPos();
 
+		if (mode == Mode.BASIN)
+			particleItems.forEach(stack -> makeCompactingParticleEffect(Vec3.atCenterOf(worldPosition.below(2)), stack));
 		if (mode == Mode.BELT)
 			particleItems.forEach(stack -> makePressingParticleEffect(Vec3.atCenterOf(worldPosition.below(2))
 				.add(0, 8 / 16f, 0), stack));
@@ -296,6 +314,19 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		}
 	}
 
+	/** Create's compacting burst: 20 item particles thrown up out of the basin. */
+	public void makeCompactingParticleEffect(Vec3 pos, ItemStack stack) {
+		Level level = getWorld();
+		if (level == null || !level.isClientSide() || stack.isEmpty())
+			return;
+		ItemParticleOption particle = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack));
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < 20; i++) {
+			Vec3 motion = offsetRandomly(random, .175f).multiply(1, 0, 1);
+			level.addParticle(particle, pos.x, pos.y, pos.z, motion.x, motion.y + .25f, motion.z);
+		}
+	}
+
 	/** Catnip VecHelper.offsetRandomly(Vec3.ZERO, r, radius). */
 	static Vec3 offsetRandomly(RandomSource r, float radius) {
 		return VecHelper.offsetRandomly(Vec3.ZERO, r, radius);
@@ -306,7 +337,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		return TYPE;
 	}
 
-	/** Head travel per mode, as in Create (BASIN kept for when the basin is ported). */
+	/** Head travel per mode, as in Create. */
 	public enum Mode {
 		WORLD(1), BELT(19f / 16f), BASIN(22f / 16f);
 

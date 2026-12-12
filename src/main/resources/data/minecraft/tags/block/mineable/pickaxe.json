@@ -19,6 +19,7 @@
     "create:speedometer",
     "create:stressometer",
     "create:millstone",
+    "create:crushing_wheel",
     "create:copper_casing",
     "create:andesite_encased_shaft",
     "create:andesite_encased_cogwheel",
@@ -27,6 +28,12 @@
     "create:copper_encased_cogwheel",
     "create:copper_encased_large_cogwheel",
     "create:encased_fan",
-    "create:mechanical_mixer"
+    "create:mechanical_mixer",
+    "create:blaze_burner",
+    "create:lit_blaze_burner",
+    "create:zinc_ore",
+    "create:deepslate_zinc_ore",
+    "create:raw_zinc_block",
+    "create:zinc_block"
   ]
 }

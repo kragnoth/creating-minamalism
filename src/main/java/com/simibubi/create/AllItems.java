@@ -9,7 +9,9 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
+import com.simibubi.create.content.materials.ExperienceNuggetItem;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
@@ -57,6 +59,7 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> ENCASED_FAN = ITEMS.registerSimpleBlockItem(AllBlocks.ENCASED_FAN);
 	public static final DeferredItem<Item> PROPELLER = ITEMS.registerSimpleItem("propeller");
 	public static final DeferredItem<BlockItem> MILLSTONE = ITEMS.registerSimpleBlockItem(AllBlocks.MILLSTONE);
+	public static final DeferredItem<BlockItem> CRUSHING_WHEEL = ITEMS.registerSimpleBlockItem(AllBlocks.CRUSHING_WHEEL);
 	public static final DeferredItem<BlockItem> SPEEDOMETER = ITEMS.registerSimpleBlockItem(AllBlocks.SPEEDOMETER);
 	public static final DeferredItem<BlockItem> STRESSOMETER = ITEMS.registerSimpleBlockItem(AllBlocks.STRESSOMETER);
 
@@ -64,6 +67,36 @@ public class AllItems {
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_MIXER.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_PRESS = ITEMS.registerItem("mechanical_press",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_PRESS.get(), p), p -> p.useBlockDescriptionPrefix());
+
+	// Phase Z1: zinc
+	public static final DeferredItem<BlockItem> ZINC_ORE = ITEMS.registerSimpleBlockItem(AllBlocks.ZINC_ORE);
+	public static final DeferredItem<BlockItem> DEEPSLATE_ZINC_ORE =
+		ITEMS.registerSimpleBlockItem(AllBlocks.DEEPSLATE_ZINC_ORE);
+	public static final DeferredItem<BlockItem> RAW_ZINC_BLOCK = ITEMS.registerSimpleBlockItem(AllBlocks.RAW_ZINC_BLOCK);
+	public static final DeferredItem<BlockItem> ZINC_BLOCK = ITEMS.registerSimpleBlockItem(AllBlocks.ZINC_BLOCK);
+	public static final DeferredItem<Item> RAW_ZINC = ITEMS.registerSimpleItem("raw_zinc");
+	public static final DeferredItem<Item> ZINC_INGOT = ITEMS.registerSimpleItem("zinc_ingot");
+	public static final DeferredItem<Item> ZINC_NUGGET = ITEMS.registerSimpleItem("zinc_nugget");
+	public static final DeferredItem<Item> CRUSHED_ZINC = ITEMS.registerSimpleItem("crushed_raw_zinc");
+
+	// Phase Z2: what the crushing wheels produce
+	public static final DeferredItem<ExperienceNuggetItem> EXP_NUGGET =
+		ITEMS.registerItem("experience_nugget", ExperienceNuggetItem::new, p -> p.rarity(Rarity.UNCOMMON));
+	public static final DeferredItem<Item> CRUSHED_IRON = ITEMS.registerSimpleItem("crushed_raw_iron");
+	public static final DeferredItem<Item> CRUSHED_COPPER = ITEMS.registerSimpleItem("crushed_raw_copper");
+	public static final DeferredItem<Item> CRUSHED_GOLD = ITEMS.registerSimpleItem("crushed_raw_gold");
+	public static final DeferredItem<Item> CINDER_FLOUR = ITEMS.registerSimpleItem("cinder_flour");
+	public static final DeferredItem<Item> POWDERED_OBSIDIAN = ITEMS.registerSimpleItem("powdered_obsidian");
+
+	// Phase L5: the blaze burner. The empty burner captures a blaze; the filled one is the burner block's item.
+	public static final DeferredItem<BlazeBurnerBlockItem> EMPTY_BLAZE_BURNER =
+		ITEMS.registerItem("empty_blaze_burner", BlazeBurnerBlockItem::empty);
+	public static final DeferredItem<BlazeBurnerBlockItem> BLAZE_BURNER = ITEMS.registerItem("blaze_burner",
+		p -> BlazeBurnerBlockItem.withBlaze(AllBlocks.BLAZE_BURNER.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<Item> BLAZE_CAKE_BASE = ITEMS.registerSimpleItem("blaze_cake_base");
+	public static final DeferredItem<Item> BLAZE_CAKE = ITEMS.registerSimpleItem("blaze_cake");
+	public static final DeferredItem<Item> CREATIVE_BLAZE_CAKE =
+		ITEMS.registerItem("creative_blaze_cake", Item::new, p -> p.rarity(Rarity.EPIC));
 
 	// Phase I: equipment
 	public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new,

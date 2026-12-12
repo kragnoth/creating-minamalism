@@ -14,6 +14,11 @@ import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import com.simibubi.create.foundation.lib.math.VecHelper;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.foundation.recipe.RecipeApplier;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
+import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock.FlameType;
+import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -60,7 +65,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * campfire) and splashing (water), registered in {@code create:fan_processing_type} with Create's ids and
  * priorities.
  * <p>
- * Port changes: blaze burner checks dropped (not ported); vanilla recipes are looked up through the server's
+ * Port changes: vanilla recipes are looked up through the server's
  * recipe manager (26.1.2: recipes are server-only); horse haunting uses vanilla's {@code convertTo}; fan damage
  * uses Create's datapack damage types {@code create:fan_fire} / {@code create:fan_lava}.
  */
@@ -155,8 +160,12 @@ public class AllFanProcessingTypes {
 			FluidState fluidState = level.getFluidState(pos);
 			if (fluidState.is(BLASTING_FLUIDS))
 				return true;
-			return level.getBlockState(pos)
-				.is(BLASTING_BLOCKS);
+			BlockState blockState = level.getBlockState(pos);
+			if (!blockState.is(BLASTING_BLOCKS))
+				return false;
+			return !blockState.hasProperty(BlazeBurnerBlock.HEAT_LEVEL)
+				|| blockState.getValue(BlazeBurnerBlock.HEAT_LEVEL)
+					.isAtLeast(HeatLevel.FADING);
 		}
 
 		@Override
@@ -222,7 +231,7 @@ public class AllFanProcessingTypes {
 				return;
 			if (!entity.fireImmune()) {
 				entity.igniteForSeconds(10);
-				entity.hurt(damage(level, FAN_LAVA), 4);
+				CreateDamageSources.hurt(entity, damage(level, FAN_LAVA), 4);
 			}
 		}
 	}
@@ -234,7 +243,10 @@ public class AllFanProcessingTypes {
 			if (fluidState.is(HAUNTING_FLUIDS))
 				return true;
 			BlockState blockState = level.getBlockState(pos);
-			return blockState.is(HAUNTING_BLOCKS) && !isUnlitCampfire(blockState);
+			if (!blockState.is(HAUNTING_BLOCKS) || isUnlitCampfire(blockState))
+				return false;
+			return !blockState.hasProperty(LitBlazeBurnerBlock.FLAME_TYPE)
+				|| blockState.getValue(LitBlazeBurnerBlock.FLAME_TYPE) == FlameType.SOUL;
 		}
 
 		@Override
@@ -331,7 +343,13 @@ public class AllFanProcessingTypes {
 			if (fluidState.is(SMOKING_FLUIDS))
 				return true;
 			BlockState blockState = level.getBlockState(pos);
-			return blockState.is(SMOKING_BLOCKS) && !isUnlitCampfire(blockState);
+			if (!blockState.is(SMOKING_BLOCKS) || isUnlitCampfire(blockState))
+				return false;
+			if (blockState.hasProperty(LitBlazeBurnerBlock.FLAME_TYPE)
+				&& blockState.getValue(LitBlazeBurnerBlock.FLAME_TYPE) != FlameType.REGULAR)
+				return false;
+			return !blockState.hasProperty(BlazeBurnerBlock.HEAT_LEVEL)
+				|| blockState.getValue(BlazeBurnerBlock.HEAT_LEVEL) == HeatLevel.SMOULDERING;
 		}
 
 		@Override
@@ -375,7 +393,7 @@ public class AllFanProcessingTypes {
 				return;
 			if (!entity.fireImmune()) {
 				entity.igniteForSeconds(2);
-				entity.hurt(damage(level, FAN_FIRE), 2);
+				CreateDamageSources.hurt(entity, damage(level, FAN_FIRE), 2);
 			}
 		}
 	}
@@ -434,7 +452,7 @@ public class AllFanProcessingTypes {
 				return;
 			if (entity instanceof EnderMan || entity.getType() == EntityType.SNOW_GOLEM
 				|| entity.getType() == EntityType.BLAZE)
-				entity.hurt(entity.damageSources()
+				CreateDamageSources.hurt(entity, entity.damageSources()
 					.drown(), 2);
 			if (entity.isOnFire()) {
 				entity.clearFire();

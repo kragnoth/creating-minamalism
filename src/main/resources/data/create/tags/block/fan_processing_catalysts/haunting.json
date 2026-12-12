@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:soul_fire",
-    "minecraft:soul_campfire"
+    "minecraft:soul_campfire",
+    "create:lit_blaze_burner"
   ]
 }

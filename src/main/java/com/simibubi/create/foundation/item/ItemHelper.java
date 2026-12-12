@@ -21,6 +21,11 @@ public class ItemHelper {
 		return ItemStack.isSameItemSameComponents(a, b) && a.getCount() + b.getCount() <= a.getMaxStackSize();
 	}
 
+	/** Create's ItemHelper.sameItem: the same (non-empty) item, components ignored. */
+	public static boolean sameItem(ItemStack a, ItemStack b) {
+		return !a.isEmpty() && a.is(b.getItem());
+	}
+
 	/** Create's ItemHelper.addToList: merge into existing stacks, then append the rest. */
 	public static void addToList(ItemStack stack, List<ItemStack> stacks) {
 		for (ItemStack s : stacks) {

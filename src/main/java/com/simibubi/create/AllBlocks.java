@@ -10,6 +10,8 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlock;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
@@ -23,6 +25,8 @@ import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -166,6 +170,19 @@ public class AllBlocks {
 		p -> stone(p).noOcclusion()
 			.mapColor(MapColor.METAL));
 
+	public static final DeferredBlock<CrushingWheelBlock> CRUSHING_WHEEL = BLOCKS.registerBlock("crushing_wheel",
+		CrushingWheelBlock::new, p -> stone(p).noOcclusion()
+			.mapColor(MapColor.METAL));
+
+	public static final DeferredBlock<CrushingWheelControllerBlock> CRUSHING_WHEEL_CONTROLLER =
+		BLOCKS.registerBlock("crushing_wheel_controller", CrushingWheelControllerBlock::new,
+			p -> p.mapColor(MapColor.STONE)
+				.noOcclusion()
+				.noLootTable()
+				.air()
+				.noCollision()
+				.pushReaction(PushReaction.BLOCK));
+
 	public static final DeferredBlock<MechanicalPressBlock> MECHANICAL_PRESS = BLOCKS.registerBlock("mechanical_press",
 		MechanicalPressBlock::new, p -> stone(p).noOcclusion()
 			.mapColor(MapColor.PODZOL));
@@ -173,6 +190,45 @@ public class AllBlocks {
 	public static final DeferredBlock<MechanicalMixerBlock> MECHANICAL_MIXER = BLOCKS.registerBlock("mechanical_mixer",
 		MechanicalMixerBlock::new, p -> stone(p).noOcclusion()
 			.mapColor(MapColor.STONE));
+
+	// Create: SharedProperties::softMetal is the gold block's properties.
+	public static final DeferredBlock<BlazeBurnerBlock> BLAZE_BURNER = BLOCKS.registerBlock("blaze_burner",
+		BlazeBurnerBlock::new, p -> p.strength(3.0f, 6.0f)
+			.sound(SoundType.METAL)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.COLOR_GRAY)
+			.lightLevel(BlazeBurnerBlock::getLight));
+
+	public static final DeferredBlock<LitBlazeBurnerBlock> LIT_BLAZE_BURNER = BLOCKS.registerBlock("lit_blaze_burner",
+		LitBlazeBurnerBlock::new, p -> p.strength(3.0f, 6.0f)
+			.sound(SoundType.METAL)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.COLOR_LIGHT_GRAY)
+			.lightLevel(LitBlazeBurnerBlock::getLight));
+
+	// Phase Z1: zinc. Create copies vanilla gold / iron block properties; the values are spelled out here.
+	public static final DeferredBlock<Block> ZINC_ORE = BLOCKS.registerBlock("zinc_ore", Block::new,
+		p -> p.strength(3.0f, 3.0f)
+			.mapColor(MapColor.METAL)
+			.requiresCorrectToolForDrops()
+			.sound(SoundType.STONE));
+
+	public static final DeferredBlock<Block> DEEPSLATE_ZINC_ORE = BLOCKS.registerBlock("deepslate_zinc_ore",
+		Block::new, p -> p.strength(4.5f, 3.0f)
+			.mapColor(MapColor.STONE)
+			.requiresCorrectToolForDrops()
+			.sound(SoundType.DEEPSLATE));
+
+	public static final DeferredBlock<Block> RAW_ZINC_BLOCK = BLOCKS.registerBlock("raw_zinc_block", Block::new,
+		p -> p.strength(5.0f, 6.0f)
+			.mapColor(MapColor.GLOW_LICHEN)
+			.requiresCorrectToolForDrops());
+
+	public static final DeferredBlock<Block> ZINC_BLOCK = BLOCKS.registerBlock("zinc_block", Block::new,
+		p -> p.strength(5.0f, 6.0f)
+			.mapColor(MapColor.GLOW_LICHEN)
+			.sound(SoundType.METAL)
+			.requiresCorrectToolForDrops());
 
 	// Not in Create: concrete spillway that turns falling water into rotation (phase 1: static block).
 	public static final DeferredBlock<HydroDamBlock> HYDRO_DAM = BLOCKS.registerBlock("hydro_dam",

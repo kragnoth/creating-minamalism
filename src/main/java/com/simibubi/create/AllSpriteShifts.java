@@ -18,6 +18,9 @@ public class AllSpriteShifts {
 		BELT_OFFSET = get("block/belt_offset", "block/belt_scroll"),
 		BELT_DIAGONAL = get("block/belt_diagonal", "block/belt_diagonal_scroll");
 
+	public static final SpriteShiftEntry BURNER_FLAME = get("block/blaze_burner_flame", "block/blaze_burner_flame_scroll"),
+		SUPER_BURNER_FLAME = get("block/blaze_burner_flame", "block/blaze_burner_flame_superheated_scroll");
+
 	static {
 		for (DyeColor color : DyeColor.values()) {
 			String id = color.getSerializedName();

@@ -4,6 +4,288 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Merge pass: three agent trees folded into main (6.6.1)
+
+Three trees from other agents were merged onto main (2578407). `mod_version` 6.6.0 -> 6.6.1. Nothing here is compiled.
+
+- **Base: the "6.6.0 crushing wheel and materials" tree.** It already contains every main commit up to the belt item
+  light fix, plus L4 compacting, L2c recipe filter, L5 blaze burner and heat, Z1 zinc, the L5 follow-up, the L5b
+  merge pass (6.5.2) and Z2 crushing wheels with the crushed raw metals, cinder flour, powdered obsidian,
+  `foundation/damageTypes` and the `hurtServer` fix in `AllFanProcessingTypes`. Checked against main file by file:
+  only additions, nothing of main reverted.
+- **Dropped: the other 6.6.0 tree's Z2.** It is an earlier variant of the same crushing wheel pass (32 recipes, no
+  crushed metals, damage types or fan fix). Its only extra files, `crushing/asurine_recycling.json` and
+  `diorite_recycling.json`, need the `create:stone_types/*` tags that do not exist yet; left out as the base tree's
+  Z2 entry already decided.
+- **Taken from the liquidburner tree (6.3.2): the Liquid Burner work**, which the 6.5.2 merge pass had not
+  included. Ported onto the current burner, not copied over it (that tree's burner predates L5c / L5d):
+  `api/data/datamaps/BlazeBurnerFluidFuel`; `BLAZE_BURNER_FLUID_FUEL` added to the existing
+  `api/registry/CreateDataMaps` (Create's location; the liquidburner tree had its own second `CreateDataMaps`); the
+  fuel tank, `tryConsumeLiquid`, `getFluidFuel`, `getFallbackBurnTime`, `getFluidTank`, `registerCapabilities`
+  (registered in `Create`), `fallbackBurnTime` / `tank` saving and the three added lines in `tick` in
+  `BlazeBurnerBlockEntity`; `data_maps/fluid/blaze_burner_fuel.json` (lava 20000), fluid tags
+  `blaze_burner_fuel/regular` (lava) and `/special` (optional `tconstruct:blazing_blood`);
+  `licenses/LiquidBurner-NOTICE.md`.
+- **Fix while merging:** `BlazeBurnerBlock.useItemOn` fills the tank from a container of fuel fluid, and now also
+  claims the click on the client (same fix as the basin), so a bucket of fuel fluid does not also place its fluid in
+  the world. Only containers holding a fuel fluid are claimed; a water bucket still places water as before.
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, `tools/check_model_uvs.py` 0
+  out-of-range, all JSON valid; `FluidStacksResourceHandler` / `StacksResourceHandler` (`serialize`,
+  `deserialize`, `set`, `onContentsChanged`), `ResourceHandler.size` and `FluidUtil.interactWithFluidHandler` read in
+  the NeoForge sources. To test: everything in the Z2 entry below; a lava bucket on a lit burner still burns as item
+  fuel and hands the bucket back; add `minecraft:water` to the fluid data map, a water bucket on a lit burner empties
+  into it and burns (no water placed); save and reload keeps the tank.
+
+## Unreleased - Phase Z2: crushing wheels (6.6.0)
+
+The crushing wheel and its invisible controller are ported, with the `create:crushing` recipe type and the items
+its recipes produce. Built on 6.5.2. `mod_version` 6.5.2 -> 6.6.0. Nothing here is compiled.
+
+- **Wheel and controller** (`content/kinetics/crusher`): `CrushingWheelBlock` (a rotated pillar kinetic block, 8 SU,
+  drawn by the standard kinetic renderer from Create's OBJ model, `RenderShape.INVISIBLE` as the water wheels),
+  `CrushingWheelBlockEntity` (keeps the controllers beside it right on speed changes and every 20 ticks, no drops
+  flying from crushed mobs), `CrushingWheelControllerBlock` / `CrushingWheelControllerBlockEntity` (the logic below),
+  `CrushingRecipe` (`create:crushing`, up to 7 results). Controller rules are Create's: two wheels two blocks apart on
+  the same axis, turning in opposite senses, make a valid controller whose facing is the output side; entities inside
+  are caught (not creative players, not players on peaceful), items are pulled in and processed at a speed that
+  follows the wheel speed (the whole stack, `rolls` per item), results go to a belt or an inventory in front, or are
+  thrown out with the facing's speed (up wards harder); mobs are held and hurt (`crushingDamage`, default 4, new
+  server option) until dead, and their drops stay where they died. Hoppers and chutes can insert (not extract)
+  through the item capability. Crushing recipes are tried first, then milling recipes.
+- **`ProcessingInventory`** (`content/processing/recipe`): Create's 32-slot processing inventory on the transfer API
+  (insert only into an empty inventory's slot 0, never extract, insertion callback only for outside inserts, saves
+  `ProcessingTime` / `RecipeTime` / `AppliedRecipe`).
+- **26.1.2 adaptations:** `onRemove` -> `affectNeighborsAfterRemoval` / `preRemoveSideEffects` (contents drop);
+  `entityInside` and `updateShape` new signatures; `AllBlocks.X.has(state)` -> `state.is(block)`;
+  `Direction.getNearest` -> `getApproximateNearest`; the controller block overrides `getTicker` so the block entity
+  ticks on both sides (IBE's ticker is server only, but a player's pull is client-authoritative); the entity's
+  "just released" mark (`BypassCrushingWheel`) is an int array in its persistent data instead of an NBT block pos;
+  the mob UUID is saved as a string.
+- **Damage:** new `foundation/damageTypes` (`AllDamageTypes.CRUSH`, `CreateDamageSources.crush`), datapack damage type
+  `create:crush` (bypasses armor, tag updated) and death messages. **Fix in existing code:** 26.1.2 has no
+  `Entity.hurt(DamageSource, float)`; `CreateDamageSources.hurt(entity, source, amount)` wraps `hurtServer` and the
+  three fan calls in `AllFanProcessingTypes` (lava, smoke, water on endermen / snow golems / blazes) use it now.
+  They would not have compiled before.
+- **Items:** nugget of experience (`ExperienceNuggetItem`: right-click turns the stack, or one when sneaking, into XP
+  orbs, 3 points each), crushed raw iron / copper / gold (with smelting, blasting and washing recipes, the
+  `crushed_raw_materials` tag, crushed gold is piglin loved), cinder flour, powdered obsidian. Textures from Create.
+- **Recipes:** 51 of Create's 83 crushing recipes, converted to the 26.1.2 ingredient format (`"item"` -> plain id,
+  `"tag"` -> `"#tag"`) and with Create's copper nugget replaced by vanilla's (26.1.2 has one). Held back: the
+  ores and raw blocks of metals this port does not have (aluminum, lead, nickel, osmium, platinum, quicksilver,
+  silver, tin, uranium: 25 recipes) and everything about asurine, crimsite, ochrum, veridium (their items, and the six
+  `*_recycling` recipes that need the `create:stone_types/*` tags) until those stones exist.
+- **Port change, flagged:** Create crafts the wheel with a 5x5 mechanical crafting recipe; there is no mechanical
+  crafter yet, so `crafting/kinetics/crushing_wheel.json` is a 3x3 stand-in (6 andesite alloy, 2 planks, 1 stone, two
+  wheels). Replace it when the crafter lands.
+- **Not ported:** the crushing sound (`SoundScapes`), the two advancements, the wheel's per-wheel render bounding box
+  (the renderer's inflated box is used), the schematic and ponder bits.
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, all JSON valid; method signatures
+  read in the 26.1.2 / NeoForge sources: `DirectionalBlock`, `Block.entityInside` / `updateShape` /
+  `affectNeighborsAfterRemoval`, `Entity.hurtServer`, `ItemStacksResourceHandler`, `ValueInput.getFloatOr` /
+  `getStringOr`, `CompoundTag.getIntArray`, `ExperienceOrb`, `Item.use`. Things to test: build two wheels two blocks
+  apart on one axis, drive them in opposite senses (the controller appears invisible between them; it is `valid`
+  only then); drop iron ore between them: crushed iron, experience nuggets and cobblestone come out of the facing
+  side; stand a mob between them; a belt under a downward controller takes the items; wool, tuff and blaze rods
+  crush; right-click a nugget of experience.
+
+## Unreleased - Merge pass: the L5b branch folded into 6.5.1 (6.5.2)
+
+Three trees existed for the blaze burner: the 6.5.1 tree (L5 complete, zinc, spawner capture, handler, fuel data
+maps), the separate L5a / L5b branch (6.3.0 / 6.3.1: burner block, heat plumbing, block entity with fuel, built from
+6.2.0 without the L2c filter) and an unfinished L5 plan. They were compared file by file and merged into one tree
+on top of 6.5.1, which already contains the L2c filter files byte for byte. `mod_version` 6.5.1 -> 6.5.2. Nothing
+here is compiled.
+
+- **Result of the comparison:** every burner file of the L5b branch is a subset of the 6.5.1 one. L5b has no file
+  that 6.5.1 lacks, and 6.5.1 adds the renderer, lit burner, blaze item capture, goggles, head animation and
+  particles, the egg / splash handler, fuel data maps, the fan checks, the `fan_transparent` / catalyst / passive
+  heater tag entries (including the lit burner) and the `blaze_cake` in the special fuel tag. The heat plumbing
+  (`HeatCondition.testBlazeBurner(HeatLevel)`, `visualizeAsBlazeBurner`, `BasinBlockEntity.getHeatLevel(Of)` with the
+  per-tick cache and `create:passive_boiler_heaters`, `BlockHelper.isNotUnheated`) is the same logic in both.
+- **Kept from 6.5.1 over L5b:** `BlazeBurnerBlock.tryInsert` with the fuel container handed back through
+  `leftover[0]` (L5b returned an `InsertResult` record; same behaviour, and nothing else calls either), the burner
+  block entity with `Goggles`, the data-map-first fuel lookup, and the passive heater tag constant living in
+  `BasinBlockEntity`.
+- **Taken from L5b:** Create's `FakePlayer` rule. `BlazeBurnerBlock.useItemOn` now passes
+  `forceOverflow = !(player instanceof FakePlayer)`, so a deployer or other fake player cannot top regular fuel up
+  past the 500 tick threshold, as in Create; every real player still can. 6.4.0 had dropped this rule.
+- **Audit of heat consumers (what L5e would add):** Create has six heat-requiring recipes. Present: `lava_from_cobble`
+  (superheated). Missing, each for a reason outside this pass: `honey`, `tea`, `chocolate`, `chocolate_melting`
+  (need Create's honey / tea / chocolate fluids and the chocolate bar; the port has no fluid registry beyond what
+  vanilla provides) and `brass_ingot` (needs the brass ingot, which comes with the brass stage). Potion mixing
+  recipes (`PotionMixingRecipes`) also need the potion fluid. None of them needs more burner code: once the fluids or
+  brass exist the recipes only have to be added with `"heat_requirement": "heated"`.
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean on the merged tree.
+- **Next:** with Phase L and the zinc materials done, the open items are the crushing wheels (Z2, which also unlock
+  the zinc crushing recipes), the brass stage (with `brass_ingot`), the fluid registry for honey / tea / chocolate
+  (with the three heated mixing recipes) and the list / attribute filter items (L2c-2). First, though, the whole tree
+  needs a `./gradlew runClient` compile pass: nothing since phase G has been compiled.
+
+## Unreleased - L5 follow-up: spawner capture, burner handler, fuel data maps (6.5.1)
+
+Done with the NeoForge 26.1.x sources available, which also let the import check run fully. `mod_version` 6.5.0 ->
+6.5.1. Nothing here is compiled.
+
+- **Import check:** 0 unresolved against the 26.1.2 and NeoForge sources. The NeoForge calls used by 6.4.0 / 6.5.0
+  were read in the sources: `DeferredRegister` `registerBlock` / `registerItem` / `registerSimpleItem` /
+  `registerSimpleBlockItem` overloads, `add_features` biome modifier (`biomes`, `features`, `step`), and the
+  furnace-fuel data map feeding `level.fuelValues()` (so `burnDuration` sees data-map fuels).
+- **Spawner capture:** right-clicking a spawner with an empty burner takes a blaze out when any spawn entry is
+  capturable (`create:blaze_burner_capturable`). Create reads the private spawn potentials; here the spawner is
+  saved to a temporary tag through its public `save` and read back with `SpawnData` codecs (potentials first, the
+  next spawn data when there are none).
+- **`BlazeBurnerHandler`:** a thrown egg is eaten as +80 burn time (not on superheated or creative burners); a
+  splash of water extinguishes lit burners around the impact. Port change: vanilla's eating sound, as Create's
+  `blaze_munch` is not ported.
+- **Fuel data maps:** `BlazeBurnerFuel` and `CreateDataMaps` (`regular_` / `superheated_blaze_burner_fuels`) restored
+  as Create has them, registered on the mod bus; the burner reads them first, then the tags, then furnace fuel.
+  `data/create/data_maps/item/superheated_blaze_burner_fuels.json` (blaze cake, 3200) and
+  `data/neoforge/data_maps/item/furnace_fuels.json` (blaze cake 6400, creative cake max).
+- **Lit burner:** also put out by any tool with the `create:extinguish_flame` item ability.
+- **Still not done:** stock keeper / train hat, contraption movement, fluid tank above the burner, blaze cake
+  recipes (cinder flour, filling).
+- **Things to test:** empty burner on a blaze spawner; throw an egg at a lit burner; throw a splash water potion
+  next to a lit burner; a blaze cake as fuel superheats and is also a furnace fuel.
+
+## Unreleased - Phase Z1: zinc (6.5.0)
+
+Zinc materials, worldgen and their recipes. Crushing wheels (Z2) are the other half of the planned zinc stage and
+are not started. `mod_version` 6.4.0 -> 6.5.0. Nothing here is compiled.
+
+- **Blocks and items:** `zinc_ore`, `deepslate_zinc_ore`, `raw_zinc_block`, `zinc_block`; `raw_zinc`, `zinc_ingot`,
+  `zinc_nugget`, `crushed_raw_zinc`. Create's models, textures, blockstates and loot tables; Create copies vanilla
+  gold / iron block properties, here the values are written out (ore 3/3, deepslate ore 4.5/3, blocks 5/6).
+  Tags: `c:` ores, ingots, nuggets, raw materials and storage blocks for zinc, `create:crushed_raw_materials`,
+  mineable with a pickaxe, needs an iron tool, zinc block as a beacon base.
+- **Worldgen:** `create:zinc_ore` configured and placed feature (8 veins of 12, y -63 to 70) added to the overworld
+  by a NeoForge biome modifier. Port change: Create's `create:config_filter` placement (the config switch) is not
+  ported, so zinc cannot be turned off in config yet.
+- **Recipes** (ingredients rewritten to the 26.1.2 string form): smelting and blasting from ore, raw ore and crushed
+  ore; raw zinc and nugget / ingot / block compacting and decompacting; andesite alloy from zinc (crafting and
+  mixing); splashing crushed raw zinc.
+- **Not done:** the crushing recipes (zinc ore, raw zinc, raw zinc block) wait for the crushing wheel and
+  `create:crushing`; the experience nugget item; brass; the copycat stonecutting recipes. Millstone milling of
+  raw zinc was not added (Create has no such recipe).
+- **Checks run:** import check (only NeoForge imports unresolved), unused imports clean, JSON valid. To test: zinc
+  generates underground in a new world (check the biome modifier loads: /locate-free, just dig at y 0 to 60);
+  ore drops raw zinc, silk touch drops the ore, fortune works; iron pickaxe needed; furnace and blast furnace
+  recipes; nugget / ingot / block crafting; andesite alloy from andesite plus zinc nuggets, by hand and in the mixer;
+  splashing crushed zinc gives nuggets.
+
+## Unreleased - Phase L5: the blaze burner and heat (6.4.0)
+
+The blaze burner is ported, so heated and superheated basin recipes can run. Built on the 6.3.0 tree.
+`mod_version` 6.3.0 -> 6.4.0. Nothing here is compiled; the NeoForge sources were not available for this pass, so
+only Minecraft 26.1.2 signatures were checked (the import checker's remaining unresolved imports are all NeoForge).
+
+- **Burner:** `BlazeBurnerBlock` (with `HeatLevel`: none, smouldering, fading, kindled, seething; state `blaze`),
+  `BlazeBurnerBlockEntity` (block entity id `blaze_heater`; save keys `fuelLevel`, `burnTimeRemaining`,
+  `isCreative`, `Goggles`), `BlazeBurnerBlockItem` (empty burner captures a blaze entity), `LitBlazeBurnerBlock`
+  (flint and steel on an empty burner; soul sand turns the flame soul; a shovel extinguishes), `BlazeBurnerRenderer`
+  (head bob, goggles, rod rings, scrolling flame; no Flywheel). Models, textures, blockstates, loot, tags and the
+  empty burner crafting recipe are copied from Create; blaze cake base, blaze cake and creative blaze cake are
+  items only.
+- **Heat:** `HeatCondition.testBlazeBurner` now takes `HeatLevel`. `BasinBlockEntity.getHeatLevel` reads the block
+  below (cached per tick); lit campfires, fire, lava and magma count as smouldering through
+  `create:passive_boiler_heaters`. The burner notifies the basin above when placed or its heat changes.
+  `BlockHelper.isNotUnheated` added. Fan blasting, smoking and haunting get Create's burner checks back, and the
+  burners are in the fan catalyst and `fan_transparent` tags.
+- **Port differences:** superheated fuel is the item tag `create:blaze_burner_fuel/special` (the blaze cake), not
+  Create's data map; normal fuel is the level's vanilla `FuelValues`; any player may overflow-feed (no `FakePlayer`
+  rule); the lit burner is put out by a shovel only (no `ItemAbility`).
+- **Not done:** stock keeper and train hat, contraption movement, fluid tank above the burner, capturing a blaze
+  from a spawner (spawn potentials are private in 26.1.2), the egg-feeding and splash-extinguishing handler,
+  blaze cake recipes (need cinder flour and filling).
+- **Checks run:** import check (only NeoForge imports unresolved), unused imports clean, JSON valid. Things to test:
+  craft or find an empty burner, flint and steel it, shovel it out; right-click a blaze with an empty burner;
+  feed coal (kindled), a blaze cake (seething); heat shows on a basin below a mixer, so a heated recipe runs and a
+  superheated one only with a cake; goggles on and off the blaze; the flame and rods render; the item models in
+  hand and in the inventory; fans over a burner.
+
+## Unreleased - Phase L2c: the basin recipe filter (6.3.0)
+
+`FilteringBehaviour` is ported and the basin has its recipe filter: right-click a side of a basin with an item and
+only recipes whose result is that item (or that fluid) run there; an empty hand clears it. Built on the 6.2.0 tree
+(L4 compacting). `mod_version` 6.2.0 -> 6.3.0. Nothing here is compiled.
+
+- **`FilteringBehaviour`** (`foundation/blockEntity/behaviour/filtering`), Create's API: `withCallback`,
+  `withPredicate`, `forRecipes`, `forFluids`, `onlyActiveWhen`, `showCount` / `showCountWhen`, `setFilter`,
+  `getFilter`, `test(ItemStack)` / `test(FluidStack)`, `isRecipeFilter`, the label / tip texts, and the amount board
+  (`createBoard`, up to / exactly, `netId() == 1`) for slots that show a count. Saved under Create's keys `Filter`,
+  `FilterAmount`, `UpTo` (the stack with `ItemStack.OPTIONAL_CODEC`). It is a `ValueSettingsBehaviour`, so the
+  existing hold-right-click machinery (input handler, `ValueSettingsClient`, `ValueSettingsPacket`) drives it
+  unchanged: a short click runs `onShortInteract` (sets or clears the filter on the server, with Create's two sounds
+  and the "invalid item" message when a `withPredicate` rejects it), holding opens the board when the count is
+  visible. The wrench is excluded from short clicks (the mechanical arm will be too, once ported).
+- **`FilterItemStack`** (`content/logistics/filter`): plain-item filters only. Items match by item, components
+  ignored (components too with `matchNBT`); fluids match the fluid a filter item holds when emptied
+  (`GenericItemEmptying`, resolved once), so a lava bucket filters lava. An empty filter passes everything.
+  `ItemHelper.sameItem` added.
+- **Basin:** `BasinBlockEntity` adds the filtering behaviour (`BasinValueBox`: upper part of each horizontal side,
+  as Create), `getFilter()`, clears it in `clearContent`, and when spouting into a block with its own non-recipe
+  `FilteringBehaviour` only inserts items that pass it (Create's `tryClearingSpoutputOverflow`).
+  `BasinRecipe.match` tests the filter in the matching pass only (never when applying): the first item result must
+  pass it, or the first fluid result for a recipe with no item results, as Create. 26.1.2 has no `getResultItem` on
+  crafting recipes, so a shapeless / 2x2 / 3x3 crafting recipe is tested on `assemble` of the consumed items.
+  Changing the filter marks the basin changed, so the operator above rechecks its recipe.
+- **Client:** `FilteringRenderer` (same approach as `ScrollValueRenderer`, no Catnip outliner): while looking at a
+  block with a filter slot it draws Create's outline frame on the slot under the cursor (6 px with an item, 4 px
+  empty), the amount label for slots with a count, and the tip above the hotbar; `FilteringRenderer.Slots` draws the
+  filter item itself into every active side of the block (within the new client option
+  `logistics.filterItemRenderDistance`, default 10) and `BasinRenderer` uses it. `ScrollValueRenderer` exposes its
+  outline and count-text helpers for this. `CreateLang.translatedOptions` added; lang keys for the filter texts.
+- **Not in this step (L2c-2 and later):** the list filter and attribute filter items with their menus / screens and
+  package filters (`FilterItem`, `ListFilterItemStack`, `AttributeFilterItemStack`; `FilterItemStack.isFilterItem()`
+  is always false until they land, so the refund / drop-on-break paths are in place but idle), `SidedFilteringBehaviour`,
+  clipboard copy / paste, the schematic item requirement, the checkered face texture and the chasing outline, flat
+  item rendering for contraption controls. Create's `isSafeNBT` has no equivalent in this port.
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, lang JSON valid; the 26.1.2 / NeoForge
+  signatures used (`ValueInput.getIntOr` / `getBooleanOr`, `ValueOutput.store` / `putBoolean`,
+  `ItemModelResolver.updateForTopItem`, `ItemStackRenderState.usesBlockLight`, `BlockTags.BUTTONS`,
+  `FluidStack.isSameFluidSameComponents`) were read in the sources. Things to test: right-click a basin side with
+  an item and it shows on all four sides; with a mixer / press above, a basin holding ingredients for two recipes
+  only runs the one making the filtered item (try iron ingots + the press: an iron block filter runs, a stick filter
+  does not); an empty hand clears the filter; a bucket of lava as filter lets only lava-producing recipes run;
+  the filter survives a world reload and is synced to a second client; breaking the basin and `/clear`-ing its
+  contents resets it; the hover frame and the tip appear when looking at a side slot; spouting into a funnel-less
+  inventory still works (no target filter); the item disappears beyond 10 blocks.
+
+## Unreleased - Phase L4: compacting (6.2.0)
+
+The mechanical press now compacts: with a basin two blocks below it, it presses the basin's contents and applies
+the first matching recipe. `mod_version` 6.1.1 -> 6.2.0. Nothing here is compiled.
+
+- **`MechanicalPressBlockEntity` is a `BasinOperatingBlockEntity`** (as in Create; before it was a plain kinetic
+  block entity): `tryProcessInBasin` (applies the recipe, then queues the remaining ingredients as particles),
+  `onPressingCompleted` (start another stroke if the same recipe still matches and the basin can take outputs,
+  otherwise recheck), `startProcessingBasin` (`PressingBehaviour.start(Mode.BASIN)`, not while a stroke is past
+  its halfway point), `onBasinRemoved`, `isRunning`, `getRecipeCacheKey`. The world, depot and belt processing
+  paths are unchanged.
+- **Which recipes the press runs** (`matchStaticFilters`): `create:compacting` recipes, and crafting recipes that
+  are a 2x2 or 3x3 of one ingredient (`canCompress`), unless the id ends in `_manual_only`. `canCompress` moved to
+  the press as in Create and checks the new config `allowShapedSquareInPress` (in the `kinetics` section next to
+  `allowShapelessInMixer`, which is also where that flag lives in this port; default true; when false the press
+  skips those recipes and the mixer takes the shapeless ones again). The mixer's public `canCompress` now
+  delegates to the press, so its signature is unchanged. Crafting recipes go through `BasinRecipe` (L2d) like the
+  mixer's shapeless ones: ingredients from `placementInfo()`, result from `assemble`.
+- **`PressingBehaviour` basin mode:** at the bottom of the stroke (`runningTicks == CYCLE / 2`) it calls
+  `applyOnBasin` (server only: `tryProcessInBasin(false)`, then `sendData`); the loose-item scan is skipped when a
+  basin is two blocks below; the client spawns Create's compacting burst (`makeCompactingParticleEffect`, 20 item
+  particles thrown up out of the basin) for the particle items. The head travel of `Mode.BASIN` (22/16) was
+  already in the renderer.
+- **`CompactingRecipe`** + `AllRecipeTypes.COMPACTING` (`create:compacting`): a `BasinRecipe` like mixing, so it
+  supports item and fluid ingredients, fluid results and a heat requirement (heat is 0 until the blaze burner, L5).
+- **Recipes ported** (Create's compacting data, in the port's ingredient format): andesite, diorite and granite
+  from 2 flint + gravel / calcite / red sand + 100 mB lava, and ice from 9 snow blocks. Skipped: blaze cake
+  (needs the blaze burner and cake dough), chocolate and honey (Create fluids not ported).
+- **Not in this step:** JEI categories for mixing and compacting (no basin category exists yet), the press's
+  advancement and track counter, Create's recipe trie (as in L2d), the recipe filter (L2c).
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, JSON valid. Things to test: a basin
+  with 9 iron ingots under a powered press makes an iron block (and 4 ingots do nothing; the 2x2 recipes need 4
+  of the same); 2 flint + gravel + 100 mB lava gives andesite; the press keeps pressing while ingredients remain;
+  removing the basin stops it; a belt or depot under the press still works; `allowShapedSquareInPress=false`
+  stops the crafting-recipe compacting.
+
 ## Unreleased - Wrench-rotated kinetic blocks rejoin the network (6.1.1)
 
 - **Bug:** wrenching a gearbox from the Y axis to the horizontal one (gearbox <-> vertical gearbox) left it
@@ -229,12 +511,12 @@ recipes. K5 (belt slipping) is shelved as flavour. Sub-steps, each pushed on its
   NeoForge `SizedFluidIngredient` / `FluidStack`), `SmartFluidTankBehaviour` on the transfer API
   (`FluidStacksResourceHandler`, `Capabilities.Fluid.BLOCK`), bucket / bottle emptying and filling helpers
   (Create's `GenericItemEmptying` / `GenericItemFilling` subset through `Capabilities.Fluid.ITEM`).
-- **L2 basin (L2a done: block, block entity, storage and output; L2b renderer, L2c filter, L2d operator and recipe matching still to do):** `BasinBlock` / `BasinBlockEntity` (9-slot item input / output, 2 input + 2 output tanks, transfer
+- **L2 basin (all done: L2a block / storage / output, L2b renderer, L2c filter (6.3.0), L2d operator and recipe matching):** `BasinBlock` / `BasinBlockEntity` (9-slot item input / output, 2 input + 2 output tanks, transfer
   API capabilities, outputs spouted to the side or kept, wrench to pick the output side, overflow buffer), the
   deferred `FilteringBehaviour` (recipe filter value box), `BasinRenderer` (items, fluid surface),
   `BasinOperatingBlockEntity` and `BasinRecipe` matching.
 - **L3 mixer:** `MechanicalMixerBlock` / block entity / renderer, `MixingRecipe`, automatic shapeless mixing.
-- **L4 compacting:** press basin mode (hooks already in `PressingBehaviour`), `CompactingRecipe`, automatic
+- **L4 compacting (done, 6.2.0):** press basin mode (hooks already in `PressingBehaviour`), `CompactingRecipe`, automatic
   2x2 / 3x3 packing.
 - **L5 heat:** blaze burner (empty / fed / heated / superheated with blaze cake later), `HeatLevel` checks.
 

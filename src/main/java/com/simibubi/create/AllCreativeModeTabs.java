@@ -40,6 +40,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.MECHANICAL_PRESS.get());
 			output.accept(AllItems.MECHANICAL_MIXER.get());
 			output.accept(AllItems.MILLSTONE.get());
+			output.accept(AllItems.CRUSHING_WHEEL.get());
 			output.accept(AllItems.ENCASED_FAN.get());
 			output.accept(AllItems.PROPELLER.get());
 			output.accept(AllItems.SPEEDOMETER.get());
@@ -50,6 +51,25 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.WHISK.get());
 			output.accept(AllItems.GOLDEN_SHEET.get());
 			output.accept(AllItems.PRECISION_MECHANISM.get());
+			output.accept(AllItems.ZINC_ORE.get());
+			output.accept(AllItems.DEEPSLATE_ZINC_ORE.get());
+			output.accept(AllItems.RAW_ZINC_BLOCK.get());
+			output.accept(AllItems.ZINC_BLOCK.get());
+			output.accept(AllItems.RAW_ZINC.get());
+			output.accept(AllItems.ZINC_INGOT.get());
+			output.accept(AllItems.ZINC_NUGGET.get());
+			output.accept(AllItems.CRUSHED_ZINC.get());
+			output.accept(AllItems.CRUSHED_IRON.get());
+			output.accept(AllItems.CRUSHED_COPPER.get());
+			output.accept(AllItems.CRUSHED_GOLD.get());
+			output.accept(AllItems.EXP_NUGGET.get());
+			output.accept(AllItems.CINDER_FLOUR.get());
+			output.accept(AllItems.POWDERED_OBSIDIAN.get());
+			output.accept(AllItems.EMPTY_BLAZE_BURNER.get());
+			output.accept(AllItems.BLAZE_BURNER.get());
+			output.accept(AllItems.BLAZE_CAKE_BASE.get());
+			output.accept(AllItems.BLAZE_CAKE.get());
+			output.accept(AllItems.CREATIVE_BLAZE_CAKE.get());
 		})
 		.build());
 

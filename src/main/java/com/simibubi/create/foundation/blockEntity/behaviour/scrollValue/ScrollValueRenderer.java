@@ -45,7 +45,9 @@ public class ScrollValueRenderer {
 
 	private static final Identifier ICON_ATLAS = Create.asResource("textures/gui/icons.png");
 	/** AllIcons.VALUE_BOX_HOVER_6PX. */
-	private static final int OUTLINE_U = 32;
+	public static final int OUTLINE_U = 32;
+	/** AllIcons.VALUE_BOX_HOVER_4PX (same row of the atlas, the next cell). */
+	public static final int OUTLINE_4PX_U = 48;
 	private static final int OUTLINE_V = 128;
 
 	private record Box(BlockPos pos, BlockState state, ValueBoxTransform transform, Direction face, Component text,
@@ -141,8 +143,13 @@ public class ScrollValueRenderer {
 
 	/** AllIcons.render: a full-bright 1x1 quad of the icon. */
 	private static void submitOutline(SubmitCustomGeometryEvent event, PoseStack ms) {
-		float u1 = OUTLINE_U / 256f;
-		float u2 = (OUTLINE_U + 16) / 256f;
+		submitOutline(event, ms, OUTLINE_U);
+	}
+
+	/** The same quad for another icon of the outline row ({@code iconU} in pixels: 32 = 6px, 48 = 4px). */
+	public static void submitOutline(SubmitCustomGeometryEvent event, PoseStack ms, int iconU) {
+		float u1 = iconU / 256f;
+		float u2 = (iconU + 16) / 256f;
 		float v1 = OUTLINE_V / 256f;
 		float v2 = (OUTLINE_V + 16) / 256f;
 		int light = LightCoordsUtil.FULL_BRIGHT;
@@ -167,8 +174,15 @@ public class ScrollValueRenderer {
 			});
 	}
 
+	/** Create's ValueBox.drawString8x: outlined text at the current transform (item value box counts). */
+	public static void submitCountText(SubmitCustomGeometryEvent event, PoseStack ms, Component text, int color) {
+		event.getSubmitNodeCollector()
+			.submitText(ms, 0, 0, text.getVisualOrderText(), false, Font.DisplayMode.NORMAL,
+				LightCoordsUtil.FULL_BRIGHT, 0xFF000000 | color, 0, 0xFF333333);
+	}
+
 	/** Create's TextValueBox.renderContents. */
-	private static void submitText(SubmitCustomGeometryEvent event, PoseStack ms, Font font, Component text,
+	static void submitText(SubmitCustomGeometryEvent event, PoseStack ms, Font font, Component text,
 		int overrideColor) {
 		float scale = 3;
 		ms.scale(scale, scale, 1);

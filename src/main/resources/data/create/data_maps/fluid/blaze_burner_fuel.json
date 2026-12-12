@@ -1,0 +1,7 @@
+{
+  "values": {
+    "minecraft:lava": {
+      "burn_time": 20000
+    }
+  }
+}

@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.lib.data.IntAttached;
@@ -40,6 +41,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
  * Port of Create's BasinRenderer: the fluids as side-by-side boxes filling the basin (height eased by the total
  * amount), the item stacks floating in a ring that spins while the mixer stirs and bobs when there is fluid, and
  * items spouted to the side tumbling out (or into a basin next to it).
+ * <p>
+ * The recipe filter's item is drawn on every horizontal side by {@link FilteringRenderer.Slots} (Create:
+ * {@code FilteringRenderer.renderOnBlockEntity}).
  * <p>
  * 26.1.2 / port changes: extract -> {@link BasinRenderState} -> submit; fluids through the port's
  * {@link FluidRenderer}; items via {@link ItemModelResolver} in the GROUND context, as Create; the bob uses the
@@ -74,6 +78,7 @@ public class BasinRenderer implements BlockEntityRenderer<BasinBlockEntity, Basi
 		public final List<Integer> itemCounts = new ArrayList<>();
 		public final List<OutputItem> outputs = new ArrayList<>();
 		public @Nullable Direction facing;
+		public final FilteringRenderer.Slots filter = new FilteringRenderer.Slots();
 	}
 
 	@Override
@@ -91,8 +96,11 @@ public class BasinRenderer implements BlockEntityRenderer<BasinBlockEntity, Basi
 		state.items.clear();
 		state.itemCounts.clear();
 		state.outputs.clear();
+		state.filter.clear();
 		if (!state.valid)
 			return;
+
+		state.filter.extract(basin, itemModelResolver, cameraPosition);
 
 		extractFluids(basin, state, partialTicks);
 		state.ingredientRotation = basin.ingredientRotation.getValue(partialTicks);
@@ -179,6 +187,8 @@ public class BasinRenderer implements BlockEntityRenderer<BasinBlockEntity, Basi
 		if (!state.valid)
 			return;
 		int light = state.lightCoords;
+
+		state.filter.submit(ms, collector, light);
 
 		for (FluidBox box : state.fluids)
 			FluidRenderer.renderFluidBox(box.fluid, box.xMin, 2 / 16f, 2 / 16f, box.xMax, state.fluidTop, 14 / 16f, ms,

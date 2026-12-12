@@ -47,6 +47,16 @@ public class CClient {
 
 	static {
 		BUILDER.pop();
+		BUILDER.push("logistics");
+	}
+
+	public static final ModConfigSpec.DoubleValue FILTER_ITEM_RENDER_DISTANCE = BUILDER
+		.comment("The maximum distance in blocks at which the item of a filter slot (the basin's recipe filter, ...) is",
+			"still drawn on its block.")
+		.defineInRange("filterItemRenderDistance", 10.0, 1.0, 100.0);
+
+	static {
+		BUILDER.pop();
 	}
 
 	public static final ModConfigSpec SPEC = BUILDER.build();
@@ -69,6 +79,10 @@ public class CClient {
 
 	public static boolean overlayWithoutGoggles() {
 		return get(OVERLAY_WITHOUT_GOGGLES);
+	}
+
+	public static float filterItemRenderDistance() {
+		return get(FILTER_ITEM_RENDER_DISTANCE).floatValue();
 	}
 
 	public static boolean ghostPreviews() {

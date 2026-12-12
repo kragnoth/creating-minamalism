@@ -7,7 +7,9 @@ import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
+import com.simibubi.create.content.kinetics.crusher.CrushingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.mixer.CompactingRecipe;
 import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
@@ -40,6 +42,8 @@ public class AllRecipeTypes {
 		new Entry("deploying", () -> ItemApplicationRecipe.serializer(DeployerApplicationRecipe::new));
 	public static final Entry PRESSING =
 		new Entry("pressing", () -> StandardProcessingRecipe.<PressingRecipe>serializer(PressingRecipe::new));
+	public static final Entry CRUSHING =
+		new Entry("crushing", () -> StandardProcessingRecipe.<CrushingRecipe>serializer(CrushingRecipe::new));
 	public static final Entry MILLING =
 		new Entry("milling", () -> StandardProcessingRecipe.<MillingRecipe>serializer(MillingRecipe::new));
 	public static final Entry SPLASHING =
@@ -50,6 +54,8 @@ public class AllRecipeTypes {
 		new Entry("basin", () -> StandardProcessingRecipe.<BasinRecipe>serializer(BasinRecipe::new));
 	public static final Entry MIXING =
 		new Entry("mixing", () -> StandardProcessingRecipe.<MixingRecipe>serializer(MixingRecipe::new));
+	public static final Entry COMPACTING =
+		new Entry("compacting", () -> StandardProcessingRecipe.<CompactingRecipe>serializer(CompactingRecipe::new));
 	public static final Entry SEQUENCED_ASSEMBLY = new Entry("sequenced_assembly", () -> SequencedAssemblyRecipe.SERIALIZER);
 
 	public static void register(IEventBus modEventBus) {

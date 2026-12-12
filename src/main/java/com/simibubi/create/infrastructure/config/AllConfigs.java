@@ -29,6 +29,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("gearbox", 0d);
 		DEFAULT_IMPACTS.put("mechanical_press", 8d);
 		DEFAULT_IMPACTS.put("millstone", 4d);
+		DEFAULT_IMPACTS.put("crushing_wheel", 8d);
 		DEFAULT_IMPACTS.put("mechanical_mixer", 4d);
 		DEFAULT_IMPACTS.put("encased_fan", 2d);
 
@@ -65,6 +66,10 @@ public class AllConfigs {
 		.comment("Maximum allowed rotation speed for any kinetic block (RPM).")
 		.defineInRange("maxRotationSpeed", 256, 64, 4096);
 
+	public static final ModConfigSpec.IntValue CRUSHING_DAMAGE = BUILDER
+		.comment("Damage dealt per hit to a mob caught between two crushing wheels.")
+		.defineInRange("crushingDamage", 4, 0, 10);
+
 	public static final ModConfigSpec.IntValue KINETIC_VALIDATION_FREQUENCY = BUILDER
 		.comment("Ticks between validation checks of kinetic sources.")
 		.defineInRange("kineticValidationFrequency", 60, 5, 1200);
@@ -81,6 +86,11 @@ public class AllConfigs {
 	public static final ModConfigSpec.BooleanValue ALLOW_SHAPELESS_IN_MIXER = BUILDER
 		.comment("When true, allows any shapeless crafting recipes to be processed by a Mechanical Mixer + Basin.")
 		.define("allowShapelessInMixer", true);
+
+	// Create: CRecipes.allowShapedSquareInPress
+	public static final ModConfigSpec.BooleanValue ALLOW_SHAPED_SQUARE_IN_PRESS = BUILDER
+		.comment("When true, allows any shaped crafting recipes with 2x2 or 3x3 squares of one item to be processed by a Mechanical Press + Basin.")
+		.define("allowShapedSquareInPress", true);
 
 	// Create: CKinetics.maxBeltLength
 	public static final ModConfigSpec.IntValue MAX_BELT_LENGTH = BUILDER
@@ -182,6 +192,10 @@ public class AllConfigs {
 
 	public static int maxRotationSpeed() {
 		return get(MAX_ROTATION_SPEED);
+	}
+
+	public static int crushingDamage() {
+		return get(CRUSHING_DAMAGE);
 	}
 
 	public static int kineticValidationFrequency() {

@@ -3,6 +3,7 @@ package com.simibubi.create.content.kinetics.mixer;
 import java.util.Optional;
 
 import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinOperatingBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinRecipe;
@@ -24,7 +25,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -230,21 +230,11 @@ public class MechanicalMixerBlockEntity extends BasinOperatingBlockEntity {
 	}
 
 	/**
-	 * Create's MechanicalPressBlockEntity.canCompress: a 2x2 or 3x3 grid of one ingredient is left to the press
-	 * (compacting).
+	 * Create's mixer asks the press (MechanicalPressBlockEntity.canCompress): a 2x2 or 3x3 grid of one ingredient is
+	 * left to the press (compacting).
 	 */
 	public static boolean canCompress(Recipe<?> recipe) {
-		if (!(recipe instanceof CraftingRecipe))
-			return false;
-		var ingredients = BasinRecipe.ingredientsOf(recipe);
-		int size = ingredients.size();
-		if (size != 4 && size != 9)
-			return false;
-		Ingredient first = ingredients.get(0);
-		for (Ingredient ingredient : ingredients)
-			if (!ingredient.equals(first))
-				return false;
-		return true;
+		return MechanicalPressBlockEntity.canCompress(recipe);
 	}
 
 	/** Create's AllRecipeTypes.shouldIgnoreInAutomation: recipes whose id ends in "_manual_only". */

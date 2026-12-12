@@ -7,6 +7,7 @@ import java.util.List;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
 import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
 import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
@@ -41,8 +42,10 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * {@code placementInfo()} and the result from {@code assemble} on the consumed items;</li>
  * <li>container items left behind: the crafting recipe's own remainders, or vanilla's default ones for basin
  * recipes;</li>
- * <li>no recipe filter yet ({@code FilteringBehaviour}, L2c): every recipe passes;</li>
- * <li>no blaze burner yet (L5): {@link BasinBlockEntity#getHeatLevel} is 0, so heated recipes never run.</li>
+ * <li>the basin's recipe filter is tested in the matching pass only, after the consumed items are known (a
+ * crafting recipe's result comes from {@code assemble} on them): the first item result must pass it, or the
+ * first fluid result for a recipe with no item results, as Create does; an empty filter passes everything;</li>
+ * <li>heated and superheated recipes read {@link BasinBlockEntity#getHeatLevel} (the blaze burner below, L5).</li>
  * </ul>
  */
 public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
@@ -126,6 +129,9 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 		List<FluidStack> recipeOutputFluids = new ArrayList<>();
 		CraftingInput consumed = consumedInput(availableItems, itemsFromSlot);
 
+		if (test && !passesFilter(basin, recipe, basinRecipe, consumed))
+			return false;
+
 		if (basinRecipe != null) {
 			recipeOutputItems.addAll(basinRecipe.rollResults(level.getRandom()));
 			for (FluidStack fluidStack : basinRecipe.getFluidResults())
@@ -175,6 +181,29 @@ public class BasinRecipe extends StandardProcessingRecipe<RecipeInput> {
 		}
 
 		return basin.acceptOutputs(recipeOutputItems, recipeOutputFluids, false);
+	}
+
+	/** Create's recipe filter test in {@code match}: the recipe's (first) result against the basin's filter. */
+	private static boolean passesFilter(BasinBlockEntity basin, Recipe<?> recipe, BasinRecipe basinRecipe,
+		CraftingInput consumed) {
+		FilteringBehaviour filter = basin.getFilter();
+		if (filter == null)
+			return false;
+
+		ItemStack result = ItemStack.EMPTY;
+		if (basinRecipe != null)
+			result = basinRecipe.getResultItem();
+		else if (recipe instanceof CraftingRecipe craftingRecipe)
+			result = craftingRecipe.assemble(consumed);
+
+		boolean filterTest = filter.test(result);
+		if (basinRecipe != null && basinRecipe.getRollableResults()
+			.isEmpty()
+			&& !basinRecipe.getFluidResults()
+				.isEmpty())
+			filterTest = filter.test(basinRecipe.getFluidResults()
+				.getFirst());
+		return filterTest;
 	}
 
 	private static void forEachTank(SmartFluidTankBehaviour behaviour) {

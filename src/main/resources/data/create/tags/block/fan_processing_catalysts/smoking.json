@@ -1,6 +1,8 @@
 {
   "values": [
     "minecraft:fire",
-    "minecraft:campfire"
+    "minecraft:campfire",
+    "create:blaze_burner",
+    "create:lit_blaze_burner"
   ]
 }

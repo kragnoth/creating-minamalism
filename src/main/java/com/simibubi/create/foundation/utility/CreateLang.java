@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.utility;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.simibubi.create.Create;
 
 import net.minecraft.network.chat.Component;
@@ -18,6 +21,14 @@ public class CreateLang {
 
 	public static MutableComponent translateDirect(String key, Object... args) {
 		return Component.translatable(Create.ID + "." + key, args);
+	}
+
+	/** Create: one translated component per key, {@code prefix.key} (the rows of a value settings board). */
+	public static List<Component> translatedOptions(String prefix, String... keys) {
+		List<Component> result = new ArrayList<>(keys.length);
+		for (String key : keys)
+			result.add(translateDirect(prefix + "." + key));
+		return result;
 	}
 
 	public static LangBuilder text(String text) {

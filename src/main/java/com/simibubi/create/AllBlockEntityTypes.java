@@ -9,6 +9,8 @@ import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -18,6 +20,7 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntit
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
+import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -76,6 +79,11 @@ public class AllBlockEntityTypes {
 			(pos, state) -> new BasinBlockEntity(AllBlockEntityTypes.BASIN.get(), pos, state),
 			Set.of(AllBlocks.BASIN.get())));
 
+	public static final Supplier<BlockEntityType<BlazeBurnerBlockEntity>> HEATER =
+		BLOCK_ENTITY_TYPES.register("blaze_heater", () -> new BlockEntityType<>(
+			(pos, state) -> new BlazeBurnerBlockEntity(AllBlockEntityTypes.HEATER.get(), pos, state),
+			Set.of(AllBlocks.BLAZE_BURNER.get())));
+
 	public static final Supplier<BlockEntityType<MechanicalMixerBlockEntity>> MECHANICAL_MIXER =
 		BLOCK_ENTITY_TYPES.register("mechanical_mixer", () -> new BlockEntityType<>(
 			(pos, state) -> new MechanicalMixerBlockEntity(AllBlockEntityTypes.MECHANICAL_MIXER.get(), pos, state),
@@ -105,6 +113,17 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("millstone", () -> new BlockEntityType<>(
 			(pos, state) -> new MillstoneBlockEntity(AllBlockEntityTypes.MILLSTONE.get(), pos, state),
 			Set.of(AllBlocks.MILLSTONE.get())));
+
+	public static final Supplier<BlockEntityType<CrushingWheelBlockEntity>> CRUSHING_WHEEL =
+		BLOCK_ENTITY_TYPES.register("crushing_wheel", () -> new BlockEntityType<>(
+			(pos, state) -> new CrushingWheelBlockEntity(AllBlockEntityTypes.CRUSHING_WHEEL.get(), pos, state),
+			Set.of(AllBlocks.CRUSHING_WHEEL.get())));
+
+	public static final Supplier<BlockEntityType<CrushingWheelControllerBlockEntity>> CRUSHING_WHEEL_CONTROLLER =
+		BLOCK_ENTITY_TYPES.register("crushing_wheel_controller", () -> new BlockEntityType<>(
+			(pos, state) -> new CrushingWheelControllerBlockEntity(
+				AllBlockEntityTypes.CRUSHING_WHEEL_CONTROLLER.get(), pos, state),
+			Set.of(AllBlocks.CRUSHING_WHEEL_CONTROLLER.get())));
 
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_SHAFT =
 		BLOCK_ENTITY_TYPES.register("encased_shaft", () -> new BlockEntityType<>(

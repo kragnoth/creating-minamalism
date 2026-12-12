@@ -55,6 +55,18 @@ public class AllShapes {
 		Block.box(0, 3, 3, 14, 13, 13)); // EAST
 
 	/** Create: CASING_14PX.get(DOWN) - what players collide with / outline on the press. */
+	/** Create: CRUSHING_WHEEL_COLLISION_SHAPE, the whole block. */
+	public static final VoxelShape CRUSHING_WHEEL_COLLISION_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
+
+	/** Create: shape(0, 0, 0, 16, 13, 16).forDirectional(DOWN) - 13 px deep from the facing side. */
+	public static final Map<Direction, VoxelShape> CRUSHING_WHEEL_CONTROLLER_COLLISION = directionMap(
+		Block.box(0, 0, 0, 16, 13, 16), // DOWN
+		Block.box(0, 3, 0, 16, 16, 16), // UP
+		Block.box(0, 0, 0, 16, 16, 13), // NORTH
+		Block.box(0, 0, 3, 16, 16, 16), // SOUTH
+		Block.box(0, 0, 0, 13, 16, 16), // WEST
+		Block.box(3, 0, 0, 16, 16, 16)); // EAST
+
 	/** Create: MILLSTONE. */
 	public static final VoxelShape MILLSTONE = Shapes.or(Block.box(0, 0, 0, 16, 6, 16), Block.box(2, 6, 2, 14, 16, 14));
 

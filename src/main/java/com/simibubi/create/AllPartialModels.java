@@ -63,6 +63,16 @@ public class AllPartialModels {
 	public static final Partial MECHANICAL_MIXER_POLE = block("mechanical_mixer/pole"),
 		MECHANICAL_MIXER_HEAD = block("mechanical_mixer/head");
 
+	// Blaze burner (L5): the blaze head states, goggles, flame and the two rod rings, as Create's.
+	public static final Partial BLAZE_INERT = block("blaze_burner/blaze/inert"),
+		BLAZE_SUPER_ACTIVE = block("blaze_burner/blaze/super_active"),
+		BLAZE_GOGGLES = block("blaze_burner/goggles"), BLAZE_GOGGLES_SMALL = block("blaze_burner/goggles_small"),
+		BLAZE_IDLE = block("blaze_burner/blaze/idle"), BLAZE_ACTIVE = block("blaze_burner/blaze/active"),
+		BLAZE_SUPER = block("blaze_burner/blaze/super"), BLAZE_BURNER_FLAME = block("blaze_burner/flame"),
+		BLAZE_BURNER_RODS = block("blaze_burner/rods_small"), BLAZE_BURNER_RODS_2 = block("blaze_burner/rods_large"),
+		BLAZE_BURNER_SUPER_RODS = block("blaze_burner/superheated_rods_small"),
+		BLAZE_BURNER_SUPER_RODS_2 = block("blaze_burner/superheated_rods_large");
+
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));
 		ALL.add(partial);

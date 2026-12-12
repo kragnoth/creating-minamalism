@@ -70,18 +70,20 @@ All of the following is pushed. Details are in `CHANGELOG.md`.
   - `SmartFluidTankBehaviour` on the transfer API
   - `GenericItemEmptying`
 
-**Next:** Phase L2 to L5, planned in `CHANGELOG.md` under "Plan - Phase L":
+**Next:** Phase L is done (L5 heat landed in 6.4.0, uncompiled). Phase L was planned in `CHANGELOG.md` under "Plan - Phase L":
 
 | Step | What it covers |
 |---|---|
-| L2 Basin | L2a block and block entity (done), L2b renderer (done), L2c `FilteringBehaviour`, L2d `BasinOperatingBlockEntity`, `BasinRecipe` (done) |
+| L2 Basin | L2a block and block entity (done), L2b renderer (done), L2c `FilteringBehaviour` recipe filter (done, 6.3.0), L2d `BasinOperatingBlockEntity`, `BasinRecipe` (done) |
 | L3 Mixer | Mixer and mixing recipes (done) |
-| L4 Compacting | Press compacting and packing |
-| L5 Heat | Blaze burner and heat levels |
+| L4 Compacting | Press compacting and packing (done, 6.2.0) |
+| L5 Heat | Blaze burner and heat levels (done, 6.4.0) |
 
-After that comes zinc (ore, crushing, worldgen; brass needs it), probably together with crushing wheels. Then
-the deployer and saw, then funnels, chutes and tunnels. Inventory manipulation and filtering arrive with their
-first users.
+Zinc materials and worldgen landed in 6.5.0 (Z1); 6.5.2 merged the separate L5a / L5b burner branch into the 6.5.1 tree
+(see its CHANGELOG entry: only the `FakePlayer` fuel rule was missing). The recipes that still need heat (honey, tea,
+chocolate, brass) wait for their fluids / items. Crushing wheels (Z2) landed in 6.6.0. Next: the natural stones (asurine, crimsite, limestone, ochrum, scoria, scorchia, veridium; their worldgen and recycling recipes), then brass. Then
+the deployer and saw, then funnels, chutes and tunnels. Inventory manipulation arrives with its first users; the list / attribute filter
+items (L2c-2) can land any time after L5.
 
 ## 4. Repo map
 

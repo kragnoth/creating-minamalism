@@ -12,6 +12,8 @@
     "minecraft:waxed_oxidized_copper_grate",
     "#minecraft:campfires",
     "#minecraft:fences",
-    "#minecraft:leaves"
+    "#minecraft:leaves",
+    "create:blaze_burner",
+    "create:lit_blaze_burner"
   ]
 }
