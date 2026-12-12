@@ -1,60 +1,66 @@
 # B2 - Brass funnel and brass belt funnel
 
 **Goal:** Create's brass funnel and brass belt funnel: the andesite funnel plus a filter slot (item filter with
-amount). Needs B1 (brass ingot / casing items exist).
+amount). Needs B1 (brass ingot, block texture). All assets and data are staged in `handoff/B2/`.
 
-**Everything is already there except the blocks.** The andesite funnel landed in 6.9.0 and its block entity
-already has the filter and amount logic; it is switched off by one method. Read these first:
-- `src/main/java/com/simibubi/create/content/logistics/funnel/` (all files, especially `FunnelBlockEntity` and
-  `AndesiteFunnelBlock`)
-- CHANGELOG entry "Andesite funnels and chutes (6.9.0)"
-- Create's `CREATE/.../content/logistics/funnel/BrassFunnelBlock.java` (24 lines) and `FunnelBlockEntity`
-  `supportsFiltering()`
+The andesite funnel landed in 6.9.0 (commit `cb5a68e`, see `git show --stat cb5a68e`) and its block entity
+already has Create's filter and amount logic, switched off by one method. Read
+`src/main/java/com/simibubi/create/content/logistics/funnel/` first (all files, mainly `FunnelBlockEntity` and
+`AndesiteFunnelBlock`).
 
-## Code changes
+## 1. Install the staged files
 
-1. New `content/logistics/funnel/BrassFunnelBlock.java`: copy `AndesiteFunnelBlock`, return
-   `AllBlocks.BRASS_BELT_FUNNEL` in `getEquivalentBeltFunnel`. Javadoc "Port of Create's BrassFunnelBlock".
-2. `FunnelBlockEntity.supportsFiltering()`: replace the `return false` with Create's check:
+Run the install block from `docs/handoff/README.md` with `<ID>` = `B2`. That adds the `brass_funnel` and
+`brass_belt_funnel` blockstates, their 16 block models (already with `render_type` cutout), the item model +
+`items/brass_funnel.json`, the five `textures/block/funnel/brass_funnel_*.png` not yet in the repo, both loot
+tables (the belt funnel drops the brass funnel), the recipe, and the lang keys.
+
+**Recipe:** `data/create/recipe/crafting/logistics/brass_funnel.json` is Create's (electron tube + brass ingot +
+dried kelp). The port has no electron tube yet, so that recipe fails to load (logged, harmless, the funnel is just
+uncraftable). Leave it as is and list it under open questions in your CHANGELOG entry; the owner decides.
+
+## 2. Code
+
+1. New `content/logistics/funnel/BrassFunnelBlock.java`, a copy of `AndesiteFunnelBlock` with
+   `AllBlocks.BRASS_BELT_FUNNEL` in `getEquivalentBeltFunnel`, javadoc
+   `/** Port of Create's BrassFunnelBlock: the filtering funnel; its belt funnel is the brass belt funnel. */`.
+2. `FunnelBlockEntity.supportsFiltering()`: replace `return false;` with Create's check and fix its javadoc:
    ```java
    BlockState blockState = getBlockState();
    return blockState.is(AllBlocks.BRASS_BELT_FUNNEL.get()) || blockState.is(AllBlocks.BRASS_FUNNEL.get());
    ```
-   and fix its javadoc.
-3. `AllBlocks.java`, next to `ANDESITE_FUNNEL` / `ANDESITE_BELT_FUNNEL`:
-   - `BRASS_FUNNEL` = `new BrassFunnelBlock`, properties `stone(p).mapColor(MapColor.TERRACOTTA_YELLOW).noOcclusion()`
-   - `BRASS_BELT_FUNNEL` = `new BeltFunnelBlock(BRASS_FUNNEL, p)`, same properties
-4. `AllBlockEntityTypes.FUNNEL`: add both brass blocks to its `Set.of(...)`.
-5. `AllItems.java`: `BRASS_FUNNEL` as a `FunnelItem` (copy `ANDESITE_FUNNEL`). No item for the belt funnel.
-6. `AllCreativeModeTabs.java`: brass funnel after the andesite funnel.
+   (add `import com.simibubi.create.AllBlocks;` if missing).
+3. `AllBlocks.java`, right after `ANDESITE_BELT_FUNNEL`:
+   ```java
+   public static final DeferredBlock<BrassFunnelBlock> BRASS_FUNNEL = BLOCKS.registerBlock("brass_funnel",
+       BrassFunnelBlock::new, p -> stone(p).mapColor(MapColor.TERRACOTTA_YELLOW)
+           .noOcclusion());
 
-Nothing else in Java should change. The filter slot is drawn and clicked by the shared `FilteringBehaviour` /
-`FilteringRenderer` already (the basin uses them; look at how if you need to check).
+   public static final DeferredBlock<BeltFunnelBlock> BRASS_BELT_FUNNEL = BLOCKS.registerBlock("brass_belt_funnel",
+       p -> new BeltFunnelBlock(BRASS_FUNNEL, p), p -> stone(p).mapColor(MapColor.TERRACOTTA_YELLOW)
+           .noOcclusion());
+   ```
+   plus the `BrassFunnelBlock` import (imports are sorted in groups; put it with the other funnel import).
+4. `AllBlockEntityTypes.FUNNEL`: add `AllBlocks.BRASS_FUNNEL.get(), AllBlocks.BRASS_BELT_FUNNEL.get()` to its
+   `Set.of(...)`.
+5. `AllItems.java`: `BRASS_FUNNEL` as a `FunnelItem`, copied from `ANDESITE_FUNNEL`. No item for the belt funnel.
+6. `AllCreativeModeTabs.java`: `AllItems.BRASS_FUNNEL` right after `AllItems.ANDESITE_FUNNEL`.
+7. `data/minecraft/tags/block/mineable/pickaxe.json`: add `create:brass_funnel`, `create:brass_belt_funnel`.
 
-## Data / assets
+Nothing else in Java changes. The filter slot is drawn and clicked by the shared `FilteringBehaviour` /
+`FilteringRenderer` (the basin's recipe filter uses the same pair). `FunnelFilterSlotPositioning` is already ported.
 
-Copy from Create, same way 6.9.0 did the andesite ones (see that commit: `git show --stat cb5a68e`):
-- `blockstates/brass_funnel.json`, `brass_belt_funnel.json`
-- `models/block/brass_funnel_*.json`, `brass_belt_funnel_*.json` (the parents `funnel/*` and `belt_funnel/*` are
-  already in the port). Add `"render_type": "minecraft:cutout"` after `"parent"` in each, like the andesite ones.
-- `models/item/brass_funnel.json`, `items/brass_funnel.json`
-- textures `textures/block/funnel/brass_funnel*.png` (`brass_funnel.png` is already there), `brass_block.png` if B1
-  didn't add it
-- loot: `brass_funnel.json`, `brass_belt_funnel.json` (belt funnel drops the brass funnel)
-- recipe `crafting/logistics/brass_funnel.json` (convert to the plain-string ingredient format)
-- `minecraft/tags/block/mineable/pickaxe.json`: both blocks
-- lang: `block.create.brass_funnel`, `block.create.brass_belt_funnel` at the end of `en_us.json`
+## 3. Checks, docs, push
 
-Check every model's textures resolve (see B1's check).
-
-## README / CHANGELOG
-
-CHANGELOG "Brass funnel (B2)". README: in the "Andesite Funnel" row, change "No filtering (brass funnels not
-ported)" to point at a new "Brass Funnel" row: "Create's brass funnel: the andesite funnel with an item filter and
-an extraction amount (scroll on the filter slot)".
+- AGENT_GUIDE section 6 checks clean; `handoff/B2` removed.
+- CHANGELOG "Brass funnel (B2)" with the recipe open question. README: in the "Andesite Funnel" row replace
+  "No filtering (brass funnels not ported)" with "Filtering: see Brass Funnel", and add a "Brass Funnel" row:
+  "Create's brass funnel: the andesite funnel with an item filter and an extraction amount (scroll on the filter
+  slot). Not craftable yet (needs the electron tube)."
+- Commit and push the branch.
 
 ## Owner test list
 
-Brass funnel on a chest, extracting, filter set to one item; set an amount (exactly / up to); brass belt funnel on
-a belt only taking the filtered item; filter on a depot's belt funnel; the filter item drops when the funnel is
-broken.
+`/give @s create:brass_funnel`. Brass funnel on a chest, extracting, filter set to one item; set an amount
+(exactly / up to) by scrolling; brass belt funnel on a belt only takes the filtered item; filter on a depot's belt
+funnel; the filter item drops when the funnel is broken.

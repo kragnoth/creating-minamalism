@@ -1,0 +1,10 @@
+{
+  "item.create.brass_ingot": "Brass Ingot",
+  "item.create.brass_nugget": "Brass Nugget",
+  "item.create.brass_sheet": "Brass Sheet",
+  "block.create.brass_block": "Block of Brass",
+  "block.create.brass_casing": "Brass Casing",
+  "block.create.brass_encased_shaft": "Brass Encased Shaft",
+  "block.create.brass_encased_cogwheel": "Brass Encased Cogwheel",
+  "block.create.brass_encased_large_cogwheel": "Brass Encased Large Cogwheel"
+}
