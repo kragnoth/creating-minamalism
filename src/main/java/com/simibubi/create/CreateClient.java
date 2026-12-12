@@ -21,6 +21,7 @@ import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
+import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerRenderer;
@@ -140,6 +141,8 @@ public class CreateClient {
 			GaugeRenderer::stress);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.HYDRO_DAM_HOUSING.get(), HydroDamHousingRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARBOX.get(), GearboxRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.GEARSHIFT.get(), SplitShaftRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.CLUTCH.get(), SplitShaftRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BELT.get(), BeltRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BASIN.get(), BasinRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);

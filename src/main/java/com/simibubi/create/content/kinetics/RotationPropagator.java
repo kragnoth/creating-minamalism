@@ -10,6 +10,7 @@ import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+import com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity;
 import com.simibubi.create.foundation.utility.Iterate;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
@@ -24,8 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Port of Create's RotationPropagator. Logic is unchanged apart from removing the
- * connections for blocks that are not ported yet (chain drives, speed controller,
- * gearshift/clutch).
+ * connections for blocks that are not ported yet (chain drives, speed controller).
  */
 public class RotationPropagator {
 
@@ -148,7 +148,8 @@ public class RotationPropagator {
 			return direction.getAxis() == source.getAxis() ? direction == source ? 1 : -1
 				: direction.getAxisDirection() == source.getAxisDirection() ? -1 : 1;
 
-		// Split shafts (gearshift/clutch) - not ported yet
+		if (be instanceof SplitShaftBlockEntity)
+			return ((SplitShaftBlockEntity) be).getRotationSpeedModifier(direction);
 
 		return 1;
 	}

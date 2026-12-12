@@ -14,6 +14,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 |---|---|
 | Shaft, Cogwheel, Large Cogwheel | Full rotation propagation (shaft, 1:1 cog, 2:1 large/small, large-to-large). Clicking a cog with a cog places it meshed (Create's CogwheelBlockItem helpers); sneak to place normally |
 | Gearbox, Vertical Gearbox | As in Create, incl. conversion recipes and vertical-gearbox drops |
+| Gearshift, Clutch | Create's split shafts: powered, the gearshift reverses and the clutch cuts the half away from the source; rotation re-propagates on every change |
 | Water Wheel, Large Water Wheel | Create's flow detection (8 / 4 RPM, 32 / 128 SU capacity). Always spruce - the plank re-skin isn't ported yet |
 | Creative Motor | Create's value box on the motor's sides: hold right-click on it to pick the speed and direction (1-256 RPM). Extra (not in Create): right-click elsewhere with an empty hand steps the speed, sneak to step down / reverse |
 | Andesite Alloy | Item + recipe |
@@ -27,8 +28,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Fluid Tank | Create's tank: tanks join into multiblocks up to 3x3 wide and `fluidTankMaxHeight` high (8 buckets per block, config), fill level and light from bright fluids, windows toggled with the wrench, layer placement, comparator output, goggles. As in Create, buckets only work on it in creative; fill it through pipes. Not yet: connected textures (each block draws its own frame), the boiler, the creative tank |
 | Fluid Pipes | Create's pipes: six-way fluid pipes that connect to pipes, tanks, basins, spouts, drains, burners and cauldrons; the wrench makes a straight pipe a glass pipe (shows the flowing fluid) and back; copper casing encases them. Flows, pressure, fluid networks and open ends (pipes pour into and drain from the world, water + lava in a pipe makes cobblestone) as in Create. Rim / drain attachments are drawn by a renderer instead of being baked into the model. Not yet: brackets, smart pipe, valve |
 | Mechanical Pump | Create's pump: pushes fluid out of its front and pulls it in at the back, up to `mechanicalPumpRange` (16) pipes each way, speed sets the flow rate; flips with the wrench; places itself to connect to pipes. 4 SU |
-| Andesite Funnel | Create's andesite funnel and belt funnel: collects into / extracts from the inventory behind it (wrench toggles), redstone pauses it, belt funnels take from / push onto belts and depots, depots and basins output into funnels, flaps animate. Filtering: see Brass Funnel |
-| Brass Funnel | Create's brass funnel and brass belt funnel: the andesite funnel with an item filter and an extraction amount (scroll on the filter slot). Not craftable yet (needs the electron tube); `/give` it |
+| Andesite Funnel | Create's andesite funnel and belt funnel: collects into / extracts from the inventory behind it (wrench toggles), redstone pauses it, belt funnels take from / push onto belts and depots, depots and basins output into funnels, flaps animate. No filtering (brass funnels not ported) |
 | Chute | Create's chute: items fall through, from the inventory above to the one below; window (wrench), encased (industrial iron), diagonal chutes; encased fans push items up or pull from a belt / the ground below. No smart chute, no air particles |
 | Zinc | Zinc ore (stone and deepslate), raw zinc, ingot, nugget, crushed raw zinc, storage blocks; overworld worldgen; smelting, blasting, compacting and andesite alloy recipes; ores and raw zinc crush into crushed raw zinc, nuggets of experience and cobblestone |
 | Brass (B1) | Brass ingot, nugget, sheet and storage block; mixing (copper + zinc in a heated basin, 2 brass), pressing (sheet), compacting and nugget / block crafting recipes; brass casing (brass ingot on a stripped log / wood) with brass encased shaft / cogwheel / large cogwheel (port addition, like the copper ones; joins encasing and casing swaps) |
@@ -81,7 +81,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   filter items and sided filtering (L2c-2; only the plain-item `FilteringBehaviour` exists),
   scroll option (icon) boxes, the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
   config screen and custom overlay colours.
-- **Connections:** chain drives, gearshift/clutch, speed controller.
+- **Connections:** chain drives, speed controller.
 - **Processing recipes:** fluid ingredients/results; Create's animated JEI machine drawings.
 - **Other:** Ponder, and everything not listed above.
 

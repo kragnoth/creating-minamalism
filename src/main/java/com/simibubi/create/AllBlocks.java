@@ -15,6 +15,8 @@ import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
+import com.simibubi.create.content.kinetics.transmission.ClutchBlock;
+import com.simibubi.create.content.kinetics.transmission.GearshiftBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
@@ -33,8 +35,8 @@ import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock
 import com.simibubi.create.content.logistics.chute.ChuteBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
 import com.simibubi.create.content.logistics.funnel.AndesiteFunnelBlock;
-import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.BrassFunnelBlock;
+import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
@@ -109,6 +111,14 @@ public class AllBlocks {
 			.mapColor(MapColor.DIRT)
 			.pushReaction(PushReaction.BLOCK)
 			.noLootTable());
+
+	public static final DeferredBlock<GearshiftBlock> GEARSHIFT = BLOCKS.registerBlock("gearshift", GearshiftBlock::new,
+		p -> stone(p).noOcclusion()
+			.mapColor(MapColor.STONE));
+
+	public static final DeferredBlock<ClutchBlock> CLUTCH = BLOCKS.registerBlock("clutch", ClutchBlock::new,
+		p -> stone(p).noOcclusion()
+			.mapColor(MapColor.STONE));
 
 	// Create's CasingBlock (wrench pickup, no rotation); connected textures are not ported.
 	public static final DeferredBlock<CasingBlock> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", CasingBlock::new,

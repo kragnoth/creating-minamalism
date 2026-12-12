@@ -4,31 +4,28 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
-## Unreleased - Brass funnel (B2)
+## Unreleased - Gearshift and clutch (G1)
 
-Create's brass funnel and brass belt funnel: the andesite funnel plus a filter slot (item filter with an extraction
-amount). Hand-off task B2; `mod_version` not bumped. Nothing here is compiled.
+Create's gearshift (reverses the half away from the source while powered) and clutch (cuts it). Hand-off task G1;
+`mod_version` not bumped (owner does that on merge, minor). Nothing here is compiled.
 
-- **Code:** new `BrassFunnelBlock` (copy of `AndesiteFunnelBlock`, equivalent belt funnel is `BRASS_BELT_FUNNEL`);
-  `FunnelBlockEntity.supportsFiltering()` now returns true for the brass funnel and brass belt funnel (Create's
-  check; the block entity already had the filter and amount logic, switched off by that one method);
-  `AllBlocks` `BRASS_FUNNEL` / `BRASS_BELT_FUNNEL` (stone properties, `TERRACOTTA_YELLOW`, no occlusion);
-  both added to the `FUNNEL` block entity type; `AllItems.BRASS_FUNNEL` (`FunnelItem`, no belt funnel item);
-  creative tab entry after the andesite funnel. The filter slot is drawn and clicked by the shared
-  `FilteringBehaviour` / `FilteringRenderer` (as the basin's recipe filter).
-- **Data (staged files installed, `handoff/B2` removed):** blockstates, 16 block models (cutout), item model and
-  definition, six `funnel/brass_funnel_*` textures, loot tables (the belt funnel drops the brass funnel), lang,
-  pickaxe tag entries.
-- **Not ported yet:** the brass funnel recipe (Create's: electron tube + brass ingot + dried kelp, x2) is installed
-  but fails to load because the port has no electron tube; it is logged and harmless, the funnel is uncraftable
-  until the electron tube is ported. Owner decision: test with `/give`.
-- **Checks run:** new / edited JSON valid, all brass funnel model textures resolve, `check_model_uvs.py` 0
-  out-of-range. `check_imports.py` / `unused_imports.py` not run (no Minecraft / NeoForge sources in the
-  sandbox). The one new import (`AllBlocks` in `FunnelBlockEntity`) is placed first, as in `AndesiteFunnelBlock`.
-- **Open questions:** none.
-- **To test:** `/give @s create:brass_funnel`; funnel on a chest, extracting, filter set to one item; set an amount
-  (exactly / up to) by scrolling; brass belt funnel on a belt only takes the filtered item; filter on a depot's
-  belt funnel; the filter item drops when the funnel is broken.
+- **Landed:** package `content/kinetics/transmission`: `SplitShaftBlockEntity`, `GearshiftBlockEntity`,
+  `ClutchBlockEntity`, `GearshiftBlock`, `ClutchBlock`, `SplitShaftRenderer`. Blocks, items, BE types, renderer
+  registration, creative tab, blockstates/models/textures/loot/recipes (andesite casing + cogwheel/shaft + redstone
+  dust), lang, pickaxe tag, stress impact entries (0, as Create). `RotationPropagator.getAxisModifier` now asks a
+  `SplitShaftBlockEntity` for its modifier (the hook that was stubbed out).
+- **Port changes:** `neighborChanged` takes an `Orientation` in 26.1.2 (Create's code did not use the neighbour, so the
+  logic is unchanged). Create's `AbstractEncasedShaftBlock` is folded into `GearshiftBlock` (it extends
+  `RotatedPillarKineticBlock` directly; the port's `EncasedShaftBlock` has casing hooks these do not need). Renderer
+  uses the same half-shaft submit path as `GearboxRenderer`, along the block axis. No visualisation branch.
+- **Open question answered (gear slipping):** gearshift and clutch are treated as shaft-like, not as a mesh
+  (`isMeshConnection` is untouched; they hold no meshing gears). Say if you want them as a mesh.
+- **Not ported:** sequenced gearshift (`sequencer/`), connected textures.
+- **Checks run:** `check_imports.py` unresolved 0 (MC 26.1.2 + NeoForge 26.1.x branch sources), `port_imports.py`
+  no changes, JSON parses, model textures resolve. Not run: compile, game.
+- **To test:** gearshift in a shaft line (unpowered passes, powered reverses downstream); clutch (powered stops
+  downstream, unpowered resumes); switch while under load (no crash, no stale speed); speedometer; wrench rotates;
+  goggles. The recipe uses `#c:dusts/redstone`; if it does not load, swap in `minecraft:redstone`.
 
 ## Unreleased - Brass materials and casing (B1)
 

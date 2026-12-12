@@ -38,6 +38,8 @@ public class AllItems {
 		p -> new CogwheelBlockItem(AllBlocks.COGWHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<CogwheelBlockItem> LARGE_COGWHEEL = ITEMS.registerItem("large_cogwheel",
 		p -> new CogwheelBlockItem(AllBlocks.LARGE_COGWHEEL.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<BlockItem> GEARSHIFT = ITEMS.registerSimpleBlockItem(AllBlocks.GEARSHIFT);
+	public static final DeferredItem<BlockItem> CLUTCH = ITEMS.registerSimpleBlockItem(AllBlocks.CLUTCH);
 	public static final DeferredItem<BlockItem> GEARBOX = ITEMS.registerSimpleBlockItem(AllBlocks.GEARBOX);
 	public static final DeferredItem<VerticalGearboxItem> VERTICAL_GEARBOX =
 		ITEMS.registerItem("vertical_gearbox", VerticalGearboxItem::new);

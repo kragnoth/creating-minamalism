@@ -27,6 +27,8 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("cogwheel", 0d);
 		DEFAULT_IMPACTS.put("large_cogwheel", 0d);
 		DEFAULT_IMPACTS.put("gearbox", 0d);
+		DEFAULT_IMPACTS.put("gearshift", 0d);
+		DEFAULT_IMPACTS.put("clutch", 0d);
 		DEFAULT_IMPACTS.put("mechanical_press", 8d);
 		DEFAULT_IMPACTS.put("millstone", 4d);
 		DEFAULT_IMPACTS.put("crushing_wheel", 8d);
