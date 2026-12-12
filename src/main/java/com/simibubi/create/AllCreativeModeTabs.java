@@ -46,6 +46,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.MECHANICAL_PUMP.get());
 			output.accept(AllItems.FLUID_TANK.get());
 			output.accept(AllItems.ANDESITE_FUNNEL.get());
+			output.accept(AllItems.BRASS_FUNNEL.get());
 			output.accept(AllItems.CHUTE.get());
 			output.accept(AllItems.MILLSTONE.get());
 			output.accept(AllItems.CRUSHING_WHEEL.get());

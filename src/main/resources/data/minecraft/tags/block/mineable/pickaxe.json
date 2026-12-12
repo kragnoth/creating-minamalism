@@ -49,6 +49,8 @@
     "create:fluid_tank",
     "create:andesite_funnel",
     "create:andesite_belt_funnel",
+    "create:brass_funnel",
+    "create:brass_belt_funnel",
     "create:chute",
     "create:industrial_iron_block"
   ]

@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltHelper;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
@@ -299,9 +300,10 @@ public class FunnelBlockEntity extends SmartBlockEntity implements Clearable {
 		return AbstractFunnelBlock.getFunnelFacing(blockState) == Direction.UP;
 	}
 
-	/** Create: only the brass funnels filter (not ported yet), so always false here. */
+	/** Create: only the brass funnels (and brass belt funnels) filter. */
 	private boolean supportsFiltering() {
-		return false;
+		BlockState blockState = getBlockState();
+		return blockState.is(AllBlocks.BRASS_BELT_FUNNEL.get()) || blockState.is(AllBlocks.BRASS_FUNNEL.get());
 	}
 
 	private ItemStack handleDirectBeltInput(TransportedItemStack stack, Direction side, boolean simulate) {

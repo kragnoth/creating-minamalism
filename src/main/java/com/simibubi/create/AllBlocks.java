@@ -34,6 +34,7 @@ import com.simibubi.create.content.logistics.chute.ChuteBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
 import com.simibubi.create.content.logistics.funnel.AndesiteFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
+import com.simibubi.create.content.logistics.funnel.BrassFunnelBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
@@ -273,6 +274,14 @@ public class AllBlocks {
 
 	public static final DeferredBlock<BeltFunnelBlock> ANDESITE_BELT_FUNNEL = BLOCKS.registerBlock(
 		"andesite_belt_funnel", p -> new BeltFunnelBlock(ANDESITE_FUNNEL, p), p -> stone(p).mapColor(MapColor.STONE)
+			.noOcclusion());
+
+	public static final DeferredBlock<BrassFunnelBlock> BRASS_FUNNEL = BLOCKS.registerBlock("brass_funnel",
+		BrassFunnelBlock::new, p -> stone(p).mapColor(MapColor.TERRACOTTA_YELLOW)
+			.noOcclusion());
+
+	public static final DeferredBlock<BeltFunnelBlock> BRASS_BELT_FUNNEL = BLOCKS.registerBlock("brass_belt_funnel",
+		p -> new BeltFunnelBlock(BRASS_FUNNEL, p), p -> stone(p).mapColor(MapColor.TERRACOTTA_YELLOW)
 			.noOcclusion());
 
 	// Create: SharedProperties::softMetal is the gold block's properties.

@@ -125,7 +125,8 @@ public class AllBlockEntityTypes {
 	public static final Supplier<BlockEntityType<FunnelBlockEntity>> FUNNEL =
 		BLOCK_ENTITY_TYPES.register("funnel", () -> new BlockEntityType<>(
 			(pos, state) -> new FunnelBlockEntity(AllBlockEntityTypes.FUNNEL.get(), pos, state),
-			Set.of(AllBlocks.ANDESITE_FUNNEL.get(), AllBlocks.ANDESITE_BELT_FUNNEL.get())));
+			Set.of(AllBlocks.ANDESITE_FUNNEL.get(), AllBlocks.ANDESITE_BELT_FUNNEL.get(),
+				AllBlocks.BRASS_FUNNEL.get(), AllBlocks.BRASS_BELT_FUNNEL.get())));
 
 	public static final Supplier<BlockEntityType<ChuteBlockEntity>> CHUTE =
 		BLOCK_ENTITY_TYPES.register("chute", () -> new BlockEntityType<>(
