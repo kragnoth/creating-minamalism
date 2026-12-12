@@ -153,6 +153,19 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// Create: CLogistics (the options of the ported logistics blocks)
+	static {
+		BUILDER.push("logistics");
+	}
+
+	public static final ModConfigSpec.IntValue DEFAULT_EXTRACTION_TIMER = BUILDER
+		.comment("The amount of ticks a funnel waits between item transferrals, when it is not re-activated by redstone.")
+		.defineInRange("defaultExtractionTimer", 8, 1, Integer.MAX_VALUE);
+
+	static {
+		BUILDER.pop();
+	}
+
 	// Create: CKinetics "encasedFan" group + CClient.fanParticleDensity (client option kept in common here)
 	static {
 		BUILDER.push("encasedFan");
@@ -230,6 +243,10 @@ public class AllConfigs {
 
 	public static int mechanicalPumpRange() {
 		return get(MECHANICAL_PUMP_RANGE);
+	}
+
+	public static int defaultExtractionTimer() {
+		return get(DEFAULT_EXTRACTION_TIMER);
 	}
 
 	public static boolean pipesPlaceFluidSourceBlocks() {

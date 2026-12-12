@@ -17,6 +17,7 @@
     "minecraft:hopper",
     "#minecraft:buttons",
     "#minecraft:pressure_plates",
-    "#minecraft:rails"
+    "#minecraft:rails",
+    "create:industrial_iron_block"
   ]
 }

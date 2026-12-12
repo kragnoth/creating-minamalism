@@ -10,6 +10,8 @@ import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.fluids.spout.SpoutBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlock;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
@@ -17,8 +19,6 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
-import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlock;
-import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
@@ -30,7 +30,10 @@ import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlo
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
+import com.simibubi.create.content.logistics.chute.ChuteBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
+import com.simibubi.create.content.logistics.funnel.AndesiteFunnelBlock;
+import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
@@ -253,6 +256,30 @@ public class AllBlocks {
 	public static final DeferredBlock<FluidTankBlock> FLUID_TANK = BLOCKS.registerBlock("fluid_tank",
 		FluidTankBlock::regular, p -> copperMetal(p).noOcclusion()
 			.isRedstoneConductor((state, level, pos) -> true));
+
+	// Logistics: funnels and chutes. Create: SharedProperties::stone (funnels), ::softMetal (chute, industrial iron).
+	public static final DeferredBlock<AndesiteFunnelBlock> ANDESITE_FUNNEL = BLOCKS.registerBlock("andesite_funnel",
+		AndesiteFunnelBlock::new, p -> stone(p).mapColor(MapColor.STONE)
+			.noOcclusion());
+
+	public static final DeferredBlock<BeltFunnelBlock> ANDESITE_BELT_FUNNEL = BLOCKS.registerBlock(
+		"andesite_belt_funnel", p -> new BeltFunnelBlock(ANDESITE_FUNNEL, p), p -> stone(p).mapColor(MapColor.STONE)
+			.noOcclusion());
+
+	// Create: SharedProperties::softMetal is the gold block's properties.
+	public static final DeferredBlock<ChuteBlock> CHUTE = BLOCKS.registerBlock("chute", ChuteBlock::new,
+		p -> p.strength(3.0f, 6.0f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.COLOR_GRAY)
+			.sound(SoundType.NETHERITE_BLOCK)
+			.noOcclusion()
+			.isSuffocating((state, level, pos) -> false));
+
+	public static final DeferredBlock<Block> INDUSTRIAL_IRON_BLOCK = BLOCKS.registerBlock("industrial_iron_block",
+		Block::new, p -> p.strength(3.0f, 6.0f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.COLOR_GRAY)
+			.sound(SoundType.NETHERITE_BLOCK));
 
 	// Phase Z1: zinc. Create copies vanilla gold / iron block properties; the values are spelled out here.
 	public static final DeferredBlock<Block> ZINC_ORE = BLOCKS.registerBlock("zinc_ore", Block::new,

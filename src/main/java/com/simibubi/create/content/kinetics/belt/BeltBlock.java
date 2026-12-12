@@ -15,6 +15,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity.CasingType;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.BeltMovementHandler.TransportedEntityInfo;
+import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.utility.Iterate;
 
@@ -503,7 +504,7 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		}
 	}
 
-	/** Create's rule (crushing wheels, funnels and tunnels are excluded there; not ported yet). */
+	/** Create's rule (tunnels are excluded there too; not ported yet). */
 	public static boolean isBlockCoveringBelt(LevelAccessor world, BlockPos pos) {
 		BlockState blockState = world.getBlockState(pos);
 		VoxelShape collisionShape = blockState.getCollisionShape(world, pos);
@@ -512,7 +513,13 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 		AABB bounds = collisionShape.bounds();
 		if (bounds.getXsize() < .5f || bounds.getZsize() < .5f)
 			return false;
-		return !(bounds.minY > 0);
+		if (bounds.minY > 0)
+			return false;
+		if (blockState.is(AllBlocks.CRUSHING_WHEEL_CONTROLLER.get()))
+			return false;
+		if (AbstractFunnelBlock.isFunnel(blockState) && AbstractFunnelBlock.getFunnelFacing(blockState) != Direction.UP)
+			return false;
+		return true;
 	}
 
 	@Override

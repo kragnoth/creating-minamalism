@@ -3,11 +3,13 @@ package com.simibubi.create.content.kinetics.fan;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -15,7 +17,7 @@ import net.minecraft.world.level.storage.ValueInput;
 
 /**
  * Port of Create's EncasedFanBlockEntity. Create ticks it on both sides; here the server tick comes from IBE and
- * the client tick from {@link EncasedFanBlock#getTicker} ({@link #clientTick}). Chutes and advancements are not
+ * the client tick from {@link EncasedFanBlock#getTicker} ({@link #clientTick}). Advancements are not
  * ported.
  */
 public class EncasedFanBlockEntity extends KineticBlockEntity implements IAirCurrentSource {
@@ -78,6 +80,31 @@ public class EncasedFanBlockEntity extends KineticBlockEntity implements IAirCur
 	public void onSpeedChanged(float prevSpeed) {
 		super.onSpeedChanged(prevSpeed);
 		updateAirFlow = true;
+		updateChute();
+	}
+
+	/** Create: removal lets the chute it powered recompute (here from {@code preRemoveSideEffects}). */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		updateChute();
+	}
+
+	/** Create: a vertical fan sets the pull (above a chute) or push (below one) of the chute it faces. */
+	public void updateChute() {
+		if (level == null)
+			return;
+		Direction direction = getBlockState().getValue(EncasedFanBlock.FACING);
+		if (!direction.getAxis()
+			.isVertical())
+			return;
+		BlockEntity poweredChute = level.getBlockEntity(worldPosition.relative(direction));
+		if (!(poweredChute instanceof ChuteBlockEntity chuteBE))
+			return;
+		if (direction == Direction.DOWN)
+			chuteBE.updatePull();
+		else
+			chuteBE.updatePush(1);
 	}
 
 	public void blockInFrontChanged() {

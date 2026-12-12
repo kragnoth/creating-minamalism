@@ -9,10 +9,10 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.Create;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
-import com.simibubi.create.Create;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -21,6 +21,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour.TankSegment;
+import com.simibubi.create.foundation.blockEntity.behaviour.inventory.InvManipulationBehaviour;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.item.SmartInventory;
@@ -371,6 +372,13 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			BlockPos targetPos = worldPosition.below()
 				.relative(direction);
 			targetInv = level.getCapability(Capabilities.Item.BLOCK, targetPos, direction.getOpposite());
+			if (targetInv == null) {
+				// Create: a funnel there passes the outputs on to the inventory behind it
+				InvManipulationBehaviour inserter =
+					BlockEntityBehaviour.get(level, targetPos, InvManipulationBehaviour.TYPE);
+				if (inserter != null)
+					targetInv = inserter.getInventory();
+			}
 			targetTank = level.getCapability(Capabilities.Fluid.BLOCK, targetPos, direction.getOpposite());
 			filter = BlockEntityBehaviour.get(level, targetPos, FilteringBehaviour.TYPE);
 			if (filter != null && filter.isRecipeFilter())

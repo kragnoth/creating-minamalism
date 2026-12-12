@@ -7,6 +7,7 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
+import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.fluid.FluidHelper;
@@ -57,7 +58,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * direction; items and fluids go through the transfer API (bucket and item interaction through
  * {@link FluidHelper} and {@code FluidUtil.interactWithFluidHandler}).
  * <p>
- * Not ported yet (later L2 steps / other features): funnels (the basin never outputs into a funnel), the operator
+ * Not ported yet (later L2 steps / other features): the operator
  * check in {@code canSurvive} ({@code BasinOperatingBlockEntity}), the movement behaviour (contraptions), and
  * Create's {@code GenericItemFilling} (filling held items goes through NeoForge's fluid item handling instead).
  */
@@ -250,13 +251,17 @@ public class BasinBlock extends Block implements IBE<BasinBlockEntity>, IWrencha
 		BlockPos output = neighbour.below();
 		BlockState blockState = world.getBlockState(neighbour);
 
-		if (!blockState.getCollisionShape(world, neighbour)
-			.isEmpty())
+		if (AbstractFunnelBlock.isFunnel(blockState)) {
+			if (AbstractFunnelBlock.getFunnelFacing(blockState) == direction)
+				return false;
+		} else if (!blockState.getCollisionShape(world, neighbour)
+			.isEmpty()) {
 			return false;
-
-		BlockEntity blockEntity = world.getBlockEntity(output);
-		if (blockEntity instanceof BeltBlockEntity belt)
-			return belt.getSpeed() == 0 || belt.getMovementFacing() != direction.getOpposite();
+		} else {
+			BlockEntity blockEntity = world.getBlockEntity(output);
+			if (blockEntity instanceof BeltBlockEntity belt)
+				return belt.getSpeed() == 0 || belt.getMovementFacing() != direction.getOpposite();
+		}
 
 		DirectBeltInputBehaviour directBeltInputBehaviour =
 			BlockEntityBehaviour.get(world, output, DirectBeltInputBehaviour.TYPE);

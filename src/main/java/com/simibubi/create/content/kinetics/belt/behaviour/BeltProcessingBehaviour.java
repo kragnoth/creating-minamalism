@@ -1,6 +1,7 @@
 package com.simibubi.create.content.kinetics.belt.behaviour;
 
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * them. Currently only supports placement location 2 spaces above the belt
  * block. Example use: Mechanical Press
  * <p>
- * Port: funnels are not ported, so {@link #isBlocked} has no funnel exception yet.
+ * Funnels above the processing space don't block it (Create).
  */
 public class BeltProcessingBehaviour extends BlockEntityBehaviour {
 
@@ -47,6 +48,8 @@ public class BeltProcessingBehaviour extends BlockEntityBehaviour {
 
 	public static boolean isBlocked(BlockGetter world, BlockPos processingSpace) {
 		BlockState blockState = world.getBlockState(processingSpace.above());
+		if (AbstractFunnelBlock.isFunnel(blockState))
+			return false;
 		return !blockState.getCollisionShape(world, processingSpace.above())
 			.isEmpty();
 	}

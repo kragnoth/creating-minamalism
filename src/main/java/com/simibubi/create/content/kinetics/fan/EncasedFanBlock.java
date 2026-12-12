@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.simibubi.create.content.logistics.chute.AbstractChuteBlock;
 import com.simibubi.create.foundation.block.IBE;
 
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
 
-/** Port of Create's EncasedFanBlock (chute placement not ported). */
+/** Port of Create's EncasedFanBlock (placed against a chute it faces it). */
 public class EncasedFanBlock extends DirectionalKineticBlock implements IBE<EncasedFanBlockEntity> {
 
 	public static final MapCodec<EncasedFanBlock> CODEC = simpleCodec(EncasedFanBlock::new);
@@ -59,6 +60,17 @@ public class EncasedFanBlock extends DirectionalKineticBlock implements IBE<Enca
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		Level world = context.getLevel();
+		BlockPos pos = context.getClickedPos();
+		Direction face = context.getClickedFace();
+
+		BlockState placedOn = world.getBlockState(pos.relative(face.getOpposite()));
+		BlockState placedOnOpposite = world.getBlockState(pos.relative(face));
+		if (AbstractChuteBlock.isChute(placedOn))
+			return defaultBlockState().setValue(FACING, face.getOpposite());
+		if (AbstractChuteBlock.isChute(placedOnOpposite))
+			return defaultBlockState().setValue(FACING, face);
+
 		Direction preferredFacing = getPreferredFacing(context);
 		if (preferredFacing == null)
 			preferredFacing = context.getNearestLookingDirection();

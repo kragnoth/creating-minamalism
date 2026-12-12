@@ -2,17 +2,19 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
+import com.simibubi.create.content.fluids.tank.FluidTankItem;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
-import com.simibubi.create.content.fluids.tank.FluidTankItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlockItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
+import com.simibubi.create.content.logistics.chute.ChuteItem;
+import com.simibubi.create.content.logistics.funnel.FunnelItem;
+import com.simibubi.create.content.materials.ExperienceNuggetItem;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
-import com.simibubi.create.content.materials.ExperienceNuggetItem;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
@@ -98,6 +100,13 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> MECHANICAL_PUMP = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_PUMP);
 	public static final DeferredItem<FluidTankItem> FLUID_TANK = ITEMS.registerItem("fluid_tank",
 		p -> new FluidTankItem(AllBlocks.FLUID_TANK.get(), p), p -> p.useBlockDescriptionPrefix());
+
+	public static final DeferredItem<FunnelItem> ANDESITE_FUNNEL = ITEMS.registerItem("andesite_funnel",
+		p -> new FunnelItem(AllBlocks.ANDESITE_FUNNEL.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<ChuteItem> CHUTE = ITEMS.registerItem("chute",
+		p -> new ChuteItem(AllBlocks.CHUTE.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<BlockItem> INDUSTRIAL_IRON_BLOCK =
+		ITEMS.registerSimpleBlockItem(AllBlocks.INDUSTRIAL_IRON_BLOCK);
 
 	public static final DeferredItem<BlazeBurnerBlockItem> EMPTY_BLAZE_BURNER =
 		ITEMS.registerItem("empty_blaze_burner", BlazeBurnerBlockItem::empty);

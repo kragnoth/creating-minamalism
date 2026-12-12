@@ -17,6 +17,7 @@ import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehavi
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -46,8 +48,8 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * and {@link DirectBeltInputBehaviour} (items landing on it, later belts / chutes / funnels).
  * <p>
  * 26.1.2: the output buffer is a transfer API {@link ItemStacksResourceHandler}; the item capability is
- * {@link DepotItemHandler}. Create's DEPOT_SLIDE / DEPOT_PLOP play the vanilla sounds they wrap. Not ported: belt
- * funnel output (funnels), the ejector / mounted variants.
+ * {@link DepotItemHandler}. Create's DEPOT_SLIDE / DEPOT_PLOP play the vanilla sounds they wrap. A pulling belt
+ * funnel above takes outputs and the held item. Not ported: the ejector / mounted variants.
  */
 public class DepotBehaviour extends BlockEntityBehaviour implements Clearable {
 
@@ -168,6 +170,8 @@ public class DepotBehaviour extends BlockEntityBehaviour implements Clearable {
 
 		if (world.isClientSide())
 			return;
+		if (handleBeltFunnelOutput())
+			return;
 
 		BeltProcessingBehaviour processingBehaviour =
 			BlockEntityBehaviour.get(world, pos.above(2), BeltProcessingBehaviour.TYPE);
@@ -189,6 +193,46 @@ public class DepotBehaviour extends BlockEntityBehaviour implements Clearable {
 		heldItem.locked = result == ProcessingResult.HOLD;
 		if (heldItem.locked != wasLocked || !ItemStack.matches(previousItem, heldItem.stack))
 			blockEntity.sendData();
+	}
+
+	/** Create: a pulling belt funnel above takes the outputs first, then the held item. */
+	private boolean handleBeltFunnelOutput() {
+		BlockState funnel = getWorld().getBlockState(getPos().above());
+		Direction funnelFacing = AbstractFunnelBlock.getFunnelFacing(funnel);
+		if (funnelFacing == null || !canFunnelsPullFrom.test(funnelFacing.getOpposite()))
+			return false;
+		DirectBeltInputBehaviour input = blockEntity.getBehaviour(DirectBeltInputBehaviour.TYPE);
+		if (input == null)
+			return false;
+
+		for (int slot = 0; slot < processingOutputBuffer.getSlots(); slot++) {
+			ItemStack previousItem = processingOutputBuffer.getStackInSlot(slot);
+			if (previousItem.isEmpty())
+				continue;
+			ItemStack afterInsert = input.tryExportingToBeltFunnel(previousItem, null, false);
+			if (afterInsert == null)
+				return false;
+			if (previousItem.getCount() != afterInsert.getCount()) {
+				processingOutputBuffer.setStackInSlot(slot, afterInsert);
+				blockEntity.notifyUpdate();
+				return true;
+			}
+		}
+
+		ItemStack previousItem = heldItem.stack;
+		ItemStack afterInsert = input.tryExportingToBeltFunnel(previousItem, null, false);
+		if (afterInsert == null)
+			return false;
+		if (previousItem.getCount() != afterInsert.getCount()) {
+			if (afterInsert.isEmpty())
+				heldItem = null;
+			else
+				heldItem.stack = afterInsert;
+			blockEntity.notifyUpdate();
+			return true;
+		}
+
+		return false;
 	}
 
 	protected boolean tick(TransportedItemStack heldItem) {

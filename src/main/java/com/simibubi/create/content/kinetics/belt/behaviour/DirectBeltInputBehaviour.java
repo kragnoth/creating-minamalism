@@ -5,12 +5,20 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
+import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
+import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock.Shape;
+import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -21,7 +29,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * {@link TransportedItemStack} straight to this block entity.
  * <p>
  * 26.1.2: the default insertion goes through the transfer API ({@code Capabilities.Item.BLOCK}) instead of
- * IItemHandler. Port: belt funnels are not ported, so {@link #tryExportingToBeltFunnel} always returns null.
+ * IItemHandler.
  */
 public class DirectBeltInputBehaviour extends BlockEntityBehaviour {
 
@@ -110,9 +118,30 @@ public class DirectBeltInputBehaviour extends BlockEntityBehaviour {
 		public boolean test(Direction side);
 	}
 
-	/** Create: hands the stack to a pulling belt funnel above. Belt funnels are not ported: always null. */
+	/**
+	 * Create: hands the stack to a pulling belt funnel above (null when there is none; the stack back when it is
+	 * powered).
+	 */
 	public @Nullable ItemStack tryExportingToBeltFunnel(ItemStack stack, @Nullable Direction side, boolean simulate) {
-		return null;
+		BlockPos funnelPos = blockEntity.getBlockPos()
+			.above();
+		Level world = getWorld();
+		BlockState funnelState = world.getBlockState(funnelPos);
+		if (!(funnelState.getBlock() instanceof BeltFunnelBlock))
+			return null;
+		if (funnelState.getValue(BeltFunnelBlock.SHAPE) != Shape.PULLING)
+			return null;
+		if (side != null && AbstractFunnelBlock.getFunnelFacing(funnelState) != side)
+			return null;
+		BlockEntity be = world.getBlockEntity(funnelPos);
+		if (!(be instanceof FunnelBlockEntity))
+			return null;
+		if (funnelState.getValue(BeltFunnelBlock.POWERED))
+			return stack;
+		ItemStack insert = AbstractFunnelBlock.tryInsert(world, funnelPos, stack, simulate);
+		if (insert.getCount() != stack.getCount() && !simulate)
+			((FunnelBlockEntity) be).flap(true);
+		return insert;
 	}
 
 	public boolean canSupportBeltFunnels() {

@@ -10,13 +10,13 @@ import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
 import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
+import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.StressGaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
-import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
-import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -24,7 +24,9 @@ import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
+import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
+import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 
@@ -119,6 +121,16 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("fluid_tank", () -> new BlockEntityType<>(
 			(pos, state) -> new FluidTankBlockEntity(AllBlockEntityTypes.FLUID_TANK.get(), pos, state),
 			Set.of(AllBlocks.FLUID_TANK.get())));
+
+	public static final Supplier<BlockEntityType<FunnelBlockEntity>> FUNNEL =
+		BLOCK_ENTITY_TYPES.register("funnel", () -> new BlockEntityType<>(
+			(pos, state) -> new FunnelBlockEntity(AllBlockEntityTypes.FUNNEL.get(), pos, state),
+			Set.of(AllBlocks.ANDESITE_FUNNEL.get(), AllBlocks.ANDESITE_BELT_FUNNEL.get())));
+
+	public static final Supplier<BlockEntityType<ChuteBlockEntity>> CHUTE =
+		BLOCK_ENTITY_TYPES.register("chute", () -> new BlockEntityType<>(
+			(pos, state) -> new ChuteBlockEntity(AllBlockEntityTypes.CHUTE.get(), pos, state),
+			Set.of(AllBlocks.CHUTE.get())));
 
 	public static final Supplier<BlockEntityType<BlazeBurnerBlockEntity>> HEATER =
 		BLOCK_ENTITY_TYPES.register("blaze_heater", () -> new BlockEntityType<>(

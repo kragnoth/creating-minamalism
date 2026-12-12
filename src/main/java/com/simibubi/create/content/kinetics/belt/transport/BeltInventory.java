@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  * inserted into a {@link DirectBeltInputBehaviour} (next belt, depot), blocked by a solid face, or ejected.
  * <p>
  * Port changes: saved through {@code ValueOutput} / {@code ValueInput} (same keys); no client server-speed
- * correction; belt funnels, tunnels and horizontal crushing wheels are skipped until those blocks are ported.
+ * correction; tunnels are skipped until they are ported.
  */
 public class BeltInventory {
 
@@ -164,6 +164,10 @@ public class BeltInventory {
 				if (currentItem.locked)
 					continue;
 			}
+
+			// Belt Funnels
+			if (BeltFunnelInteractionHandler.checkForFunnels(this, currentItem, nextOffset))
+				continue;
 
 			if (noMovement)
 				continue;

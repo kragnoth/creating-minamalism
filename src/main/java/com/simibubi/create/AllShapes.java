@@ -99,6 +99,50 @@ public class AllShapes {
 	public static final VoxelShape MECHANICAL_PROCESSOR_SHAPE =
 		Shapes.join(Shapes.block(), Block.box(4, 0, 4, 12, 16, 12), BooleanOp.ONLY_FIRST);
 
+	// Funnels. Create: the FUNNEL_* / BELT_FUNNEL_* shapes, built the same way (boxes or'd, then turned).
+	public static final VoxelShaper FUNNEL_COLLISION = VoxelShaper.forDirectional(Block.box(0, 0, 0, 16, 4, 16),
+		Direction.UP);
+
+	public static final VoxelShaper BELT_FUNNEL_RETRACTED = VoxelShaper.forHorizontal(
+		or(Block.box(2, -2, 14, 14, 14, 18), Block.box(0, -5, 8, 16, 16, 14)), Direction.NORTH);
+
+	public static final VoxelShaper BELT_FUNNEL_EXTENDED = VoxelShaper.forHorizontal(
+		or(Block.box(2, -2, 14, 14, 14, 18), Block.box(3, -4, 10, 13, 13, 14), Block.box(2, -4, 6, 14, 14, 10),
+			Block.box(0, -5, 0, 16, 16, 6)),
+		Direction.NORTH);
+
+	public static final VoxelShaper BELT_FUNNEL_PERPENDICULAR = VoxelShaper.forHorizontal(
+		or(Block.box(2, -2, 14, 14, 14, 18), Block.box(1, 8, 12, 15, 15, 14), Block.box(0.1, 13, 7, 15.9, 15, 11),
+			Block.box(0.1, 9, 8, 15.9, 13, 12), Block.box(0.1, 5, 9, 15.9, 9, 13), Block.box(0.1, 1, 10, 15.9, 5, 14),
+			Block.box(0.1, -3, 11, 15.9, 1, 15)),
+		Direction.NORTH);
+
+	public static final VoxelShaper FUNNEL_WALL = VoxelShaper.forHorizontal(
+		or(Block.box(2, 2, 14, 14, 14, 18), Block.box(1, 8, 12, 15, 15, 14), Block.box(0.1, 13, 7, 15.9, 15, 11),
+			Block.box(0.1, 9, 8, 15.9, 13, 12), Block.box(0.1, 5, 9, 15.9, 9, 13), Block.box(0.1, 1, 10, 15.9, 5, 14),
+			Block.box(0.1, -1, 11, 15.9, 1, 15)),
+		Direction.NORTH);
+
+	public static final VoxelShape FUNNEL_FLOOR =
+		or(Block.box(2, -2, 2, 14, 8, 14), Block.box(1, 1, 1, 15, 8, 15), Block.box(0, 4, 0, 16, 10, 16));
+
+	public static final VoxelShape FUNNEL_CEILING =
+		or(Block.box(2, 8, 2, 14, 18, 14), Block.box(1, 8, 1, 15, 15, 15), Block.box(0, 6, 0, 16, 12, 16));
+
+	// Chutes. Create: CHUTE and CHUTE_SLOPE (ChuteShapes.createSlope turned from SOUTH).
+	public static final VoxelShape CHUTE = or(Block.box(1, 8, 1, 15, 16, 15), Block.box(2, 0, 2, 14, 8, 14));
+
+	public static final VoxelShaper CHUTE_SLOPE =
+		VoxelShaper.forHorizontal(com.simibubi.create.content.logistics.chute.ChuteShapes.createSlope(),
+			Direction.SOUTH);
+
+	private static VoxelShape or(VoxelShape first, VoxelShape... rest) {
+		VoxelShape shape = first;
+		for (VoxelShape other : rest)
+			shape = Shapes.or(shape, other);
+		return shape;
+	}
+
 	private static Map<Axis, VoxelShape> axisMap(VoxelShape x, VoxelShape y, VoxelShape z) {
 		Map<Axis, VoxelShape> map = new EnumMap<>(Axis.class);
 		map.put(Axis.X, x);

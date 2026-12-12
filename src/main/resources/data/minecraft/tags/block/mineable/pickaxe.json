@@ -41,6 +41,10 @@
     "create:glass_fluid_pipe",
     "create:encased_fluid_pipe",
     "create:mechanical_pump",
-    "create:fluid_tank"
+    "create:fluid_tank",
+    "create:andesite_funnel",
+    "create:andesite_belt_funnel",
+    "create:chute",
+    "create:industrial_iron_block"
   ]
 }

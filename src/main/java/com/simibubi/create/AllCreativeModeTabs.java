@@ -44,6 +44,8 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.FLUID_PIPE.get());
 			output.accept(AllItems.MECHANICAL_PUMP.get());
 			output.accept(AllItems.FLUID_TANK.get());
+			output.accept(AllItems.ANDESITE_FUNNEL.get());
+			output.accept(AllItems.CHUTE.get());
 			output.accept(AllItems.MILLSTONE.get());
 			output.accept(AllItems.CRUSHING_WHEEL.get());
 			output.accept(AllItems.ENCASED_FAN.get());
@@ -56,6 +58,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.WHISK.get());
 			output.accept(AllItems.GOLDEN_SHEET.get());
 			output.accept(AllItems.PRECISION_MECHANISM.get());
+			output.accept(AllItems.INDUSTRIAL_IRON_BLOCK.get());
 			output.accept(AllItems.ZINC_ORE.get());
 			output.accept(AllItems.DEEPSLATE_ZINC_ORE.get());
 			output.accept(AllItems.RAW_ZINC_BLOCK.get());

@@ -4,6 +4,40 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Andesite funnels and chutes (6.9.0)
+
+Create's andesite funnel (and its belt funnel) and the chute, on the transfer API. `mod_version` 6.8.0 -> 6.9.0.
+Nothing here is compiled.
+
+- **Funnels** (`content/logistics/funnel`): Abstract / Directional / Horizontal funnel blocks, `FunnelBlock`,
+  `AndesiteFunnelBlock`, `BeltFunnelBlock`, `FunnelBlockEntity`, `FunnelItem`, `FunnelFilterSlotPositioning`,
+  `FunnelRenderer` (flaps). Collect / extract (wrench), redstone pause, belt funnels on belts and depots
+  (retracted / extended / pushing / pulling), `BeltFunnelInteractionHandler` in `BeltInventory`,
+  `DirectBeltInputBehaviour.tryExportingToBeltFunnel`, depot output into pulling belt funnels, basin output through
+  a funnel, funnels don't block belt processing or cover belts.
+- **Chutes** (`content/logistics/chute`): `AbstractChuteBlock`, `ChuteBlock` (normal / window / encased with industrial
+  iron / intersection, diagonal chutes), `ChuteBlockEntity`, `ChuteItem`, `ChuteItemHandler`, `ChuteRenderer`,
+  `ChuteShapes`. Gravity, encased fans push / pull (fans now update chutes and face them when placed against one),
+  belt / ground pickup below a pulling chute.
+- **Foundation:** `foundation/blockEntity/behaviour/inventory` (`CapManipulationBehaviourBase`,
+  `InvManipulationBehaviour` on `Capabilities.Item.BLOCK` with a `BlockCapabilityCache`,
+  `VersionedInventoryTrackerBehaviour` API-only - never waits); `ItemHelper.extract` / `ExtractionCountMode` /
+  `insertItemStacked` / `fromItemEntity` / `limitCountToMaxStackSize` (transactional); `foundation/block/ProperWaterloggedBlock`;
+  `AllShapes` funnel and chute shapes; partials `funnel/flap`, `belt_funnel/flap`; config `logistics.defaultExtractionTimer` (8).
+- **Industrial iron block** (encasing chutes): block, item, stonecutting recipe (2 per iron ingot).
+- **Data:** blockstates, models (cutout), textures, loot (belt funnel drops the funnel), pickaxe / wrench tags, lang,
+  recipes (andesite funnel: alloy + dried kelp; chute: iron sheet / ingot / sheet).
+- **Port changes:** funnel flaps are block events, not a packet; flap sound is the two vanilla sounds Create's wraps;
+  funnel <-> belt funnel keeps its block entity (`shouldChangedStateKeepBlockEntity`); neighbour logic in
+  `updateShape`; chute removal in `preRemoveSideEffects` / `affectNeighborsAfterRemoval`.
+- **Not ported:** brass funnels / smart chutes (filtering), chute air particles, packages, advancements, contraption
+  funnels.
+- **Checks run:** `check_imports.py` 0 unresolved, `unused_imports.py` clean, `check_model_uvs.py` 0, all model
+  textures resolve.
+- **To test:** chest - funnel (extract) onto belt; belt into a funnel on a chest (retracted and wrench-extended);
+  funnel on a depot; chest above chute column into chest below; diagonal chutes; encase with industrial iron; fan
+  under a chute pushing items up; fan on top pulling from a belt below; basin output via funnel into a chest.
+
 ## Unreleased - Fluid pipes, mechanical pump and fluid tank (6.8.0)
 
 Create's fluid transport: pipes, glass and encased pipes, the mechanical pump and the multiblock fluid tank.
