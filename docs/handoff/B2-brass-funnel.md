@@ -17,7 +17,8 @@ tables (the belt funnel drops the brass funnel), the recipe, and the lang keys.
 
 **Recipe:** `data/create/recipe/crafting/logistics/brass_funnel.json` is Create's (electron tube + brass ingot +
 dried kelp). The port has no electron tube yet, so that recipe fails to load (logged, harmless, the funnel is just
-uncraftable). Leave it as is and list it under open questions in your CHANGELOG entry; the owner decides.
+uncraftable). Owner decision: leave it as is and test with `/give` until the electron tube is ported. Note it
+under "not ported yet" in your CHANGELOG entry; it is not an open question.
 
 ## 2. Code
 
@@ -53,7 +54,7 @@ Nothing else in Java changes. The filter slot is drawn and clicked by the shared
 ## 3. Checks, docs, push
 
 - AGENT_GUIDE section 6 checks clean; `handoff/B2` removed.
-- CHANGELOG "Brass funnel (B2)" with the recipe open question. README: in the "Andesite Funnel" row replace
+- CHANGELOG "Brass funnel (B2)" (recipe waits for the electron tube). README: in the "Andesite Funnel" row replace
   "No filtering (brass funnels not ported)" with "Filtering: see Brass Funnel", and add a "Brass Funnel" row:
   "Create's brass funnel: the andesite funnel with an item filter and an extraction amount (scroll on the filter
   slot). Not craftable yet (needs the electron tube)."
