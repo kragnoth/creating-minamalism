@@ -2,6 +2,7 @@
   "values": [
     "#c:plates/gold",
     "create:iron_sheet",
-    "create:copper_sheet"
+    "create:copper_sheet",
+    "#c:plates/brass"
   ]
 }

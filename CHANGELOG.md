@@ -4,6 +4,43 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Brass materials and casing (B1)
+
+Create's brass items and blocks, the recipes that make them, brass casing and the brass encased shaft / cogwheels,
+registered exactly like the zinc and copper ones. Hand-off task B1; `mod_version` not bumped (owner does that on
+merge). Nothing here is compiled.
+
+- **Items / blocks:** `brass_ingot`, `brass_nugget`, `brass_sheet`; `brass_block` (`strength(5, 6)`, requires tool,
+  metal sound, `TERRACOTTA_YELLOW`); `brass_casing` (`CasingBlock`, same properties as copper casing,
+  `TERRACOTTA_BROWN`); `brass_encased_shaft`, `brass_encased_cogwheel`, `brass_encased_large_cogwheel` (port
+  addition like the copper ones; no items, drop the base part). Creative tab entries beside the zinc / copper ones.
+- **Registration:** `AllBlocks` / `AllItems` / `AllCreativeModeTabs`; the three encased blocks added to the
+  `ENCASED_SHAFT` / `ENCASED_COGWHEEL` / `ENCASED_LARGE_COGWHEEL` block entity type sets in `AllBlockEntityTypes`.
+  Encasing and live casing swaps need no extra code: `encasedShaft(..)` / `encasedCogwheel(..)` call
+  `EncasingRegistry.addVariant`. Brass is deliberately not added to fluid pipe encasing (Create only encases in
+  copper; `AxisPipeBlock` / `EncasedPipeBlock` untouched).
+- **Data (staged files installed, `handoff/B1` removed):** blockstates, models (incl. the encased cogwheel
+  top / bottom variants), item definitions, textures, loot tables, lang; recipes `mixing/brass_ingot` (copper +
+  zinc, heated, 2 brass), `pressing/brass_ingot`, `crafting/materials` brass nugget / ingot / block compacting and
+  decompacting, `item_application/brass_casing_from_log|wood`; leaf tags `c:ingots|nuggets|plates|storage_blocks/brass`.
+- **Tag edits:** `c:nuggets`, `c:plates`, `c:storage_blocks` (item + block) gain the brass leaf tags;
+  `mineable/pickaxe` gets brass block, casing and the three encased blocks; `mineable/axe` gets casing and the
+  three encased blocks (as copper has). `c:ingots` has no parent file in the port, so none was edited.
+  `wrench_pickup.json` lists no copper casing entries, so nothing to mirror.
+- **Connected textures:** none for copper casing in the port, so none for brass (`brass_casing_connected.png`
+  and `brass_encased_cogwheel_side_connected.png` are installed but unused).
+- **JEI:** no new recipe type, so no new category; brass mixing shows in the mixing category.
+- **Checks run:** all new / edited JSON valid; every texture the brass models name resolves;
+  `check_model_uvs.py` 0 out-of-range faces. **`check_imports.py` / `unused_imports.py` could not be run
+  meaningfully**: the sandbox has no Minecraft / NeoForge sources (3079 unresolved is every MC import), so no
+  Java signature check against 26.1.2. The Java changes are only new constants copied from existing lines (no new
+  imports, no overrides).
+- **Open questions:** none. Heated brass mixing needs a blaze burner under the basin (already ported).
+- **To test:** mix copper + zinc in a heated basin -> 2 brass ingots; press an ingot -> sheet; nugget / block
+  crafting both ways; apply a brass ingot to a stripped log / wood -> brass casing; encase a shaft and a cogwheel
+  (small and large) with brass casing and wrench it back; swap casings live (andesite / copper / brass); JEI shows
+  the brass mixing recipe.
+
 ## Unreleased - Andesite funnels and chutes (6.9.0)
 
 Create's andesite funnel (and its belt funnel) and the chute, on the transfer API. `mod_version` 6.8.0 -> 6.9.0.

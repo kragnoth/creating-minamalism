@@ -116,18 +116,27 @@ public class AllBlocks {
 	public static final DeferredBlock<CasingBlock> COPPER_CASING = BLOCKS.registerBlock("copper_casing", CasingBlock::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
 
+	// Create's brass casing (B1); same CasingBlock and properties as the copper one.
+	public static final DeferredBlock<CasingBlock> BRASS_CASING = BLOCKS.registerBlock("brass_casing", CasingBlock::new,
+		p -> wooden(p).mapColor(MapColor.TERRACOTTA_BROWN));
+
 	// Phase G: Create's encased shaft / cogwheels, one block per casing as in Create (Create ids). Copper ones are
 	// a port addition (not in Create), registered the same way so they join encasing and casing swaps.
 	public static final DeferredBlock<EncasedShaftBlock> ANDESITE_ENCASED_SHAFT = encasedShaft("andesite", ANDESITE_CASING);
 	public static final DeferredBlock<EncasedShaftBlock> COPPER_ENCASED_SHAFT = encasedShaft("copper", COPPER_CASING);
+	public static final DeferredBlock<EncasedShaftBlock> BRASS_ENCASED_SHAFT = encasedShaft("brass", BRASS_CASING);
 	public static final DeferredBlock<EncasedCogwheelBlock> ANDESITE_ENCASED_COGWHEEL =
 		encasedCogwheel("andesite", false, ANDESITE_CASING);
 	public static final DeferredBlock<EncasedCogwheelBlock> COPPER_ENCASED_COGWHEEL =
 		encasedCogwheel("copper", false, COPPER_CASING);
+	public static final DeferredBlock<EncasedCogwheelBlock> BRASS_ENCASED_COGWHEEL =
+		encasedCogwheel("brass", false, BRASS_CASING);
 	public static final DeferredBlock<EncasedCogwheelBlock> ANDESITE_ENCASED_LARGE_COGWHEEL =
 		encasedCogwheel("andesite", true, ANDESITE_CASING);
 	public static final DeferredBlock<EncasedCogwheelBlock> COPPER_ENCASED_LARGE_COGWHEEL =
 		encasedCogwheel("copper", true, COPPER_CASING);
+	public static final DeferredBlock<EncasedCogwheelBlock> BRASS_ENCASED_LARGE_COGWHEEL =
+		encasedCogwheel("brass", true, BRASS_CASING);
 
 	/** Create's BuilderTransformers.encasedBase: stone-like, no occlusion, drops the base part. */
 	private static DeferredBlock<EncasedShaftBlock> encasedShaft(String casing, DeferredBlock<? extends Block> casingBlock) {
@@ -302,6 +311,13 @@ public class AllBlocks {
 	public static final DeferredBlock<Block> ZINC_BLOCK = BLOCKS.registerBlock("zinc_block", Block::new,
 		p -> p.strength(5.0f, 6.0f)
 			.mapColor(MapColor.GLOW_LICHEN)
+			.sound(SoundType.METAL)
+			.requiresCorrectToolForDrops());
+
+	// Create's brass block: iron-block strength (B1).
+	public static final DeferredBlock<Block> BRASS_BLOCK = BLOCKS.registerBlock("brass_block", Block::new,
+		p -> p.strength(5.0f, 6.0f)
+			.mapColor(MapColor.TERRACOTTA_YELLOW)
 			.sound(SoundType.METAL)
 			.requiresCorrectToolForDrops());
 
