@@ -8,6 +8,8 @@ import com.mojang.logging.LogUtils;
 import com.simibubi.create.api.registry.CreateBuiltInRegistries;
 import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
+import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
+import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
@@ -67,6 +69,8 @@ public class Create {
 		modEventBus.addListener(DepotBlockEntity::registerCapabilities);
 		modEventBus.addListener(BasinBlockEntity::registerCapabilities);
 		modEventBus.addListener(BlazeBurnerBlockEntity::registerCapabilities);
+		modEventBus.addListener(SpoutBlockEntity::registerCapabilities);
+		modEventBus.addListener(ItemDrainBlockEntity::registerCapabilities);
 		modEventBus.addListener(BeltBlockEntity::registerCapabilities);
 		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
@@ -93,7 +97,8 @@ public class Create {
 		RecipeFinder.invalidate();
 		event.sendRecipes(AllRecipeTypes.ITEM_APPLICATION.getType(), AllRecipeTypes.DEPLOYING.getType(),
 			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(), AllRecipeTypes.PRESSING.getType(),
-			AllRecipeTypes.MILLING.getType(), AllRecipeTypes.SPLASHING.getType(), AllRecipeTypes.HAUNTING.getType());
+			AllRecipeTypes.MILLING.getType(), AllRecipeTypes.SPLASHING.getType(), AllRecipeTypes.HAUNTING.getType(),
+			AllRecipeTypes.FILLING.getType(), AllRecipeTypes.EMPTYING.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

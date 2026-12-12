@@ -2,6 +2,8 @@ package com.simibubi.create;
 
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.fluids.transfer.EmptyingRecipe;
+import com.simibubi.create.content.fluids.transfer.FillingRecipe;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
@@ -56,6 +58,10 @@ public class AllRecipeTypes {
 		new Entry("mixing", () -> StandardProcessingRecipe.<MixingRecipe>serializer(MixingRecipe::new));
 	public static final Entry COMPACTING =
 		new Entry("compacting", () -> StandardProcessingRecipe.<CompactingRecipe>serializer(CompactingRecipe::new));
+	public static final Entry FILLING =
+		new Entry("filling", () -> StandardProcessingRecipe.<FillingRecipe>serializer(FillingRecipe::new));
+	public static final Entry EMPTYING =
+		new Entry("emptying", () -> StandardProcessingRecipe.<EmptyingRecipe>serializer(EmptyingRecipe::new));
 	public static final Entry SEQUENCED_ASSEMBLY = new Entry("sequenced_assembly", () -> SequencedAssemblyRecipe.SERIALIZER);
 
 	public static void register(IEventBus modEventBus) {

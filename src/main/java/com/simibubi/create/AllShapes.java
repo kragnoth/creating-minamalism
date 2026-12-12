@@ -22,6 +22,12 @@ public class AllShapes {
 	/** Create: HEATER_BLOCK_SPECIAL_COLLISION_SHAPE (what the empty collision context sees: the low base). */
 	public static final VoxelShape HEATER_BLOCK_SPECIAL_COLLISION_SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
+	/** Create: shape(1, 2, 1, 15, 14, 15).add(2, 0, 2, 14, 16, 14). */
+	public static final VoxelShape SPOUT = Shapes.or(Block.box(1, 2, 1, 15, 14, 15), Block.box(2, 0, 2, 14, 16, 14));
+
+	/** Create: CASING_13PX (UP). */
+	public static final VoxelShape CASING_13PX_UP = Block.box(0, 0, 0, 16, 13, 16);
+
 	/** Create: shape(0, 2, 0, 16, 16, 16).erase(2, 2, 2, 14, 16, 14).add(2, 0, 2, 14, 2, 14). */
 	public static final VoxelShape BASIN_BLOCK_SHAPE = Shapes.or(
 		Shapes.join(Block.box(0, 2, 0, 16, 16, 16), Block.box(2, 2, 2, 14, 16, 14), BooleanOp.ONLY_FIRST),

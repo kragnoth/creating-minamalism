@@ -89,6 +89,10 @@ public class AllItems {
 	public static final DeferredItem<Item> POWDERED_OBSIDIAN = ITEMS.registerSimpleItem("powdered_obsidian");
 
 	// Phase L5: the blaze burner. The empty burner captures a blaze; the filled one is the burner block's item.
+	public static final DeferredItem<AssemblyOperatorBlockItem> SPOUT = ITEMS.registerItem("spout",
+		p -> new AssemblyOperatorBlockItem(AllBlocks.SPOUT.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<BlockItem> ITEM_DRAIN = ITEMS.registerSimpleBlockItem(AllBlocks.ITEM_DRAIN);
+
 	public static final DeferredItem<BlazeBurnerBlockItem> EMPTY_BLAZE_BURNER =
 		ITEMS.registerItem("empty_blaze_burner", BlazeBurnerBlockItem::empty);
 	public static final DeferredItem<BlazeBurnerBlockItem> BLAZE_BURNER = ITEMS.registerItem("blaze_burner",

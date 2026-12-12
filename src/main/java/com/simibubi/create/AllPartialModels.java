@@ -63,6 +63,9 @@ public class AllPartialModels {
 	public static final Partial MECHANICAL_MIXER_POLE = block("mechanical_mixer/pole"),
 		MECHANICAL_MIXER_HEAD = block("mechanical_mixer/head");
 
+	public static final Partial SPOUT_TOP = block("spout/top"), SPOUT_MIDDLE = block("spout/middle"),
+		SPOUT_BOTTOM = block("spout/bottom");
+
 	// Blaze burner (L5): the blaze head states, goggles, flame and the two rod rings, as Create's.
 	public static final Partial BLAZE_INERT = block("blaze_burner/blaze/inert"),
 		BLAZE_SUPER_ACTIVE = block("blaze_burner/blaze/super_active"),

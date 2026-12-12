@@ -3,6 +3,8 @@ package com.simibubi.create;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
+import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
@@ -78,6 +80,16 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("basin", () -> new BlockEntityType<>(
 			(pos, state) -> new BasinBlockEntity(AllBlockEntityTypes.BASIN.get(), pos, state),
 			Set.of(AllBlocks.BASIN.get())));
+
+	public static final Supplier<BlockEntityType<SpoutBlockEntity>> SPOUT =
+		BLOCK_ENTITY_TYPES.register("spout", () -> new BlockEntityType<>(
+			(pos, state) -> new SpoutBlockEntity(AllBlockEntityTypes.SPOUT.get(), pos, state),
+			Set.of(AllBlocks.SPOUT.get())));
+
+	public static final Supplier<BlockEntityType<ItemDrainBlockEntity>> ITEM_DRAIN =
+		BLOCK_ENTITY_TYPES.register("item_drain", () -> new BlockEntityType<>(
+			(pos, state) -> new ItemDrainBlockEntity(AllBlockEntityTypes.ITEM_DRAIN.get(), pos, state),
+			Set.of(AllBlocks.ITEM_DRAIN.get())));
 
 	public static final Supplier<BlockEntityType<BlazeBurnerBlockEntity>> HEATER =
 		BLOCK_ENTITY_TYPES.register("blaze_heater", () -> new BlockEntityType<>(

@@ -4,6 +4,45 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Spout and item drain (6.7.0)
+
+Create's spout and item drain, with the filling and emptying recipe types. `mod_version` 6.6.1 -> 6.7.0. Nothing here
+is compiled.
+
+- **Recipe types** (`content/fluids/transfer`): `FillingRecipe` (`create:filling`, 1 item + 1 fluid -> 1 item, a
+  sequenced assembly step) and `EmptyingRecipe` (`create:emptying`, 1 item -> item + fluid), registered in
+  `AllRecipeTypes` and synced to clients with the other in-world types. `GenericItemFilling` ported on the transfer
+  API (scratch one-slot inventory + item fluid handler in a transaction; glass bottle + water -> water bottle,
+  250 mB; containers that only take a full amount, like buckets, report it so the spout waits). `GenericItemEmptying`
+  now tries emptying recipes first, as Create (also affects the basin and hand emptying: only when such a recipe
+  exists).
+- **Spout** (`content/fluids/spout`): `SpoutBlock`, `SpoutBlockEntity` (`SmartFluidTankBehaviour` 1000 mB, fluid
+  capability except bottom, `BeltProcessingBehaviour` holding the item for 20 ticks and filling at tick 5),
+  `FillingBySpout` (assembly step, then filling recipes, then generic filling), `SpoutRenderer` (tank fluid, stream,
+  squeezing nozzle partials `spout/top|middle|bottom`). Item is an `AssemblyOperatorBlockItem` (click a belt / depot
+  / basin top to place it two up).
+- **Item drain** (`content/fluids/drain`): `ItemDrainBlock`, `ItemDrainBlockEntity` (1500 mB, extraction only, item
+  rolls in from a side, empties at the centre, rolls out to the next `DirectBeltInputBehaviour` or drops),
+  `ItemDrainItemHandler` (transfer API, one slot per horizontal side, journaled), `ItemDrainRenderer`.
+- **Shared:** `foundation/blockEntity/ComparatorUtil` (Create's), `IHaveGoggleInformation.containedFluidTooltip` (on a
+  transfer API handler), `AllShapes.SPOUT` / `CASING_13PX_UP`, copper metal block properties, lang.
+- **Data:** spout / drain crafting (copper casing + dried kelp / iron bars), blockstates, models (Create's, cutout),
+  textures, loot, pickaxe tag; `filling/grass_block`, `filling/blaze_cake`, and `compacting/blaze_cake` (egg, sugar,
+  cinder flour -> blaze cake base) so the cake chain works. Create's potion / honey / chocolate / tea filling and
+  emptying recipes wait for those fluids.
+- **Port changes:** the spout fills on the server only (the client keeps holding and gets the result synced);
+  particles are vanilla block particles of the fluid's block (Create's fluid particle is not ported); the spouting
+  sound is the vanilla bottle fill (Create's sound files are not ported). Not ported: `BlockSpoutingBehaviour`
+  (cauldrons and blocks below the spout), advancements, belt funnels, contraption paths.
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, `check_model_uvs.py` 0, all JSON
+  valid; transfer API (`BucketResourceHandler`, `ItemAccessResourceHandler`, `SnapshotJournal`), `FluidType`,
+  `SizedFluidIngredient`, `FluidIngredient.fluids`, `PotionContents.createItemStack`, `Level.addAlwaysVisibleParticle`
+  read in the sources; cross-class member access checked by hand. To test: the spout has no hand interaction
+  (as in Create, it is fed by pipes or a tank above, neither ported yet), so fill it with
+  `/data merge block <spout> {Tanks:[{TankContent:{id:"minecraft:water",amount:1000}}]}` (the tank level shows once
+  it changes); over a belt / depot it fills dirt -> grass and empty buckets / bottles; lava fills blaze cake bases; item drain: belt water buckets into it, empty buckets come
+  out the far side, tank fills, comparator; throw an item on a drain; break a drain holding an item; goggles on both.
+
 ## Unreleased - Compile fix after the merge pass (6.6.1)
 
 - `AllShapes`: `HEATER_BLOCK_SHAPE` and `HEATER_BLOCK_SPECIAL_COLLISION_SHAPE` restored (Create's boxes). The base

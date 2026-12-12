@@ -129,5 +129,10 @@
   "item.create.crushed_raw_copper": "Crushed Raw Copper",
   "item.create.crushed_raw_gold": "Crushed Raw Gold",
   "item.create.cinder_flour": "Cinder Flour",
-  "item.create.powdered_obsidian": "Powdered Obsidian"
+  "item.create.powdered_obsidian": "Powdered Obsidian",
+  "block.create.spout": "Spout",
+  "block.create.item_drain": "Item Drain",
+  "create.gui.goggles.fluid_container": "Fluid Container Info:",
+  "create.gui.goggles.fluid_container.capacity": "Capacity: ",
+  "create.recipe.assembly.spout_filling_fluid": "Spout %1$s"
 }

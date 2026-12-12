@@ -1,8 +1,15 @@
 package com.simibubi.create.content.fluids.transfer;
 
+import java.util.List;
+import java.util.Optional;
+
 import com.mojang.datafixers.util.Pair;
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -19,14 +26,28 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * <p>
  * 26.1.2 / port changes: everything goes through the item's {@code Capabilities.Fluid.ITEM} handler, run on a
  * one-item scratch inventory inside a transaction, so containers that swap item (buckets) work and a simulation
- * changes nothing. Create's special cases (potions, its own fluid items) are covered only as far as their items
- * expose that capability.
+ * changes nothing. {@code create:emptying} recipes are tried first, as in Create (synced, so the client agrees).
+ * Create's potion special case waits for its potion fluid.
  */
 public class GenericItemEmptying {
 
 	public static boolean canItemBeEmptied(Level world, ItemStack stack) {
+		if (findRecipe(world, stack).isPresent())
+			return true;
 		return !emptyItem(world, stack, true).getFirst()
 			.isEmpty();
+	}
+
+	/** The first {@code create:emptying} recipe for the item. */
+	public static Optional<EmptyingRecipe> findRecipe(Level world, ItemStack stack) {
+		if (stack.isEmpty())
+			return Optional.empty();
+		SingleRecipeInput input = new SingleRecipeInput(stack);
+		return CreateRecipeAccess.byType(world, AllRecipeTypes.EMPTYING.<EmptyingRecipe>type())
+			.stream()
+			.map(RecipeHolder::value)
+			.filter(r -> r.matches(input, world))
+			.findFirst();
 	}
 
 	/**
@@ -39,6 +60,16 @@ public class GenericItemEmptying {
 		Pair<FluidStack, ItemStack> none = Pair.of(FluidStack.EMPTY, ItemStack.EMPTY);
 		if (stack.isEmpty())
 			return none;
+
+		Optional<EmptyingRecipe> recipe = findRecipe(world, stack);
+		if (recipe.isPresent()) {
+			EmptyingRecipe emptyingRecipe = recipe.get();
+			List<ItemStack> results = emptyingRecipe.rollResults(world.getRandom());
+			if (!simulate)
+				stack.shrink(1);
+			return Pair.of(emptyingRecipe.getResultingFluid()
+				.copy(), results.isEmpty() ? ItemStack.EMPTY : results.getFirst());
+		}
 
 		ItemStack single = stack.copyWithCount(1);
 		ItemStacksResourceHandler scratch = new ItemStacksResourceHandler(1);

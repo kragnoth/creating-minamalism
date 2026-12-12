@@ -2,6 +2,8 @@ package com.simibubi.create;
 
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.fluids.drain.ItemDrainBlock;
+import com.simibubi.create.content.fluids.spout.SpoutBlock;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
@@ -205,6 +207,20 @@ public class AllBlocks {
 			.requiresCorrectToolForDrops()
 			.mapColor(MapColor.COLOR_LIGHT_GRAY)
 			.lightLevel(LitBlazeBurnerBlock::getLight));
+
+	// Spout and item drain. Create: SharedProperties::copperMetal (the copper block's properties).
+	private static BlockBehaviour.Properties copperMetal(BlockBehaviour.Properties p) {
+		return p.mapColor(MapColor.COLOR_ORANGE)
+			.strength(3.0f, 6.0f)
+			.sound(SoundType.COPPER)
+			.requiresCorrectToolForDrops();
+	}
+
+	public static final DeferredBlock<SpoutBlock> SPOUT = BLOCKS.registerBlock("spout", SpoutBlock::new,
+		p -> copperMetal(p).noOcclusion());
+
+	public static final DeferredBlock<ItemDrainBlock> ITEM_DRAIN = BLOCKS.registerBlock("item_drain",
+		ItemDrainBlock::new, p -> copperMetal(p).noOcclusion());
 
 	// Phase Z1: zinc. Create copies vanilla gold / iron block properties; the values are spelled out here.
 	public static final DeferredBlock<Block> ZINC_ORE = BLOCKS.registerBlock("zinc_ore", Block::new,
