@@ -41,6 +41,9 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.MECHANICAL_MIXER.get());
 			output.accept(AllItems.SPOUT.get());
 			output.accept(AllItems.ITEM_DRAIN.get());
+			output.accept(AllItems.FLUID_PIPE.get());
+			output.accept(AllItems.MECHANICAL_PUMP.get());
+			output.accept(AllItems.FLUID_TANK.get());
 			output.accept(AllItems.MILLSTONE.get());
 			output.accept(AllItems.CRUSHING_WHEEL.get());
 			output.accept(AllItems.ENCASED_FAN.get());

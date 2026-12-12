@@ -4,6 +4,7 @@ import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
+import com.simibubi.create.content.fluids.tank.FluidTankItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlockItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
@@ -92,6 +93,11 @@ public class AllItems {
 	public static final DeferredItem<AssemblyOperatorBlockItem> SPOUT = ITEMS.registerItem("spout",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.SPOUT.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<BlockItem> ITEM_DRAIN = ITEMS.registerSimpleBlockItem(AllBlocks.ITEM_DRAIN);
+
+	public static final DeferredItem<BlockItem> FLUID_PIPE = ITEMS.registerSimpleBlockItem(AllBlocks.FLUID_PIPE);
+	public static final DeferredItem<BlockItem> MECHANICAL_PUMP = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_PUMP);
+	public static final DeferredItem<FluidTankItem> FLUID_TANK = ITEMS.registerItem("fluid_tank",
+		p -> new FluidTankItem(AllBlocks.FLUID_TANK.get(), p), p -> p.useBlockDescriptionPrefix());
 
 	public static final DeferredItem<BlazeBurnerBlockItem> EMPTY_BLAZE_BURNER =
 		ITEMS.registerItem("empty_blaze_burner", BlazeBurnerBlockItem::empty);

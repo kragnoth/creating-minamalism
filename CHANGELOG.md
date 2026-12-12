@@ -4,6 +4,56 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Fluid pipes, mechanical pump and fluid tank (6.8.0)
+
+Create's fluid transport: pipes, glass and encased pipes, the mechanical pump and the multiblock fluid tank.
+`mod_version` 6.7.2 -> 6.8.0. Nothing here is compiled.
+
+- **Network** (`content/fluids`): `FlowSource`, `PipeConnection` (pressure / flow / network layers),
+  `FluidTransportBehaviour`, `FluidNetwork`, `FluidPropagator`, `OpenEndedPipe`, `FluidReactions` with Create's
+  `api/event/PipeCollisionEvent`, `FluidFX`, `pipes/VanillaFluidTargets`. Same algorithms as Create.
+- **Pipes** (`content/fluids/pipes`): `FluidPipeBlock`, `FluidPipeBlockEntity`, `AxisPipeBlock`, `IAxisPipe`,
+  `GlassFluidPipeBlock`, `StraightPipeBlockEntity`, `EncasedPipeBlock` (encasing registered with
+  `EncasingRegistry`), `FluidPipeBlockRotation`, `TransparentStraightPipeRenderer`, `FluidPipeRenderer`.
+- **Pump** (`content/fluids/pump`): `PumpBlock`, `PumpBlockEntity`, `PumpRenderer`; stress impact 4.
+- **Tank** (`content/fluids/tank`): `FluidTankBlock`, `FluidTankBlockEntity`, `FluidTankItem` (layer placement),
+  `FluidTankRenderer`; multiblocks through Create's `api/connectivity/ConnectivityHandler` and
+  `foundation/blockEntity/IMultiBlockEntityContainer`.
+- **Shared:** `foundation/fluid/SmartFluidTank` (Create's, on the transfer API), `FluidHelper` gains Create's
+  `tryFillItemFromBE`, fill / empty sounds, still / flowing conversion, `isWater` / `isLava` / `isTag`,
+  `copyStackWithAmount`, `hasBlockState`; `FluidRenderer.renderFluidStream`; `foundation/lib/data/WorldAttached`
+  (Catnip replacement); `AllShapes.PUMP` / `EIGHT_VOXEL_POLE`; partials `mechanical_pump/cog`, `fluid_pipe/casing`
+  and the 24 `fluid_pipe/<rim|rim_connector|connection|drain>/<side>` attachments; config `fluids` group
+  (`fluidTankCapacity`, `fluidTankMaxHeight`, `mechanicalPumpRange`, `pipesPlaceFluidSourceBlocks`).
+- **Data:** blockstates (Create's generated multiparts), models, textures, item models, loot (glass / encased pipe
+  drop a pipe), pickaxe tag, lang, recipes (pipe: copper sheets + ingot; pump: cogwheel + pipe; tank: copper sheets +
+  barrel).
+- **Port changes for 26.1.2:**
+  - Transfer API everywhere. `FluidNetwork` moves fluid in two transactions (measure, then commit) instead of
+    Create's SIMULATE / EXECUTE pair; inserting into the same handler twice needs no bookkeeping. The open end's
+    handler journals what it will do and only changes the world when the transaction commits.
+  - `neighborChanged` no longer says which neighbour changed: straight pipes, encased pipes and pumps react in
+    `updateShape` (`FluidPropagator.validateNeighbourChange` takes the side and the neighbour's state now).
+  - Block removal runs before the block entity goes (`preRemoveSideEffects`): pipes / pumps update the network
+    there, tanks split the multiblock there.
+  - Rim / drain / connection attachments and the junction casing are drawn by the pipe, glass pipe and pump
+    renderers (cached, re-checked twice a second) instead of Create's `PipeAttachmentModel` model data.
+  - Pipes, pumps and tanks tick on both sides (the client animates flows, levels, particles).
+  - Particles are vanilla block / dripping particles (Create's fluid particle types are not ported); the spout
+    now shares `FluidFX`.
+- **Not ported yet:** connected textures (tanks and encased pipes draw a frame per block), the boiler, the creative
+  tank, brackets, smart pipe, fluid valve, hose pulley, Create's lava interactions with its own fluids, open-pipe
+  effect handlers (potions, water splashing entities), advancements, contraption paths.
+- **Checks run:** `check_imports.py` unresolved 0, `unused_imports.py` clean, `check_model_uvs.py` 0, all JSON
+  valid; `BlockCapabilityCache`, `StacksResourceHandler` / `FluidStacksResourceHandler`, `SnapshotJournal`,
+  `ResourceHandler` insert / extract preconditions, `PipeBlock`, `updateShape` / `neighborChanged`, `LevelChunk`
+  removal order, `EnvironmentAttributes.WATER_EVAPORATES`, `SoundActions` read in the sources.
+- **To test:** water source - pipe - pump - pipe - tank: the tank fills; pump into a spout over a depot; drain into
+  a pipe out to a tank (the drain's tank empties); tank 2x2 and 3x3 (place a layer on a wide tank), wrench windows;
+  break a tank of a multiblock (fluid stays in the rest); glass pipe shows the flow, wrench it back; encase a pipe
+  with copper casing and wrench it off; open pipe end pours water out / sucks a source up; water and lava meeting
+  in a pipe; pump flipped with the wrench reverses the flow; lava into a blaze burner's tank through a pipe.
+
 ## Unreleased - Belt-fed horizontal crushing wheels (6.7.2)
 
 `mod_version` 6.7.1 -> 6.7.2. Nothing here is compiled.

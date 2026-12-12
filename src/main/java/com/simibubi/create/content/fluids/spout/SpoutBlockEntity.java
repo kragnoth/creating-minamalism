@@ -8,6 +8,7 @@ import java.util.List;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.fluids.FluidFX;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour.ProcessingResult;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
@@ -20,9 +21,7 @@ import com.simibubi.create.foundation.lib.math.VecHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -43,7 +42,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * <p>
  * Port changes for 26.1.2: ValueInput / ValueOutput under Create's keys ({@code ProcessingTicks}, {@code Splash});
  * the filling itself only happens on the server (the client keeps the item held and gets the result synced);
- * particles are vanilla block particles of the fluid's block (Create's fluid particle type is not ported); the
+ * particles come from {@link FluidFX} (block particles of the fluid's block, Create's fluid particle type is not
+ * ported); the
  * spouting sound is the vanilla bottle fill (Create's spout sounds are not ported).
  * <p>
  * Not ported yet: {@code BlockSpoutingBehaviour} (filling cauldrons and other blocks below), advancements, the
@@ -184,19 +184,12 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 				.getRenderedFluid());
 	}
 
-	/** Create: FluidFX.getFluidParticle. Here the fluid's block particle (a stand-in for Create's fluid particle). */
-	protected static ParticleOptions getFluidParticle(FluidStack fluid) {
-		return new BlockParticleOption(ParticleTypes.BLOCK, fluid.getFluid()
-			.defaultFluidState()
-			.createLegacyBlock());
-	}
-
 	protected void spawnProcessingParticles(FluidStack fluid) {
 		if (fluid.isEmpty())
 			return;
 		Vec3 vec = VecHelper.getCenterOf(worldPosition);
 		vec = vec.subtract(0, 8 / 16f, 0);
-		ParticleOptions particle = getFluidParticle(fluid);
+		ParticleOptions particle = FluidFX.getFluidParticle(fluid);
 		level.addAlwaysVisibleParticle(particle, vec.x, vec.y, vec.z, 0, -.1f, 0);
 	}
 
@@ -205,7 +198,7 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 			return;
 		Vec3 vec = VecHelper.getCenterOf(worldPosition);
 		vec = vec.subtract(0, 2 - 5 / 16f, 0);
-		ParticleOptions particle = getFluidParticle(fluid);
+		ParticleOptions particle = FluidFX.getFluidParticle(fluid);
 		for (int i = 0; i < SPLASH_PARTICLE_COUNT; i++) {
 			Vec3 m = VecHelper.offsetRandomly(Vec3.ZERO, level.getRandom(), 0.125f);
 			m = new Vec3(m.x, Math.abs(m.y), m.z);

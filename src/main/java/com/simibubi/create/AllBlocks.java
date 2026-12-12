@@ -3,7 +3,12 @@ package com.simibubi.create;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlock;
+import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
+import com.simibubi.create.content.fluids.pipes.GlassFluidPipeBlock;
+import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.fluids.spout.SpoutBlock;
+import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
@@ -221,6 +226,33 @@ public class AllBlocks {
 
 	public static final DeferredBlock<ItemDrainBlock> ITEM_DRAIN = BLOCKS.registerBlock("item_drain",
 		ItemDrainBlock::new, p -> copperMetal(p).noOcclusion());
+
+	// Fluids: pipes, pump, tank. Create: SharedProperties::copperMetal.
+	@SuppressWarnings("deprecation")
+	public static final DeferredBlock<FluidPipeBlock> FLUID_PIPE = BLOCKS.registerBlock("fluid_pipe",
+		FluidPipeBlock::new, p -> copperMetal(p).forceSolidOff()
+			.noOcclusion());
+
+	public static final DeferredBlock<EncasedPipeBlock> ENCASED_FLUID_PIPE = BLOCKS.registerBlock("encased_fluid_pipe",
+		p -> new EncasedPipeBlock(p, COPPER_CASING::get), p -> copperMetal(p).noOcclusion()
+			.isRedstoneConductor((state, level, pos) -> false));
+
+	static {
+		EncasingRegistry.addVariant(FLUID_PIPE, ENCASED_FLUID_PIPE);
+	}
+
+	@SuppressWarnings("deprecation")
+	public static final DeferredBlock<GlassFluidPipeBlock> GLASS_FLUID_PIPE = BLOCKS.registerBlock("glass_fluid_pipe",
+		GlassFluidPipeBlock::new, p -> copperMetal(p).forceSolidOff()
+			.noOcclusion());
+
+	public static final DeferredBlock<PumpBlock> MECHANICAL_PUMP = BLOCKS.registerBlock("mechanical_pump",
+		PumpBlock::new, p -> copperMetal(p).mapColor(MapColor.STONE)
+			.noOcclusion());
+
+	public static final DeferredBlock<FluidTankBlock> FLUID_TANK = BLOCKS.registerBlock("fluid_tank",
+		FluidTankBlock::regular, p -> copperMetal(p).noOcclusion()
+			.isRedstoneConductor((state, level, pos) -> true));
 
 	// Phase Z1: zinc. Create copies vanilla gold / iron block properties; the values are spelled out here.
 	public static final DeferredBlock<Block> ZINC_ORE = BLOCKS.registerBlock("zinc_ore", Block::new,

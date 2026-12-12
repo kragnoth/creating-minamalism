@@ -36,6 +36,11 @@
     "create:raw_zinc_block",
     "create:zinc_block",
     "create:spout",
-    "create:item_drain"
+    "create:item_drain",
+    "create:fluid_pipe",
+    "create:glass_fluid_pipe",
+    "create:encased_fluid_pipe",
+    "create:mechanical_pump",
+    "create:fluid_tank"
   ]
 }

@@ -3,12 +3,15 @@ package com.simibubi.create;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.math.Quadrant;
+
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
@@ -62,6 +65,24 @@ public class AllPartialModels {
 	public static final DirectionalPartial MECHANICAL_PRESS_HEAD = horizontalBlock("mechanical_press/head");
 	public static final Partial MECHANICAL_MIXER_POLE = block("mechanical_mixer/pole"),
 		MECHANICAL_MIXER_HEAD = block("mechanical_mixer/head");
+
+	public static final Partial MECHANICAL_PUMP_COG = block("mechanical_pump/cog"),
+		FLUID_PIPE_CASING = block("fluid_pipe/casing");
+
+	/** Create: PIPE_ATTACHMENTS, the rim / connection / drain parts of pipe ends, one per side. */
+	public static final Map<FluidTransportBehaviour.AttachmentTypes.ComponentPartials, Map<Direction, Partial>> PIPE_ATTACHMENTS =
+		new EnumMap<>(FluidTransportBehaviour.AttachmentTypes.ComponentPartials.class);
+
+	static {
+		for (FluidTransportBehaviour.AttachmentTypes.ComponentPartials type : FluidTransportBehaviour.AttachmentTypes.ComponentPartials
+			.values()) {
+			Map<Direction, Partial> map = new EnumMap<>(Direction.class);
+			for (Direction d : Direction.values())
+				map.put(d, block("fluid_pipe/" + type.name()
+					.toLowerCase(Locale.ROOT) + "/" + d.getSerializedName()));
+			PIPE_ATTACHMENTS.put(type, map);
+		}
+	}
 
 	public static final Partial SPOUT_TOP = block("spout/top"), SPOUT_MIDDLE = block("spout/middle"),
 		SPOUT_BOTTOM = block("spout/bottom");

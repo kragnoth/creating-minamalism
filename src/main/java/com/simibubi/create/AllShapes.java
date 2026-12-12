@@ -3,6 +3,8 @@ package com.simibubi.create;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.simibubi.create.foundation.lib.math.VoxelShaper;
+
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.level.block.Block;
@@ -41,6 +43,15 @@ public class AllShapes {
 	public static final VoxelShape BASIN_COLLISION_SHAPE = Shapes.or(
 		Shapes.join(Block.box(0, 2, 0, 16, 13, 16), Block.box(2, 5, 2, 14, 16, 14), BooleanOp.ONLY_FIRST),
 		Block.box(2, 0, 2, 14, 2, 14));
+
+	/** Create: PUMP = shape(2, 0, 2, 14, 16, 14).forDirectional(UP). */
+	public static final VoxelShaper PUMP = VoxelShaper.forDirectional(Block.box(2, 0, 2, 14, 16, 14), Direction.UP);
+
+	/** Create: EIGHT_VOXEL_POLE (glass pipes). */
+	public static final Map<Axis, VoxelShape> EIGHT_VOXEL_POLE = axisMap(
+		Block.box(0, 4, 4, 16, 12, 12),
+		Block.box(4, 0, 4, 12, 16, 12),
+		Block.box(4, 4, 0, 12, 12, 16));
 
 	public static final Map<Axis, VoxelShape> SIX_VOXEL_POLE = axisMap(
 		Block.box(0, 5, 5, 16, 11, 11),

@@ -142,5 +142,10 @@
   "create.recipe.heat_requirement.superheated": "Super-Heated",
   "create.recipe.mixing": "Mixing",
   "create.recipe.packing": "Compacting",
-  "create.recipe.spout_filling": "Filling by Spout"
+  "create.recipe.spout_filling": "Filling by Spout",
+  "block.create.fluid_pipe": "Fluid Pipe",
+  "block.create.glass_fluid_pipe": "Glass Fluid Pipe",
+  "block.create.encased_fluid_pipe": "Encased Fluid Pipe",
+  "block.create.mechanical_pump": "Mechanical Pump",
+  "block.create.fluid_tank": "Fluid Tank"
 }

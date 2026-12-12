@@ -53,6 +53,30 @@ public class FluidRenderer {
 		collector.submitCustomGeometry(ms, Sheets.translucentBlockSheet(), box::emit);
 	}
 
+	/**
+	 * Catnip's renderFluidStream, simplified: a square stream of fluid ({@code radius} half-width) along {@code side}
+	 * of the block, {@code progress} (0-1) of the way between the block's middle and that side. Inbound streams grow
+	 * from the side towards the middle, outbound ones from the middle out. Drawn with the fluid's still texture.
+	 */
+	public static void renderFluidStream(FluidStack fluid, Direction side, float radius, float progress,
+		boolean inbound, PoseStack ms, SubmitNodeCollector collector, int light) {
+		if (fluid.isEmpty() || progress <= 0)
+			return;
+		float edge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
+		float length = .5f * Math.min(progress, 1);
+		float from = inbound ? edge : .5f;
+		float to = inbound ? edge + (.5f - edge) * (length * 2) : .5f + (edge - .5f) * (length * 2);
+		float a = Math.min(from, to);
+		float b = Math.max(from, to);
+		float min = .5f - radius;
+		float max = .5f + radius;
+		switch (side.getAxis()) {
+		case X -> renderFluidBox(fluid, a, min, min, b, max, max, ms, collector, light, true, false);
+		case Y -> renderFluidBox(fluid, min, a, min, max, b, max, ms, collector, light, true, false);
+		case Z -> renderFluidBox(fluid, min, min, a, max, max, b, ms, collector, light, true, false);
+		}
+	}
+
 	private static int tint(BlockTintSource tintSource, FluidStack fluid) {
 		if (tintSource == null)
 			return -1;

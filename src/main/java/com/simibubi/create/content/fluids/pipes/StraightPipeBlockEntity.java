@@ -1,0 +1,74 @@
+package com.simibubi.create.content.fluids.pipes;
+
+import java.util.List;
+
+import com.simibubi.create.content.fluids.FluidPropagator;
+import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Port of Create's StraightPipeBlockEntity (glass pipe): the {@link FluidTransportBehaviour} of an axis pipe. The
+ * network is updated from {@link #preRemoveSideEffects} when the block goes. Not ported: brackets, advancements,
+ * the fluid valve cases (no valve yet).
+ */
+public class StraightPipeBlockEntity extends SmartBlockEntity {
+
+	public StraightPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+		super(type, pos, state);
+	}
+
+	@Override
+	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+		behaviours.add(new StraightPipeFluidTransportBehaviour(this));
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null && !level.isClientSide())
+			FluidPropagator.propagateChangedPipe(level, pos, state);
+	}
+
+	public static class StraightPipeFluidTransportBehaviour extends FluidTransportBehaviour {
+
+		public StraightPipeFluidTransportBehaviour(SmartBlockEntity be) {
+			super(be);
+		}
+
+		@Override
+		public boolean canHaveFlowToward(BlockState state, Direction direction) {
+			return state.hasProperty(AxisPipeBlock.AXIS) && state.getValue(AxisPipeBlock.AXIS) == direction.getAxis();
+		}
+
+		@Override
+		public AttachmentTypes getRenderedRimAttachment(BlockGetter world, BlockPos pos, BlockState state,
+			Direction direction) {
+			AttachmentTypes attachment = super.getRenderedRimAttachment(world, pos, state, direction);
+			BlockState otherState = world.getBlockState(pos.relative(direction));
+
+			Axis axis = IAxisPipe.getAxisOf(state);
+			Axis otherAxis = IAxisPipe.getAxisOf(otherState);
+
+			if (attachment == AttachmentTypes.RIM && !(state.getBlock() instanceof GlassFluidPipeBlock)
+				&& otherState.getBlock() instanceof GlassFluidPipeBlock)
+				return AttachmentTypes.PARTIAL_RIM;
+
+			if (attachment == AttachmentTypes.RIM && FluidPipeBlock.isPipe(otherState))
+				return AttachmentTypes.NONE;
+			if (axis == otherAxis && axis != null)
+				return AttachmentTypes.NONE;
+
+			return attachment.withoutConnector();
+		}
+
+	}
+
+}

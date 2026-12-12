@@ -10,6 +10,7 @@ import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
@@ -71,6 +72,7 @@ public class Create {
 		modEventBus.addListener(BlazeBurnerBlockEntity::registerCapabilities);
 		modEventBus.addListener(SpoutBlockEntity::registerCapabilities);
 		modEventBus.addListener(ItemDrainBlockEntity::registerCapabilities);
+		modEventBus.addListener(FluidTankBlockEntity::registerCapabilities);
 		modEventBus.addListener(BeltBlockEntity::registerCapabilities);
 		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);

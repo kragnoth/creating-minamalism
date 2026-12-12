@@ -4,7 +4,11 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
+import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
+import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity;
+import com.simibubi.create.content.fluids.pump.PumpBlockEntity;
 import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.SpeedGaugeBlockEntity;
@@ -90,6 +94,31 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("item_drain", () -> new BlockEntityType<>(
 			(pos, state) -> new ItemDrainBlockEntity(AllBlockEntityTypes.ITEM_DRAIN.get(), pos, state),
 			Set.of(AllBlocks.ITEM_DRAIN.get())));
+
+	public static final Supplier<BlockEntityType<FluidPipeBlockEntity>> FLUID_PIPE =
+		BLOCK_ENTITY_TYPES.register("fluid_pipe", () -> new BlockEntityType<>(
+			(pos, state) -> new FluidPipeBlockEntity(AllBlockEntityTypes.FLUID_PIPE.get(), pos, state),
+			Set.of(AllBlocks.FLUID_PIPE.get())));
+
+	public static final Supplier<BlockEntityType<FluidPipeBlockEntity>> ENCASED_FLUID_PIPE =
+		BLOCK_ENTITY_TYPES.register("encased_fluid_pipe", () -> new BlockEntityType<>(
+			(pos, state) -> new FluidPipeBlockEntity(AllBlockEntityTypes.ENCASED_FLUID_PIPE.get(), pos, state),
+			Set.of(AllBlocks.ENCASED_FLUID_PIPE.get())));
+
+	public static final Supplier<BlockEntityType<StraightPipeBlockEntity>> GLASS_FLUID_PIPE =
+		BLOCK_ENTITY_TYPES.register("glass_fluid_pipe", () -> new BlockEntityType<>(
+			(pos, state) -> new StraightPipeBlockEntity(AllBlockEntityTypes.GLASS_FLUID_PIPE.get(), pos, state),
+			Set.of(AllBlocks.GLASS_FLUID_PIPE.get())));
+
+	public static final Supplier<BlockEntityType<PumpBlockEntity>> MECHANICAL_PUMP =
+		BLOCK_ENTITY_TYPES.register("mechanical_pump", () -> new BlockEntityType<>(
+			(pos, state) -> new PumpBlockEntity(AllBlockEntityTypes.MECHANICAL_PUMP.get(), pos, state),
+			Set.of(AllBlocks.MECHANICAL_PUMP.get())));
+
+	public static final Supplier<BlockEntityType<FluidTankBlockEntity>> FLUID_TANK =
+		BLOCK_ENTITY_TYPES.register("fluid_tank", () -> new BlockEntityType<>(
+			(pos, state) -> new FluidTankBlockEntity(AllBlockEntityTypes.FLUID_TANK.get(), pos, state),
+			Set.of(AllBlocks.FLUID_TANK.get())));
 
 	public static final Supplier<BlockEntityType<BlazeBurnerBlockEntity>> HEATER =
 		BLOCK_ENTITY_TYPES.register("blaze_heater", () -> new BlockEntityType<>(

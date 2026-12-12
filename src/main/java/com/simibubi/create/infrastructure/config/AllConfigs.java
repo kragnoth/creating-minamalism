@@ -31,6 +31,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("millstone", 4d);
 		DEFAULT_IMPACTS.put("crushing_wheel", 8d);
 		DEFAULT_IMPACTS.put("mechanical_mixer", 4d);
+		DEFAULT_IMPACTS.put("mechanical_pump", 4d);
 		DEFAULT_IMPACTS.put("encased_fan", 2d);
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
@@ -127,6 +128,31 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// Create: CFluids (the options of the ported fluid blocks)
+	static {
+		BUILDER.push("fluids");
+	}
+
+	public static final ModConfigSpec.IntValue FLUID_TANK_CAPACITY = BUILDER
+		.comment("[in Buckets]", "The amount of liquid a tank can hold per block.")
+		.defineInRange("fluidTankCapacity", 8, 1, Integer.MAX_VALUE);
+
+	public static final ModConfigSpec.IntValue FLUID_TANK_MAX_HEIGHT = BUILDER
+		.comment("[in Blocks]", "The maximum height a fluid tank can reach.")
+		.defineInRange("fluidTankMaxHeight", 32, 1, Integer.MAX_VALUE);
+
+	public static final ModConfigSpec.IntValue MECHANICAL_PUMP_RANGE = BUILDER
+		.comment("[in Blocks]", "The maximum distance a mechanical pump can push or pull liquids on either side.")
+		.defineInRange("mechanicalPumpRange", 16, 1, Integer.MAX_VALUE);
+
+	public static final ModConfigSpec.BooleanValue PIPES_PLACE_FLUID_SOURCE_BLOCKS = BUILDER
+		.comment("Whether open-ended pipes should be allowed to place fluid sources.")
+		.define("pipesPlaceFluidSourceBlocks", true);
+
+	static {
+		BUILDER.pop();
+	}
+
 	// Create: CKinetics "encasedFan" group + CClient.fanParticleDensity (client option kept in common here)
 	static {
 		BUILDER.push("encasedFan");
@@ -192,6 +218,22 @@ public class AllConfigs {
 
 	public static int maxRotationSpeed() {
 		return get(MAX_ROTATION_SPEED);
+	}
+
+	public static int fluidTankCapacity() {
+		return get(FLUID_TANK_CAPACITY);
+	}
+
+	public static int fluidTankMaxHeight() {
+		return get(FLUID_TANK_MAX_HEIGHT);
+	}
+
+	public static int mechanicalPumpRange() {
+		return get(MECHANICAL_PUMP_RANGE);
+	}
+
+	public static boolean pipesPlaceFluidSourceBlocks() {
+		return get(PIPES_PLACE_FLUID_SOURCE_BLOCKS);
 	}
 
 	public static int crushingDamage() {

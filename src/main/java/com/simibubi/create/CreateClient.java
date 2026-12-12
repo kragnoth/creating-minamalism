@@ -5,7 +5,11 @@ import java.util.Map;
 
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.content.fluids.drain.ItemDrainRenderer;
+import com.simibubi.create.content.fluids.pipes.FluidPipeRenderer;
+import com.simibubi.create.content.fluids.pipes.TransparentStraightPipeRenderer;
+import com.simibubi.create.content.fluids.pump.PumpRenderer;
 import com.simibubi.create.content.fluids.spout.SpoutRenderer;
+import com.simibubi.create.content.fluids.tank.FluidTankRenderer;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
@@ -142,6 +146,12 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.HEATER.get(), BlazeBurnerRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SPOUT.get(), SpoutRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ITEM_DRAIN.get(), ItemDrainRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.FLUID_PIPE.get(), FluidPipeRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_FLUID_PIPE.get(), FluidPipeRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.GLASS_FLUID_PIPE.get(),
+			TransparentStraightPipeRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PUMP.get(), PumpRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.FLUID_TANK.get(), FluidTankRenderer::new);
 		event.<WaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.WATER_WHEEL.get(), WaterWheelRenderer::standard);
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
