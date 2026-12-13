@@ -5,6 +5,33 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Item vault (V1)
+
+Branch `handoff/V1` (test branch `vault`). Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** `create:item_vault` (`ItemVaultBlock`, `ItemVaultBlockEntity`, `ItemVaultItem`, `ItemVaultCTBehaviour`) in
+  `content/logistics/vault/`: a multiblock (up to 3x3 wide, length up to 3x the width, horizontal or vertical) with one shared inventory, exposed as `Capabilities.Item.BLOCK` on every block (hoppers,
+  funnels, chutes, belts). Registered: block (gold-block strength, `TERRACOTTA_BLUE`, netherite sound, explosion
+  resistance 1200, pickaxe tag), block entity type, item, creative tab (before the funnels), capability event in
+  `Create`, config `logistics.vaultCapacity` (20 stacks per block, 1-2048), CT in `AllCTBehaviours` + `AllSpriteShifts.VAULT_*`
+  (small / medium / large textures), blockstate, models, loot, recipe (2 iron plates + barrel), lang.
+- **Port changes (26.1.2):** each block has its own `ItemStacksResourceHandler`; the controller combines them (Create's
+  order) in NeoForge's `CombinedResourceHandler` (instead of `SameSizeCombinedInvWrapper`) and every member block returns
+  it. Members drop their own share and split the multiblock in `preRemoveSideEffects` (as the fluid tank). Comparator
+  reads `ItemHelper.calcRedstoneFromInventory` over the shared handler. Saving: ValueInput / ValueOutput with Create's
+  keys (`Size`, `Length`, `Controller`, `LastKnownPos`, `Inventory`, `StorageType`).
+- **Not ported:** contraption mounted storage, packager `InventoryIdentifier`, item version tracking, symmetry wand
+  check, clean-up of copied block entity data on pick-block'd vaults.
+- **Tooling (modkit):** `modkit_rules.json` gained rules from this pass: `super.read/write(.., registries, ..)`,
+  `NBTHelper.readBlockPos` / `NbtUtils.writeBlockPos` -> `BlockPos.CODEC`, `getCompound` -> `childOrEmpty`, handler
+  `serializeNBT` / `deserializeNBT` -> `serialize` / `deserialize`, 3-argument `getAnalogOutputSignal`, `Capabilities.ItemHandler` /
+  `FluidHandler` -> `Item` / `Fluid`, jetbrains -> jspecify `Nullable`, plus review flags for `contains`, `isVirtual` and
+  multiblock `splitMulti`. `modkit scope` now accepts repo-style paths (`Create/src/main/java/...`) and names same-named classes.
+
+- **Test:** place vaults side by side (join up to 3 wide); hopper in / out on any block; funnel and chute in / out; break
+  one block (rest keeps its share, the broken block's items drop); wrench on top / bottom face splits a lone vault;
+  comparator reads fill level; save / reload keeps contents; shift-place does not join.
+
 ## Unreleased - Brass amalgam
 
 Branch `handoff/dusts`. Untested; not compiled. `mod_version` not bumped.

@@ -12,6 +12,7 @@ import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
 import com.simibubi.create.content.logistics.chute.ChuteItem;
+import com.simibubi.create.content.logistics.vault.ItemVaultItem;
 import com.simibubi.create.content.logistics.funnel.FunnelItem;
 import com.simibubi.create.content.materials.ExperienceNuggetItem;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
@@ -198,6 +199,8 @@ public class AllItems {
 		p -> new FunnelItem(AllBlocks.ANDESITE_FUNNEL.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<FunnelItem> BRASS_FUNNEL = ITEMS.registerItem("brass_funnel",
 		p -> new FunnelItem(AllBlocks.BRASS_FUNNEL.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<ItemVaultItem> ITEM_VAULT = ITEMS.registerItem("item_vault",
+		p -> new ItemVaultItem(AllBlocks.ITEM_VAULT.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<ChuteItem> CHUTE = ITEMS.registerItem("chute",
 		p -> new ChuteItem(AllBlocks.CHUTE.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<BlockItem> INDUSTRIAL_IRON_BLOCK =

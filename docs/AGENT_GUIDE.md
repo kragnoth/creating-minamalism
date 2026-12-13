@@ -36,9 +36,9 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 - Landed: kinetics, belts, depot, basin / mixer / press / compacting, heat (blaze burner), millstone, fan
   processing, crushing wheels, spout / item drain, fluid pipes / pump / tank, andesite + brass funnels, chutes,
   gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes,
-  deployer (block, renderer, belt / depot processing), connected textures (T1: `CTBlockStateModel`, client table
+  deployer (block, renderer, belt / depot processing), item vault (V1), connected textures (T1: `CTBlockStateModel`, client table
   `AllCTBehaviours`; new CT blocks are one line there).
-- Open hand-off jobs: item vault (V1), chain drives (C1).
+- Landed, untested: item vault (V1, branch `vault`). Open hand-off jobs: none listed here; see `docs/handoff/README.md`.
 - Not yet (candidates): saw, tunnels, smart chute, stone worldgen, vanilla-stone
   palettes, list / attribute filters, mechanical crafter, Create's other decoration (ladders, bars, windows,
   copper shingles / tiles; their CT now has a home), Create's `ConnectedPillarBlock` (pillar
@@ -91,6 +91,8 @@ rendering are only checked in game.
 | Create 1.21.1 (reference) | `/home/claude/src/create/Create-mc1.21.1-dev` (`MODKIT_REF`) | `git clone --depth 1 -b mc1.21.1/dev https://github.com/Creators-of-Create/Create` |
 | Minecraft 26.1.2 sources | `/home/claude/src/mc26` (`MODKIT_MC`; dir containing `net/`, `com/`) | Not downloadable in the sandbox: ask the owner for the decompiled sources jar from his dev setup, unzip |
 | NeoForge 26.1.2.130 sources + patches | `/home/claude/src/neo26/src` (`MODKIT_NEO`), `/home/claude/src/neo26/ud/patches` (`MODKIT_NEO_PATCHES`) | Ask for `neoforge-26.1.2.130-sources.jar` (unzip to `src`) and `-userdev.jar` (unzip to `ud`) |
+
+If you were given the hand-off kit (`creating-minamalism-handoff.zip`): `bash setup.sh`, then `source env.sh` sets every path above; see its `HANDOFF.md`.
 
 Missing one? Ask for exactly that file and say why. Don't guess 26.1.2 APIs from memory (`docs/PORTING_NOTES.md`).
 

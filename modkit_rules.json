@@ -1,212 +1,296 @@
 [
- {
-  "id": "overlay",
-  "regex": "\\.displayClientMessage\\(([^;]+?),\\s*true\\)",
-  "repl": ".sendOverlayMessage(\\1)",
-  "note": "26.1: action-bar message"
- },
- {
-  "id": "normal",
-  "regex": "\\.getNormal\\(\\)",
-  "repl": ".getUnitVec3i()",
-  "note": "Direction"
- },
- {
-  "id": "slowness",
-  "regex": "\\bMOVEMENT_SLOWDOWN\\b",
-  "repl": "SLOWNESS",
-  "note": "MobEffects"
- },
- {
-  "id": "dirprop",
-  "regex": "\\bDirectionProperty\\b",
-  "repl": "EnumProperty<Direction>",
-  "note": "fix imports"
- },
- {
-  "id": "solidside",
-  "regex": "BlockHelper\\.hasBlockSolidSide\\((\\w+),\\s*(\\w+),\\s*([^,()]+),\\s*([^()]+)\\)",
-  "repl": "\\1.isFaceSturdy(\\2, \\3, \\4)",
-  "note": ""
- },
- {
-  "id": "stacked",
-  "regex": "ItemHandlerHelper\\.insertItemStacked\\(",
-  "repl": "ItemHelper.insertItemStacked(",
-  "note": "port helper (transfer API); 3rd arg simulate"
- },
- {
-  "id": "itemparticle",
-  "regex": "new ItemParticleOption\\(ParticleTypes\\.ITEM,\\s*(\\w+)\\)",
-  "repl": "new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(\\1))",
-  "note": "import ItemStackTemplate"
- },
- {
-  "id": "willtick",
-  "regex": "willTickThisTick\\(",
-  "repl": "hasScheduledTick(",
-  "note": "LevelTickAccess"
- },
- {
-  "id": "neighbor",
-  "regex": "void neighborChanged\\(BlockState \\w+, Level \\w+, BlockPos \\w+, Block \\w+, BlockPos",
-  "repl": null,
-  "note": "26.1 neighborChanged(state, level, pos, Block, @Nullable Orientation, boolean) has no neighbour pos: neighbour logic -> updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, nPos, nState, random)"
- },
- {
-  "id": "updshape",
-  "regex": "updateShape\\(BlockState \\w+, Direction",
-  "repl": null,
-  "note": "updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, neighbourPos, neighbourState, RandomSource)"
- },
- {
-  "id": "inside",
-  "regex": "void entityInside\\(BlockState \\w+, Level \\w+, BlockPos \\w+, Entity \\w+\\)",
-  "repl": null,
-  "note": "entityInside(..., InsideBlockEffectApplier, boolean)"
- },
- {
-  "id": "clone",
-  "regex": "getCloneItemStack\\(BlockState",
-  "repl": null,
-  "note": "getCloneItemStack(LevelReader, BlockPos, BlockState, boolean includeData)"
- },
- {
-  "id": "handlers",
-  "regex": "\\b(?:IItemHandler|ItemStackHandler|IFluidHandler|FluidTank|SmartFluidTankBehaviour)\\b",
-  "repl": null,
-  "note": "transfer API: ResourceHandler<ItemResource|FluidResource>, StacksResourceHandler, SnapshotJournal, Transaction; port helpers in foundation/item/ItemHelper, foundation/fluid/SmartFluidTank"
- },
- {
-  "id": "cap",
-  "regex": "Capabilities\\.ItemHandler|Capabilities\\.FluidHandler",
-  "repl": null,
-  "note": "Capabilities.Item.BLOCK / Capabilities.Fluid.BLOCK|ITEM; BlockCapabilityCache on the server"
- },
- {
-  "id": "ultrawarm",
-  "regex": "ultraWarm\\(\\)",
-  "repl": null,
-  "note": "level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)"
- },
- {
-  "id": "bedo",
-  "regex": "withBlockEntityDo\\(",
-  "repl": null,
-  "note": "the port's IBE has getBlockEntity(level,pos) only: inline it"
- },
- {
-  "id": "advancement",
-  "regex": "\\bAllAdvancements\\b|\\bAdvancementBehaviour\\b",
-  "repl": null,
-  "note": "advancements are not ported: drop"
- },
- {
-  "id": "packet",
-  "regex": "CatnipServices\\.NETWORK|sendToNear|PacketDistributor",
-  "repl": null,
-  "note": "simple client effects: prefer level.blockEvent + BlockEntity.triggerEvent (see FunnelBlockEntity.flap)"
- },
- {
-  "id": "onremove_be",
-  "regex": "public void remove\\(\\)\\s*\\{",
-  "repl": null,
-  "note": "removal side effects with the level: BlockEntity.preRemoveSideEffects(pos, state) runs before the BE is removed (server)"
- },
- {
-  "id": "lang",
-  "regex": "\\bLang\\.(?:builder|translate|text|number)\\(",
-  "repl": null,
-  "note": "CreateLang (foundation/utility)"
- },
- {
-  "id": "serverlevel",
-  "regex": "\\.serverLevel\\(\\)",
-  "repl": ".level()",
-  "note": "ServerPlayer.serverLevel() -> level() (returns ServerLevel)"
- },
- {
-  "id": "nearestdir",
-  "regex": "Direction\\.getNearest\\((?=[^,]+,[^,]+,[^,)]+\\))",
-  "repl": "Direction.getApproximateNearest(",
-  "note": "Direction.getNearest(x, y, z)"
- },
- {
-  "id": "uuidtag",
-  "regex": "\\.getUUID\\(\"|\\.putUUID\\(|\\.hasUUID\\(",
-  "repl": null,
-  "note": "UUID in NBT: output.store(k, UUIDUtil.CODEC, id) / input.read(k, UUIDUtil.CODEC) (same int-array format)"
- },
- {
-  "id": "stacktag",
-  "regex": "ItemStack\\.parseOptional\\(|\\.saveOptional\\(",
-  "repl": null,
-  "note": "ItemStack NBT: output.store(k, ItemStack.OPTIONAL_CODEC, s) / input.read(k, ItemStack.OPTIONAL_CODEC)"
- },
- {
-  "id": "invtag",
-  "regex": "getInventory\\(\\)\\s*\\.\\s*(save|load)\\(",
-  "repl": null,
-  "note": "Inventory.save/load take ValueOutput.list(k, ItemStackWithSlot.CODEC) / ValueInput.listOrEmpty(k, ItemStackWithSlot.CODEC); buffer as List<ItemStackWithSlot> if the inventory doesn't exist yet (DeployerBlockEntity)"
- },
- {
-  "id": "descid",
-  "regex": "\\.getDescriptionId\\(\\)",
-  "repl": null,
-  "note": "ItemStack.getDescriptionId is gone: getItemName() / getHoverName()"
- },
- {
-  "id": "playonserver",
-  "regex": "\\.playOnServer\\(",
-  "repl": null,
-  "note": "port AllSoundEvents are DeferredHolders: level.playSound(null, pos, X.get(), SoundSource.BLOCKS, vol, pitch)"
- },
- {
-  "id": "gameprofile",
-  "regex": "extends GameProfile\\b|new GameProfile\\(",
-  "repl": null,
-  "note": "authlib GameProfile is a final record (id(), name()): no subclass; build the profile once (DeployerFakePlayer)"
- },
- {
-  "id": "recipewrapper",
-  "regex": "\\bRecipeWrapper\\b",
-  "repl": null,
-  "note": "RecipeWrapper is deprecated (IItemHandler): use a RecipeInput record, e.g. ItemApplicationInput"
- },
- {
-  "id": "foodprops",
-  "regex": "\\.getFoodProperties\\(",
-  "repl": null,
-  "note": "food: stack.get(DataComponents.FOOD); LivingEntity.eat is gone (Consumable component)"
- },
- {
-  "id": "wrappedlevel",
-  "regex": "\\bWrappedLevel\\b",
-  "repl": null,
-  "note": "no WrappedLevel in the port; to limit an item's own raycast use a transient BLOCK_INTERACTION_RANGE modifier (DeployerHandler)"
- },
- {
-  "id": "entityinteract",
-  "regex": "\\.interact\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)",
-  "repl": null,
-  "note": "Entity.interact(Player, hand, Vec3 location) (location relative to the entity)"
- },
- {
-  "id": "itemuse",
-  "regex": "InteractionResultHolder<ItemStack>|\\.getObject\\(\\)",
-  "repl": null,
-  "note": "Item.use returns InteractionResult; new stack = Success.heldItemTransformedTo() (else the hand item), as ServerPlayerGameMode.useItem"
- },
- {
-  "id": "popresource",
-  "regex": "CAPTURED_BLOCK_DROPS|@Mixin",
-  "repl": null,
-  "note": "no mixins in the port: catch drops with an EntityJoinLevelEvent listener (DeployerHandler.captureBlockDrops)"
- },
- {
-  "id": "destroyedbyplayer",
-  "regex": "\\.onDestroyedByPlayer\\(",
-  "repl": null,
-  "note": "26.1.2 adds the tool ItemStack: (level, pos, player, toolStack, canHarvest, fluid)"
- }
+  {
+    "id": "overlay",
+    "regex": "\\.displayClientMessage\\(([^;]+?),\\s*true\\)",
+    "repl": ".sendOverlayMessage(\\1)",
+    "note": "26.1: action-bar message"
+  },
+  {
+    "id": "normal",
+    "regex": "\\.getNormal\\(\\)",
+    "repl": ".getUnitVec3i()",
+    "note": "Direction"
+  },
+  {
+    "id": "slowness",
+    "regex": "\\bMOVEMENT_SLOWDOWN\\b",
+    "repl": "SLOWNESS",
+    "note": "MobEffects"
+  },
+  {
+    "id": "dirprop",
+    "regex": "\\bDirectionProperty\\b",
+    "repl": "EnumProperty<Direction>",
+    "note": "fix imports"
+  },
+  {
+    "id": "solidside",
+    "regex": "BlockHelper\\.hasBlockSolidSide\\((\\w+),\\s*(\\w+),\\s*([^,()]+),\\s*([^()]+)\\)",
+    "repl": "\\1.isFaceSturdy(\\2, \\3, \\4)",
+    "note": ""
+  },
+  {
+    "id": "stacked",
+    "regex": "ItemHandlerHelper\\.insertItemStacked\\(",
+    "repl": "ItemHelper.insertItemStacked(",
+    "note": "port helper (transfer API); 3rd arg simulate"
+  },
+  {
+    "id": "itemparticle",
+    "regex": "new ItemParticleOption\\(ParticleTypes\\.ITEM,\\s*(\\w+)\\)",
+    "repl": "new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(\\1))",
+    "note": "import ItemStackTemplate"
+  },
+  {
+    "id": "willtick",
+    "regex": "willTickThisTick\\(",
+    "repl": "hasScheduledTick(",
+    "note": "LevelTickAccess"
+  },
+  {
+    "id": "neighbor",
+    "regex": "void neighborChanged\\(BlockState \\w+, Level \\w+, BlockPos \\w+, Block \\w+, BlockPos",
+    "repl": null,
+    "note": "26.1 neighborChanged(state, level, pos, Block, @Nullable Orientation, boolean) has no neighbour pos: neighbour logic -> updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, nPos, nState, random)"
+  },
+  {
+    "id": "updshape",
+    "regex": "updateShape\\(BlockState \\w+, Direction",
+    "repl": null,
+    "note": "updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, neighbourPos, neighbourState, RandomSource)"
+  },
+  {
+    "id": "inside",
+    "regex": "void entityInside\\(BlockState \\w+, Level \\w+, BlockPos \\w+, Entity \\w+\\)",
+    "repl": null,
+    "note": "entityInside(..., InsideBlockEffectApplier, boolean)"
+  },
+  {
+    "id": "clone",
+    "regex": "getCloneItemStack\\(BlockState",
+    "repl": null,
+    "note": "getCloneItemStack(LevelReader, BlockPos, BlockState, boolean includeData)"
+  },
+  {
+    "id": "handlers",
+    "regex": "\\b(?:IItemHandler|ItemStackHandler|IFluidHandler|FluidTank|SmartFluidTankBehaviour)\\b",
+    "repl": null,
+    "note": "transfer API: ResourceHandler<ItemResource|FluidResource>, StacksResourceHandler, SnapshotJournal, Transaction; port helpers in foundation/item/ItemHelper, foundation/fluid/SmartFluidTank"
+  },
+  {
+    "id": "cap",
+    "regex": "Capabilities\\.ItemHandler|Capabilities\\.FluidHandler",
+    "repl": null,
+    "note": "Capabilities.Item.BLOCK / Capabilities.Fluid.BLOCK|ITEM; BlockCapabilityCache on the server"
+  },
+  {
+    "id": "ultrawarm",
+    "regex": "ultraWarm\\(\\)",
+    "repl": null,
+    "note": "level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)"
+  },
+  {
+    "id": "bedo",
+    "regex": "withBlockEntityDo\\(",
+    "repl": null,
+    "note": "the port's IBE has getBlockEntity(level,pos) only: inline it"
+  },
+  {
+    "id": "advancement",
+    "regex": "\\bAllAdvancements\\b|\\bAdvancementBehaviour\\b",
+    "repl": null,
+    "note": "advancements are not ported: drop"
+  },
+  {
+    "id": "packet",
+    "regex": "CatnipServices\\.NETWORK|sendToNear|PacketDistributor",
+    "repl": null,
+    "note": "simple client effects: prefer level.blockEvent + BlockEntity.triggerEvent (see FunnelBlockEntity.flap)"
+  },
+  {
+    "id": "onremove_be",
+    "regex": "public void remove\\(\\)\\s*\\{",
+    "repl": null,
+    "note": "removal side effects with the level: BlockEntity.preRemoveSideEffects(pos, state) runs before the BE is removed (server)"
+  },
+  {
+    "id": "lang",
+    "regex": "\\bLang\\.(?:builder|translate|text|number)\\(",
+    "repl": null,
+    "note": "CreateLang (foundation/utility)"
+  },
+  {
+    "id": "serverlevel",
+    "regex": "\\.serverLevel\\(\\)",
+    "repl": ".level()",
+    "note": "ServerPlayer.serverLevel() -> level() (returns ServerLevel)"
+  },
+  {
+    "id": "nearestdir",
+    "regex": "Direction\\.getNearest\\((?=[^,]+,[^,]+,[^,)]+\\))",
+    "repl": "Direction.getApproximateNearest(",
+    "note": "Direction.getNearest(x, y, z)"
+  },
+  {
+    "id": "uuidtag",
+    "regex": "\\.getUUID\\(\"|\\.putUUID\\(|\\.hasUUID\\(",
+    "repl": null,
+    "note": "UUID in NBT: output.store(k, UUIDUtil.CODEC, id) / input.read(k, UUIDUtil.CODEC) (same int-array format)"
+  },
+  {
+    "id": "stacktag",
+    "regex": "ItemStack\\.parseOptional\\(|\\.saveOptional\\(",
+    "repl": null,
+    "note": "ItemStack NBT: output.store(k, ItemStack.OPTIONAL_CODEC, s) / input.read(k, ItemStack.OPTIONAL_CODEC)"
+  },
+  {
+    "id": "invtag",
+    "regex": "getInventory\\(\\)\\s*\\.\\s*(save|load)\\(",
+    "repl": null,
+    "note": "Inventory.save/load take ValueOutput.list(k, ItemStackWithSlot.CODEC) / ValueInput.listOrEmpty(k, ItemStackWithSlot.CODEC); buffer as List<ItemStackWithSlot> if the inventory doesn't exist yet (DeployerBlockEntity)"
+  },
+  {
+    "id": "descid",
+    "regex": "\\.getDescriptionId\\(\\)",
+    "repl": null,
+    "note": "ItemStack.getDescriptionId is gone: getItemName() / getHoverName()"
+  },
+  {
+    "id": "playonserver",
+    "regex": "\\.playOnServer\\(",
+    "repl": null,
+    "note": "port AllSoundEvents are DeferredHolders: level.playSound(null, pos, X.get(), SoundSource.BLOCKS, vol, pitch)"
+  },
+  {
+    "id": "gameprofile",
+    "regex": "extends GameProfile\\b|new GameProfile\\(",
+    "repl": null,
+    "note": "authlib GameProfile is a final record (id(), name()): no subclass; build the profile once (DeployerFakePlayer)"
+  },
+  {
+    "id": "recipewrapper",
+    "regex": "\\bRecipeWrapper\\b",
+    "repl": null,
+    "note": "RecipeWrapper is deprecated (IItemHandler): use a RecipeInput record, e.g. ItemApplicationInput"
+  },
+  {
+    "id": "foodprops",
+    "regex": "\\.getFoodProperties\\(",
+    "repl": null,
+    "note": "food: stack.get(DataComponents.FOOD); LivingEntity.eat is gone (Consumable component)"
+  },
+  {
+    "id": "wrappedlevel",
+    "regex": "\\bWrappedLevel\\b",
+    "repl": null,
+    "note": "no WrappedLevel in the port; to limit an item's own raycast use a transient BLOCK_INTERACTION_RANGE modifier (DeployerHandler)"
+  },
+  {
+    "id": "entityinteract",
+    "regex": "\\.interact\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)",
+    "repl": null,
+    "note": "Entity.interact(Player, hand, Vec3 location) (location relative to the entity)"
+  },
+  {
+    "id": "itemuse",
+    "regex": "InteractionResultHolder<ItemStack>|\\.getObject\\(\\)",
+    "repl": null,
+    "note": "Item.use returns InteractionResult; new stack = Success.heldItemTransformedTo() (else the hand item), as ServerPlayerGameMode.useItem"
+  },
+  {
+    "id": "popresource",
+    "regex": "CAPTURED_BLOCK_DROPS|@Mixin",
+    "repl": null,
+    "note": "no mixins in the port: catch drops with an EntityJoinLevelEvent listener (DeployerHandler.captureBlockDrops)"
+  },
+  {
+    "id": "destroyedbyplayer",
+    "regex": "\\.onDestroyedByPlayer\\(",
+    "repl": null,
+    "note": "26.1.2 adds the tool ItemStack: (level, pos, player, toolStack, canHarvest, fluid)"
+  },
+  {
+    "id": "super_read",
+    "regex": "super\\.read\\((\\w+), \\w+, (\\w+)\\)",
+    "repl": "super.read(\\1, \\2)",
+    "note": "ValueInput read has no registries argument"
+  },
+  {
+    "id": "super_write",
+    "regex": "super\\.write\\((\\w+), \\w+, (\\w+)\\)",
+    "repl": "super.write(\\1, \\2)",
+    "note": "ValueOutput write has no registries argument"
+  },
+  {
+    "id": "nbt_readpos",
+    "regex": "NBTHelper\\.readBlockPos\\((\\w+), (\\\"[^\\\"]+\\\")\\)",
+    "repl": "\\1.read(\\2, BlockPos.CODEC).orElse(null)",
+    "note": "BlockPos from ValueInput (needs net.minecraft.core.BlockPos)"
+  },
+  {
+    "id": "nbt_writepos",
+    "regex": "(\\w+)\\.put\\((\\\"[^\\\"]+\\\"), NbtUtils\\.writeBlockPos\\(([^()]+)\\)\\)",
+    "repl": "\\1.store(\\2, BlockPos.CODEC, \\3)",
+    "note": "BlockPos into ValueOutput"
+  },
+  {
+    "id": "nbt_getcompound",
+    "regex": "(\\w+)\\.getCompound\\((\\\"[^\\\"]+\\\")\\)",
+    "repl": "\\1.childOrEmpty(\\2)",
+    "note": "ValueInput child; check the call is on a ValueInput, not a CompoundTag"
+  },
+  {
+    "id": "nbt_handler_load",
+    "regex": "(\\w+)\\.deserializeNBT\\(\\w+, (\\w+\\.childOrEmpty\\(\\\"[^\\\"]+\\\"\\))\\)",
+    "repl": "\\1.deserialize(\\2)",
+    "note": "transfer-API handlers load from a ValueInput child"
+  },
+  {
+    "id": "nbt_handler_save",
+    "regex": "(\\w+)\\.put\\((\\\"[^\\\"]+\\\"), (\\w+)\\.serializeNBT\\(\\w+\\)\\)",
+    "repl": "\\3.serialize(\\1.child(\\2))",
+    "note": "transfer-API handlers save into a ValueOutput child"
+  },
+  {
+    "id": "nbt_contains",
+    "regex": "\\b(?:compound|tag|nbt)\\.contains\\(\\\"",
+    "repl": null,
+    "note": "ValueInput has no contains: use getBooleanOr / getIntOr(.., default) / read(k, CODEC).isPresent()"
+  },
+  {
+    "id": "analog3",
+    "regex": "int getAnalogOutputSignal\\((BlockState \\w+), (Level \\w+), (BlockPos \\w+)\\)",
+    "repl": "int getAnalogOutputSignal(\\1, \\2, \\3, net.minecraft.core.Direction direction)",
+    "note": "26.1.2 adds a Direction parameter (and it is protected)"
+  },
+  {
+    "id": "cap_itemhandler",
+    "regex": "Capabilities\\.ItemHandler\\.BLOCK",
+    "repl": "Capabilities.Item.BLOCK",
+    "note": "handler type is ResourceHandler<ItemResource> (transfer API)"
+  },
+  {
+    "id": "cap_fluidhandler",
+    "regex": "Capabilities\\.FluidHandler\\.BLOCK",
+    "repl": "Capabilities.Fluid.BLOCK",
+    "note": "handler type is ResourceHandler<FluidResource>"
+  },
+  {
+    "id": "jb_nullable",
+    "regex": "org\\.jetbrains\\.annotations\\.Nullable",
+    "repl": "org.jspecify.annotations.Nullable",
+    "note": "the port uses jspecify"
+  },
+  {
+    "id": "isvirtual",
+    "regex": "\\bisVirtual\\(\\)",
+    "repl": null,
+    "note": "no isVirtual on the port's SmartBlockEntity: drop the check (see FluidTankBlockEntity.setController)"
+  },
+  {
+    "id": "multiblock_remove",
+    "regex": "ConnectivityHandler\\.splitMulti\\(",
+    "repl": null,
+    "note": "multiblock BEs split in preRemoveSideEffects(pos, state): removeBlockEntity(pos) first, then splitMulti (FluidTankBlockEntity / ItemVaultBlockEntity)"
+  }
 ]

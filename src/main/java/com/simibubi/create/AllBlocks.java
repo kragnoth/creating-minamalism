@@ -36,6 +36,7 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
 import com.simibubi.create.content.logistics.chute.ChuteBlock;
+import com.simibubi.create.content.logistics.vault.ItemVaultBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
 import com.simibubi.create.content.logistics.funnel.AndesiteFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.BrassFunnelBlock;
@@ -317,6 +318,14 @@ public class AllBlocks {
 			.sound(SoundType.NETHERITE_BLOCK)
 			.noOcclusion()
 			.isSuffocating((state, level, pos) -> false));
+
+	// Create: SharedProperties::softMetal is the gold block's properties.
+	public static final DeferredBlock<ItemVaultBlock> ITEM_VAULT = BLOCKS.registerBlock("item_vault",
+		ItemVaultBlock::new, p -> p.strength(3.0f, 6.0f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.TERRACOTTA_BLUE)
+			.sound(SoundType.NETHERITE_BLOCK)
+			.explosionResistance(1200));
 
 	public static final DeferredBlock<Block> INDUSTRIAL_IRON_BLOCK = BLOCKS.registerBlock("industrial_iron_block",
 		Block::new, p -> p.strength(3.0f, 6.0f)

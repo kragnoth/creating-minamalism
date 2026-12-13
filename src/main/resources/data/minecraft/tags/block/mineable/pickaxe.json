@@ -47,6 +47,7 @@
     "create:encased_fluid_pipe",
     "create:mechanical_pump",
     "create:fluid_tank",
+    "create:item_vault",
     "create:andesite_funnel",
     "create:andesite_belt_funnel",
     "create:brass_funnel",
