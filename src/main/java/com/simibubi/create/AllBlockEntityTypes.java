@@ -3,6 +3,7 @@ package com.simibubi.create;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlockEntity;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
 import com.simibubi.create.content.fluids.pipes.StraightPipeBlockEntity;
@@ -83,6 +84,12 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("clutch", () -> new BlockEntityType<>(
 			(pos, state) -> new ClutchBlockEntity(AllBlockEntityTypes.CLUTCH.get(), pos, state),
 			Set.of(AllBlocks.CLUTCH.get())));
+
+	public static final Supplier<BlockEntityType<ChainGearshiftBlockEntity>> ADJUSTABLE_CHAIN_GEARSHIFT =
+		BLOCK_ENTITY_TYPES.register("adjustable_chain_gearshift", () -> new BlockEntityType<>(
+			(pos, state) -> new ChainGearshiftBlockEntity(AllBlockEntityTypes.ADJUSTABLE_CHAIN_GEARSHIFT.get(), pos,
+				state),
+			Set.of(AllBlocks.ADJUSTABLE_CHAIN_GEARSHIFT.get())));
 
 	public static final Supplier<BlockEntityType<BeltBlockEntity>> BELT =
 		BLOCK_ENTITY_TYPES.register("belt", () -> new BlockEntityType<>(
@@ -202,7 +209,7 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("encased_shaft", () -> new BlockEntityType<>(
 			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_SHAFT.get(), pos, state),
 			Set.of(AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllBlocks.COPPER_ENCASED_SHAFT.get(),
-				AllBlocks.BRASS_ENCASED_SHAFT.get())));
+				AllBlocks.BRASS_ENCASED_SHAFT.get(), AllBlocks.ENCASED_CHAIN_DRIVE.get())));
 
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_COGWHEEL =
 		BLOCK_ENTITY_TYPES.register("encased_cogwheel", () -> new BlockEntityType<>(

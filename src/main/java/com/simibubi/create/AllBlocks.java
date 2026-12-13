@@ -1,5 +1,7 @@
 package com.simibubi.create;
 
+import com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock;
+import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlock;
@@ -121,6 +123,14 @@ public class AllBlocks {
 	public static final DeferredBlock<ClutchBlock> CLUTCH = BLOCKS.registerBlock("clutch", ClutchBlock::new,
 		p -> stone(p).noOcclusion()
 			.mapColor(MapColor.STONE));
+
+	public static final DeferredBlock<ChainDriveBlock> ENCASED_CHAIN_DRIVE = BLOCKS.registerBlock("encased_chain_drive",
+		ChainDriveBlock::new, p -> stone(p).noOcclusion()
+			.mapColor(MapColor.PODZOL));
+
+	public static final DeferredBlock<ChainGearshiftBlock> ADJUSTABLE_CHAIN_GEARSHIFT = BLOCKS.registerBlock(
+		"adjustable_chain_gearshift", ChainGearshiftBlock::new, p -> stone(p).noOcclusion()
+			.mapColor(MapColor.NETHER));
 
 	// Create's CasingBlock (wrench pickup, no rotation); connected textures are not ported.
 	public static final DeferredBlock<CasingBlock> ANDESITE_CASING = BLOCKS.registerBlock("andesite_casing", CasingBlock::new,

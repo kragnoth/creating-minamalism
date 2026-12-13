@@ -26,6 +26,8 @@
     "create:mechanical_mixer",
     "create:gearshift",
     "create:clutch",
+    "create:encased_chain_drive",
+    "create:adjustable_chain_gearshift",
     "create:belt",
     "create:deployer"
   ]

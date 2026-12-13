@@ -326,5 +326,7 @@
   "create.tooltip.deployer.contains": "Item: %1$s x%2$s",
   "create.tooltip.deployer.header": "Deployer Information",
   "create.tooltip.deployer.punching": "Mode: Attack",
-  "create.tooltip.deployer.using": "Mode: Use"
+  "create.tooltip.deployer.using": "Mode: Use",
+  "block.create.encased_chain_drive": "Encased Chain Drive",
+  "block.create.adjustable_chain_gearshift": "Adjustable Chain Gearshift"
 }

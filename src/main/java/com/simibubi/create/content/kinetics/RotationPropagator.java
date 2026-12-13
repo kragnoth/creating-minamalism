@@ -8,6 +8,7 @@ import java.util.List;
 import com.simibubi.create.content.kinetics.base.DirectionalShaftHalvesBlockEntity;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity;
@@ -25,7 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Port of Create's RotationPropagator. Logic is unchanged apart from removing the
- * connections for blocks that are not ported yet (chain drives, speed controller).
+ * connections for blocks that are not ported yet (speed controller). Port addition: {@link #isMeshConnection}
+ * (gear slipping) treats a connected chain drive link as no mesh, so chains never slip.
  */
 public class RotationPropagator {
 
@@ -79,7 +81,11 @@ public class RotationPropagator {
 			return getAxisModifier(from, direction) * axisModifier;
 		}
 
-		// Attached Encased Belts (chain drives) - not ported yet
+		// Attached Encased Belts
+		if (fromBlock instanceof ChainDriveBlock && toBlock instanceof ChainDriveBlock) {
+			boolean connected = ChainDriveBlock.areBlocksConnected(stateFrom, stateTo, direction);
+			return connected ? ChainDriveBlock.getRotationSpeedModifier(from, to) : 0;
+		}
 
 		// Large Gear <-> Large Gear
 		if (isLargeToLargeGear(stateFrom, stateTo, diff)) {
@@ -413,6 +419,10 @@ public class RotationPropagator {
 		if (diff.distManhattan(BlockPos.ZERO) != 1)
 			return true; // only gears connect diagonally / at a distance
 		Direction direction = Direction.getApproximateNearest((float) diff.getX(), (float) diff.getY(), (float) diff.getZ());
+		// Chain drives are one interlinked chain, not meshing teeth: a chain link never slips
+		if (stateFrom.getBlock() instanceof ChainDriveBlock && stateTo.getBlock() instanceof ChainDriveBlock
+			&& ChainDriveBlock.areBlocksConnected(stateFrom, stateTo, direction))
+			return false;
 		Level world = from.getLevel();
 		boolean connectedByAxis = definitionFrom.hasShaftTowards(world, from.getBlockPos(), stateFrom, direction)
 			&& definitionTo.hasShaftTowards(world, to.getBlockPos(), stateTo, direction.getOpposite());
