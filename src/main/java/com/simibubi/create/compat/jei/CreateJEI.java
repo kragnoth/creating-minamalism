@@ -5,6 +5,7 @@ import java.util.List;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.Create;
+import com.simibubi.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
 import com.simibubi.create.content.fluids.transfer.EmptyingRecipe;
 import com.simibubi.create.content.fluids.transfer.FillingRecipe;
 import com.simibubi.create.content.kinetics.crusher.CrushingRecipe;
@@ -59,6 +60,7 @@ public class CreateJEI implements IModPlugin {
 	private IRecipeHolderType<CompactingRecipe> compacting;
 	private IRecipeHolderType<FillingRecipe> filling;
 	private IRecipeHolderType<EmptyingRecipe> emptying;
+	private IRecipeHolderType<SandPaperPolishingRecipe> polishing;
 
 	@Override
 	public Identifier getPluginUid() {
@@ -80,6 +82,7 @@ public class CreateJEI implements IModPlugin {
 		compacting = IRecipeHolderType.create(AllRecipeTypes.COMPACTING.<CompactingRecipe>type());
 		filling = IRecipeHolderType.create(AllRecipeTypes.FILLING.<FillingRecipe>type());
 		emptying = IRecipeHolderType.create(AllRecipeTypes.EMPTYING.<EmptyingRecipe>type());
+		polishing = IRecipeHolderType.create(AllRecipeTypes.SANDPAPER_POLISHING.<SandPaperPolishingRecipe>type());
 	}
 
 	@Override
@@ -111,7 +114,9 @@ public class CreateJEI implements IModPlugin {
 			new ProcessingCategory<>(filling, Component.translatable("create.recipe.spout_filling"),
 				gui.createDrawableItemLike(AllItems.SPOUT.get()), 2, 1),
 			new ProcessingCategory<>(emptying, Component.translatable("create.recipe.draining"),
-				gui.createDrawableItemLike(AllItems.ITEM_DRAIN.get()), 1, 2));
+				gui.createDrawableItemLike(AllItems.ITEM_DRAIN.get()), 1, 2),
+			new ProcessingCategory<>(polishing, Component.translatable("create.recipe.sandpaper_polishing"),
+				gui.createDrawableItemLike(AllItems.SAND_PAPER.get()), 1));
 	}
 
 	@Override
@@ -131,6 +136,8 @@ public class CreateJEI implements IModPlugin {
 		registration.addRecipes(compacting, recipes(AllRecipeTypes.COMPACTING.<CompactingRecipe>type()));
 		registration.addRecipes(filling, recipes(AllRecipeTypes.FILLING.<FillingRecipe>type()));
 		registration.addRecipes(emptying, recipes(AllRecipeTypes.EMPTYING.<EmptyingRecipe>type()));
+		registration.addRecipes(polishing,
+			recipes(AllRecipeTypes.SANDPAPER_POLISHING.<SandPaperPolishingRecipe>type()));
 	}
 
 	@Override
@@ -143,6 +150,7 @@ public class CreateJEI implements IModPlugin {
 		registration.addCraftingStation(compacting, AllItems.MECHANICAL_PRESS.get(), AllItems.BASIN.get());
 		registration.addCraftingStation(filling, AllItems.SPOUT.get());
 		registration.addCraftingStation(emptying, AllItems.ITEM_DRAIN.get());
+		registration.addCraftingStation(polishing, AllItems.SAND_PAPER.get(), AllItems.RED_SAND_PAPER.get());
 		// Fan processing: Create has its own "Bulk Smoking / Blasting" categories; here the fan joins vanilla's
 		registration.addCraftingStation(fanWashing, AllItems.ENCASED_FAN.get());
 		registration.addCraftingStation(fanHaunting, AllItems.ENCASED_FAN.get());

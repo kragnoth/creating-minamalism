@@ -1,6 +1,7 @@
 package com.simibubi.create;
 
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
+import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
 import com.simibubi.create.content.fluids.tank.FluidTankItem;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
@@ -131,6 +132,11 @@ public class AllItems {
 	public static final DeferredItem<GogglesItem> GOGGLES = ITEMS.registerItem("goggles", GogglesItem::new,
 		p -> p.stacksTo(1)
 			.equippable(EquipmentSlot.HEAD));
+
+	// Sandpaper: polishes items (create:sandpaper_polishing recipes) and scrapes oxidation / wax off blocks
+	public static final DeferredItem<SandPaperItem> SAND_PAPER = ITEMS.registerItem("sand_paper", SandPaperItem::new);
+	public static final DeferredItem<SandPaperItem> RED_SAND_PAPER =
+		ITEMS.registerItem("red_sand_paper", SandPaperItem::new);
 
 	public static final DeferredItem<Item> WHEAT_FLOUR = ITEMS.registerSimpleItem("wheat_flour");
 	public static final DeferredItem<Item> COPPER_SHEET = ITEMS.registerSimpleItem("copper_sheet");

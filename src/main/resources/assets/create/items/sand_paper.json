@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "create:sand_paper",
+    "model": "create:item/sand_paper"
+  }
+}

@@ -4,6 +4,49 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Sandpaper (6.10.0)
+
+Create's sand paper and red sand paper, the `create:sandpaper_polishing` recipe type, and the sanding sounds.
+`mod_version` 6.9.0 -> 6.10.0. Nothing here is compiled.
+
+- **Landed:** package `content/equipment/sandPaper`: `SandPaperItem`, `SandPaperItemComponent`,
+  `SandPaperPolishingRecipe`, `SandPaperItemModel` (client item model type `create:sand_paper`), `SandPaperClient`
+  (registers that type). New `AllSoundEvents` (`sanding_short` with two variants, `sanding_long`; `sounds.json` and
+  the three `.ogg` files copied from Create). `AllItems.SAND_PAPER` / `RED_SAND_PAPER`, data component
+  `create:sand_paper_polishing`, recipe type `create:sandpaper_polishing`, creative tab entries after the goggles,
+  JEI category "Sandpaper Polishing" (sand paper and red sand paper as catalysts), the recipe type added to the
+  client sync in `Create.onDatapackSync`.
+- **How it works (as Create):** right-click with an item that has a polishing recipe in the other hand, or looking
+  at one lying on the floor within 3 blocks: one item is taken, the paper is used for 32 ticks (sanding sound, item
+  particles), then the result (and any crafting remainder) goes to the inventory and the paper loses 1 durability
+  (8 total). Letting go early gives the item back. Right-click on a block scrapes oxidation / removes wax like an
+  axe (`AXE_SCRAPE`, `AXE_WAX_OFF`), 1 durability.
+- **Data:** items, models, textures, crafting recipes (paper + `#c:sands/colorless` / `#c:sands/red`), item tag
+  `create:sandpaper`, `minecraft:enchantable/durability` gets that tag (Create's sandpaper takes Unbreaking), lang.
+- **Port changes:**
+  - `use` returns an `InteractionResult`; use animation `EAT`, 32 ticks; particles and sound come from `onUseTick`
+    (Create used `CustomUseEffectsItem` and a `LivingEntity` mixin, neither exists here).
+  - Crafting remainders are `ItemStackTemplate`s.
+  - Recipes are found through `CreateRecipeAccess` (client copy synced), not `Level#getRecipeManager`.
+  - `SandPaperItemComponent` equality uses `ItemStack.matches`; Create's `equals` compared the record to an
+    `ItemStack` (never equal).
+  - `useOn` also fires `ITEM_USED_ON_BLOCK` and a block-change game event, like `AxeItem`, and damages the item
+    for the used hand (Create used `getUsedItemHand()`).
+  - The polished item is drawn by a second render state inside a special layer (`SandPaperItemModel`).
+- **Not ported:** Create's sideways first-person tilt while using (vanilla's eating animation already moves the
+  item), the JEI animation mode (`SAND_PAPER_JEI`), the item description tooltip, `ItemStackComponentizationFix`
+  (old `Polishing` NBT), the deployer / belt polishing (no deployer yet; `DeployerApplicationRecipe.convert`).
+- **No polishing recipes yet:** Create's only one is rose quartz -> polished rose quartz and the port has neither
+  item, so the polishing path cannot be tried without a recipe. Scraping and wax removal work as they are.
+  A test recipe (same shape as the pressing ones), e.g. `data/create/recipe/sandpaper_polishing/test.json`:
+  `{"type": "create:sandpaper_polishing", "ingredients": ["minecraft:quartz"], "results": [{"id": "minecraft:amethyst_shard"}]}`.
+- **Checks run:** `check_imports.py` unresolved 0 and `unused_imports.py` clean on the changed Java files (MC 26.1.2 +
+  NeoForge 26.1.x sources); method signatures checked against those sources; JSON valid. Not run: compile, game.
+- **To test:** craft both papers; right-click a copper / waxed block (scrape and wax off, durability, sound,
+  particles); creative or `/give` a paper, add a test recipe, then: item in the off hand, item on the floor (look at
+  it), stack in the off hand (only one used), release early (item returned), finish (result + damage), JEI category;
+  first person and inventory show the item on the paper; the new `item/sand_paper.json` loads without a model error.
+
 ## Unreleased - Gearshift and clutch (G1)
 
 Create's gearshift (reverses the half away from the source while powered) and clutch (cuts it). Hand-off task G1;

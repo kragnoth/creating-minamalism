@@ -1,0 +1,15 @@
+{
+  "sanding_long": {
+    "sounds": [
+      { "type": "file", "name": "create:sanding_long" }
+    ],
+    "subtitle": "create.subtitle.sanding_long"
+  },
+  "sanding_short": {
+    "sounds": [
+      { "type": "file", "name": "create:sanding_short" },
+      { "type": "file", "name": "create:sanding_short_1" }
+    ],
+    "subtitle": "create.subtitle.sanding_short"
+  }
+}

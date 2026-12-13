@@ -2,6 +2,7 @@ package com.simibubi.create;
 
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
 import com.simibubi.create.content.fluids.transfer.EmptyingRecipe;
 import com.simibubi.create.content.fluids.transfer.FillingRecipe;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
@@ -62,6 +63,8 @@ public class AllRecipeTypes {
 		new Entry("filling", () -> StandardProcessingRecipe.<FillingRecipe>serializer(FillingRecipe::new));
 	public static final Entry EMPTYING =
 		new Entry("emptying", () -> StandardProcessingRecipe.<EmptyingRecipe>serializer(EmptyingRecipe::new));
+	public static final Entry SANDPAPER_POLISHING = new Entry("sandpaper_polishing",
+		() -> StandardProcessingRecipe.<SandPaperPolishingRecipe>serializer(SandPaperPolishingRecipe::new));
 	public static final Entry SEQUENCED_ASSEMBLY = new Entry("sequenced_assembly", () -> SequencedAssemblyRecipe.SERIALIZER);
 
 	public static void register(IEventBus modEventBus) {

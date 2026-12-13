@@ -64,6 +64,7 @@ public class Create {
 		AllRecipeTypes.register(modEventBus);
 		AllDataComponents.register(modEventBus);
 		AllParticleTypes.register(modEventBus);
+		AllSoundEvents.register(modEventBus);
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 		modEventBus.addListener(CrushingWheelControllerBlockEntity::registerCapabilities);
@@ -103,7 +104,8 @@ public class Create {
 			AllRecipeTypes.SEQUENCED_ASSEMBLY.getType(), AllRecipeTypes.PRESSING.getType(),
 			AllRecipeTypes.MILLING.getType(), AllRecipeTypes.SPLASHING.getType(), AllRecipeTypes.HAUNTING.getType(),
 			AllRecipeTypes.FILLING.getType(), AllRecipeTypes.EMPTYING.getType(), AllRecipeTypes.CRUSHING.getType(),
-			AllRecipeTypes.MIXING.getType(), AllRecipeTypes.COMPACTING.getType());
+			AllRecipeTypes.MIXING.getType(), AllRecipeTypes.COMPACTING.getType(),
+			AllRecipeTypes.SANDPAPER_POLISHING.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

@@ -170,5 +170,10 @@
   "block.create.brass_encased_cogwheel": "Brass Encased Cogwheel",
   "block.create.brass_encased_large_cogwheel": "Brass Encased Large Cogwheel",
   "block.create.brass_funnel": "Brass Funnel",
-  "block.create.brass_belt_funnel": "Brass Belt Funnel"
+  "block.create.brass_belt_funnel": "Brass Belt Funnel",
+  "item.create.sand_paper": "Sand Paper",
+  "item.create.red_sand_paper": "Red Sand Paper",
+  "create.recipe.sandpaper_polishing": "Sandpaper Polishing",
+  "create.subtitle.sanding_long": "Sanding noises",
+  "create.subtitle.sanding_short": "Sanding noises"
 }
