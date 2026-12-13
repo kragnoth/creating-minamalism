@@ -45,3 +45,4 @@ __pycache__/
 
 .modkit_cache/
 __pycache__/
+.modkit_env.sh

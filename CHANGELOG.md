@@ -2,12 +2,31 @@
 
 Newest first. Every pass adds an entry here; when the file passes ~300 lines, move the oldest entries unchanged to
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
-compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
-are untested until he says so.
+compiled and tested in game by the owner on 2026-12-13, and so are Connected textures (T1), the steam engine and
+boiler (M1) and the pipe / pump / engine fixes. Other entries after that are untested until he says so.
 
+## Unreleased - modkit: override access, generic returns, unknown constants, lang, sounds / particles, env (tooling)
+
+Merged to main. No mod content changed. From the M1 pass: three compile errors got past `check`.
+
+- **New `sig` codes** (`jx.py`; the index now keeps method access and raw generic types): `OVERRIDE_ACCESS` (override
+  narrower than any method it overrides: M1's `protected getLightCoords` over `SimpleAnimatedParticle`'s public one),
+  `OVERRIDE_RETURN` (generic return type checked against the supertype's with its type parameters bound down the
+  extends / implements chain: a block under `IBE<SimpleKineticBlockEntity>` returning
+  `BlockEntityType<? extends KineticBlockEntity>`), `UNRESOLVED_NAME` (ALL_CAPS value that is no local, field,
+  constant, static import or type: `WATERLOGGED` on a block without it). All three M1 errors are caught when put back;
+  the whole project and the M1 branch check clean; `selftest` covers the access and constant codes.
+- **`modkit lang [--copy]`** (also in `check`, warnings only): literal lang keys used in Java but missing from
+  `en_us.json`, flagged when Create has them; `--copy` appends them without reformatting the file.
+- **`port-assets --sound ID.. --particle ID..`**: sounds.json entries (appended, formatting kept) + `.ogg` files +
+  subtitle keys; particle definitions + their `textures/particle` sprites. `install` merges staged `sounds.json` keys.
+- **`modkit env PATH`**: links the kit's `env.sh` into the gitignored `.modkit_env.sh`, read on every run (also
+  `MODKIT_ENV_FILE` / `env_files` in modkit.json), so new shells need no `source`. `modkit env` lists the paths.
+- **`api`** prints access when it isn't public (`protected int getLightCoords(float)`).
+- Docs: `MODKIT.md` (commands, sig codes, setup), agent guide tool table, setup line and an override lookup note.
 ## Unreleased - Fixes: pipe hit box, pumps pulling from the world, steam engine arm
 
-Branch `fix/pumps-pipes-engine` (main + M1 merged + these fixes). Untested; not compiled.
+Merged to main. Tested in game by the owner (2026-12-13).
 
 - **Fluid pipes couldn't be targeted or broken** (waterlogged or not): 26.1.2's `PipeBlock` takes the core width in
   pixels, the port passed Create's 1.21.1 apothem (`4 / 16f` blocks), so the outline / hit box was a 0.25 px speck.
@@ -24,7 +43,7 @@ Branch `fix/pumps-pipes-engine` (main + M1 merged + these fixes). Untested; not 
 
 ## Unreleased - Steam engine and boiler (M1)
 
-Branch `handoff/M1`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
+Merged to main (with the fixes above). Compiled and tested in game by the owner (2026-12-13). `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
 
 - **Landed:** `create:steam_engine` and `create:powered_shaft` (`content/kinetics/steamEngine`: `SteamEngineBlock(Entity)`,
   `PoweredShaftBlock(Entity)`, `SteamEngineRenderer`, `SteamEngineValueBox`, `SteamJetParticle(Data)`), the boiler
@@ -65,7 +84,7 @@ Branch `handoff/M1`. Untested; not compiled. `mod_version` not bumped. Ported fr
 
 ## Unreleased - Shared UI / packets (M0)
 
-Branch `handoff/M0`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
+Merged to main. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
 
 - **Landed:** `foundation/gui/AllIcons` (all of Create's icon constants on `textures/gui/icons.png`, already in the
   repo; the staged copy was identical), `scrollValue/INamedIconOptions`, `scrollValue/ScrollOptionBehaviour` (enum
@@ -264,38 +283,3 @@ Hand-off D2 (branch `handoff/D2`, from main after D1). Untested; not compiled. `
   rewriting files.
 - `api Type.member ..`: many exact, inherited lookups in one call; `--grep 'foo('` accepted. `xform --out DIR` with
   several files creates DIR (it wrote one file named DIR before). `uuidtag` rule no longer flags `entity.getUUID()`.
-
-## Unreleased - Deployer (D1)
-
-Hand-off D1 (branch `handoff/D1`). Untested; not compiled (owner compiles). `mod_version` not bumped.
-
-- **Landed:** `DeployerBlock`, `DeployerBlockEntity`, `DeployerHandler`, `DeployerFakePlayer`, `DeployerItemHandler`,
-  `DeployerFilterSlot`, `DeployerRecipeSearchEvent`, `content/processing/AssemblyOperatorUseContext`. Registered:
-  `AllBlocks.DEPLOYER` (stone, `MapColor.PODZOL`, axe + pickaxe tags), `AllBlockEntityTypes.DEPLOYER`,
-  `AllItems.DEPLOYER` (`AssemblyOperatorBlockItem`), `AllItems.BRASS_HAND`, creative tab, stress impact 4.0,
-  `AllShapes.CASING_12PX` / `DEPLOYER_INTERACTION`, partials `DEPLOYER_POLE` / `DEPLOYER_HAND_*` (for D2), config
-  `ignoreDeployerAttacks` (kinetics), item tag `create:deployable_drink`, item capability, staged assets / loot /
-  recipes / lang. JEI: deployer is a catalyst for item application, deploying and sequenced assembly (depot kept);
-  the deploying category icon is the deployer.
-- **Port changes (26.1.2):** item capability on the transfer API (journaled); save data through ValueOutput (same
-  keys / formats); fake player dropped in `preRemoveSideEffects` (no `onRemove`); `GameProfile` is a final record
-  (profile built once from owner id + last known name); no `eat` override (food is a component; `canEat` false);
-  Create's `BlockMixin` drop capture is an `EntityJoinLevelEvent` listener; Create's `ItemUseWorld` (bucket / sand
-  paper rays) is a transient block-reach modifier; `Item.use` / `Entity.interact` / `onDestroyedByPlayer` new
-  signatures; recipe search on `ItemApplicationInput` with `SequencedAssemblyRecipe.getRecipeHolder` (new, Create's
-  holder-returning `getRecipe`). Helpers added: `BlockHelper.extinguishFire` / `invokeUse`, `TooltipHelper.addHint`.
-- **Not done (later tasks):** renderer (D2: block model only, no pole / hand; client tick not added yet);
-  belt / depot processing (D3: no `BeltProcessingBehaviour`, so a deployer facing down onto a belt or depot does
-  nothing yet, exactly where Create hands over to `BeltDeployerCallbacks`). Out of scope: contraptions, trains /
-  minecart assemblers, advancements, Ponder.
-- **Tooling:** `modkit migrate` maps Create files outside `MODKIT_REF` (e.g. a hand-off's `create-ref/`) onto the
-  snapshot by package path (was `NOT_INDEXED`); 15 new `modkit_rules.json` xform rules from this port (UUID / stack
-  / inventory NBT, `serverLevel`, `getNearest`, `GameProfile`, `RecipeWrapper`, food, `Item.use`, `Entity.interact`,
-  mixins, `playOnServer`, ...).
-
-## Unreleased - Material dust kit (tooling)
-
-- `tools/material_dust_kit/`: the owner's dust texture generator (`dustgen.py`: recolours Neo Vitae's copper dust
-  template per material from `materials.json`, 51 materials), its README (plus a section on using it here),
-  credits, preview sheet and the prebuilt resource pack `dist/material_dusts.zip`. Regenerating reproduces the
-  same 67 files. No mod content changed. Listed in the agent guide's tool table.

@@ -4,6 +4,41 @@ Past entries moved unchanged from `CHANGELOG.md`, newest first. History only: th
 everything here in game up to commit `64daac0` (2026-12-13), so the "nothing here is compiled" and "to test" lines
 are no longer open items.
 
+## Unreleased - Deployer (D1)
+
+Hand-off D1 (branch `handoff/D1`). Untested; not compiled (owner compiles). `mod_version` not bumped.
+
+- **Landed:** `DeployerBlock`, `DeployerBlockEntity`, `DeployerHandler`, `DeployerFakePlayer`, `DeployerItemHandler`,
+  `DeployerFilterSlot`, `DeployerRecipeSearchEvent`, `content/processing/AssemblyOperatorUseContext`. Registered:
+  `AllBlocks.DEPLOYER` (stone, `MapColor.PODZOL`, axe + pickaxe tags), `AllBlockEntityTypes.DEPLOYER`,
+  `AllItems.DEPLOYER` (`AssemblyOperatorBlockItem`), `AllItems.BRASS_HAND`, creative tab, stress impact 4.0,
+  `AllShapes.CASING_12PX` / `DEPLOYER_INTERACTION`, partials `DEPLOYER_POLE` / `DEPLOYER_HAND_*` (for D2), config
+  `ignoreDeployerAttacks` (kinetics), item tag `create:deployable_drink`, item capability, staged assets / loot /
+  recipes / lang. JEI: deployer is a catalyst for item application, deploying and sequenced assembly (depot kept);
+  the deploying category icon is the deployer.
+- **Port changes (26.1.2):** item capability on the transfer API (journaled); save data through ValueOutput (same
+  keys / formats); fake player dropped in `preRemoveSideEffects` (no `onRemove`); `GameProfile` is a final record
+  (profile built once from owner id + last known name); no `eat` override (food is a component; `canEat` false);
+  Create's `BlockMixin` drop capture is an `EntityJoinLevelEvent` listener; Create's `ItemUseWorld` (bucket / sand
+  paper rays) is a transient block-reach modifier; `Item.use` / `Entity.interact` / `onDestroyedByPlayer` new
+  signatures; recipe search on `ItemApplicationInput` with `SequencedAssemblyRecipe.getRecipeHolder` (new, Create's
+  holder-returning `getRecipe`). Helpers added: `BlockHelper.extinguishFire` / `invokeUse`, `TooltipHelper.addHint`.
+- **Not done (later tasks):** renderer (D2: block model only, no pole / hand; client tick not added yet);
+  belt / depot processing (D3: no `BeltProcessingBehaviour`, so a deployer facing down onto a belt or depot does
+  nothing yet, exactly where Create hands over to `BeltDeployerCallbacks`). Out of scope: contraptions, trains /
+  minecart assemblers, advancements, Ponder.
+- **Tooling:** `modkit migrate` maps Create files outside `MODKIT_REF` (e.g. a hand-off's `create-ref/`) onto the
+  snapshot by package path (was `NOT_INDEXED`); 15 new `modkit_rules.json` xform rules from this port (UUID / stack
+  / inventory NBT, `serverLevel`, `getNearest`, `GameProfile`, `RecipeWrapper`, food, `Item.use`, `Entity.interact`,
+  mixins, `playOnServer`, ...).
+
+## Unreleased - Material dust kit (tooling)
+
+- `tools/material_dust_kit/`: the owner's dust texture generator (`dustgen.py`: recolours Neo Vitae's copper dust
+  template per material from `materials.json`, 51 materials), its README (plus a section on using it here),
+  credits, preview sheet and the prebuilt resource pack `dist/material_dusts.zip`. Regenerating reproduces the
+  same 67 files. No mod content changed. Listed in the agent guide's tool table.
+
 ## Unreleased - Cleanup, modkit, undocumented work recorded (on 6.10.0)
 
 Housekeeping after the owner's in-game test. `mod_version` not bumped.
