@@ -6,19 +6,47 @@
     "side": "create:block/hydro_dam_side",
     "end": "create:block/hydro_dam_side",
     "back": "create:block/hydro_dam_recess_back",
-    "rside": "create:block/hydro_dam_recess_side"
+    "rside": "create:block/hydro_dam_recess_side",
+    "deck": "create:block/hydro_dam_deck",
+    "rail": "create:block/hydro_dam_rail"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        0
+        6.0
       ],
       "to": [
         16,
-        14,
+        14.0,
         16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#end"
+        },
+        "west": {
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#deck"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14.0,
+        6.0
+      ],
+      "to": [
+        16,
+        16,
+        8.0
       ],
       "faces": {
         "north": {
@@ -43,33 +71,205 @@
     },
     {
       "from": [
-        0,
-        14,
-        0
+        7,
+        16,
+        6.0
       ],
       "to": [
-        16,
-        16,
-        4
+        9,
+        30,
+        8.0
       ],
       "faces": {
         "north": {
-          "texture": "#side"
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
         },
         "south": {
-          "texture": "#side"
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
         },
         "east": {
-          "texture": "#end"
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
         },
         "west": {
-          "texture": "#end"
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
         },
         "up": {
-          "texture": "#top"
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
         },
         "down": {
-          "texture": "#top"
+          "texture": "#rail",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        21,
+        6.5
+      ],
+      "to": [
+        16,
+        22.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        27.5,
+        6.5
+      ],
+      "to": [
+        16,
+        29,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#rail",
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ]
         }
       }
     }

@@ -9,6 +9,7 @@ import com.simibubi.create.foundation.model.TiledBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -166,6 +168,38 @@ public class HydroDamBlock extends Block implements TiledBlock, IWrenchable {
 			}
 		}
 		level.scheduleTick(pos, this, CHECK_INTERVAL);
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+		spawnSpray(level, pos, state, random);
+	}
+
+	/**
+	 * Client: spray and mist where the water leaves the outlet arch, while the dam is passing water. Called from the
+	 * random display ticks of all six cells (the structure blocks pass their master), so the spray keeps going.
+	 */
+	public static void spawnSpray(Level level, BlockPos master, BlockState state, RandomSource random) {
+		if (!state.is(AllBlocks.HYDRO_DAM.get()) || !state.getValue(FLOWING))
+			return;
+		Direction facing = state.getValue(FACING);
+		Direction across = facing.getClockWise();
+		// the outlet's opening: the downstream face of the bottom downstream cell, 12 px wide, 9-11 px high
+		Vec3 mouth = Vec3.atBottomCenterOf(master.relative(facing, 1))
+			.add(facing.getStepX() * 0.55, 0, facing.getStepZ() * 0.55);
+		for (int i = 0; i < 10; i++) {
+			double a = (random.nextDouble() - 0.5) * 0.75;
+			double out = 0.05 + random.nextDouble() * 0.2;
+			level.addParticle(ParticleTypes.SPLASH, mouth.x + across.getStepX() * a,
+				mouth.y + 0.05 + random.nextDouble() * 0.45, mouth.z + across.getStepZ() * a, facing.getStepX() * out,
+				0.08 + random.nextDouble() * 0.15, facing.getStepZ() * out);
+		}
+		for (int i = 0; i < 2; i++) {
+			double a = (random.nextDouble() - 0.5) * 0.7;
+			level.addParticle(ParticleTypes.CLOUD, mouth.x + across.getStepX() * a + facing.getStepX() * 0.3,
+				mouth.y + 0.2 + random.nextDouble() * 0.3, mouth.z + across.getStepZ() * a + facing.getStepZ() * 0.3,
+				facing.getStepX() * 0.03, 0.02, facing.getStepZ() * 0.03);
+		}
 	}
 
 	/** Safety net: dams from before this phase, or with a lost tick, pick the schedule up again. */

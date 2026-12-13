@@ -63,6 +63,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 | `docs/` | This guide, `PORTING_NOTES.md` (26.1.2 API cheat sheet), `catnip-replacements.md`, `changelog-archive.md`, `handoff/` |
 | `tools/modkit/` | Static checker + porting kit (section 5); config `modkit.json`, rules `modkit_rules.json` at the repo root |
 | `tools/material_dust_kit/` | Dust texture generator (`dustgen.py`, `materials.json`, template, prebuilt pack in `dist/`); see its README |
+| `tools/hydrodam/` | Hydro dam / housing looks: `gen_models.py` (all cell + item models), `gen_textures.py RUST_AND_REBAR_CHECKOUT` (clean steel, grate, rail, pipe, gauge, read-out), `preview.py OUT.png` (offline render of a dam row + housing, ~2 min) |
 | `tools/` other | `port_imports.py` (Catnip import rewrite), `check_model_uvs.py`, `recolor_casing.py`, `dev/check_content.py` (loot / mineable tag checks), `dev/ed.py` (edit helpers) |
 
 ## 5. Tools (do this instead of reading big files)

@@ -3,7 +3,31 @@
 Newest first. Every pass adds an entry here; when the file passes ~300 lines, move the oldest entries unchanged to
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13, and so are Connected textures (T1), the steam engine and
-boiler (M1) and the pipe / pump / engine fixes. Other entries after that are untested until he says so.
+boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
+says so.
+
+## Unreleased - Hydro dam and housing looks (clean Create style)
+
+Merged to main. Compiled and tested in game by the owner (2026-12-13). Not in Create (port addition). Looks only; no change to the
+water pass-through or kinetics.
+
+- **Dam:** downstream crest set back 6 px above a sloped face (one element turned 20.556 degrees about x; 26.1.2
+  takes any angle), an arched outlet in the bottom downstream cell, a grated deck (`hydro_dam_deck`, dark steel from
+  Rust and Rebar's `rusted_grate_fresh`) between concrete curbs with iron railings (`hydro_dam_rail`) on both edges,
+  faint panel joints every block on the concrete sheet. Spray (splash) and mist (cloud) particles at the outlet
+  while the dam passes water (`HydroDamBlock.spawnSpray`, from every cell's `animateTick`).
+- **Housing:** clean dark riveted steel (procedural, on Rust and Rebar's 32 px panel grid; replaces the rusted
+  sheet), brass corner strips and top frame (`brass_block`), a gauge on the downstream face, a read-out on the top, a
+  copper pipe down the front; the shaft groove is unchanged.
+- **Shapes:** `HydroDamProfile` follows the new crest (set back, curbs) and the slope (two steps); the railings are
+  in the collision shape only (1.5 blocks, like a fence; `HydroDamStructuralBlock.getCollisionShape`), the outline
+  stays within the block.
+- **Tooling:** `tools/hydrodam/` - `gen_models.py` writes all twelve cell models and both item models (items leave
+  out parts above the -16..32 model box: railings, top frame); `gen_textures.py` makes the textures (needs a Rust and
+  Rebar checkout); `preview.py` renders a dam row + housing offline for a quick look without the game.
+- **Test:** a row of dams with a housing: slope, arches, deck and railings line up across segments; you can't walk
+  through the railings but can walk the deck; spray at each outlet while water passes, none when dry; housing trim,
+  gauge, read-out and pipe; item icons.
 
 ## Unreleased - modkit: override access, generic returns, unknown constants, lang, sounds / particles, env (tooling)
 
@@ -268,18 +292,3 @@ Hand-off D2 (branch `handoff/D2`, from main after D1). Untested; not compiled. `
   `ItemStackRenderState`, Create's `BakedModel.isGui3d` check is `usesBlockLight`; spin uses
   `KineticBlockEntityRenderer.getRenderTime`; render box = block inflated by 3 (Create's). Not ported: Flywheel
   `DeployerVisual`, contraption rendering, `SafeBlockEntityRenderer`.
-
-## Unreleased - modkit: learning from finished ports, `port` command (tooling)
-
-- `learn --pair OLD NEW`: harvests other mods' finished 1.21.1 -> 26.1.2 ports into the shipped
-  `tools/modkit/learned_ports.json` (NeoVitae + Thaumaturge: 3480 file pairs -> 170 renames, 72 class moves, 37 call
-  rewrites, 293 override parameter changes). New learned kinds: call rewrites (`.getInt(k)` -> `.getIntOr(k, 0)`,
-  `.hurt(s, a)` -> `.hurtServer(level, s, a)`) and changed override parameter lists (`saveAdditional`,
-  `appendHoverText`, `entityInside`, `neighborChanged`, ...). `modkit_learned.json` rebuilt from Create vs the port.
-- `migrate`: REWRITE findings from learned rewrites (strong ones auto-applied with `--out`), learned new parameter
-  lists under OVERRIDE findings, same-name package moves applied from one learned hit.
-- `port CLASS..`: migrate + xform + `port_imports.py`, draft written at its package path, one fix list judged on the
-  final draft (already-fixed findings dropped). Agent guide / MODKIT.md: fix listed lines with small edits instead of
-  rewriting files.
-- `api Type.member ..`: many exact, inherited lookups in one call; `--grep 'foo('` accepted. `xform --out DIR` with
-  several files creates DIR (it wrote one file named DIR before). `uuidtag` rule no longer flags `entity.getUUID()`.

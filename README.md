@@ -63,7 +63,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Placement assist | Shaft on a shaft extends the line (Create's pole helper, up to `equipment.placementAssistRange` 12); cog on a cog meshes. A translucent ghost shows where it will go, with an arrow by the crosshair (client config `ghostPreviews`, `placementIndicator`) |
 | Particles | Create's rotation indicators (glitter swirl when a block is placed or a generator changes speed level; goggles only), fan air flow particles and the steam engine's steam jets |
 | Debug readout (not in Create) | Right-click a kinetic block with a stick for the server's speed / stress / capacity / network size / slip state |
-| Hydro dam (NOT in Create; no stress yet) | 2 deep x 3 high x 1 wide rectangular concrete segment with a fake-recess intake and outlet, deck with parapet, tiled Rust and Rebar concrete. Placeable, breakable as one piece. Placement: the aimed cell becomes the front (where the water leaves) and the dam extends back towards you, intake facing you, outlet facing away. Wrench mirrors it front to back, sneak + wrench picks it up. Water passes through; no rotation or stress yet - see the planned additions and CHANGELOG.md |
+| Hydro dam (NOT in Create; no stress yet) | 2 deep x 3 high x 1 wide concrete segment, tiled Rust and Rebar concrete with panel joints: intake recess at the top upstream, a sloped downstream face under a set-back crest, an arched outlet with spray and mist while water passes, a grated deck between iron railings (fence-high collision). Housing: dark riveted steel with brass trim, a gauge, a top read-out and a copper pipe (Create-style, clean). Placeable, breakable as one piece. Placement: the aimed cell becomes the front (where the water leaves) and the dam extends back towards you, intake facing you, outlet facing away. Wrench mirrors it front to back, sneak + wrench picks it up. Water passes through; no rotation or stress yet - see the planned additions and CHANGELOG.md |
 
 ## How the port differs from Create 1.21.1
 
@@ -122,7 +122,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   existing dam or housing. The wrench mirrors a dam or housing front to back along its 2-block depth axis (it
   keeps the same six cells; the master block moves one block), so a dam and housing can be swapped to match
   quickly. Sneak + wrench picks the whole segment up. Not in Create.
-- **Hydro dam housing (stress output for the dam):** a weathered-metal (Rust and Rebar plating) 2 deep x 3 high x 1 wide
+- **Hydro dam housing (stress output for the dam):** a dark painted steel (riveted plating, brass trim, gauge, copper pipe) 2 deep x 3 high x 1 wide
   box placed beside a dam on either side, facing the same way. A powered dam (water passing through) powers
   the housing with nothing between them. A drive shaft runs along the width axis in a groove across the housing's
   upstream face, turning in plain sight; its ends are ordinary shaft connections, so housings next to each other
