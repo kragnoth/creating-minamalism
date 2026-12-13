@@ -42,6 +42,7 @@ public class AllConfigs {
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
 		DEFAULT_CAPACITIES.put("large_water_wheel", 128d);
+		DEFAULT_CAPACITIES.put("steam_engine", 1024d);
 		// Not in Create: per flowing hydro dam, provided through its housings at 8 RPM (= 1024 SU, 2x a large wheel)
 		DEFAULT_CAPACITIES.put("hydro_dam", 128d);
 	}

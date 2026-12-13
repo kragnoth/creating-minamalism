@@ -42,7 +42,7 @@ merge cleanly.
 | Id | Task | Size (Create lines) | Depends on | Status |
 |---|---|---|---|---|
 | M0 | [Shared UI / packets](M0-shared-ui.md) | ~400 | - | pushed (`handoff/M0`), awaiting merge |
-| M1 | [Steam engine + boiler](M1-steam-engine.md) | ~2.5k | M0 | open |
+| M1 | [Steam engine + boiler](M1-steam-engine.md) | ~2.5k | M0 | pushed (`handoff/M1`), awaiting merge |
 | M2 | [Mechanical saw (stationary)](M2-mechanical-saw.md) | ~2.5k | - | open |
 | M3 | [Mechanical arm](M3-mechanical-arm.md) | ~3.8k | M0 | open |
 | M4 | [Hand crank, valve handles, sequenced gearshift, speed controller](M4-crank-and-controls.md) | ~2k | - | open |

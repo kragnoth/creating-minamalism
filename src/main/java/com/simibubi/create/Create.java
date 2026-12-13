@@ -11,6 +11,7 @@ import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.simibubi.create.content.fluids.spout.SpoutBlockEntity;
+import com.simibubi.create.content.fluids.tank.BoilerHeaters;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
@@ -39,6 +40,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
@@ -87,6 +89,7 @@ public class Create {
 		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
 		AllFanProcessingTypes.REGISTER.register(modEventBus);
+		modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(BoilerHeaters::registerDefaults));
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
 

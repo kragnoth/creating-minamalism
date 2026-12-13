@@ -47,6 +47,8 @@
     "create:encased_fluid_pipe",
     "create:mechanical_pump",
     "create:fluid_tank",
+    "create:steam_engine",
+    "create:powered_shaft",
     "create:item_vault",
     "create:andesite_funnel",
     "create:andesite_belt_funnel",

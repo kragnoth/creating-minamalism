@@ -18,6 +18,9 @@ import com.simibubi.create.content.kinetics.belt.BeltRenderer;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorHandler;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
 import com.simibubi.create.content.kinetics.fan.AirFlowParticle;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity;
+import com.simibubi.create.content.kinetics.steamEngine.SteamEngineRenderer;
+import com.simibubi.create.content.kinetics.steamEngine.SteamJetParticle;
 import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
@@ -94,6 +97,7 @@ public class CreateClient {
 	static void registerParticles(RegisterParticleProvidersEvent event) {
 		event.registerSpriteSet(AllParticleTypes.ROTATION_INDICATOR.get(), RotationIndicatorParticle.Factory::new);
 		event.registerSpriteSet(AllParticleTypes.AIR_FLOW.get(), AirFlowParticle.Factory::new);
+		event.registerSpriteSet(AllParticleTypes.STEAM_JET.get(), SteamJetParticle.Factory::new);
 	}
 
 	@SubscribeEvent
@@ -171,6 +175,9 @@ public class CreateClient {
 			AllBlockEntityTypes.WATER_WHEEL.get(), WaterWheelRenderer::standard);
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), WaterWheelRenderer::large);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.STEAM_ENGINE.get(), SteamEngineRenderer::new);
+		event.<PoweredShaftBlockEntity, KineticRenderState>registerBlockEntityRenderer(
+			AllBlockEntityTypes.POWERED_SHAFT.get(), KineticBlockEntityRenderer::new);
 	}
 
 	@SubscribeEvent
