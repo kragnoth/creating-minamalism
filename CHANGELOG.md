@@ -6,6 +6,36 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Stone worldgen (W1)
+
+Branch `worldgen`. Not compiled or tested in game. Create's own worldgen, for the natural stones the port already has.
+
+- **What generates:** Create's striated blobs. Overworld (rarity 1 in 18 per chunk, y -30..70, `#minecraft:is_overworld`):
+  scoria (with tuff / andesite / diorite), crimsite (tuff / deepslate / limestone), asurine (tuff / deepslate / calcite),
+  veridium (tuff / andesite / smooth basalt), limestone (calcite / diorite / stone), ochrum (tuff / deepslate /
+  dripstone). Nether (1 in 18, y 40..90, `#minecraft:is_nether`): scoria (blackstone / basalt) and scorchia (soul soil /
+  soul sand / magma / basalt). Each blob is size 32, runs a random pattern, stacks along a random direction that tends
+  to be horizontal, and is skipped at or above the ocean floor so it stays underground. Step `underground_ores`.
+- **Ported classes** (`infrastructure/worldgen`, Create's package and names): `LayeredOreFeature` (`create:layered_ore`,
+  algorithm and constants unchanged), `LayeredOreConfiguration`, `LayerPattern` (codec + weighted roll),
+  `ConfigPlacementFilter` (`create:config_filter`), `AllFeatures`, `AllPlacementModifiers`.
+- **Config:** `worldgen.disableWorldGen` (Create's `CWorldGen.disable`), read by `create:config_filter`, the last
+  placement step of every feature. Zinc's placed feature now ends with it too, as in Create (it was missing here).
+- **Data:** `data/create/worldgen/{configured_feature,placed_feature}/striated_ores_{overworld,nether}.json` and
+  `neoforge/biome_modifier/striated_ores_*.json`. Byte-identical to Create's datagen output.
+- **Tooling:** `tools/worldgen/gen_worldgen.py` holds Create's definitions (`AllLayerPatterns`, `AllConfiguredFeatures`,
+  `AllPlacedFeatures`, `AllBiomeModifiers`) and writes the JSON; `--check` compares every file with Create's generated
+  data in the Create snapshot (all 9 identical). Change a pattern, height or rarity there and re-run it.
+- **Port changes (26.1.2):** Create's `LayerPattern.Builder` and `AllLayerPatterns` are not Java here (they only fed
+  Create's datagen, which the port has no equivalent of; they live in the script). `OreConfiguration.TargetBlockState`
+  has a private constructor and `OreFeature.canPlaceOre` is a public static on a class `LayeredOreFeature` does not
+  extend, so the two small checks are kept in the feature. The data format needed no change from 1.21.1.
+- **Not done:** vanilla-stone palettes; the generated world needs new chunks (existing chunks are untouched).
+- **Test:** make a new world and explore caves / ravines at y -30..70: banded blobs of asurine, crimsite, veridium,
+  ochrum, scoria and limestone between tuff, deepslate, calcite and so on; in the Nether, scoria / scorchia bands in
+  netherrack; nothing bulging out at the surface. Then set `worldgen.disableWorldGen = true` and make another new world:
+  no blobs and no zinc ore. The log should show no feature / codec errors at world load.
+
 ## Unreleased - Hydro dam and housing looks (clean Create style)
 
 Merged to main. Compiled and tested in game by the owner (2026-12-13). Not in Create (port addition). Looks only; no change to the
