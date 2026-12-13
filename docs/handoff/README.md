@@ -41,7 +41,7 @@ merge cleanly.
 
 | Id | Task | Size (Create lines) | Depends on | Status |
 |---|---|---|---|---|
-| M0 | [Shared UI / packets](M0-shared-ui.md) | ~400 | - | open, do first |
+| M0 | [Shared UI / packets](M0-shared-ui.md) | ~400 | - | pushed (`handoff/M0`), awaiting merge |
 | M1 | [Steam engine + boiler](M1-steam-engine.md) | ~2.5k | M0 | open |
 | M2 | [Mechanical saw (stationary)](M2-mechanical-saw.md) | ~2.5k | - | open |
 | M3 | [Mechanical arm](M3-mechanical-arm.md) | ~3.8k | M0 | open |

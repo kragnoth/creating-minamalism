@@ -6,6 +6,8 @@ import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.platform.Window;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour.ValueSettings;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter.ScrollOptionSettingsFormatter;
+import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import com.simibubi.create.foundation.utility.CreateLang;
 
@@ -27,8 +29,9 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * snaps to values (shift: milestones only), releasing use confirms.
  * <p>
  * 26.1.2: a plain {@link Screen} drawing on {@link GuiGraphicsExtractor} (Create's AbstractSimiScreen window
- * centring is inlined); input events are {@link MouseButtonEvent} / {@link KeyEvent}. Not ported: icon mode
- * (ScrollOptionBehaviour boards) and the wrench gear bump.
+ * centring is inlined); input events are {@link MouseButtonEvent} / {@link KeyEvent}. Icon mode (ScrollOptionBehaviour boards, M0):
+ * the cursor icon is tinted through {@link AllIcons#render(GuiGraphicsExtractor, int, int, int)} instead of
+ * RenderSystem.setShaderColor. Not ported: the wrench gear bump.
  */
 public class ValueSettingsScreen extends Screen {
 
@@ -41,6 +44,7 @@ public class ValueSettingsScreen extends Screen {
 	private ValueSettings lastHovered = new ValueSettings(-1, -1);
 	private final Consumer<ValueSettings> onHover;
 	private final int milestoneSize;
+	private final boolean iconMode;
 	private int soundCoolDown;
 	private final int netId;
 
@@ -57,7 +61,8 @@ public class ValueSettingsScreen extends Screen {
 		this.initialSettings = valueSettings;
 		this.onHover = onHover;
 		this.netId = netId;
-		this.milestoneSize = 4;
+		this.iconMode = board.formatter() instanceof ScrollOptionSettingsFormatter;
+		this.milestoneSize = iconMode ? 8 : 4;
 	}
 
 	@Override
@@ -69,6 +74,8 @@ public class ValueSettingsScreen extends Screen {
 
 		for (Component component : board.rows())
 			maxLabelWidth = Math.max(maxLabelWidth, font.width(component));
+		if (iconMode)
+			maxLabelWidth = -18;
 
 		valueBarWidth = (maxValue + 1) * scale + 1 + milestoneCount * milestoneSize;
 		windowWidth = (maxLabelWidth + 14) + (valueBarWidth + 10);
@@ -152,12 +159,16 @@ public class ValueSettingsScreen extends Screen {
 		double fadeIn = Math.pow(Mth.clamp((ticksOpen + partialTicks) / 4.0, 0, 1), 1);
 
 		int fattestLabel = Math.max(font.width(tip), font.width(title));
+		if (iconMode)
+			for (int i = 0; i <= board.maxValue(); i++)
+				fattestLabel = Math.max(fattestLabel, font.width(board.formatter()
+					.format(new ValueSettings(0, i))));
 
 		int fatTipOffset = Math.max(0, fattestLabel + 10 - (windowWidth + 13)) / 2;
 		int bgWidth = Math.max((windowWidth + 13), fattestLabel + 10);
 		int fadeInWidth = (int) (bgWidth * fadeIn);
 		int fadeInStart = (bgWidth - fadeInWidth) / 2 - fatTipOffset;
-		int additionalHeight = 33;
+		int additionalHeight = iconMode ? 46 : 33;
 
 		AllGuiTextures.drawStretched(graphics, x - 11 + fadeInStart, y - 17, fadeInWidth,
 			windowHeight + additionalHeight, AllGuiTextures.VALUE_SETTINGS_OUTER_BG);
@@ -182,24 +193,31 @@ public class ValueSettingsScreen extends Screen {
 		for (Component component : board.rows()) {
 			int valueBarX = x + maxLabelWidth + 14 + 4;
 
-			AllGuiTextures.drawCropped(graphics, x - 4, y, maxLabelWidth + 8, 11, AllGuiTextures.VALUE_SETTINGS_LABEL_BG);
-			for (int w = 0; w < valueBarWidth; w += AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1)
-				AllGuiTextures.drawCropped(graphics, valueBarX + w, y + 1,
-					Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w), 8,
-					AllGuiTextures.VALUE_SETTINGS_BAR);
-			graphics.text(font, component, x, y + 1, 0xff442000, false);
+			if (!iconMode) {
+				AllGuiTextures.drawCropped(graphics, x - 4, y, maxLabelWidth + 8, 11,
+					AllGuiTextures.VALUE_SETTINGS_LABEL_BG);
+				for (int w = 0; w < valueBarWidth; w += AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1)
+					AllGuiTextures.drawCropped(graphics, valueBarX + w, y + 1,
+						Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w), 8,
+						AllGuiTextures.VALUE_SETTINGS_BAR);
+				graphics.text(font, component, x, y + 1, 0xff442000, false);
+			}
 
 			int milestoneX = valueBarX;
 			for (int milestone = 0; milestone < milestoneCount; milestone++) {
-				AllGuiTextures.VALUE_SETTINGS_MILESTONE.render(graphics, milestoneX, y + 1);
+				if (iconMode)
+					AllGuiTextures.VALUE_SETTINGS_WIDE_MILESTONE.render(graphics, milestoneX, y + 1);
+				else
+					AllGuiTextures.VALUE_SETTINGS_MILESTONE.render(graphics, milestoneX, y + 1);
 				milestoneX += milestoneSize + board.milestoneInterval() * scale;
 			}
 
 			y += 11;
 		}
 
-		renderBrassFrame(graphics, x - 7, originalY - 3, maxLabelWidth + 14, board.rows()
-			.size() * 11 + 5);
+		if (!iconMode)
+			renderBrassFrame(graphics, x - 7, originalY - 3, maxLabelWidth + 14, board.rows()
+				.size() * 11 + 5);
 
 		if (ticksOpen < 1)
 			return;
@@ -223,9 +241,23 @@ public class ValueSettingsScreen extends Screen {
 		Component cursorText = board.formatter()
 			.format(closest);
 
-		int cursorWidth = (font.width(cursorText) / 2) * 2 + 3;
+		AllIcons cursorIcon = null;
+		if (board.formatter() instanceof ScrollOptionSettingsFormatter sosf)
+			cursorIcon = sosf.getIcon(closest);
+
+		int cursorWidth = ((cursorIcon != null ? 16 : font.width(cursorText)) / 2) * 2 + 3;
 		int cursorX = ((int) (coordinate.x)) - cursorWidth / 2;
 		int cursorY = ((int) (coordinate.y)) - 7;
+
+		if (cursorIcon != null) {
+			AllGuiTextures.VALUE_SETTINGS_CURSOR_ICON.render(graphics, cursorX - 2, cursorY - 3);
+			// Create: RenderSystem.setShaderColor(0.265625f, 0.125f, 0, 1) around the icon
+			cursorIcon.render(graphics, cursorX + 1, cursorY - 1, 0xFF442000);
+			if (fadeInWidth > fattestLabel)
+				graphics.text(font, cursorText, x - 11 - fatTipOffset + (bgWidth - font.width(cursorText)) / 2,
+					originalY + windowHeight + additionalHeight - 40, 0xFFFBDC7D, false);
+			return;
+		}
 
 		AllGuiTextures.VALUE_SETTINGS_CURSOR_LEFT.render(graphics, cursorX - 3, cursorY);
 		AllGuiTextures.drawCropped(graphics, cursorX, cursorY, cursorWidth, 14, AllGuiTextures.VALUE_SETTINGS_CURSOR);

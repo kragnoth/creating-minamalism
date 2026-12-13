@@ -5,6 +5,35 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Shared UI / packets (M0)
+
+Branch `handoff/M0`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
+
+- **Landed:** `foundation/gui/AllIcons` (all of Create's icon constants on `textures/gui/icons.png`, already in the
+  repo; the staged copy was identical), `scrollValue/INamedIconOptions`, `scrollValue/ScrollOptionBehaviour` (enum
+  options on a value box), `ValueSettingsFormatter.ScrollOptionSettingsFormatter`, icon mode in `ValueSettingsScreen`
+  (wide milestones, no label column, icon cursor, option name under the bar), icon value boxes in
+  `ScrollValueRenderer` (Create's `IconValueBox`), and the generic packet bases
+  `foundation/networking/BlockEntityConfigurationPacket` (client to server) and `BlockEntityDataPacket` (server to
+  client). No blocks, no new ids.
+- **Port changes (26.1.2):** `AllIcons` has no Catnip `ScreenElement` / `asStencil()` and no `bind()`
+  (`RenderSystem.setShaderTexture` is gone); GUI icons blit with `GUI_TEXTURED`, plus a tinted
+  `render(graphics, x, y, argb)` (from Create-Fly) that replaces Create's `setShaderColor` around the screen's cursor
+  icon; `submit(SubmitNodeCollector, PoseStack, color)` draws the world-space quad for the port's
+  `SubmitCustomGeometryEvent` renderers. The packet bases are plain NeoForge `CustomPacketPayload`s, bounded by
+  `SmartBlockEntity` (the port has no `SyncedBlockEntity`); subclasses register in `AllPackets` with the bases'
+  static handlers (`BlockEntityConfigurationPacket::handle` / `BlockEntityDataPacket::handle`; see the `AllPackets`
+  javadoc). Range check uses `isWithinBlockInteractionRange` (Create: `canInteractWithBlock`). The data packet
+  reads the block entity from the context player's level rather than `LocalPlayer.clientLevel` (no client class in
+  common code). `ScrollOptionBehaviour.getClipboardKey()` is kept but overrides nothing (no clipboard support yet).
+- **Not ported yet:** clipboard copy of value settings, bulk scrolling, the wrench gear bump. `ValueSettingsPacket`
+  stays a standalone record (not moved onto `BlockEntityConfigurationPacket`; out of scope).
+- **Checks:** `modkit check` imports / sig / holders / json 0 findings (assets: the 6 existing encased-cogwheel
+  `LANG_UNREGISTERED` warnings only); `check_model_uvs.py` 0. Not checked: compile, rendering, packet round trips.
+- **Open questions:** none.
+- **Test:** it still loads and existing value boxes (creative motor, funnels, etc.) look and work as before. M1 / M3 /
+  M6 are the first users of the icon boxes and packets.
+
 ## Unreleased - Item vault (V1)
 
 Branch `handoff/V1` (test branch `vault`). Untested; not compiled. `mod_version` not bumped.

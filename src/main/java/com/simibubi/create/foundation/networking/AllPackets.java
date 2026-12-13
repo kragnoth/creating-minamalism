@@ -8,6 +8,11 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 /**
  * Stand-in for Create's AllPackets (Catnip's networking layer is not available for 26.1.2): registers the port's
  * payloads with NeoForge. Handlers run on the main thread (NeoForge default).
+ * <p>
+ * Subclasses of {@link BlockEntityConfigurationPacket} (client to server) and {@link BlockEntityDataPacket} (server
+ * to client) go at the end of {@link #register} with the bases' generic handlers:
+ * {@code registrar.playToServer(Foo.TYPE, Foo.STREAM_CODEC, BlockEntityConfigurationPacket::handle)} /
+ * {@code registrar.playToClient(Bar.TYPE, Bar.STREAM_CODEC, BlockEntityDataPacket::handle)}.
  */
 public class AllPackets {
 

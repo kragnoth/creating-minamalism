@@ -89,7 +89,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   another approach).
 - **Behaviours:** the list / attribute
   filter items and sided filtering (L2c-2; only the plain-item `FilteringBehaviour` exists),
-  scroll option (icon) boxes, the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
+  the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
   config screen and custom overlay colours.
 - **Connections:** chain drives, speed controller.
 - **Processing recipes:** fluid ingredients/results; Create's animated JEI machine drawings.
