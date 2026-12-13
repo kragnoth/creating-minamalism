@@ -26,6 +26,7 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
+import com.simibubi.create.content.kinetics.deployer.DeployerRenderer;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
@@ -147,6 +148,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BASIN.get(), BasinRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPLOYER.get(), DeployerRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_MIXER.get(), MechanicalMixerRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.HEATER.get(), BlazeBurnerRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SPOUT.get(), SpoutRenderer::new);

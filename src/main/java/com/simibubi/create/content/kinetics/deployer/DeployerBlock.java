@@ -31,6 +31,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
@@ -48,7 +50,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@link DeployerBlockEntity#preRemoveSideEffects}; {@code neighborChanged} has no neighbour position (not needed:
  * it only re-reads redstone); {@code useItemOn} returns {@code InteractionResult} ({@code TRY_WITH_EMPTY_HAND} for
  * Create's {@code PASS_TO_DEFAULT_BLOCK_INTERACTION}); the port's {@code IBE} has no {@code withBlockEntityDo}.
- * Contraption movement / interaction behaviours are not ported.
+ * The block entity ticks on both sides ({@link #getTicker}) for the renderer's animation. Contraption movement /
+ * interaction behaviours are not ported.
  */
 public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<DeployerBlockEntity> {
 
@@ -152,6 +155,17 @@ public class DeployerBlock extends DirectionalAxisKineticBlock implements IBE<De
 		}
 
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Create ticks block entities on both sides; the port's IBE ticker is server only. The client tick runs the
+	 * timer the pole / hand animation reads (D2). */
+	@Override
+	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
+		BlockEntityType<S> type) {
+		return (l, p, s, be) -> {
+			if (be instanceof DeployerBlockEntity deployer)
+				deployer.tick();
+		};
 	}
 
 	@Override
