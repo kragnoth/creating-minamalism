@@ -13,6 +13,10 @@ export MODKIT_NEO=<NeoForge java source root(s) merged: dir containing net/neofo
 export MODKIT_NEO_PATCHES=<NeoForge patches/ dir>      # optional; stops false "missing method" on patched MC classes
 python3 tools/modkit/modkit.py selftest                # must print PASS; if FAIL, lib_sources are wrong
 ```
+Or, with a ready env file (the hand-off kit's `env.sh`): `python3 tools/modkit/modkit.py env /path/env.sh` once. It
+writes `.modkit_env.sh` (gitignored) in the project root; every later run reads it (also `MODKIT_ENV_FILE`, or the
+`env_files` list in modkit.json), so new shells need no `source` / exports. `modkit env` alone prints the resolved
+`MODKIT_*` paths and flags missing ones.
 `modkit.py init` writes a starter modkit.json. `"env_defaults": {"MODKIT_MC": "/path", ...}` in modkit.json fills
 unset env vars (relative paths from the config dir), so a project with a fixed source layout needs no exports. Config keys: namespace, java_roots, resource_roots (also generated),
 lib_sources (any number of source dirs incl. other mods), neo_patches, base_package, target, cache_dir; porting only:
@@ -23,12 +27,14 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 ## Commands (output: one line per finding `ERR|WRN CODE file:line message`; exit 1 if any ERR; `--max N`)
 | cmd | does |
 |---|---|
-| `check` | imports + sig + assets + holders (Holder-typed static fields like `SoundEvents.ITEM_BREAK` passed to `*Sound(` without `.value()`) + json validity. Run before every delivery. |
+| `check` | imports + sig + assets + holders (Holder-typed static fields like `SoundEvents.ITEM_BREAK` passed to `*Sound(` without `.value()`) + lang + json validity. Run before every delivery. |
+| `lang [--copy]` | WRN LANG_MISSING: lang keys the Java code uses (`CreateLang.translate("x")`, `.translate("x")` -> `<namespace>.x`; `Component.translatable("full.key")`) that `en_us.json` lacks, marked when the reference has them; `--copy` appends those (file formatting kept). Literal keys only (`"boiler." + label` is not seen). |
+| `env [PATH]` | links an env file (writes `.modkit_env.sh`) / shows the `MODKIT_*` paths in use. |
 | `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
 | `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
 | `assets` | registry scan -> checks blockstate/item model/loot/lang for every registered block+item, model parents, textures, OBJ+MTL, recipes (ids, tags, types), tag entries, lang keys. |
 | `port-data --kinds recipe[,tags,loot_table,..] [--glob RE] [--assume NAME..] [--copy --convert --force]` | classifies ref-mod data files portable/blocked by items not in the project; prints blocker histogram "item: blocked / unlocked-if-added" = what to port next; `--copy` writes portable ones (`--convert` rewrites ingredient objects to 26.x strings, remaps namespace). |
-| `port-assets NAME.. [--loot] [--force]` | copies blockstate/item def/models(+parents)/textures/OBJ+MTL/lang for blocks/items from the ref mod, remapping namespace. |
+| `port-assets NAME.. [--loot] [--force] [--sound ID..] [--particle ID..]` | copies blockstate/item def/models(+parents)/textures/OBJ+MTL/lang for blocks/items from the ref mod, remapping namespace. `--sound`: the `sounds.json` entries (appended, file formatting kept), their `.ogg` files and subtitle keys. `--particle`: `particles/<id>.json` and the `textures/particle` sprites it lists. |
 | `scope CLASS.. [--depth 2] [--ignore RE] [--all]` | import-closure of ref classes: which are PORTED/MISSING (+lines), external libs needing replacements, `AllX.MEMBER`/config refs the project lacks. Registry classes (`AllFoo`) are checked member-wise, not traversed. |
 | `xform FILE.. [--out DIR\|--inplace]` | mechanical 1.21.1->26.1 rewrites (see RULES in modkit.py; extend via modkit_rules.json `[{id,regex,repl,note}]`); prints REVIEW lines for things needing hands. |
 | `learn [--pair OLD NEW]..` | harvests renames, class moves, call rewrites and override changes from finished ports (see below); commit the output. |
@@ -36,11 +42,11 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `migrate FILE.. [--out DIR]` | for original-version files: lists every break against the NEW sources (class/import gone, member gone, override signature changed) with ranked replacement candidates `[score reason]`, old vs new signatures, and `learned xN` hits. `--out` writes copies with only high-confidence 1:1 renames applied (unique same-signature rename, learned x>=2, class moved package). Needs `old_lib_sources`. |
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
-| `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
+| `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with access (shown unless public), param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
 | `refdiff FILE..` | diff of a ported file vs the reference file at the same package path, imports/comments/whitespace stripped: only what the port changed. |
 | `fly REGEX [--show \| --copy DIR]` | searches the pinned Create-Fly snapshot (`fly_root`, fetch with `tools/fly/fetch.sh`): Catnip, Ponder, Flywheel and Create already on MC 26.1.2 (Fabric). Lists matches under their original package names; `--show` prints the file with packages mapped back (`net.createmod.catnip/ponder`, `dev.engine_room.flywheel`, `com.simibubi.create`); `--copy DIR` writes it there and lists the Fabric imports to replace. |
-| `install DIR [--rm]` | merges a staged resource tree (from `port-assets/port-data --out`) into the project: copies new files, merges `lang/en_us.json` keys, lists conflicts (never overwrites); `--rm` deletes DIR when clean. |
+| `install DIR [--rm]` | merges a staged resource tree (from `port-assets/port-data --out`) into the project: copies new files, merges `lang/en_us.json` and `sounds.json` keys, lists conflicts (never overwrites); `--rm` deletes DIR when clean. |
 
 `port-assets` and `port-data` take `--out DIR`: write into DIR (laid out like a resource root) instead of the
 project, skipping files the project already has. Use it to stage hand-off jobs. Registry scan also follows one level
@@ -52,11 +58,21 @@ Project xform rules: `modkit_rules.json` next to modkit.json (`[{id, regex, repl
 - NO_MEMBER: `X.m()`, `x.m()`, `X.FIELD` where X's type is known and member absent (shows similar names).
 - ARITY: method exists, wrong arg count. CTOR: `new X(n args)` with no matching constructor.
 - UNRESOLVED: type/annotation name not imported, not in package, not java.lang.
+- OVERRIDE_ACCESS: an override narrower than what it overrides (`protected` over a `public` method; the access
+  of every matching supertype method counts, e.g. `SimpleAnimatedParticle` widens `Particle.getLightCoords`).
+- OVERRIDE_RETURN: an override's generic return type doesn't fit, with the supertype's type parameters bound down
+  the extends / implements chain: a block extending a class that implements `IBE<A>` must return
+  `BlockEntityType<? extends A>` (or a subtype) and `Class<A>`.
+- UNRESOLVED_NAME: an ALL_CAPS name used as a value that is no local, no field / constant of the class, its
+  supertypes or outer classes, no static import and no type (a property constant the target class doesn't have,
+  e.g. `WATERLOGGED` on a block without it). Only reported when every hierarchy involved is indexed; anonymous and
+  enum-constant bodies are skipped.
 Types are inferred from declared locals/params/fields, `var`, casts, `new`, method return types, chains.
 Skipped silently (no finding): unknown receiver type, lambda params, anonymous class bodies, supertypes not
 indexed (JDK classes except a few functional interfaces), members added by NeoForge patches (patch scan, incl. record components such as `BakedQuad.bakedNormals`) or
 `I<X>Extension`/`<X>Extension` interfaces. Hence 0 findings != proven correct; it removes the cheap error class.
-Not checked: argument TYPES, generics, access modifiers, definite assignment, resources not named in Java strings.
+Not checked: argument TYPES, generics (beyond OVERRIDE_RETURN), access of calls / field reads, lower-case names,
+definite assignment, resources not named in Java strings.
 
 ## Typical workflows
 - Porting a feature: `scope <RefClass.java> --ignore 'advancement|contraption'` -> port classes -> `xform` ref file to

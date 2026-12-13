@@ -20,6 +20,30 @@ def find_cfg(start):
         d = p
 
 
+def read_env_file(path):
+    out = {}
+    for ln in open(path, encoding='utf8', errors='replace'):
+        m = re.match(r'\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)=(.*)$', ln.strip())
+        if m: out[m.group(1)] = os.path.expandvars(m.group(2).strip().strip('"').strip("'"))
+    return out
+
+
+def cmd_env(a):
+    """`modkit env PATH`: link an env file (the hand-off kit's env.sh) so every modkit run reads it: writes
+    .modkit_env.sh (gitignored) in the project root. Without PATH: show what modkit resolves."""
+    c = Cfg(a.cfg)
+    if a.path:
+        vals = read_env_file(a.path)
+        dest = os.path.join(c.root, '.modkit_env.sh')
+        open(dest, 'w').write(f'# written by `modkit env {os.path.abspath(a.path)}`\n' +
+                              ''.join(f'export {k}="{v}"\n' for k, v in vals.items()))
+        print(f'wrote {dest} ({len(vals)} var(s))')
+        for k, v in vals.items(): os.environ[k] = v
+    for k in sorted(x for x in os.environ if x.startswith('MODKIT_')):
+        print(f"{k}={os.environ[k]}{'' if os.path.exists(os.environ[k]) else '  (missing)'}")
+    return 0
+
+
 class Cfg:
     def __init__(self, path=None):
         path = path or find_cfg('.')
@@ -27,6 +51,13 @@ class Cfg:
         self.path = path
         self.root = os.path.dirname(path)
         d = json.load(open(path))
+        # env files (shell "export K=V" lines, e.g. the hand-off kit's env.sh linked with `modkit env PATH`): fill unset
+        # env vars first, so the kit's paths hold in every new shell without `source`
+        for ef in [os.environ.get('MODKIT_ENV_FILE', '')] + d.get('env_files', ['.modkit_env.sh']):
+            ef = ef if not ef or os.path.isabs(ef) else os.path.join(self.root, ef)
+            if ef and os.path.isfile(ef):
+                for k, v in read_env_file(ef).items():
+                    if not os.environ.get(k): os.environ[k] = v
         # "env_defaults": {"MODKIT_MC": "../src/mc26", ...} fills unset env vars (relative paths: from the config dir),
         # so a checkout with the usual source layout needs no exports
         for k, v in d.get('env_defaults', {}).items():
@@ -432,6 +463,26 @@ def out_root(c, a):
     return os.path.abspath(a.out) if getattr(a, 'out', None) else c.res[0]
 
 
+def append_json_keys(path, add, compact=False):
+    """Adds top-level keys to a JSON object file without reformatting what is there (new file if missing).
+    compact=True writes each value on one line (sounds.json style)."""
+    if not add: return 0
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, 'w', encoding='utf8').write('{\n}\n')
+    txt = open(path, encoding='utf8').read().rstrip()
+    assert txt.endswith('}'), path
+    body = txt[:-1].rstrip()
+    sep = ',' if body.rstrip() != '{' else ''
+    parts = []
+    for k, v in add.items():
+        val = json.dumps(v, ensure_ascii=False) if compact else json.dumps(v, ensure_ascii=False, indent=2).replace('\n', '\n  ')
+        parts.append(f'\n  {json.dumps(k)}: {val}')
+    open(path, 'w', encoding='utf8').write(body + sep + ','.join(parts) + '\n}\n')
+    json.load(open(path, encoding='utf8'))
+    return len(add)
+
+
 def in_project(c, rel):
     """True if resources-relative path rel already exists in any project resource root (so staging skips it)."""
     return any(os.path.exists(os.path.join(r, rel)) for r in c.res)
@@ -588,6 +639,41 @@ def cmd_port_assets(a):
         p = os.path.join(r, 'assets', rns, 'lang', 'en_us.json')
         if os.path.exists(p): reflang.update(json.load(open(p)))
     newlang = {}
+    # sounds: sounds.json entries (merged, not reformatted), their .ogg files and subtitle keys
+    if getattr(a, 'sound', None):
+        refsounds = {}
+        for r in c.ref_res:
+            p = os.path.join(r, 'assets', rns, 'sounds.json')
+            if os.path.exists(p): refsounds.update(json.load(open(p)))
+        sp = os.path.join(out_root(c, a), 'assets', ns, 'sounds.json')
+        have = {}
+        for r in c.res + ([out_root(c, a)] if getattr(a, 'out', None) else []):
+            p = os.path.join(r, 'assets', ns, 'sounds.json')
+            if os.path.exists(p): have.update(json.load(open(p)))
+        add = {}
+        for nm in a.sound:
+            e = refsounds.get(nm)
+            if e is None: print('  no sound event', nm); continue
+            if nm not in have or a.force: add[nm] = json.loads(json.dumps(e).replace(f'"{rns}:', f'"{ns}:'))
+            for snd in e.get('sounds', []):
+                sname = snd if isinstance(snd, str) else snd.get('name', '')
+                if isinstance(snd, dict) and snd.get('type') == 'event': continue
+                sn, _, spath = sname.partition(':') if ':' in sname else ('minecraft', '', sname)
+                if sn != rns: continue
+                f = ref('sounds/' + spath + '.ogg')
+                if f: put('sounds/' + spath + '.ogg', f)
+                else: print('  missing ref sound file', sname)
+            sub = e.get('subtitle')
+            if sub and sub in reflang: newlang[sub.replace(f'{rns}.', f'{ns}.', 1)] = reflang[sub]
+        if append_json_keys(sp, add, compact=True): copied += [f'sounds.json {k}' for k in add]
+    # particles: particles/<name>.json and the sprites it lists
+    for nm in getattr(a, 'particle', None) or []:
+        f = ref(f'particles/{nm}.json')
+        if not f: print('  no particle definition', nm); continue
+        put(f'particles/{nm}.json', f, open(f).read().replace(rns + ':', ns + ':') if rns != ns else None)
+        for tx in json.load(open(f)).get('textures', []):
+            tn, _, tp = tx.partition(':') if ':' in tx else ('minecraft', '', tx)
+            if tn == rns: tex('particle/' + tp)
     for nm in a.names:
         bs = ref(f'blockstates/{nm}.json')
         if bs:
@@ -865,10 +951,51 @@ def cmd_holders(a):
     return 1 if n else 0
 
 
+LANG_CALL_RE = re.compile(r'(?:\b\w*Lang\.(?:translate|translateDirect)|\.translate)\(\s*"([A-Za-z0-9_.\-]+)"\)?')
+LANG_FULL_RE = re.compile(r'Component\.translatable(?:WithFallback)?\(\s*"([A-Za-z0-9_.\-]+)"\)?')
+
+
+def cmd_lang(a):
+    """Lang keys the Java code uses (CreateLang / LangBuilder .translate("x") -> "<namespace>.x", and
+    Component.translatable("full.key")) that en_us.json lacks. Only literal keys; built keys ("boiler." + label) are
+    not seen. --copy adds the missing ones that the reference mod's en_us.json has."""
+    c = Cfg(a.cfg); ns = c.namespace
+    have, ref = {}, {}
+    for r in c.res + c.gen:
+        p = os.path.join(r, 'assets', ns, 'lang', 'en_us.json')
+        if os.path.exists(p): have.update(json.load(open(p, encoding='utf8')))
+    for r in c.ref_res:
+        p = os.path.join(r, 'assets', c.ref_ns, 'lang', 'en_us.json')
+        if os.path.exists(p): ref.update(json.load(open(p, encoding='utf8')))
+    used = {}
+    for f in c.java_files():
+        src = open(f, encoding='utf8', errors='replace').read()
+        for rx, pre in ((LANG_CALL_RE, ns + '.'), (LANG_FULL_RE, '')):
+            for m in rx.finditer(src):
+                key = pre + m.group(1)
+                if key.endswith('.') or src[m.end():m.end() + 8].lstrip().startswith('+'): continue  # built key
+                used.setdefault(key, (f, src.count('\n', 0, m.start()) + 1))
+    missing = sorted(k for k in used if k not in have)
+    lines = [f"WRN LANG_MISSING {c.rel(used[k][0])}:{used[k][1]} {k}" + (' (reference has it)' if k in ref else '')
+             for k in missing]
+    out_lines(lines, a, 'lang')
+    if getattr(a, 'copy', False):
+        add = {k: ref[k] for k in missing if k in ref}
+        if add:
+            lp = os.path.join(c.res[0], 'assets', ns, 'lang', 'en_us.json')
+            txt = open(lp, encoding='utf8').read().rstrip()
+            assert txt.endswith('}')
+            body = txt[:-1].rstrip()
+            body += ''.join(f',\n  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in add.items())
+            open(lp, 'w', encoding='utf8').write(body + '\n}\n')
+        print(f'# lang: copied {len(add)} key(s) from the reference')
+    return 0
+
+
 def cmd_check(a):
     rc = 0
     a.files = []; a.only = None
-    for fn in (cmd_imports, cmd_sig, cmd_assets, cmd_holders):
+    for fn in (cmd_imports, cmd_sig, cmd_assets, cmd_holders, cmd_lang):
         rc |= fn(a) or 0
     # json validity
     c = Cfg(a.cfg); bad = []
@@ -904,11 +1031,13 @@ public class Bad extends Block {
 	public Bad(Properties p) { super(p); }
 	@Override protected InteractionResult useItemOn(ItemStack stack, BlockState state) { return null; }
 	@Override protected void noSuchSuperMethod(BlockState s) {}
+	@Override void onPlace(BlockState s, Level l, BlockPos p, BlockState o, boolean m) {}
 	void f(Level level, Player player, BlockPos pos) {
 		level.getBlockState(pos).noSuchMethodZ(1);
 		player.noSuchPlayerMethod(null, true);
 		new ExperienceOrb(level, 1, 2);
 		Direction d = null;
+		boolean w = NO_SUCH_CONSTANT;
 	}
 }
 '''
@@ -923,7 +1052,7 @@ def cmd_selftest(a):
     open(p, 'w').write(SELFTEST_JAVA)
     idx = c.index([tmp])
     codes = Counter(r[2] for r in jx.run_check(idx, [os.path.realpath(p)]))
-    want = {'OVERRIDE': 2, 'NO_MEMBER': 2, 'CTOR': 1, 'UNRESOLVED': 1}
+    want = {'OVERRIDE': 2, 'NO_MEMBER': 2, 'CTOR': 1, 'UNRESOLVED': 1, 'OVERRIDE_ACCESS': 1, 'UNRESOLVED_NAME': 1}
     ok = all(codes.get(k, 0) >= v for k, v in want.items())
     print('selftest', 'PASS' if ok else 'FAIL', dict(codes), 'expected >=', want)
     if not ok: print('check lib_sources / neo_patches in modkit.json: the Minecraft and NeoForge sources must be indexed')
@@ -1054,7 +1183,9 @@ def cmd_api(a):
                     if rx and not rx.search(nm): continue
                     for m in ot['methods'][nm]:
                         tp = ('<' + ','.join(m.get('tp') or []) + '> ') if m.get('tp') else ''
-                        print(f"  {'static ' if m['st'] else ''}{tp}{m['ret']} {nm}({', '.join(m['p'])}{'...' if m['va'] else ''}) :{m['line']}{tag}")
+                        vis = m.get('vis')
+                        vis = '' if vis in (None, 'public') else vis + ' '
+                        print(f"  {vis}{'static ' if m['st'] else ''}{tp}{m['ret']} {nm}({', '.join(m['p'])}{'...' if m['va'] else ''}) :{m['line']}{tag}")
                 if a.fields:
                     for fn, f in sorted(ot['fields'].items()):
                         if rx and not rx.search(fn): continue
@@ -1075,6 +1206,10 @@ def cmd_install(a):
     for dp, _, fs in os.walk(src):
         for f in fs:
             sp = os.path.join(dp, f); rel = os.path.relpath(sp, src); tp = os.path.join(dst, rel)
+            if rel.replace(os.sep, '/').endswith('/sounds.json'):
+                cur = json.load(open(tp)) if os.path.exists(tp) else {}
+                langs += append_json_keys(tp, {k: v for k, v in json.load(open(sp)).items() if k not in cur}, compact=True)
+                continue
             if rel.replace(os.sep, '/').endswith('lang/en_us.json'):
                 cur = json.load(open(tp)) if os.path.exists(tp) else {}
                 add = {k: v for k, v in json.load(open(sp)).items() if k not in cur}
@@ -1086,7 +1221,7 @@ def cmd_install(a):
                 if not same: print('CONFLICT', rel); conflicts += 1
                 continue
             os.makedirs(os.path.dirname(tp), exist_ok=True); shutil.copy(sp, tp); n += 1
-    print(f'# install: {n} file(s) copied, {langs} lang key(s), {conflicts} conflict(s) (kept the project file)')
+    print(f'# install: {n} file(s) copied, {langs} lang / sounds.json key(s), {conflicts} conflict(s) (kept the project file)')
     if a.rm and not conflicts: shutil.rmtree(os.path.abspath(a.dir)); print('# removed', a.dir)
     return 1 if conflicts else 0
 
@@ -1247,7 +1382,7 @@ def main():
     p = sp.add_parser('port-data', parents=[com]); p.add_argument('--kinds', default='recipe'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--glob'); p.add_argument('--copy', action='store_true')
     p.add_argument('--convert', action='store_true'); p.add_argument('--force', action='store_true'); p.add_argument('--top', type=int, default=25)
     p.add_argument('--assume', nargs='*', help='ref item names to treat as available (regex ok)'); p.set_defaults(f=cmd_port_data)
-    p = sp.add_parser('port-assets', parents=[com]); p.add_argument('names', nargs='+'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--force', action='store_true'); p.add_argument('--loot', action='store_true'); p.set_defaults(f=cmd_port_assets)
+    p = sp.add_parser('port-assets', parents=[com]); p.add_argument('names', nargs='*'); p.add_argument('--sound', nargs='+', help='sound event ids (sounds.json entry, .ogg files, subtitle)'); p.add_argument('--particle', nargs='+', help='particle ids (particles/<id>.json + sprites)'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--force', action='store_true'); p.add_argument('--loot', action='store_true'); p.set_defaults(f=cmd_port_assets)
     p = sp.add_parser('scope', parents=[com]); p.add_argument('targets', nargs='+'); p.add_argument('--all', action='store_true'); p.add_argument('--depth', type=int, default=2); p.add_argument('--ignore', help='regex of ref classes to skip (advancement|contraption...)'); p.set_defaults(f=cmd_scope)
     p = sp.add_parser('xform', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out'); p.add_argument('--inplace', action='store_true'); p.set_defaults(f=cmd_xform)
     p = sp.add_parser('learn', parents=[com]); p.add_argument('--top', type=int, default=25)
@@ -1264,6 +1399,8 @@ def main():
     p = sp.add_parser('refdiff', parents=[com], help='port vs reference diff, code only'); p.add_argument('files', nargs='+'); p.add_argument('--context', type=int, default=1); p.set_defaults(f=cmd_refdiff)
     p = sp.add_parser('fly', parents=[com], help='find / show / copy code from the pinned Create-Fly snapshot'); p.add_argument('pattern'); p.add_argument('--show', action='store_true'); p.add_argument('--copy'); p.set_defaults(f=cmd_fly)
     p = sp.add_parser('selftest', parents=[com]); p.set_defaults(f=cmd_selftest)
+    p = sp.add_parser('env', parents=[com], help='link the kit env.sh (writes .modkit_env.sh) / show MODKIT_* paths'); p.add_argument('path', nargs='?'); p.set_defaults(f=cmd_env)
+    p = sp.add_parser('lang', parents=[com], help='lang keys used in code but missing from en_us.json'); p.add_argument('--copy', action='store_true', help='add the missing keys the reference has'); p.set_defaults(f=cmd_lang)
     p = sp.add_parser('release', parents=[com]); p.add_argument('--bump', choices=['major', 'minor', 'patch']); p.add_argument('--zip'); p.set_defaults(f=cmd_release)
     a = ap.parse_args()
     sys.exit(a.f(a) or 0)

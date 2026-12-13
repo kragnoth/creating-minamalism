@@ -73,12 +73,13 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 |---|---|
 | Project state in ~20 lines | `$M brief` (`--missing` lists Create blocks / items not registered yet) |
 | A vanilla / NeoForge / port signature | `$M api BlockBehaviour --grep updateShape` (`--inherited`, `--fields`) |
-| Check everything before pushing | `$M check` (imports, signatures, assets, json; ~3 s) plus `python3 tools/check_model_uvs.py` |
+| Check everything before pushing | `$M check` (imports, signatures incl. override access / generic returns / unknown constants, assets, lang keys, json; ~5 s) plus `python3 tools/check_model_uvs.py` |
+| Lang keys the code uses but `en_us.json` lacks | `$M lang` (`--copy` takes them from Create) |
 | What a Create class needs | `$M scope Create/path/Foo.java --ignore 'advancement\|contraption'` |
 | First draft of ported classes | `$M port content/kinetics/foo/FooBlock content/kinetics/foo/FooBlockEntity` (drafts in place + one fix list; then small edits, `$M check`) |
 | Many signatures at once | `$M api ServerPlayer.openMenu Inventory.save BucketItem.getContent` |
 | What the port changed in a class | `$M refdiff src/main/java/.../Foo.java` |
-| Copy a block's / item's assets from Create | `$M port-assets name1 name2 --loot` (`--out DIR` stages them) |
+| Copy a block's / item's assets from Create | `$M port-assets name1 name2 --loot` (`--out DIR` stages them; `--sound id..` / `--particle id..` for sounds.json entries + .ogg and particle definitions + sprites) |
 | Copy recipes / tags that are now portable | `$M port-data --kinds recipe --glob 'name' --copy --convert` (`--assume newitem` counts items you're adding; `--out DIR` stages) |
 | Merge a staged folder | `$M install DIR --rm` |
 | Catnip / Ponder / Flywheel / Create code already on 26.1 (Fabric port) | `bash tools/fly/fetch.sh` once, then `$M fly <regex>` (list), `--show` (print, packages mapped to the originals), `--copy DIR` (write a starting copy; Fabric imports listed) |
@@ -87,6 +88,8 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 
 All of it is in `tools/modkit/MODKIT.md`. `0 findings` is not a proof: signatures of argument types, behaviour and
 rendering are only checked in game.
+When overriding, look the method up on the class you actually extend (`$M api YourSuper --grep name --inherited`):
+the first hit is the one that binds (access and return type included), not a grandparent's.
 
 ## 6. Reference sources
 
@@ -98,7 +101,9 @@ rendering are only checked in game.
 
 | Create-Fly (Fabric, MC 26.1.2; Catnip / Ponder / Flywheel embedded) | `/home/claude/src/create-fly` (`MODKIT_FLY`) | `bash tools/fly/fetch.sh` (pinned commit `797422d`) |
 
-If you were given the hand-off kit (`creating-minamalism-handoff.zip`): `bash setup.sh`, then `source env.sh` sets every path above; see its `HANDOFF.md`.
+If you were given the hand-off kit (`creating-minamalism-handoff.zip`): `bash setup.sh`, then
+`python3 tools/modkit/modkit.py env <kit>/env.sh` once (writes the gitignored `.modkit_env.sh`; every modkit run reads
+it, so each new shell needs no `source`); see its `HANDOFF.md`. `$M env` shows the paths in use.
 
 Missing one? Ask for exactly that file and say why. Don't guess 26.1.2 APIs from memory (`docs/PORTING_NOTES.md`).
 

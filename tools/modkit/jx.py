@@ -6,6 +6,12 @@ Indexes declarations of any number of source roots (Minecraft, NeoForge, the mod
   ARITY      method exists but not with this argument count
   CTOR       new X(args) with an argument count X has no constructor for
   UNRESOLVED a type or class name that is not imported, not in the package, not java.lang
+  OVERRIDE_ACCESS  an override with weaker access than the method it overrides (protected over public, ...)
+  OVERRIDE_RETURN  an override whose generic return type does not fit the supertype's, with the supertype's type
+             parameters bound through the extends / implements chain (IBE<A>.getBlockEntityType() returning
+             BlockEntityType<? extends B> where B is not an A)
+  UNRESOLVED_NAME  an ALL_CAPS name used as a value that is no local, field / constant of the class, its supertypes
+             or outer classes, static import or type (a constant the target classes do not have, e.g. WATERLOGGED)
 Precision over recall: anything with an unknown type, an unindexed supertype or a lambda parameter is skipped.
 """
 import os, re, sys, pickle, hashlib, difflib
@@ -30,6 +36,12 @@ JDK_IFACES = {'AutoCloseable': ['close'], 'Closeable': ['close'], 'Comparable': 
               'BiConsumer': ['accept', 'andThen'], 'UnaryOperator': ['apply', 'andThen', 'compose'],
               'Callable': ['call'], 'IntSupplier': ['getAsInt'], 'BooleanSupplier': ['getAsBoolean'],
               'ToIntFunction': ['applyAsInt'], 'IntFunction': ['apply'], 'BiPredicate': ['test', 'and', 'or', 'negate']}
+CONST_RE = re.compile(r'^[A-Z][A-Z0-9_]*[A-Z0-9]$')
+CONST_SKIP_PARENTS = {'switch_label', 'enum_constant', 'scoped_identifier', 'import_declaration', 'package_declaration',
+                      'labeled_statement', 'break_statement', 'continue_statement', 'inferred_parameters',
+                      'formal_parameter', 'catch_formal_parameter', 'type_pattern', 'record_pattern',
+                      'record_pattern_component', 'marker_annotation', 'annotation', 'spread_parameter',
+                      'method_reference'}
 KW = {'if', 'for', 'while', 'return', 'new', 'switch', 'catch', 'synchronized', 'super', 'this', 'throw', 'else'}
 
 
@@ -108,6 +120,43 @@ def tparams_of(n):
     return out
 
 
+VIS = {'private': 0, 'package': 1, 'protected': 2, 'public': 3}
+
+
+def vis_of(n, in_iface=False):
+    for c in n.children:
+        if c.type == 'modifiers':
+            for w in ('public', 'protected', 'private'):
+                if any(x.type == w for x in c.children): return w
+    return 'public' if in_iface else 'package'
+
+
+def type_list_raw(n):
+    out = []
+    if n is None: return out
+    for c in n.children:
+        if c.type == 'type_list':
+            out += [T(x) for x in c.children if x.is_named]
+        elif c.is_named and c.type in TYPE_NODES:
+            out.append(T(c))
+    return out
+
+
+def gen_args(raw):
+    """'Foo<A, Bar<B>>' -> ('Foo', ['A', 'Bar<B>']); no generics -> (name, [])."""
+    raw = re.sub(r'@\w+(\([^)]*\))?\s*', '', raw or '').strip()
+    i = raw.find('<')
+    if i < 0 or not raw.endswith('>'): return raw, []
+    head, body, out, d, cur = raw[:i].strip(), raw[i + 1:-1], [], 0, ''
+    for ch in body:
+        if ch == '<': d += 1
+        elif ch == '>': d -= 1
+        if ch == ',' and d == 0: out.append(cur.strip()); cur = ''
+        else: cur += ch
+    if cur.strip(): out.append(cur.strip())
+    return head, out
+
+
 def type_list(n):
     out = []
     if n is None: return out
@@ -155,11 +204,14 @@ def _decl(n, fi, prefix, outer):
     t = {'fqn': fqn, 'simple': simple, 'kind': kind, 'outer': outer, 'file': fi['path'], 'tparams': tparams_of(n),
          'ext': [], 'impl': [], 'methods': {}, 'fields': {}, 'nested': {}, 'consts': [], 'comps': [], 'ctors': [],
          'abstract': has_mod(n, 'abstract'), 'static': has_mod(n, 'static'), 'line': n.start_point[0] + 1}
+    t['ext_raw'], t['impl_raw'] = [], []
     sc = n.child_by_field_name('superclass')
-    if sc is not None: t['ext'] = type_list(sc) or [tname(x) for x in sc.children if x.is_named]
+    if sc is not None:
+        t['ext'] = type_list(sc) or [tname(x) for x in sc.children if x.is_named]
+        t['ext_raw'] = type_list_raw(sc) or [T(x) for x in sc.children if x.is_named]
     for c in n.children:
-        if c.type == 'super_interfaces': t['impl'] += type_list(c)
-        elif c.type == 'extends_interfaces': t['ext'] += type_list(c)
+        if c.type == 'super_interfaces': t['impl'] += type_list(c); t['impl_raw'] += type_list_raw(c)
+        elif c.type == 'extends_interfaces': t['ext'] += type_list(c); t['ext_raw'] += type_list_raw(c)
     if kind == 'record':
         ps, _ = params_of(n.child_by_field_name('parameters'))
         t['comps'] = ps
@@ -178,6 +230,8 @@ def _decl(n, fi, prefix, outer):
             ps, va = params_of(c.child_by_field_name('parameters'))
             t['methods'].setdefault(T(c.child_by_field_name('name')), []).append({
                 'p': [p[0] for p in ps], 'va': va, 'st': has_mod(c, 'static'), 'ret': tname(type_child(c)),
+                'ret_raw': T(type_child(c)) if type_child(c) is not None else None,
+                'vis': vis_of(c, kind in ('interface', 'annotation')),
                 'tp': tparams_of(c), 'line': c.start_point[0] + 1, 'ann': _anns(c)})
         elif ct in ('constructor_declaration', 'compact_constructor_declaration'):
             ps, va = params_of(c.child_by_field_name('parameters'))
@@ -382,6 +436,26 @@ class Index:
         builtin = name in OBJ_METHODS or ('enum' in kinds and name in ENUM_METHODS)
         return found, complete, sup or builtin
 
+    def bindings(self, fqn):
+        """{declaring fqn: {type param: raw type text as seen from fqn}} for fqn's whole hierarchy (generic args of
+        every extends / implements clause, substituted down the chain)."""
+        out, stack, seen = {fqn: {}}, [fqn], set()
+        while stack:
+            c = stack.pop(0)
+            if c in seen or c not in self.types: continue
+            seen.add(c)
+            t, mine = self.types[c], out.get(c, {})
+            for raw in t.get('ext_raw', []) + t.get('impl_raw', []):
+                head, args = gen_args(raw)
+                r = self.resolve(strip_gen(head), t['file'], self.outers(t))
+                if not r or r not in self.types: continue
+                tps = self.types[r]['tparams']
+                if args and len(args) == len(tps):
+                    out.setdefault(r, {}).update({tp: mine.get(a, a) for tp, a in zip(tps, args)})
+                else: out.setdefault(r, {})
+                stack.append(r)
+        return out
+
     def field(self, fqn, name):
         order, complete = self.hierarchy(fqn)
         for c in order:
@@ -485,6 +559,7 @@ class Checker:
                 f"{idx.types[c]['simple']}({', '.join(m['p'])})" for c, m in cands[:3]))
             return
         tps = idx.tparams_in_scope(t) | set(mtp)
+        matched = []
         for c, m in same:
             ctps = idx.tparams_in_scope(idx.types[c]) | set(m.get('tp', []))
             ok = True
@@ -492,9 +567,56 @@ class Checker:
                 a, b = mine.rpartition('.')[2], theirs.rpartition('.')[2]
                 if a == b or theirs in ctps or mine in tps or theirs.rstrip('[]') in ctps: continue
                 ok = False; break
-            if ok: return
+            if ok: matched.append((c, m))
+        if matched:
+            self.check_override_access(n, t, name, matched)
+            self.check_override_return(n, t, name, matched)
+            return
         self.rep(self.path, n, 'OVERRIDE', f"{t['simple']}.{name}({', '.join(ptypes)}) differs from " + ' | '.join(
             f"{idx.types[c]['simple']}.{name}({', '.join(m['p'])})" for c, m in same[:3]))
+
+    def check_override_access(self, n, t, name, matched):
+        mine = vis_of(n, t['kind'] in ('interface', 'annotation'))
+        worst = max(matched, key=lambda cm: VIS.get(cm[1].get('vis', 'private'), 0))
+        theirs = worst[1].get('vis')
+        if theirs and VIS[mine] < VIS[theirs]:
+            self.rep(self.path, n, 'OVERRIDE_ACCESS', f"{t['simple']}.{name} is {mine}; "
+                     f"{self.idx.types[worst[0]]['simple']}.{name} is {theirs} (an override can't narrow access)")
+
+    def _sub(self, fqn, sup):
+        return fqn == sup or sup in self.idx.hierarchy(fqn)[0]
+
+    def check_override_return(self, n, t, name, matched):
+        """Generic return types: BlockEntityType<? extends B> must fit BlockEntityType<? extends T> with T bound."""
+        idx = self.idx
+        tc = type_child(n)
+        if tc is None: return
+        mh, margs = gen_args(T(tc))
+        if not margs: return
+        binds = idx.bindings(t['fqn'])
+        for c, m in matched:
+            th, targs = gen_args(m.get('ret_raw'))
+            if strip_gen(th).rpartition('.')[2] != strip_gen(mh).rpartition('.')[2] or len(targs) != len(margs): continue
+            b = binds.get(c, {})
+            for mine, theirs in zip(margs, targs):
+                wild_m, wild_t = mine.startswith('?'), theirs.startswith('?')
+                bm = re.sub(r'^\?\s*extends\s+', '', mine)
+                bt = re.sub(r'^\?\s*extends\s+', '', theirs)
+                if bm in ('?',) or bt in ('?',) or '<' in bm: continue
+                param = bt if bt in b else None
+                bt = b.get(bt, bt)
+                if bt in idx.tparams_in_scope(idx.types[c]) or '<' in bt or bt.startswith('?'): continue
+                rm = idx.type_of_name(strip_gen(bm), t)
+                rt = idx.resolve(strip_gen(bt), t['file'], [t['fqn']] + idx.outers(t)) or \
+                    idx.resolve(strip_gen(bt), idx.types[c]['file'], [c] + idx.outers(idx.types[c]))
+                if not rm or not rt: continue
+                fits = self._sub(rm, rt) if (wild_m and wild_t) or (not wild_m and wild_t) else rm == rt
+                if not fits:
+                    self.rep(self.path, n, 'OVERRIDE_RETURN', f"{t['simple']}.{name} returns {T(tc)}, but "
+                             f"{idx.types[c]['simple']}.{name} needs {m.get('ret_raw')}"
+                             f"{f' ({param} = {bt} here)' if param else ''}: "
+                             f"{idx.types[rm]['simple']} is not a {idx.types[rt]['simple']}")
+                    return
 
     # ---- bodies
     def check_body(self, n, t, mtp):
@@ -566,6 +688,8 @@ class Checker:
                 kids = [c for c in n.children if c.type in TYPE_NODES]
                 nm = n.child_by_field_name('name')
                 if kids and nm is not None: env[T(nm)] = self.decl_type(tname(kids[-1]), t, mtp)
+        elif ty == 'identifier' and CONST_RE.match(T(n)):
+            self.check_const(n, env, t)
         elif ty == 'method_invocation':
             self.check_call(n, env, t, mtp)
         elif ty == 'field_access':
@@ -579,6 +703,39 @@ class Checker:
             self.check_typename(type_child(n), t, mtp)
         for c in n.children:
             self.visit(c, env, t, mtp)
+
+    def check_const(self, n, env, t):
+        """ALL_CAPS identifier used as a value: local, field / constant (class, supers, outers), static import or
+        type. Only reported when every hierarchy involved is fully indexed."""
+        p = n.parent
+        if p is None or p.type in CONST_SKIP_PARENTS: return
+        fld = None
+        for i, ch in enumerate(p.children):
+            if ch.id == n.id: fld = p.field_name_for_child(i); break
+        if fld in ('name', 'field', 'key', 'label') and p.type != 'method_invocation': return
+        if p.type == 'method_invocation' and fld == 'name': return
+        name = T(n)
+        if name in env: return
+        a = p
+        while a is not None:  # anonymous / enum constant bodies declare their own members: not analysed
+            if a.type == 'class_body' and a.parent is not None and a.parent.type in ('enum_constant', 'object_creation_expression'): return
+            a = a.parent
+        idx = self.idx
+        complete = True
+        for o in [t['fqn']] + idx.outers(t):
+            c, f, comp = idx.field(o, name)
+            if f is not None: return
+            complete &= comp
+        for cls, mem in self.fi['static']:
+            if mem == name: return
+            if mem == '*':
+                r = cls if cls in idx.types else None
+                if r is None: return  # unindexed class: may have it
+                if idx.field(r, name)[1] is not None: return
+        if idx.known_name(name, self.path, self.outers): return
+        if not complete: return
+        self.rep(self.path, n, 'UNRESOLVED_NAME', f"{name} is not a local, a field / constant of {t['simple']} "
+                 f"(or its supertypes / outer classes), a static import or a type")
 
     def check_typename(self, tn, t, mtp):
         if tn is None: return

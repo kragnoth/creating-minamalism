@@ -5,6 +5,26 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - modkit: override access, generic returns, unknown constants, lang, sounds / particles, env (tooling)
+
+Branch `tooling/modkit-checks`. No mod content changed. From the M1 pass: three compile errors got past `check`.
+
+- **New `sig` codes** (`jx.py`; the index now keeps method access and raw generic types): `OVERRIDE_ACCESS` (override
+  narrower than any method it overrides: M1's `protected getLightCoords` over `SimpleAnimatedParticle`'s public one),
+  `OVERRIDE_RETURN` (generic return type checked against the supertype's with its type parameters bound down the
+  extends / implements chain: a block under `IBE<SimpleKineticBlockEntity>` returning
+  `BlockEntityType<? extends KineticBlockEntity>`), `UNRESOLVED_NAME` (ALL_CAPS value that is no local, field,
+  constant, static import or type: `WATERLOGGED` on a block without it). All three M1 errors are caught when put back;
+  the whole project and the M1 branch check clean; `selftest` covers the access and constant codes.
+- **`modkit lang [--copy]`** (also in `check`, warnings only): literal lang keys used in Java but missing from
+  `en_us.json`, flagged when Create has them; `--copy` appends them without reformatting the file.
+- **`port-assets --sound ID.. --particle ID..`**: sounds.json entries (appended, formatting kept) + `.ogg` files +
+  subtitle keys; particle definitions + their `textures/particle` sprites. `install` merges staged `sounds.json` keys.
+- **`modkit env PATH`**: links the kit's `env.sh` into the gitignored `.modkit_env.sh`, read on every run (also
+  `MODKIT_ENV_FILE` / `env_files` in modkit.json), so new shells need no `source`. `modkit env` lists the paths.
+- **`api`** prints access when it isn't public (`protected int getLightCoords(float)`).
+- Docs: `MODKIT.md` (commands, sig codes, setup), agent guide tool table, setup line and an override lookup note.
+
 ## Unreleased - Shared UI / packets (M0)
 
 Branch `handoff/M0`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
