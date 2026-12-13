@@ -133,6 +133,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_SHAFT.get(), EncasedShaftRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.ADJUSTABLE_CHAIN_GEARSHIFT.get(), EncasedShaftRenderer::new);
 		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.ENCASED_COGWHEEL.get(), EncasedCogRenderer::small);
 		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(

@@ -55,6 +55,8 @@
     "create:industrial_iron_block",
     "create:gearshift",
     "create:clutch",
+    "create:encased_chain_drive",
+    "create:adjustable_chain_gearshift",
     "create:belt",
     "create:rose_quartz_block",
     "create:rose_quartz_tiles",

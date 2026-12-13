@@ -34,6 +34,8 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.VERTICAL_GEARBOX.get());
 			output.accept(AllItems.GEARSHIFT.get());
 			output.accept(AllItems.CLUTCH.get());
+			output.accept(AllItems.ENCASED_CHAIN_DRIVE.get());
+			output.accept(AllItems.ADJUSTABLE_CHAIN_GEARSHIFT.get());
 			output.accept(AllItems.WATER_WHEEL.get());
 			output.accept(AllItems.LARGE_WATER_WHEEL.get());
 			output.accept(AllItems.CREATIVE_MOTOR.get());

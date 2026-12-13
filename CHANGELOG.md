@@ -5,6 +5,28 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Chain drives (C1)
+
+Hand-off C1 (branch `handoff/C1`). Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** `content/kinetics/chainDrive`: `ChainDriveBlock`, `ChainGearshiftBlock`, `ChainGearshiftBlockEntity`
+  (drafted with `modkit port`). Blocks `encased_chain_drive` (stone, `noOcclusion`, `PODZOL`) and
+  `adjustable_chain_gearshift` (`NETHER`), items, creative tab (after the clutch), axe + pickaxe tags, stress impact
+  0. The chain drive uses the `ENCASED_SHAFT` block entity type; the gearshift has its own type
+  `adjustable_chain_gearshift`, both drawn by `EncasedShaftRenderer`. `RotationPropagator` has Create's "Attached
+  Encased Belts" connection again. Staged C1 assets / data installed (multipart blockstates, part models, item
+  models, loot, 3 recipes, lang).
+- **Port changes:** `ChainDriveBlock`'s connection logic is Create's `updateShape` body moved to `connectTo`, called
+  by 26.1.2's `updateShape` and by placement / wrenching as before. `Lang.asId` -> `toLowerCase`. Contraptions are
+  not ported, so `TransformableBlock.transform` is dropped (rotate / mirror kept). `ChainGearshiftBlock`:
+  `neighborChanged` takes an `Orientation`; block entity looked up inline (no `withBlockEntityDo`). BE save / load via
+  `ValueOutput` / `ValueInput`, key `Signal` unchanged. `EncasedShaftRenderer` made generic over the block entity
+  (as Create's `ShaftRenderer`) so both types can use it.
+- **Gear slipping (owner decision):** chain drives never slip; they are one interlinked chain, and slipping would
+  break their function. `RotationPropagator.isMeshConnection` returns false for a connected chain link (port
+  addition, documented in its javadoc).
+- **Not done:** nothing in the task left over.
+
 ## Unreleased - Connected textures (T1)
 
 Hand-off T1, merged in `3930c51`. **Compiled and tested in game by the owner (2026-12-13).** `mod_version` not bumped.
