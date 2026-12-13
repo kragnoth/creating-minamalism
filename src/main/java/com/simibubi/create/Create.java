@@ -24,10 +24,12 @@ import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import com.simibubi.create.foundation.networking.AllPackets;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+
 
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
@@ -59,6 +61,7 @@ public class Create {
 	public Create(IEventBus modEventBus, ModContainer modContainer) {
 		AllBlocks.register(modEventBus);
 		AllItems.register(modEventBus);
+		AllPaletteBlocks.init();
 		AllBlockEntityTypes.register(modEventBus);
 		AllCreativeModeTabs.register(modEventBus);
 		AllRecipeTypes.register(modEventBus);
