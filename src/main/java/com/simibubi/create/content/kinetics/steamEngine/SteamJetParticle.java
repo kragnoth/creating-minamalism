@@ -77,7 +77,7 @@ public class SteamJetParticle extends SimpleAnimatedParticle {
 	}
 
 	@Override
-	protected int getLightCoords(float partialTick) {
+	public int getLightCoords(float partialTick) {
 		BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
 		return this.level.hasChunkAt(blockpos) ? LevelRenderer.getLightCoords(level, blockpos) : 0;
 	}
