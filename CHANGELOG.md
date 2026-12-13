@@ -4,6 +4,39 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
 
+## Unreleased - Connected textures (T1)
+
+Hand-off T1 (branch `handoff/T1`, from main `644051a`). Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** Create's connected-texture system (`foundation/block/connected`: `CTType`, `AllCTTypes`,
+  `CTTypeRegistry`, `CTSpriteShiftEntry`, `CTSpriteShifter`, `ConnectedTextureBehaviour` (+ `Base`), `Simple` /
+  `Horizontal` / `RotatedPillar` / `GlassPane` behaviours), `EncasedCTBehaviour` + `CasingConnectivity`
+  (`CreateClient.CASING_CONNECTIVITY`), `EncasedCogCTBehaviour`, `FluidTankCTBehaviour`, the CT entries of
+  `AllSpriteShifts` (casings, encased cog sides, fluid tank). Wired to: andesite / copper / brass casing (omni),
+  encased cogwheels and large cogwheels (Create's side shifts and casing predicates), palette layered (horizontal +
+  cap) and pillar (rotated pillar + cap) for all 7 stones, the fluid tank (rectangle, from the multiblock, inner faces
+  between blocks of one tank left out as in Create's `FluidTankModel`). Staged `_connected` textures installed.
+- **The 26.1.2 hook:** `foundation/model/CTBlockStateModel`, a NeoForge `DelegateBlockStateModel` (same pattern as
+  `TiledBlockStateModel`): `collectParts(level, pos, ...)` computes the per-face index, its parts move the UVs of
+  quads whose sprite is the shift's original onto the `_connected` sheet. Not cached (reads neighbours).
+  `content/fluids/tank/FluidTankModel` extends it. Blocks get their model from the client table `AllCTBehaviours`
+  (replaces Registrate's `connectedTextures` / `casingConnectivity` / `blockModel` hooks), applied in
+  `CreateClient.wrapConnectedTextureModels` (`ModelEvent.ModifyBakingResult`).
+- **Port changes:** no Catnip (`Lang.asId` -> `toLowerCase`; `CTSpriteShifter` has no client check);
+  `CTSpriteShifter.invalidateAll()` re-resolves CT sprites after a reload (`SpriteShiftEntry.invalidate` made public).
+  Pillars are plain `RotatedPillarBlock`s (no `ConnectedPillarBlock` side flags), so `RotatedPillarCTBehaviour`
+  treats every side connection as off: pillars connect along their axis only, never to a neighbouring column. Copycat
+  checks dropped. Copper encased cogwheel side shifts are a port addition. No atlas JSON needed: vanilla's `blocks`
+  atlas is a `directory` source for `textures/block`, so the `_connected` sheets are already in it.
+- **Tooling:** modkit's patch scan now picks up record components added by NeoForge patches (e.g.
+  `BakedQuad.bakedNormals()` / `bakedColors()`), which `check` used to flag as NO_MEMBER.
+- **Second pass:** encased shafts (all three casings), gearbox and encased fluid pipe added with Create's
+  `EncasedCTBehaviour` and casing predicates, so they join neighbouring casings. Owner tested the first pass in game.
+- **Not done:** creative tank / casing, railway casing, windows, framed glass,
+  shingles (not ported). Item models unchanged (no CT in the inventory, as in Create).
+- **Open questions:** port Create's `ConnectedPillarBlock` (block-state side flags, so side-by-side pillar columns of
+  equal length join)? That changes the pillar blocks' states, so left out here.
+
 ## Unreleased - Deployer belt processing (D3)
 
 Hand-off D3 (branch `handoff/D3`, from main after D2). Untested; not compiled. `mod_version` not bumped.

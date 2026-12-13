@@ -3,6 +3,7 @@ package com.simibubi.create;
 import java.util.ArrayList;
 import java.util.Map;
 
+import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.content.fluids.drain.ItemDrainRenderer;
 import com.simibubi.create.content.fluids.pipes.FluidPipeRenderer;
@@ -42,6 +43,7 @@ import com.simibubi.create.content.processing.basin.BasinRenderer;
 import com.simibubi.create.content.processing.burner.BlazeBurnerRenderer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
+import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
@@ -79,6 +81,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
+
+	/** Create's casing connectivity table (filled by {@link AllCTBehaviours}). */
+	public static final CasingConnectivity CASING_CONNECTIVITY = new CasingConnectivity();
 
 	public CreateClient(ModContainer modContainer) {
 		modContainer.registerConfig(ModConfig.Type.CLIENT, CClient.SPEC);
@@ -195,10 +200,18 @@ public class CreateClient {
 		}
 	}
 
+	/** Connected textures: wraps the blocks listed in {@link AllCTBehaviours} (see CTBlockStateModel). */
+	@SubscribeEvent
+	static void wrapConnectedTextureModels(ModelEvent.ModifyBakingResult event) {
+		AllCTBehaviours.wrapModels(event.getBakingResult()
+			.blockStateModels());
+	}
+
 	@SubscribeEvent
 	static void onModelsBaked(ModelEvent.BakingCompleted event) {
 		CachedBuffers.invalidate();
 		SpriteShifter.invalidateAll();
+		CTSpriteShifter.invalidateAll();
 	}
 
 	@SubscribeEvent

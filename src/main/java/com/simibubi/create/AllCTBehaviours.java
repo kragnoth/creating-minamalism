@@ -1,0 +1,164 @@
+package com.simibubi.create;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+
+import org.jspecify.annotations.Nullable;
+
+import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
+import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
+import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks.Stone;
+import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
+import com.simibubi.create.content.fluids.tank.FluidTankModel;
+import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+import com.simibubi.create.foundation.block.connected.AllCTTypes;
+import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
+import com.simibubi.create.foundation.block.connected.CTType;
+import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
+import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
+import com.simibubi.create.foundation.block.connected.RotatedPillarCTBehaviour;
+import com.simibubi.create.foundation.lib.data.Couple;
+import com.simibubi.create.foundation.model.CTBlockStateModel;
+
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Port layer (client only): which block gets which connected-texture behaviour / model, and the casing connectivity.
+ * <p>
+ * Stands in for Create's Registrate hooks {@code .onRegister(connectedTextures(...))},
+ * {@code .onRegister(casingConnectivity(...))} and {@code .onRegister(blockModel(...))} (AllBlocks,
+ * BuilderTransformers.casing / encasedCogwheel, PaletteBlockPattern LAYERED / PILLAR, the fluid tank) with the same
+ * behaviours, shifts and predicates. Read once per model bake ({@link #wrapModels}), when every block exists.
+ * <p>
+ * Listed: casings, encased shafts / cogwheels / large cogwheels, gearbox, encased fluid pipe, palette layered /
+ * pillar, fluid tank.
+ */
+public final class AllCTBehaviours {
+
+	private AllCTBehaviours() {}
+
+	/** Rebuilt on every bake, so a resource reload sees the same table. */
+	private static Map<Block, Function<BlockStateModel, BlockStateModel>> table() {
+		Map<Block, Function<BlockStateModel, BlockStateModel>> models = new IdentityHashMap<>();
+		CasingConnectivity cc = CreateClient.CASING_CONNECTIVITY;
+
+		// BuilderTransformers.casing
+		casing(models, cc, AllBlocks.ANDESITE_CASING.get(), AllSpriteShifts.ANDESITE_CASING);
+		casing(models, cc, AllBlocks.COPPER_CASING.get(), AllSpriteShifts.COPPER_CASING);
+		casing(models, cc, AllBlocks.BRASS_CASING.get(), AllSpriteShifts.BRASS_CASING);
+
+		// BuilderTransformers.encasedShaft (copper: port addition)
+		encasedShaft(models, cc, AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllSpriteShifts.ANDESITE_CASING);
+		encasedShaft(models, cc, AllBlocks.COPPER_ENCASED_SHAFT.get(), AllSpriteShifts.COPPER_CASING);
+		encasedShaft(models, cc, AllBlocks.BRASS_ENCASED_SHAFT.get(), AllSpriteShifts.BRASS_CASING);
+
+		// AllBlocks.GEARBOX
+		ct(models, AllBlocks.GEARBOX.get(), new EncasedCTBehaviour(AllSpriteShifts.ANDESITE_CASING));
+		cc.make(AllBlocks.GEARBOX.get(), AllSpriteShifts.ANDESITE_CASING,
+			(s, f) -> f.getAxis() == s.getValue(GearboxBlock.AXIS));
+
+		// AllBlocks.ENCASED_FLUID_PIPE
+		ct(models, AllBlocks.ENCASED_FLUID_PIPE.get(), new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING));
+		cc.make(AllBlocks.ENCASED_FLUID_PIPE.get(), AllSpriteShifts.COPPER_CASING,
+			(s, f) -> !s.getValue(EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(f)));
+
+		// AllBlocks *_ENCASED_COGWHEEL / BuilderTransformers.encasedLargeCogwheel (copper: port addition)
+		encasedCog(models, cc, AllBlocks.ANDESITE_ENCASED_COGWHEEL.get(), AllSpriteShifts.ANDESITE_CASING,
+			Couple.create(AllSpriteShifts.ANDESITE_ENCASED_COGWHEEL_SIDE,
+				AllSpriteShifts.ANDESITE_ENCASED_COGWHEEL_OTHERSIDE));
+		encasedCog(models, cc, AllBlocks.COPPER_ENCASED_COGWHEEL.get(), AllSpriteShifts.COPPER_CASING,
+			Couple.create(AllSpriteShifts.COPPER_ENCASED_COGWHEEL_SIDE,
+				AllSpriteShifts.COPPER_ENCASED_COGWHEEL_OTHERSIDE));
+		encasedCog(models, cc, AllBlocks.BRASS_ENCASED_COGWHEEL.get(), AllSpriteShifts.BRASS_CASING,
+			Couple.create(AllSpriteShifts.BRASS_ENCASED_COGWHEEL_SIDE,
+				AllSpriteShifts.BRASS_ENCASED_COGWHEEL_OTHERSIDE));
+		encasedCog(models, cc, AllBlocks.ANDESITE_ENCASED_LARGE_COGWHEEL.get(), AllSpriteShifts.ANDESITE_CASING,
+			null);
+		encasedCog(models, cc, AllBlocks.COPPER_ENCASED_LARGE_COGWHEEL.get(), AllSpriteShifts.COPPER_CASING, null);
+		encasedCog(models, cc, AllBlocks.BRASS_ENCASED_LARGE_COGWHEEL.get(), AllSpriteShifts.BRASS_CASING, null);
+
+		// PaletteBlockPattern LAYERED / PILLAR
+		for (Stone stone : Stone.values()) {
+			String v = stone.name()
+				.toLowerCase(Locale.ROOT);
+			ct(models, AllPaletteBlocks.get("layered_" + v)
+				.get(), new HorizontalCTBehaviour(palette(v, Palette.LAYERED), palette(v, Palette.CAP)));
+			ct(models, AllPaletteBlocks.get(v + "_pillar")
+				.get(), new RotatedPillarCTBehaviour(palette(v, Palette.PILLAR), palette(v, Palette.CAP)));
+		}
+
+		// AllBlocks.FLUID_TANK: blockModel(FluidTankModel::standard)
+		models.put(AllBlocks.FLUID_TANK.get(), FluidTankModel::standard);
+		return models;
+	}
+
+	/** Wraps every listed block's state models (ModelEvent.ModifyBakingResult). */
+	public static void wrapModels(Map<BlockState, BlockStateModel> blockStateModels) {
+		Map<Block, Function<BlockStateModel, BlockStateModel>> table = table();
+		for (BlockState state : new ArrayList<>(blockStateModels.keySet())) {
+			Function<BlockStateModel, BlockStateModel> wrapper = table.get(state.getBlock());
+			BlockStateModel model = blockStateModels.get(state);
+			if (wrapper != null && !(model instanceof CTBlockStateModel))
+				blockStateModels.put(state, wrapper.apply(model));
+		}
+	}
+
+	private static void ct(Map<Block, Function<BlockStateModel, BlockStateModel>> models, Block block,
+		ConnectedTextureBehaviour behaviour) {
+		models.put(block, m -> new CTBlockStateModel(m, behaviour));
+	}
+
+	private static void casing(Map<Block, Function<BlockStateModel, BlockStateModel>> models, CasingConnectivity cc,
+		Block block, CTSpriteShiftEntry shift) {
+		ct(models, block, new EncasedCTBehaviour(shift));
+		cc.makeCasing(block, shift);
+	}
+
+	private static void encasedShaft(Map<Block, Function<BlockStateModel, BlockStateModel>> models,
+		CasingConnectivity cc, Block block, CTSpriteShiftEntry casing) {
+		ct(models, block, new EncasedCTBehaviour(casing));
+		cc.make(block, casing, (s, f) -> f.getAxis() != s.getValue(EncasedShaftBlock.AXIS));
+	}
+
+	private static void encasedCog(Map<Block, Function<BlockStateModel, BlockStateModel>> models,
+		CasingConnectivity cc, Block block, CTSpriteShiftEntry casing,
+		@Nullable Couple<CTSpriteShiftEntry> sideShifts) {
+		ct(models, block,
+			sideShifts == null ? new EncasedCogCTBehaviour(casing) : new EncasedCogCTBehaviour(casing, sideShifts));
+		cc.make(block, casing, (s, f) -> f.getAxis() == s.getValue(EncasedCogwheelBlock.AXIS)
+			&& !s.getValue(f.getAxisDirection() == AxisDirection.POSITIVE ? EncasedCogwheelBlock.TOP_SHAFT
+				: EncasedCogwheelBlock.BOTTOM_SHAFT));
+	}
+
+	/** Create's {@code PaletteBlockPattern.CTs}. */
+	private enum Palette {
+		PILLAR(AllCTTypes.RECTANGLE, "pillar"),
+		CAP(AllCTTypes.OMNIDIRECTIONAL, "cap"),
+		LAYERED(AllCTTypes.HORIZONTAL_KRYPPERS, "layered");
+
+		final CTType type;
+		final String kind;
+
+		Palette(CTType type, String kind) {
+			this.type = type;
+			this.kind = kind;
+		}
+	}
+
+	/** Create's {@code PaletteBlockPattern.ct} / {@code toLocation}: {@code block/palettes/stone_types/<kind>/<v>_cut_<kind>}. */
+	private static CTSpriteShiftEntry palette(String variant, Palette texture) {
+		String path = "block/palettes/stone_types/" + texture.kind + "/" + variant + "_cut_" + texture.kind;
+		return CTSpriteShifter.getCT(texture.type, Create.asResource(path), Create.asResource(path + "_connected"));
+	}
+}

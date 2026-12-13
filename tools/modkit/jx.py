@@ -250,8 +250,24 @@ class Index:
                 rel = os.path.relpath(os.path.join(dp, f), patches_dir)[:-len('.java.patch')].replace(os.sep, '.')
                 names = self.patched.setdefault(rel, set())
                 simple = rel.rpartition('.')[2]
+                # Record components a patch adds (``+    Type name,`` lines followed by the header's ``) {``)
+                # become accessors; the ``record X(`` line itself is usually outside the hunk context.
+                pend = []
                 for line in open(os.path.join(dp, f), encoding='utf8', errors='replace'):
-                    if not line.startswith('+') or line.startswith('+++'): continue
+                    if line.startswith(('+++', '---')): continue
+                    if line.startswith('@@'):
+                        pend = []
+                        continue
+                    body = line[1:]
+                    rc = re.match(r'^\s+(?:@\S+\s+)*[\w.]+(?:<[^;=(){}]*>)?(?:\[\])*\s+(\w+)\s*,?\s*$', body)
+                    if rc and rc.group(1) not in KW:
+                        if line.startswith('+'): pend.append(rc.group(1))
+                    elif re.match(r'^\)\s*(?:implements\b.*)?\{', body.strip()):
+                        names.update(pend)
+                        pend = []
+                    elif body.strip():
+                        pend = []
+                    if not line.startswith('+'): continue
                     m = decl.match(line)
                     if m and m.group(1) not in KW: names.add(m.group(1))
                     if re.match(r'^\+\s+(?:public|protected|private)?\s*%s\s*\(' % re.escape(simple), line): self.patched_ctor.add(rel)

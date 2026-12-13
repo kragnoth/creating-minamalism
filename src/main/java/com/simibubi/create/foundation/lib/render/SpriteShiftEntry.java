@@ -58,8 +58,8 @@ public class SpriteShiftEntry {
 		return getTarget().getV(getUnInterpolatedV(getOriginal(), localV));
 	}
 
-	/** Drops the resolved sprites; they are looked up again on next use. */
-	void invalidate() {
+	/** Drops the resolved sprites; they are looked up again on next use. Public for CTSpriteShifter (port). */
+	public void invalidate() {
 		original = null;
 		target = null;
 	}

@@ -3,12 +3,20 @@ package com.simibubi.create;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.simibubi.create.foundation.block.connected.AllCTTypes;
+import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
+import com.simibubi.create.foundation.block.connected.CTType;
 import com.simibubi.create.foundation.lib.render.SpriteShiftEntry;
 import com.simibubi.create.foundation.lib.render.SpriteShifter;
 
 import net.minecraft.world.item.DyeColor;
 
-/** The parts of Create's AllSpriteShifts used so far (client only). Same names and texture pairs as Create. */
+/**
+ * The parts of Create's AllSpriteShifts used so far (client only). Same names and texture pairs as Create.
+ * <p>
+ * Port addition: {@code COPPER_ENCASED_COGWHEEL_SIDE / _OTHERSIDE} for the port's copper encased cogwheel.
+ */
 public class AllSpriteShifts {
 
 	public static final Map<DyeColor, SpriteShiftEntry> DYED_BELTS = new EnumMap<>(DyeColor.class),
@@ -21,6 +29,20 @@ public class AllSpriteShifts {
 	public static final SpriteShiftEntry BURNER_FLAME = get("block/blaze_burner_flame", "block/blaze_burner_flame_scroll"),
 		SUPER_BURNER_FLAME = get("block/blaze_burner_flame", "block/blaze_burner_flame_superheated_scroll");
 
+	public static final CTSpriteShiftEntry ANDESITE_ENCASED_COGWHEEL_SIDE = vertical("andesite_encased_cogwheel_side"),
+		ANDESITE_ENCASED_COGWHEEL_OTHERSIDE = horizontal("andesite_encased_cogwheel_side"),
+		BRASS_ENCASED_COGWHEEL_SIDE = vertical("brass_encased_cogwheel_side"),
+		BRASS_ENCASED_COGWHEEL_OTHERSIDE = horizontal("brass_encased_cogwheel_side"),
+		COPPER_ENCASED_COGWHEEL_SIDE = vertical("copper_encased_cogwheel_side"),
+		COPPER_ENCASED_COGWHEEL_OTHERSIDE = horizontal("copper_encased_cogwheel_side");
+
+	public static final CTSpriteShiftEntry ANDESITE_CASING = omni("andesite_casing"),
+		BRASS_CASING = omni("brass_casing"), COPPER_CASING = omni("copper_casing");
+
+	public static final CTSpriteShiftEntry FLUID_TANK = getCT(AllCTTypes.RECTANGLE, "fluid_tank"),
+		FLUID_TANK_TOP = getCT(AllCTTypes.RECTANGLE, "fluid_tank_top"),
+		FLUID_TANK_INNER = getCT(AllCTTypes.RECTANGLE, "fluid_tank_inner");
+
 	static {
 		for (DyeColor color : DyeColor.values()) {
 			String id = color.getSerializedName();
@@ -28,6 +50,27 @@ public class AllSpriteShifts {
 			DYED_OFFSET_BELTS.put(color, get("block/belt_offset", "block/belt/" + id + "_scroll"));
 			DYED_DIAGONAL_BELTS.put(color, get("block/belt_diagonal", "block/belt/" + id + "_diagonal_scroll"));
 		}
+	}
+
+	private static CTSpriteShiftEntry omni(String name) {
+		return getCT(AllCTTypes.OMNIDIRECTIONAL, name);
+	}
+
+	private static CTSpriteShiftEntry horizontal(String name) {
+		return getCT(AllCTTypes.HORIZONTAL, name);
+	}
+
+	private static CTSpriteShiftEntry vertical(String name) {
+		return getCT(AllCTTypes.VERTICAL, name);
+	}
+
+	private static CTSpriteShiftEntry getCT(CTType type, String blockTextureName, String connectedTextureName) {
+		return CTSpriteShifter.getCT(type, Create.asResource("block/" + blockTextureName),
+			Create.asResource("block/" + connectedTextureName + "_connected"));
+	}
+
+	private static CTSpriteShiftEntry getCT(CTType type, String blockTextureName) {
+		return getCT(type, blockTextureName, blockTextureName);
 	}
 
 	private static SpriteShiftEntry get(String originalLocation, String targetLocation) {

@@ -53,7 +53,7 @@ Project xform rules: `modkit_rules.json` next to modkit.json (`[{id, regex, repl
 - UNRESOLVED: type/annotation name not imported, not in package, not java.lang.
 Types are inferred from declared locals/params/fields, `var`, casts, `new`, method return types, chains.
 Skipped silently (no finding): unknown receiver type, lambda params, anonymous class bodies, supertypes not
-indexed (JDK classes except a few functional interfaces), members added by NeoForge patches (patch scan) or
+indexed (JDK classes except a few functional interfaces), members added by NeoForge patches (patch scan, incl. record components such as `BakedQuad.bakedNormals`) or
 `I<X>Extension`/`<X>Extension` interfaces. Hence 0 findings != proven correct; it removes the cheap error class.
 Not checked: argument TYPES, generics, access modifiers, definite assignment, resources not named in Java strings.
 

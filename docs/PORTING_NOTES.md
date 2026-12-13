@@ -96,6 +96,16 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
   `ItemStackRenderState.submit(ms, collector, light, OverlayTexture.NO_OVERLAY, 0)`.
 - Fluids: port `FluidRenderer.renderFluidBox(...)` / `renderFluidStream(...)`.
 - `BakedQuad` is a record; block model geometry is lit by the shader from normals (no CPU diffuse).
+- World-position-dependent block models (connected / tiled textures): a NeoForge `DelegateBlockStateModel` that
+  overrides `collectParts(BlockAndTintGetter, BlockPos, BlockState, RandomSource, List<BlockStateModelPart>)`, wraps
+  each part and rebuilds quads (`new BakedQuad(..., packedUV0..3, direction, materialInfo, bakedNormals,
+  bakedColors)`, UVs via `UVPair.pack / unpackU / unpackV`). Install in `ModelEvent.ModifyBakingResult`
+  (`getBakingResult().blockStateModels()`). No geometry key (the default) = never cached, required when the model
+  reads neighbours. Examples: `TiledBlockStateModel`, `CTBlockStateModel` (+ `FluidTankModel`, table in
+  `AllCTBehaviours`). Occluded faces: NeoForge `Block.shouldRenderFace(level, pos, state, neighbour, face)`.
+  Neighbour appearance: `BlockState.getAppearance(level, pos, face, queryState, queryPos)`.
+- Block atlas: every `assets/<ns>/textures/block/**` texture is in it (vanilla `blocks` atlas = `directory` source
+  `block`), so extra sheets (`_connected`, `_scroll`) need no atlas JSON.
 - Model JSON `"render_type": "minecraft:cutout"` for see-through models (funnels, chutes, windows).
 
 ## Recipes and JEI
