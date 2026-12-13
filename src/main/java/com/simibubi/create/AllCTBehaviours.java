@@ -12,9 +12,12 @@ import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks.Stone;
+import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankModel;
+import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
 import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
@@ -38,8 +41,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * BuilderTransformers.casing / encasedCogwheel, PaletteBlockPattern LAYERED / PILLAR, the fluid tank) with the same
  * behaviours, shifts and predicates. Read once per model bake ({@link #wrapModels}), when every block exists.
  * <p>
- * First batch only: casings, encased cogwheels, palette layered / pillar, fluid tank. Encased shafts, gearbox,
- * encased fluid pipe etc. are not listed yet, so casings don't connect to them.
+ * Listed: casings, encased shafts / cogwheels / large cogwheels, gearbox, encased fluid pipe, palette layered /
+ * pillar, fluid tank.
  */
 public final class AllCTBehaviours {
 
@@ -54,6 +57,21 @@ public final class AllCTBehaviours {
 		casing(models, cc, AllBlocks.ANDESITE_CASING.get(), AllSpriteShifts.ANDESITE_CASING);
 		casing(models, cc, AllBlocks.COPPER_CASING.get(), AllSpriteShifts.COPPER_CASING);
 		casing(models, cc, AllBlocks.BRASS_CASING.get(), AllSpriteShifts.BRASS_CASING);
+
+		// BuilderTransformers.encasedShaft (copper: port addition)
+		encasedShaft(models, cc, AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllSpriteShifts.ANDESITE_CASING);
+		encasedShaft(models, cc, AllBlocks.COPPER_ENCASED_SHAFT.get(), AllSpriteShifts.COPPER_CASING);
+		encasedShaft(models, cc, AllBlocks.BRASS_ENCASED_SHAFT.get(), AllSpriteShifts.BRASS_CASING);
+
+		// AllBlocks.GEARBOX
+		ct(models, AllBlocks.GEARBOX.get(), new EncasedCTBehaviour(AllSpriteShifts.ANDESITE_CASING));
+		cc.make(AllBlocks.GEARBOX.get(), AllSpriteShifts.ANDESITE_CASING,
+			(s, f) -> f.getAxis() == s.getValue(GearboxBlock.AXIS));
+
+		// AllBlocks.ENCASED_FLUID_PIPE
+		ct(models, AllBlocks.ENCASED_FLUID_PIPE.get(), new EncasedCTBehaviour(AllSpriteShifts.COPPER_CASING));
+		cc.make(AllBlocks.ENCASED_FLUID_PIPE.get(), AllSpriteShifts.COPPER_CASING,
+			(s, f) -> !s.getValue(EncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(f)));
 
 		// AllBlocks *_ENCASED_COGWHEEL / BuilderTransformers.encasedLargeCogwheel (copper: port addition)
 		encasedCog(models, cc, AllBlocks.ANDESITE_ENCASED_COGWHEEL.get(), AllSpriteShifts.ANDESITE_CASING,
@@ -105,6 +123,12 @@ public final class AllCTBehaviours {
 		Block block, CTSpriteShiftEntry shift) {
 		ct(models, block, new EncasedCTBehaviour(shift));
 		cc.makeCasing(block, shift);
+	}
+
+	private static void encasedShaft(Map<Block, Function<BlockStateModel, BlockStateModel>> models,
+		CasingConnectivity cc, Block block, CTSpriteShiftEntry casing) {
+		ct(models, block, new EncasedCTBehaviour(casing));
+		cc.make(block, casing, (s, f) -> f.getAxis() != s.getValue(EncasedShaftBlock.AXIS));
 	}
 
 	private static void encasedCog(Map<Block, Function<BlockStateModel, BlockStateModel>> models,

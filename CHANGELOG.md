@@ -30,8 +30,9 @@ Hand-off T1 (branch `handoff/T1`, from main `644051a`). Untested; not compiled. 
   atlas is a `directory` source for `textures/block`, so the `_connected` sheets are already in it.
 - **Tooling:** modkit's patch scan now picks up record components added by NeoForge patches (e.g.
   `BakedQuad.bakedNormals()` / `bakedColors()`), which `check` used to flag as NO_MEMBER.
-- **Not done:** encased shafts, gearbox, encased fluid pipe / fan are not in the CT table (casings don't connect to
-  them yet; one line each in `AllCTBehaviours`). Creative tank / casing, railway casing, windows, framed glass,
+- **Second pass:** encased shafts (all three casings), gearbox and encased fluid pipe added with Create's
+  `EncasedCTBehaviour` and casing predicates, so they join neighbouring casings. Owner tested the first pass in game.
+- **Not done:** creative tank / casing, railway casing, windows, framed glass,
   shingles (not ported). Item models unchanged (no CT in the inventory, as in Create).
 - **Open questions:** port Create's `ConnectedPillarBlock` (block-state side flags, so side-by-side pillar columns of
   equal length join)? That changes the pillar blocks' states, so left out here.
