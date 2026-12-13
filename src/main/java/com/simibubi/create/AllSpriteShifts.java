@@ -48,8 +48,12 @@ public class AllSpriteShifts {
 		VAULT_SIDE = vault("side"), VAULT_BOTTOM = vault("bottom");
 
 	private static Couple<CTSpriteShiftEntry> vault(String name) {
-		return Couple.create(getCT(AllCTTypes.RECTANGLE, "vault/vault_" + name + "_small", "vault/vault_" + name + "_medium"),
-			getCT(AllCTTypes.RECTANGLE, "vault/vault_" + name + "_small", "vault/vault_" + name + "_large"));
+		String prefixed = "block/vault/vault_" + name;
+		return Couple.create(
+			CTSpriteShifter.getCT(AllCTTypes.RECTANGLE, Create.asResource(prefixed + "_small"),
+				Create.asResource(prefixed + "_medium")),
+			CTSpriteShifter.getCT(AllCTTypes.RECTANGLE, Create.asResource(prefixed + "_small"),
+				Create.asResource(prefixed + "_large")));
 	}
 
 	static {
