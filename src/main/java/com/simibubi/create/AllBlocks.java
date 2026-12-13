@@ -221,7 +221,6 @@ public class AllBlocks {
 			p -> p.mapColor(MapColor.STONE)
 				.noOcclusion()
 				.noLootTable()
-				.air()
 				.noCollision()
 				.pushReaction(PushReaction.BLOCK));
 
