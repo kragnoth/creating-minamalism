@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids;
 
+import java.util.function.Predicate;
+
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.fluids.pipes.VanillaFluidTargets;
@@ -89,6 +91,22 @@ public class OpenEndedPipe extends FlowSource {
 	@Override
 	public @Nullable ResourceHandler<FluidResource> provideHandler() {
 		return fluidHandler;
+	}
+
+	/**
+	 * Create's {@code FlowSource.provideFluid} first simulates {@code drain(1)} of any fluid, which for an open end
+	 * drains the world when its buffer is empty. The transfer API needs a resource to extract, so the base class only
+	 * sees what is held: an empty open end would never offer the world's fluid and pumps couldn't pull from it.
+	 */
+	@Override
+	public FluidStack provideFluid(Predicate<FluidStack> extractionPredicate) {
+		if (!fluidHandler.buffer.isEmpty())
+			return super.provideFluid(extractionPredicate);
+		FluidStack fromWorld = removeFluidFromSpace(true);
+		if (fromWorld.isEmpty())
+			return FluidStack.EMPTY;
+		FluidStack immediate = fromWorld.copyWithAmount(1);
+		return extractionPredicate.test(immediate) ? immediate : FluidStack.EMPTY;
 	}
 
 	@Override
