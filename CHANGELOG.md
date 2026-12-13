@@ -5,6 +5,23 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Fixes: pipe hit box, pumps pulling from the world, steam engine arm
+
+Branch `fix/pumps-pipes-engine` (main + M1 merged + these fixes). Untested; not compiled.
+
+- **Fluid pipes couldn't be targeted or broken** (waterlogged or not): 26.1.2's `PipeBlock` takes the core width in
+  pixels, the port passed Create's 1.21.1 apothem (`4 / 16f` blocks), so the outline / hit box was a 0.25 px speck.
+  Now `8` px, Create's size. Commit `dd7d4fd`, on main's code only.
+- **Pumps didn't pull from the world:** Create's `FlowSource.provideFluid` simulates a 1 mB drain of any fluid, which
+  makes an empty open pipe end offer the world's source block. The transfer-API port only offered fluid already in
+  the end's buffer, so nothing ever flowed. `OpenEndedPipe.provideFluid` now offers the world's fluid when its buffer
+  is empty (same commit).
+- **Steam engine arm (piston / linkage / connector) and steam not drawn:** the powered shaft only ticked on the
+  server, so its client copy kept the 3-tick `Warmup` it was first synced with and never counted as powered; the
+  engine found no shaft on the client. `PoweredShaftBlock` now counts the warm-up down on the client too.
+- **Test:** pipes outline / break / connect normally (also waterlogged); pump with an open pipe end in water fills a
+  tank (the source turns to flowing water, as Create); a running engine shows its moving arm and steam.
+
 ## Unreleased - Steam engine and boiler (M1)
 
 Branch `handoff/M1`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
