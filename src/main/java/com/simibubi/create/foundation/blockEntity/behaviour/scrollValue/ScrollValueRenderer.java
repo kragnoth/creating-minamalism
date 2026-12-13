@@ -3,6 +3,8 @@ package com.simibubi.create.foundation.blockEntity.behaviour.scrollValue;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.Create;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
@@ -10,6 +12,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
+import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.minecraft.client.Minecraft;
@@ -39,7 +42,8 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
  * 26.1.2 / port changes: Catnip's Outliner is not available, so the boxes are collected each client tick and drawn
  * in {@link SubmitCustomGeometryEvent} (outline icon from Create's {@code icons.png}, text through
  * {@code submitText} with Create's 8x outline). The outline does not chase / fade like Catnip's ChasingAABBOutline.
- * Not ported: icon boxes (ScrollOptionBehaviour), bulk scrolling.
+ * Icon boxes (Create's IconValueBox, for ScrollOptionBehaviour, M0) draw the selected option's icon through
+ * {@link AllIcons#submit}. Not ported: bulk scrolling.
  */
 public class ScrollValueRenderer {
 
@@ -51,7 +55,7 @@ public class ScrollValueRenderer {
 	private static final int OUTLINE_V = 128;
 
 	private record Box(BlockPos pos, BlockState state, ValueBoxTransform transform, Direction face, Component text,
-		boolean highlight) {
+		boolean highlight, @Nullable AllIcons icon) {
 	}
 
 	private static List<Box> boxes = List.of();
@@ -93,8 +97,10 @@ public class ScrollValueRenderer {
 				continue;
 
 			boolean highlight = behaviour.testHit(target.getLocation()) && !clipboard && !highlightFound;
+			AllIcons icon = behaviour instanceof ScrollOptionBehaviour<?> option ? option.getIconForSelected()
+				.getIcon() : null;
 			found.add(new Box(pos, sbe.getBlockState(), transform, face, Component.literal(behaviour.formatValue()),
-				highlight));
+				highlight, icon));
 
 			if (!highlight)
 				continue;
@@ -136,7 +142,10 @@ public class ScrollValueRenderer {
 
 			float fontScale = -box.transform.getFontScale();
 			ms.scale(fontScale, fontScale, fontScale);
-			submitText(event, ms, font, box.text, box.transform.getOverrideColor());
+			if (box.icon != null)
+				submitIcon(event, ms, box.icon, box.transform.getOverrideColor());
+			else
+				submitText(event, ms, font, box.text, box.transform.getOverrideColor());
 			ms.popPose();
 		}
 	}
@@ -179,6 +188,14 @@ public class ScrollValueRenderer {
 		event.getSubmitNodeCollector()
 			.submitText(ms, 0, 0, text.getVisualOrderText(), false, Font.DisplayMode.NORMAL,
 				LightCoordsUtil.FULL_BRIGHT, 0xFF000000 | color, 0, 0xFF333333);
+	}
+
+	/** Create's IconValueBox.renderContents. */
+	static void submitIcon(SubmitCustomGeometryEvent event, PoseStack ms, AllIcons icon, int overrideColor) {
+		float scale = 2 * 16;
+		ms.scale(scale, scale, scale);
+		ms.translate(-.5f, -.5f, 5 / 32f);
+		icon.submit(event.getSubmitNodeCollector(), ms, overrideColor != -1 ? overrideColor : 0xFFFFFF);
 	}
 
 	/** Create's TextValueBox.renderContents. */
