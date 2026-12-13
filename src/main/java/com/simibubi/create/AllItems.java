@@ -138,6 +138,9 @@ public class AllItems {
 	public static final DeferredItem<SandPaperItem> RED_SAND_PAPER =
 		ITEMS.registerItem("red_sand_paper", SandPaperItem::new);
 
+	public static final DeferredItem<Item> ROSE_QUARTZ = ITEMS.registerSimpleItem("rose_quartz");
+	public static final DeferredItem<Item> POLISHED_ROSE_QUARTZ = ITEMS.registerSimpleItem("polished_rose_quartz");
+
 	public static final DeferredItem<Item> WHEAT_FLOUR = ITEMS.registerSimpleItem("wheat_flour");
 	public static final DeferredItem<Item> COPPER_SHEET = ITEMS.registerSimpleItem("copper_sheet");
 	public static final DeferredItem<Item> BRASS_SHEET = ITEMS.registerSimpleItem("brass_sheet");

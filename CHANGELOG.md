@@ -4,6 +4,20 @@ Newest first. Updated on every pass. Nothing below has been compiled or run by t
 cannot reach the NeoForge / Mojang maven repos); each pass was written against the 26.1.2 and NeoForge 26.1.x
 sources and needs a `./gradlew runClient` check. Report compile errors or logs and they get fixed first.
 
+## Unreleased - Rose quartz (on 6.10.0)
+
+Create's rose quartz and polished rose quartz items, so the sandpaper has its recipe. `mod_version` not bumped.
+Nothing here is compiled.
+
+- **Landed:** `AllItems.ROSE_QUARTZ` / `POLISHED_ROSE_QUARTZ` (plain items), creative tab entries after wheat flour,
+  models, item definitions, textures, lang; recipes `crafting/materials/rose_quartz` (quartz + 8 redstone dust,
+  Create's) and `sandpaper_polishing/rose_quartz` (rose quartz -> polished rose quartz).
+- **Not ported:** rose quartz block / tiles / lamp, the electron tube (polished rose quartz is its ingredient), the
+  "Supercharged" advancement.
+- **To test:** craft rose quartz with `#c:gems/quartz` + 8 `#c:dusts/redstone` (if it does not load, swap in
+  `minecraft:quartz` / `minecraft:redstone`); polish it with sand paper from the off hand and from the floor; JEI
+  shows the polishing recipe.
+
 ## Unreleased - Sandpaper (6.10.0)
 
 Create's sand paper and red sand paper, the `create:sandpaper_polishing` recipe type, and the sanding sounds.
