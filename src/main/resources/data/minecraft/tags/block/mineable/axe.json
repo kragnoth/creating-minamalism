@@ -23,6 +23,9 @@
     "create:brass_encased_cogwheel",
     "create:brass_encased_large_cogwheel",
     "create:encased_fan",
-    "create:mechanical_mixer"
+    "create:mechanical_mixer",
+    "create:gearshift",
+    "create:clutch",
+    "create:belt"
   ]
 }

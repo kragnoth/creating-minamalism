@@ -62,6 +62,9 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.ROSE_QUARTZ.get());
 			output.accept(AllItems.POLISHED_ROSE_QUARTZ.get());
 			output.accept(AllItems.ELECTRON_TUBE.get());
+			output.accept(AllItems.ROSE_QUARTZ_BLOCK.get());
+			output.accept(AllItems.ROSE_QUARTZ_TILES.get());
+			output.accept(AllItems.SMALL_ROSE_QUARTZ_TILES.get());
 			output.accept(AllItems.COPPER_SHEET.get());
 			output.accept(AllItems.BRASS_SHEET.get());
 			output.accept(AllItems.IRON_SHEET.get());

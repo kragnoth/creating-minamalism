@@ -42,6 +42,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
 
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -308,6 +309,23 @@ public class AllBlocks {
 			.requiresCorrectToolForDrops()
 			.mapColor(MapColor.COLOR_GRAY)
 			.sound(SoundType.NETHERITE_BLOCK));
+
+	// Rose quartz blocks. Create copies vanilla amethyst block (block) / deepslate (tiles) properties; spelled out here.
+	public static final DeferredBlock<RotatedPillarBlock> ROSE_QUARTZ_BLOCK =
+		BLOCKS.registerBlock("rose_quartz_block", RotatedPillarBlock::new, p -> p.strength(1.5f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.TERRACOTTA_PINK)
+			.sound(SoundType.DEEPSLATE));
+	public static final DeferredBlock<Block> ROSE_QUARTZ_TILES = BLOCKS.registerBlock("rose_quartz_tiles", Block::new,
+		p -> p.strength(3.0f, 6.0f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.TERRACOTTA_PINK)
+			.sound(SoundType.DEEPSLATE));
+	public static final DeferredBlock<Block> SMALL_ROSE_QUARTZ_TILES =
+		BLOCKS.registerBlock("small_rose_quartz_tiles", Block::new, p -> p.strength(3.0f, 6.0f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.TERRACOTTA_PINK)
+			.sound(SoundType.DEEPSLATE));
 
 	// Phase Z1: zinc. Create copies vanilla gold / iron block properties; the values are spelled out here.
 	public static final DeferredBlock<Block> ZINC_ORE = BLOCKS.registerBlock("zinc_ore", Block::new,

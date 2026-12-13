@@ -13,6 +13,8 @@ Catches the "registered but never wired" gaps that only show up in game:
        - every `#create:` / `#c:` tag it uses has a tag file in this repo (`#c:` tags NeoForge ships are only
          reported as notes, not errors)
   4. Every JSON file under src/main/resources parses.
+  5. Every block has a loot table (helper blocks: see NO_LOOT) and is in a minecraft:mineable/* tag
+     (missing from every mineable tag is reported as a note, since a few blocks are meant to be unbreakable-by-tool).
 Prints one line per problem and a summary. Exit code 1 if there are errors.
 """
 import json, os, re, sys
@@ -156,6 +158,23 @@ for rid in sorted(item_ids):
 for rid in sorted(set(block_ids.values())):
     if f'block.{NS}.{rid}' not in lang:
         err(f'block {rid}: no lang key block.{NS}.{rid}')
+
+# ---- 5. loot tables and mineable tags ---------------------------------------------------------------------------
+NO_LOOT = {'crushing_wheel_controller', 'water_wheel_structure', 'hydro_dam_structure', 'hydro_dam_housing_structure'}
+loot_dir = os.path.join(DATA, NS, 'loot_table', 'blocks')
+mineable = set()
+mdir = os.path.join(DATA, 'minecraft', 'tags', 'block', 'mineable')
+if os.path.isdir(mdir):
+    for f in os.listdir(mdir):
+        if f.endswith('.json'):
+            for v in json.loads(read(os.path.join(mdir, f))).get('values', []):
+                if isinstance(v, str) and v.startswith(NS + ':'):
+                    mineable.add(v.split(':', 1)[1])
+for rid in sorted(set(block_ids.values())):
+    if rid not in NO_LOOT and not os.path.exists(os.path.join(loot_dir, rid + '.json')):
+        err(f'block {rid}: no loot table data/create/loot_table/blocks/{rid}.json')
+    if rid not in mineable and rid not in NO_LOOT:
+        notes.append(f'block {rid}: in no minecraft:mineable/* tag')
 
 # ---- 3. recipes --------------------------------------------------------------------------------------------------
 recipe_dir = os.path.join(DATA, NS, 'recipe')

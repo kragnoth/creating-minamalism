@@ -52,6 +52,12 @@
     "create:brass_funnel",
     "create:brass_belt_funnel",
     "create:chute",
-    "create:industrial_iron_block"
+    "create:industrial_iron_block",
+    "create:gearshift",
+    "create:clutch",
+    "create:belt",
+    "create:rose_quartz_block",
+    "create:rose_quartz_tiles",
+    "create:small_rose_quartz_tiles"
   ]
 }

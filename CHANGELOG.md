@@ -7,6 +7,31 @@ sources and needs a `./gradlew runClient` check. Report compile errors or logs a
 Entries for 6.8.0 and earlier are in [`docs/changelog-archive.md`](docs/changelog-archive.md) (unchanged). Add new entries here, newest first;
 move the oldest ones to the archive when this file passes about 400 lines.
 
+## Unreleased - Rose quartz blocks and data gaps (on 6.10.0)
+
+Mostly data. `mod_version` not bumped. Nothing here is compiled.
+
+- **Rose quartz blocks:** `AllBlocks.ROSE_QUARTZ_BLOCK` (a `RotatedPillarBlock`), `ROSE_QUARTZ_TILES`,
+  `SMALL_ROSE_QUARTZ_TILES`, their block items and creative tab entries; blockstates, models (vertical and
+  horizontal pillar), item models and definitions, Create's four textures, loot tables, lang (Create's names).
+  Recipes (Create's): stonecutting rose quartz -> 2 blocks, polished rose quartz -> 2 tiles / 2 small tiles, and
+  the two shapeless conversions between the tile types.
+  - Port change: Create copies vanilla amethyst block / deepslate properties; the values are spelled out
+    (block: strength 1.5, tiles: 3.0 / 6.0, all deepslate sound, pink map colour, correct tool for drops).
+- **Gearbox and vertical gearbox crafting:** Create's recipes (cogwheels around an andesite casing) were missing;
+  only the `_from_conversion` ones existed, so neither could be crafted from scratch.
+- **Fluid pipe, second pattern:** `crafting/kinetics/fluid_pipe_vertical` (plate / ingot / plate, 4 pipes).
+- **Zinc chain:** `crafting/appliances/chain_from_zinc` (nugget / ingot / nugget, vanilla chain).
+- **Mineable tags:** gearshift, clutch and belt added to the axe and pickaxe tags (as in Create); the rose quartz
+  blocks added to the pickaxe tag.
+- **Dev tool:** `check_content.py` now also checks that every block has a loot table (helper blocks excepted) and
+  reports blocks in no mineable tag.
+- **Not ported:** rose quartz lamp, other electron tube users. Dough, table cloths, framed glass and the crushed
+  ore items are the next data-heavy candidates (they need new items / blocks).
+- **To test:** stonecut rose quartz and polished rose quartz; convert tiles both ways; craft a gearbox, a vertical
+  gearbox, a fluid pipe both ways and a zinc chain; mine the new blocks and the gearshift / clutch / belt with a
+  pickaxe; the pillar block places on all three axes.
+
 ## Unreleased - Electron tube and the missing polishing recipe (on 6.10.0)
 
 Finishes the rose quartz chain: quartz + 8 redstone -> rose quartz -> (sand paper) polished rose quartz ->
