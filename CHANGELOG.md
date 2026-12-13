@@ -17,6 +17,8 @@ Hand-off D3 (branch `handoff/D3`, from main after D2). Untested; not compiled. `
 - **Port changes (26.1.2):** crafting remainders are `ItemStackTemplate`s; advancements (deployer, casing awards)
   dropped; recipes applied through the port's `RecipeApplier` (`ProcessingRecipe`). Drafted with `modkit port`
   (9 flagged lines, fixed in place).
+- **Fix (owner compile):** `SoundEvents.ITEM_BREAK` is a `Holder` in 26.1.2 (`.value()`). modkit `check` now has a
+  HOLDER_ARG lint for this (sig doesn't check argument types).
 
 ## Unreleased - Deployer renderer (D2)
 

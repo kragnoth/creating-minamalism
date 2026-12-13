@@ -162,7 +162,7 @@ public class BeltDeployerCallbacks {
 		BlockPos pos = blockEntity.getBlockPos();
 		Level world = blockEntity.getLevel();
 		if (heldItem.isEmpty())
-			world.playSound(null, pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, .25f, 1);
+			world.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, .25f, 1);
 		world.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, .25f, .75f);
 		if (recipe instanceof SandPaperPolishingRecipe)
 			world.playSound(null, pos, AllSoundEvents.SANDING_SHORT.get(), SoundSource.BLOCKS, .35f, 1f);
