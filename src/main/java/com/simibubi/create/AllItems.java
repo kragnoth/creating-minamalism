@@ -17,6 +17,8 @@ import com.simibubi.create.content.materials.ExperienceNuggetItem;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 
+import java.util.List;
+
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -102,6 +104,85 @@ public class AllItems {
 	public static final DeferredItem<Item> CRUSHED_GOLD = ITEMS.registerSimpleItem("crushed_raw_gold");
 	public static final DeferredItem<Item> CINDER_FLOUR = ITEMS.registerSimpleItem("cinder_flour");
 	public static final DeferredItem<Item> POWDERED_OBSIDIAN = ITEMS.registerSimpleItem("powdered_obsidian");
+
+	// Dusts of natural materials (port addition): washing crushed raw material gives its dust (instead of nuggets).
+	// Dusts of metals with an ingot in the port smelt / blast to it; the others are items only for now.
+	public static final DeferredItem<Item> IRON_DUST = ITEMS.registerSimpleItem("iron_dust");
+	public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
+	public static final DeferredItem<Item> COPPER_DUST = ITEMS.registerSimpleItem("copper_dust");
+	public static final DeferredItem<Item> ZINC_DUST = ITEMS.registerSimpleItem("zinc_dust");
+	public static final DeferredItem<Item> TIN_DUST = ITEMS.registerSimpleItem("tin_dust");
+	public static final DeferredItem<Item> LEAD_DUST = ITEMS.registerSimpleItem("lead_dust");
+	public static final DeferredItem<Item> SILVER_DUST = ITEMS.registerSimpleItem("silver_dust");
+	public static final DeferredItem<Item> NICKEL_DUST = ITEMS.registerSimpleItem("nickel_dust");
+	public static final DeferredItem<Item> ALUMINUM_DUST = ITEMS.registerSimpleItem("aluminum_dust");
+	public static final DeferredItem<Item> URANIUM_DUST = ITEMS.registerSimpleItem("uranium_dust");
+	public static final DeferredItem<Item> OSMIUM_DUST = ITEMS.registerSimpleItem("osmium_dust");
+	public static final DeferredItem<Item> PLATINUM_DUST = ITEMS.registerSimpleItem("platinum_dust");
+	public static final DeferredItem<Item> IRIDIUM_DUST = ITEMS.registerSimpleItem("iridium_dust");
+	public static final DeferredItem<Item> COBALT_DUST = ITEMS.registerSimpleItem("cobalt_dust");
+	public static final DeferredItem<Item> TITANIUM_DUST = ITEMS.registerSimpleItem("titanium_dust");
+	public static final DeferredItem<Item> TUNGSTEN_DUST = ITEMS.registerSimpleItem("tungsten_dust");
+	public static final DeferredItem<Item> CHROMIUM_DUST = ITEMS.registerSimpleItem("chromium_dust");
+	public static final DeferredItem<Item> MAGNESIUM_DUST = ITEMS.registerSimpleItem("magnesium_dust");
+	public static final DeferredItem<Item> DIAMOND_DUST = ITEMS.registerSimpleItem("diamond_dust");
+	public static final DeferredItem<Item> EMERALD_DUST = ITEMS.registerSimpleItem("emerald_dust");
+	public static final DeferredItem<Item> LAPIS_DUST = ITEMS.registerSimpleItem("lapis_dust");
+	public static final DeferredItem<Item> QUARTZ_DUST = ITEMS.registerSimpleItem("quartz_dust");
+	public static final DeferredItem<Item> COAL_DUST = ITEMS.registerSimpleItem("coal_dust");
+	public static final DeferredItem<Item> AMETHYST_DUST = ITEMS.registerSimpleItem("amethyst_dust");
+	public static final DeferredItem<Item> RUBY_DUST = ITEMS.registerSimpleItem("ruby_dust");
+	public static final DeferredItem<Item> SAPPHIRE_DUST = ITEMS.registerSimpleItem("sapphire_dust");
+	public static final DeferredItem<Item> PERIDOT_DUST = ITEMS.registerSimpleItem("peridot_dust");
+	public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur_dust");
+	public static final DeferredItem<Item> SALTPETER_DUST = ITEMS.registerSimpleItem("saltpeter_dust");
+	public static final DeferredItem<Item> SALT_DUST = ITEMS.registerSimpleItem("salt_dust");
+	public static final DeferredItem<Item> FLUORITE_DUST = ITEMS.registerSimpleItem("fluorite_dust");
+	public static final DeferredItem<Item> CERTUS_QUARTZ_DUST = ITEMS.registerSimpleItem("certus_quartz_dust");
+	public static final DeferredItem<Item> APATITE_DUST = ITEMS.registerSimpleItem("apatite_dust");
+	public static final DeferredItem<Item> CINNABAR_DUST = ITEMS.registerSimpleItem("cinnabar_dust");
+	public static final DeferredItem<Item> GRAPHITE_DUST = ITEMS.registerSimpleItem("graphite_dust");
+
+	// Copper dust + zinc dust (shapeless, lossy); smelts / blasts to 1 brass ingot.
+	public static final DeferredItem<Item> BRASS_AMALGAM = ITEMS.registerSimpleItem("brass_amalgam");
+
+	/** Every dust above, in creative-tab order. */
+	public static final List<DeferredItem<Item>> DUSTS = List.of(
+		IRON_DUST,
+		GOLD_DUST,
+		COPPER_DUST,
+		ZINC_DUST,
+		TIN_DUST,
+		LEAD_DUST,
+		SILVER_DUST,
+		NICKEL_DUST,
+		ALUMINUM_DUST,
+		URANIUM_DUST,
+		OSMIUM_DUST,
+		PLATINUM_DUST,
+		IRIDIUM_DUST,
+		COBALT_DUST,
+		TITANIUM_DUST,
+		TUNGSTEN_DUST,
+		CHROMIUM_DUST,
+		MAGNESIUM_DUST,
+		DIAMOND_DUST,
+		EMERALD_DUST,
+		LAPIS_DUST,
+		QUARTZ_DUST,
+		COAL_DUST,
+		AMETHYST_DUST,
+		RUBY_DUST,
+		SAPPHIRE_DUST,
+		PERIDOT_DUST,
+		SULFUR_DUST,
+		SALTPETER_DUST,
+		SALT_DUST,
+		FLUORITE_DUST,
+		CERTUS_QUARTZ_DUST,
+		APATITE_DUST,
+		CINNABAR_DUST,
+		GRAPHITE_DUST);
 
 	// Phase L5: the blaze burner. The empty burner captures a blaze; the filled one is the burner block's item.
 	public static final DeferredItem<AssemblyOperatorBlockItem> SPOUT = ITEMS.registerItem("spout",

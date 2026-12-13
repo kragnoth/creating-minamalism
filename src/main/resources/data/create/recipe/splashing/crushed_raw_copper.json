@@ -5,8 +5,7 @@
   ],
   "results": [
     {
-      "count": 9,
-      "id": "minecraft:copper_nugget"
+      "id": "create:copper_dust"
     },
     {
       "chance": 0.5,

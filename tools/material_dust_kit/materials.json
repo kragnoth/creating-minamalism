@@ -22,7 +22,8 @@
    ],
    "targets": [
     "neovitae:item/iron_dust",
-    "enderio:item/powdered_iron"
+    "enderio:item/powdered_iron",
+    "create:item/iron_dust"
    ]
   },
   "gold": {
@@ -41,7 +42,8 @@
    ],
    "targets": [
     "neovitae:item/gold_dust",
-    "enderio:item/powdered_gold"
+    "enderio:item/powdered_gold",
+    "create:item/gold_dust"
    ]
   },
   "copper": {
@@ -63,7 +65,8 @@
    ],
    "targets": [
     "neovitae:item/copper_dust",
-    "enderio:item/powdered_copper"
+    "enderio:item/powdered_copper",
+    "create:item/copper_dust"
    ]
   },
   "netherite": {
@@ -97,6 +100,9 @@
     "#3a4a6a",
     "#5a6f9a",
     "#8aa4d0"
+   ],
+   "targets": [
+    "create:item/diamond_dust"
    ]
   },
   "emerald": {
@@ -112,6 +118,9 @@
     "#3a4a20",
     "#5e7230",
     "#8ea64a"
+   ],
+   "targets": [
+    "create:item/emerald_dust"
    ]
   },
   "lapis": {
@@ -129,7 +138,8 @@
     "#d4bc60"
    ],
    "targets": [
-    "enderio:item/powdered_lapis_lazuli"
+    "enderio:item/powdered_lapis_lazuli",
+    "create:item/lapis_dust"
    ]
   },
   "quartz": {
@@ -147,7 +157,8 @@
     "#e0ccc6"
    ],
    "targets": [
-    "enderio:item/powdered_quartz"
+    "enderio:item/powdered_quartz",
+    "create:item/quartz_dust"
    ]
   },
   "coal": {
@@ -161,7 +172,8 @@
    ],
    "mono": true,
    "targets": [
-    "enderio:item/powdered_coal"
+    "enderio:item/powdered_coal",
+    "create:item/coal_dust"
    ]
   },
   "charcoal": {
@@ -207,6 +219,9 @@
     "#5a3a6a",
     "#8a5a9a",
     "#c49ad8"
+   ],
+   "targets": [
+    "create:item/amethyst_dust"
    ]
   },
   "ender_pearl": {
@@ -254,7 +269,8 @@
     "#7a92a8"
    ],
    "targets": [
-    "enderio:item/powdered_tin"
+    "enderio:item/powdered_tin",
+    "create:item/tin_dust"
    ]
   },
   "zinc": {
@@ -270,6 +286,9 @@
     "#4a5a48",
     "#687c62",
     "#8ca484"
+   ],
+   "targets": [
+    "create:item/zinc_dust"
    ]
   },
   "lead": {
@@ -285,6 +304,9 @@
     "#2a3a3a",
     "#3e5656",
     "#567676"
+   ],
+   "targets": [
+    "create:item/lead_dust"
    ]
   },
   "silver": {
@@ -300,6 +322,9 @@
     "#4a4a6a",
     "#6a6a92",
     "#9090ba"
+   ],
+   "targets": [
+    "create:item/silver_dust"
    ]
   },
   "nickel": {
@@ -315,6 +340,9 @@
     "#3a4a3a",
     "#56705a",
     "#7a9a7e"
+   ],
+   "targets": [
+    "create:item/nickel_dust"
    ]
   },
   "aluminum": {
@@ -326,7 +354,10 @@
     "#dce2e8",
     "#f4f7fa"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/aluminum_dust"
+   ]
   },
   "uranium": {
    "ramp": [
@@ -341,6 +372,9 @@
     "#3a3a12",
     "#5c5a1e",
     "#828030"
+   ],
+   "targets": [
+    "create:item/uranium_dust"
    ]
   },
   "osmium": {
@@ -356,6 +390,9 @@
     "#3a3a52",
     "#565678",
     "#7a7aa0"
+   ],
+   "targets": [
+    "create:item/osmium_dust"
    ]
   },
   "platinum": {
@@ -371,6 +408,9 @@
     "#5a5a6a",
     "#7e7e94",
     "#a6a6bc"
+   ],
+   "targets": [
+    "create:item/platinum_dust"
    ]
   },
   "iridium": {
@@ -386,6 +426,9 @@
     "#4a3a5a",
     "#6a547e",
     "#9078a6"
+   ],
+   "targets": [
+    "create:item/iridium_dust"
    ]
   },
   "cobalt": {
@@ -401,6 +444,9 @@
     "#2a3a5a",
     "#3e5a80",
     "#5c80a8"
+   ],
+   "targets": [
+    "create:item/cobalt_dust"
    ]
   },
   "titanium": {
@@ -416,6 +462,9 @@
     "#4a3a5a",
     "#6a5482",
     "#9078ac"
+   ],
+   "targets": [
+    "create:item/titanium_dust"
    ]
   },
   "tungsten": {
@@ -431,6 +480,9 @@
     "#3a3020",
     "#5a4a30",
     "#7c6a46"
+   ],
+   "targets": [
+    "create:item/tungsten_dust"
    ]
   },
   "chromium": {
@@ -446,6 +498,9 @@
     "#3a4a3e",
     "#56705c",
     "#7a9a82"
+   ],
+   "targets": [
+    "create:item/chromium_dust"
    ]
   },
   "magnesium": {
@@ -457,7 +512,10 @@
     "#e0d8e2",
     "#f8f4f8"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/magnesium_dust"
+   ]
   },
   "bronze": {
    "ramp": [
@@ -614,7 +672,10 @@
     "#ee4a62",
     "#fc96a4"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/ruby_dust"
+   ]
   },
   "sapphire": {
    "ramp": [
@@ -625,7 +686,10 @@
     "#4a76ec",
     "#96b4fc"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/sapphire_dust"
+   ]
   },
   "peridot": {
    "ramp": [
@@ -636,7 +700,10 @@
     "#9ed84a",
     "#ccf28a"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/peridot_dust"
+   ]
   },
   "sulfur": {
    "ramp": [
@@ -647,7 +714,10 @@
     "#f6e65a",
     "#fff6a2"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/sulfur_dust"
+   ]
   },
   "saltpeter": {
    "ramp": [
@@ -658,7 +728,10 @@
     "#eeeae2",
     "#fcfaf6"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/saltpeter_dust"
+   ]
   },
   "salt": {
    "ramp": [
@@ -670,7 +743,10 @@
     "#ffffff"
    ],
    "mono": true,
-   "contrast": 0.85
+   "contrast": 0.85,
+   "targets": [
+    "create:item/salt_dust"
+   ]
   },
   "fluorite": {
    "ramp": [
@@ -685,6 +761,9 @@
     "#1a4a4a",
     "#2a7070",
     "#409898"
+   ],
+   "targets": [
+    "create:item/fluorite_dust"
    ]
   },
   "certus_quartz": {
@@ -700,6 +779,9 @@
     "#5a6a7a",
     "#7a8ea2",
     "#a0b4c8"
+   ],
+   "targets": [
+    "create:item/certus_quartz_dust"
    ]
   },
   "apatite": {
@@ -711,7 +793,10 @@
     "#4ab4e4",
     "#94d8f6"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/apatite_dust"
+   ]
   },
   "cinnabar": {
    "ramp": [
@@ -726,6 +811,9 @@
     "#3a3a3a",
     "#5a5a5a",
     "#7e7e7e"
+   ],
+   "targets": [
+    "create:item/cinnabar_dust"
    ]
   },
   "graphite": {
@@ -737,7 +825,10 @@
     "#50565c",
     "#686e74"
    ],
-   "mono": true
+   "mono": true,
+   "targets": [
+    "create:item/graphite_dust"
+   ]
   },
   "silicon": {
    "ramp": [
@@ -752,6 +843,25 @@
     "#3a2a4a",
     "#56406e",
     "#765a94"
+   ]
+  },
+  "brass_amalgam": {
+   "ramp": [
+    "#3e3a22",
+    "#5e5632",
+    "#84763e",
+    "#a8964c",
+    "#c8b46a",
+    "#e6d8a0"
+   ],
+   "accent": [
+    "#6d3421",
+    "#a54926",
+    "#7e8880"
+   ],
+   "generic": false,
+   "targets": [
+    "create:item/brass_amalgam"
    ]
   }
  }
