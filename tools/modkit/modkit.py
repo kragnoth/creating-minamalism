@@ -829,10 +829,39 @@ def cmd_port(a):
 
 
 # ------------------------------------------------------------------ check (everything) / release
+def cmd_holders(a):
+    """HOLDER_ARG: a Holder-typed static field (26.x SoundEvents.ITEM_BREAK, MobEffects.*, ...) passed straight into a
+    *Sound( call, where a plain SoundEvent is expected: add .value(). sig does not check argument types."""
+    import migrate
+    c = Cfg(a.cfg); idx = c.index()
+    holders = {}
+    for fqn, t in idx.types.items():
+        if not fqn.startswith(('net.minecraft', 'net.neoforged')): continue
+        for f, info in (t.get('fields') or {}).items():
+            if info.get('st') and str(info.get('t', '')).startswith('Holder'):
+                holders.setdefault(t['simple'], set()).add(f)
+    n = 0
+    for root in c.java:
+        for dp, _, fs in os.walk(root):
+            for fn in fs:
+                if not fn.endswith('.java'): continue
+                path = os.path.join(dp, fn)
+                for ln, line in enumerate(open(path, encoding='utf8', errors='replace'), 1):
+                    if 'Sound' not in line: continue
+                    for name, args, _, _ in migrate.calls(line):
+                        if 'sound' not in name.lower(): continue
+                        for arg in args:
+                            m = re.fullmatch(r'(\w+)\.([A-Z][A-Z0-9_]*)', arg.strip())
+                            if m and m.group(2) in holders.get(m.group(1), ()):
+                                print(f'ERR HOLDER_ARG {c.rel(path)}:{ln} {arg.strip()} is a Holder: pass {arg.strip()}.value()'); n += 1
+    print(f'# holders: {n} finding(s)')
+    return 1 if n else 0
+
+
 def cmd_check(a):
     rc = 0
     a.files = []; a.only = None
-    for fn in (cmd_imports, cmd_sig, cmd_assets):
+    for fn in (cmd_imports, cmd_sig, cmd_assets, cmd_holders):
         rc |= fn(a) or 0
     # json validity
     c = Cfg(a.cfg); bad = []

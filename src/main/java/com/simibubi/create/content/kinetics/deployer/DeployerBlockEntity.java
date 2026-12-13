@@ -18,6 +18,7 @@ import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
 import com.simibubi.create.content.equipment.sandPaper.SandPaperPolishingRecipe;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -79,9 +80,6 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
  * <li>Recipe search: {@link ItemApplicationInput} instead of a {@code RecipeWrapper} around an
  * {@code ItemStackHandler}; client / server lookup through {@link CreateRecipeAccess}; "_manual_only" recipes are
  * skipped as with Create's {@code CAN_BE_AUTOMATED}.</li>
- * <li>Belt / depot processing ({@code BeltProcessingBehaviour} + {@code BeltDeployerCallbacks}) is task D3: not
- * added yet. A deployer facing down onto a belt or depot does nothing until then, exactly where Create hands over
- * to those callbacks.</li>
  * <li>Not ported: advancements, virtual (ponder) rendering, {@code writeSafe} (schematics), render bounding box (the
  * renderer is task D2), Flywheel.</li>
  * </ul>
@@ -107,6 +105,8 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 	private List<ItemStackWithSlot> deferredInventoryList;
 
 	private final LerpedFloat animatedOffset;
+
+	public BeltProcessingBehaviour processingBehaviour;
 
 	enum State {
 		WAITING, EXPANDING, RETRACTING, DUMPING;
@@ -139,7 +139,10 @@ public class DeployerBlockEntity extends KineticBlockEntity implements Clearable
 		super.addBehaviours(behaviours);
 		filtering = new FilteringBehaviour(this, new DeployerFilterSlot());
 		behaviours.add(filtering);
-		// D3: Create's BeltProcessingBehaviour (BeltDeployerCallbacks) goes here
+		processingBehaviour =
+			new BeltProcessingBehaviour(this).whenItemEnters((s, i) -> BeltDeployerCallbacks.onItemReceived(s, i, this))
+				.whileItemHeld((s, i) -> BeltDeployerCallbacks.whenItemHeld(s, i, this));
+		behaviours.add(processingBehaviour);
 	}
 
 	@Override

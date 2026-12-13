@@ -23,7 +23,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 ## Commands (output: one line per finding `ERR|WRN CODE file:line message`; exit 1 if any ERR; `--max N`)
 | cmd | does |
 |---|---|
-| `check` | imports + sig + assets + json validity. Run before every delivery. |
+| `check` | imports + sig + assets + holders (Holder-typed static fields like `SoundEvents.ITEM_BREAK` passed to `*Sound(` without `.value()`) + json validity. Run before every delivery. |
 | `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
 | `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
 | `assets` | registry scan -> checks blockstate/item model/loot/lang for every registered block+item, model parents, textures, OBJ+MTL, recipes (ids, tags, types), tag entries, lang keys. |

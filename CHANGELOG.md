@@ -4,6 +4,22 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
 
+## Unreleased - Deployer belt processing (D3)
+
+Hand-off D3 (branch `handoff/D3`, from main after D2). Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** `BeltDeployerCallbacks`; `DeployerBlockEntity` registers Create's `BeltProcessingBehaviour` with it, so
+  a deployer facing down onto a belt or depot applies `create:deploying`, `create:item_application`,
+  sequenced-assembly deploying steps and `create:sandpaper_polishing` to the item below (held item used up / damaged
+  / remainder returned as in Create). `DeployerApplicationRecipe.convert` + `SANDPAPER` tag key: JEI lists sand paper
+  polishing under deploying, as Create does. `ItemApplicationRecipeParams.of(..)` builds params in code (Create's
+  `ItemApplicationRecipe.Builder`). Manual depot application unchanged.
+- **Port changes (26.1.2):** crafting remainders are `ItemStackTemplate`s; advancements (deployer, casing awards)
+  dropped; recipes applied through the port's `RecipeApplier` (`ProcessingRecipe`). Drafted with `modkit port`
+  (9 flagged lines, fixed in place).
+- **Fix (owner compile):** `SoundEvents.ITEM_BREAK` is a `Holder` in 26.1.2 (`.value()`). modkit `check` now has a
+  HOLDER_ARG lint for this (sig doesn't check argument types).
+
 ## Unreleased - Deployer renderer (D2)
 
 Hand-off D2 (branch `handoff/D2`, from main after D1). Untested; not compiled. `mod_version` not bumped.
