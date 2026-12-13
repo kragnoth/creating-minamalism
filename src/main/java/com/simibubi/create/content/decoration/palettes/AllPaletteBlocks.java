@@ -32,8 +32,9 @@ import net.neoforged.neoforge.registries.DeferredItem;
 - <p>
 - 26.1.2 / port changes: plain {@link DeferredBlock}s; properties are {@code ofFullCopy} of the vanilla block
 - (stone base blocks) or of the stone's base block (patterns), as in Create. The layered and pillar blocks are plain
-- blocks (a {@link RotatedPillarBlock} for the pillar): Create's connected textures and {@code ConnectedPillarBlock}
-- are not ported, so they do not connect to neighbours yet. Worldgen is not included.
+- blocks (a {@link RotatedPillarBlock} for the pillar). Connected textures come from {@code AllCTBehaviours} (T1);
+- Create's {@code ConnectedPillarBlock} is not ported, so pillars connect along their axis only. Worldgen is not
+- included.
  */
 public final class AllPaletteBlocks {
 
