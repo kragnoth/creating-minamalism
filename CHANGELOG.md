@@ -5,6 +5,16 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Brass amalgam
+
+Branch `handoff/dusts`. Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** item `create:brass_amalgam` (texture from the dust kit, model, lang, creative tab after the dusts).
+  Shapeless craft: 1 copper dust + 1 zinc dust (`#c:dusts/copper`, `#c:dusts/zinc`) -> 1 amalgam. Smelts (200) and
+  blasts (100) to 1 brass ingot. Lossy against Create's mixing (1 copper + 1 zinc -> 2 brass).
+
+
+
 ## Unreleased - Natural material dusts
 
 Branch `handoff/dusts`. Untested; not compiled. `mod_version` not bumped.

@@ -97,6 +97,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.CINDER_FLOUR.get());
 			output.accept(AllItems.POWDERED_OBSIDIAN.get());
 			AllItems.DUSTS.forEach(dust -> output.accept(dust.get()));
+			output.accept(AllItems.BRASS_AMALGAM.get());
 			output.accept(AllItems.EMPTY_BLAZE_BURNER.get());
 			output.accept(AllItems.BLAZE_BURNER.get());
 			output.accept(AllItems.BLAZE_CAKE_BASE.get());

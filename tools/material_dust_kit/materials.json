@@ -844,6 +844,25 @@
     "#56406e",
     "#765a94"
    ]
+  },
+  "brass_amalgam": {
+   "ramp": [
+    "#3e3a22",
+    "#5e5632",
+    "#84763e",
+    "#a8964c",
+    "#c8b46a",
+    "#e6d8a0"
+   ],
+   "accent": [
+    "#6d3421",
+    "#a54926",
+    "#7e8880"
+   ],
+   "generic": false,
+   "targets": [
+    "create:item/brass_amalgam"
+   ]
   }
  }
 }

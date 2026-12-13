@@ -143,6 +143,9 @@ public class AllItems {
 	public static final DeferredItem<Item> CINNABAR_DUST = ITEMS.registerSimpleItem("cinnabar_dust");
 	public static final DeferredItem<Item> GRAPHITE_DUST = ITEMS.registerSimpleItem("graphite_dust");
 
+	// Copper dust + zinc dust (shapeless, lossy); smelts / blasts to 1 brass ingot.
+	public static final DeferredItem<Item> BRASS_AMALGAM = ITEMS.registerSimpleItem("brass_amalgam");
+
 	/** Every dust above, in creative-tab order. */
 	public static final List<DeferredItem<Item>> DUSTS = List.of(
 		IRON_DUST,
