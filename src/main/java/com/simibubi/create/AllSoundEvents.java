@@ -19,6 +19,9 @@ public class AllSoundEvents {
 	/** The long sanding sound of a sandpaper scraping / scraping wax off a block. */
 	public static final DeferredHolder<SoundEvent, SoundEvent> SANDING_LONG = register("sanding_long");
 
+	/** Steam engine / boiler puffs (Create: category NEUTRAL, attenuation 32 in sounds.json). */
+	public static final DeferredHolder<SoundEvent, SoundEvent> STEAM = register("steam");
+
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Create.asResource(name)));
 	}

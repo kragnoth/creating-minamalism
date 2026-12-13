@@ -15,12 +15,14 @@ import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
 import com.simibubi.create.foundation.fluid.FluidHelper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -31,6 +33,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -60,8 +63,8 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
  * tanks are filled through pipes.
  * <p>
  * 26.1.2: {@code useItemOn} returns {@code InteractionResult}; the multiblock is split when the block entity is removed
- * ({@link FluidTankBlockEntity#preRemoveSideEffects}) instead of in {@code onRemove}. Not ported: the creative tank,
- * the boiler hooks, the placement advancement.
+ * ({@link FluidTankBlockEntity#preRemoveSideEffects}) instead of in {@code onRemove}; the boiler's heat check below the
+ * tank uses the new {@code updateShape} signature. Not ported: the creative tank, the placement advancement.
  */
 public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankBlockEntity> {
 
@@ -137,6 +140,17 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 		if (context == CollisionContext.empty())
 			return CAMPFIRE_SMOKE_CLIP;
 		return state.getShape(level, pos);
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+		Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		if (direction == Direction.DOWN && neighbourState.getBlock() != this) {
+			FluidTankBlockEntity be = getBlockEntity(level, pos);
+			if (be != null)
+				be.updateBoilerTemperature();
+		}
+		return state;
 	}
 
 	@Override
@@ -335,6 +349,19 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 			return 0;
 		FluidTankBlockEntity controllerBE = be.getControllerBE();
 		return controllerBE == null ? 0 : ComparatorUtil.fractionToRedstoneLevel(controllerBE.getFillState());
+	}
+
+	public static void updateBoilerState(BlockState pState, Level pLevel, BlockPos tankPos) {
+		BlockState tankState = pLevel.getBlockState(tankPos);
+		if (!(tankState.getBlock() instanceof FluidTankBlock tank))
+			return;
+		FluidTankBlockEntity tankBE = tank.getBlockEntity(pLevel, tankPos);
+		if (tankBE == null)
+			return;
+		FluidTankBlockEntity controllerBE = tankBE.getControllerBE();
+		if (controllerBE == null)
+			return;
+		controllerBE.updateBoilerState();
 	}
 
 }

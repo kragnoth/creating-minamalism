@@ -195,6 +195,8 @@ public class AllItems {
 	public static final DeferredItem<FluidTankItem> FLUID_TANK = ITEMS.registerItem("fluid_tank",
 		p -> new FluidTankItem(AllBlocks.FLUID_TANK.get(), p), p -> p.useBlockDescriptionPrefix());
 
+	public static final DeferredItem<BlockItem> STEAM_ENGINE = ITEMS.registerSimpleBlockItem(AllBlocks.STEAM_ENGINE);
+
 	public static final DeferredItem<FunnelItem> ANDESITE_FUNNEL = ITEMS.registerItem("andesite_funnel",
 		p -> new FunnelItem(AllBlocks.ANDESITE_FUNNEL.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<FunnelItem> BRASS_FUNNEL = ITEMS.registerItem("brass_funnel",

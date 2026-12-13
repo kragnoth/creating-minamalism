@@ -103,6 +103,11 @@ public class AllPartialModels {
 		BLAZE_BURNER_SUPER_RODS = block("blaze_burner/superheated_rods_small"),
 		BLAZE_BURNER_SUPER_RODS_2 = block("blaze_burner/superheated_rods_large");
 
+	// Steam engine and boiler gauge (M1), as Create's.
+	public static final Partial ENGINE_PISTON = block("steam_engine/piston"), ENGINE_LINKAGE = block("steam_engine/linkage"),
+		ENGINE_CONNECTOR = block("steam_engine/shaft_connector"), BOILER_GAUGE = block("steam_engine/gauge"),
+		BOILER_GAUGE_DIAL = block("steam_engine/gauge_dial");
+
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));
 		ALL.add(partial);

@@ -143,6 +143,15 @@ public class AllShapes {
 		VoxelShaper.forHorizontal(com.simibubi.create.content.logistics.chute.ChuteShapes.createSlope(),
 			Direction.SOUTH);
 
+	// Steam engine (M1). Create: shape(..).add(..).add(..).forHorizontalAxis() / .forHorizontal(SOUTH).
+	public static final VoxelShaper STEAM_ENGINE = VoxelShaper.forHorizontalAxis(
+		or(Block.box(1, 0, 1, 15, 3, 15), Block.box(3, 0, 3, 13, 15, 13), Block.box(1, 5, 4, 15, 13, 12)), Axis.Z);
+	public static final VoxelShaper STEAM_ENGINE_CEILING = VoxelShaper.forHorizontalAxis(
+		or(Block.box(1, 13, 1, 15, 16, 15), Block.box(3, 1, 3, 13, 16, 13), Block.box(1, 3, 4, 15, 11, 12)), Axis.Z);
+	public static final VoxelShaper STEAM_ENGINE_WALL = VoxelShaper.forHorizontal(
+		or(Block.box(1, 1, 0, 15, 15, 3), Block.box(3, 3, 0, 13, 13, 15), Block.box(1, 4, 5, 15, 12, 13)),
+		Direction.SOUTH);
+
 	private static VoxelShape or(VoxelShape first, VoxelShape... rest) {
 		VoxelShape shape = first;
 		for (VoxelShape other : rest)

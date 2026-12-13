@@ -30,6 +30,8 @@ import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlock;
+import com.simibubi.create.content.kinetics.steamEngine.SteamEngineBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
@@ -292,6 +294,17 @@ public class AllBlocks {
 	public static final DeferredBlock<FluidTankBlock> FLUID_TANK = BLOCKS.registerBlock("fluid_tank",
 		FluidTankBlock::regular, p -> copperMetal(p).noOcclusion()
 			.isRedstoneConductor((state, level, pos) -> true));
+
+	// Steam engine (M1). Create: SharedProperties::copperMetal; powered shaft: ::stone, METAL, forceSolidOn (render
+	// and occlusion as the port's shaft).
+	public static final DeferredBlock<SteamEngineBlock> STEAM_ENGINE = BLOCKS.registerBlock("steam_engine",
+		SteamEngineBlock::new, AllBlocks::copperMetal);
+
+	public static final DeferredBlock<PoweredShaftBlock> POWERED_SHAFT = BLOCKS.registerBlock("powered_shaft",
+		PoweredShaftBlock::new, p -> stone(p).mapColor(MapColor.METAL)
+			.sound(SoundType.METAL)
+			.noOcclusion()
+			.forceSolidOn());
 
 	// Logistics: funnels and chutes. Create: SharedProperties::stone (funnels), ::softMetal (chute, industrial iron).
 	public static final DeferredBlock<AndesiteFunnelBlock> ANDESITE_FUNNEL = BLOCKS.registerBlock("andesite_funnel",
