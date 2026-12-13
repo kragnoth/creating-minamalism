@@ -35,8 +35,10 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 - What exists: the README "What's in" table. Quick numbers: `python3 tools/modkit/modkit.py brief`.
 - Landed: kinetics, belts, depot, basin / mixer / press / compacting, heat (blaze burner), millstone, fan
   processing, crushing wheels, spout / item drain, fluid pipes / pump / tank, andesite + brass funnels, chutes,
-  gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes.
-- Not yet (candidates): deployer, saw, tunnels, smart chute, connected textures, stone worldgen, vanilla-stone
+  gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes,
+  deployer (block, renderer, belt / depot processing).
+- Open hand-off jobs: connected textures (T1), item vault (V1), chain drives (C1).
+- Not yet (candidates): saw, tunnels, smart chute, stone worldgen, vanilla-stone
   palettes, list / attribute filters, mechanical crafter, Create's other decoration (ladders, bars, windows,
   copper shingles / tiles). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.
 - Hand-off jobs for other windows: `docs/handoff/`.
