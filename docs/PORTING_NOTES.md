@@ -1,0 +1,99 @@
+# Porting notes: Create 1.21.1 -> Minecraft 26.1.2 / NeoForge 26.1.2.130
+
+The LLM cheat sheet. Each line was learned the hard way in this port. Verify a signature before using it:
+`python3 tools/modkit/modkit.py api <Type> --grep <member>` prints the real members in one call.
+Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` (rules: built-in + `modkit_rules.json`).
+
+## Names and data
+
+| 1.21.1 | 26.1.2 |
+|---|---|
+| `ResourceLocation` | `Identifier` |
+| `DirectionProperty` | `EnumProperty<Direction>` (`BlockStateProperties.FACING` etc. are `EnumProperty`) |
+| `CompoundTag write/read(tag, provider, clientPacket)` | `write(ValueOutput, boolean)` / `read(ValueInput, boolean)`: `putInt`, `getIntOr(k, d)`, `getFloatOr`, `getBooleanOr`, `getString` (Optional), `store(k, codec, v)` / `read(k, codec)` (Optional), `child`, `childOrEmpty`, `childrenList`, `addChild` |
+| `ItemStack` save | `output.store("Item", ItemStack.OPTIONAL_CODEC, stack)` |
+| `MobEffects.MOVEMENT_SLOWDOWN` | `SLOWNESS`; `fallDistance` is a double |
+| `Direction.getNormal()` | `getUnitVec3i()`; `Direction.fromAxisAndDirection(axis, dir)` |
+| `level.isClientSide` (field) | `isClientSide()` |
+| `player.displayClientMessage(c, true)` | `player.sendOverlayMessage(c)` |
+| `level.dimensionType().ultraWarm()` | `level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)` |
+| `new ItemParticleOption(ITEM, stack)` | `new ItemParticleOption(ITEM, ItemStackTemplate.fromNonEmptyStack(stack))`; crafting remainders are `ItemStackTemplate`s |
+| `FluidType.getSound(SoundAction)` | `getSound(FluidStack, SoundAction)` |
+| Recipe JSON `{"item": "x"}` / `{"tag": "t"}` | `"x"` / `"#t"`; port fluid ingredient `{"ingredient": "minecraft:water", "amount": 250}`, fluid result `{"id": ..., "amount": ...}` |
+| Item models only | 1.21.4+ layout: `assets/<ns>/items/<id>.json` item definitions are required too |
+| Vanilla now has `minecraft:copper_nugget` | Create's `create:copper_nugget` does not exist in the port |
+
+## Blocks
+
+- `useItemOn(stack, state, level, pos, player, hand, hit)` returns `InteractionResult`; `TRY_WITH_EMPTY_HAND`
+  passes on to `useWithoutItem(state, level, pos, player, hit)`, then to the item's `useOn`.
+- `neighborChanged(state, level, pos, Block, @Nullable Orientation, boolean)` has **no neighbour position**. Logic that
+  needs "which neighbour changed" goes in `updateShape(state, LevelReader, ScheduledTickAccess, pos, dir,
+  neighbourPos, neighbourState, RandomSource)` (waterlogging: `ticks.scheduleTick(pos, Fluids.WATER, ...)`,
+  helper `foundation/block/ProperWaterloggedBlock`).
+- Removal: `onRemove` is gone. `LevelChunk.setBlockState` sets the new state, then calls
+  `BlockEntity.preRemoveSideEffects(pos, oldState)` (server, BE still present, `level.getBlockState(pos)` is already
+  the new state), then removes the BE, then `Block.affectNeighborsAfterRemoval(state, ServerLevel, pos, moved)`.
+  Drops / network updates / multiblock splits go in the BE's `preRemoveSideEffects`. `SmartBlockEntity` calls
+  `destroy()` from there.
+- Keeping a block entity across a block swap (funnel <-> belt funnel): override
+  `shouldChangedStateKeepBlockEntity(oldState)` on the new block, and register the BE type for both blocks.
+- `onPlace` runs before the BE exists, but `level.getBlockEntity(pos)` creates it lazily.
+- `entityInside(state, level, pos, entity, InsideBlockEffectApplier, boolean)`;
+  `getCloneItemStack(LevelReader, pos, state, boolean includeData)`; `updateEntityMovementAfterFallOn(BlockGetter, Entity)`.
+- `RenderShape` is only `MODEL` / `INVISIBLE`. `Block.codec()` is optional (concrete).
+- `LevelReader` extends `BlockAndLightGetter`, not `BlockAndTintGetter`: helpers that take a level in `updateShape`
+  should take `BlockGetter` / `LevelReader`.
+- Tick checks: `level.getBlockTicks().hasScheduledTick(pos, block)` (`willTickThisTick` is gone).
+- Block events for cheap client effects: `level.blockEvent(pos, block, id, param)` -> `Block.triggerEvent` ->
+  `BlockEntity.triggerEvent(id, param)` on server and nearby clients (used for funnel flaps instead of a packet).
+- The port's `IBE` default ticker is **server only**; blocks that animate override `getTicker` (both sides).
+  The port's `IBE` has no `withBlockEntityDo`: use `getBlockEntity(level, pos)`.
+- The port's wrench acts in `onItemUseFirst` (before `useItemOn`): wrench logic goes in `IWrenchable.onWrenched`.
+
+## Items and fluids: NeoForge transfer API (no IItemHandler / IFluidHandler)
+
+- `ResourceHandler<ItemResource | FluidResource>`: `size`, `getResource(i)`, `getAmountAsInt/Long(i)`,
+  `getCapacityAsLong(i, res)`, `isValid`, `insert(i, res, amount, tx)`, `extract(i, res, amount, tx)` (+ index-free
+  defaults). `insert`/`extract` throw on an empty resource.
+- Base classes: `ItemStacksResourceHandler`, `FluidStacksResourceHandler` (`stacks`, `capacity` protected; `set()`
+  fires `onContentsChanged`, `deserialize` does not). Custom handlers: implement `ResourceHandler` and journal
+  state with a `SnapshotJournal` (`createSnapshot` / `revertToSnapshot` / `onRootCommit`, which runs after the root
+  transaction closed: safe to sync / change the world there). Examples: `ChuteItemHandler`, `OpenEndedPipe`.
+- Transactions: `try (Transaction tx = Transaction.open(null)) { ...; tx.commit(); }` (`openRoot()` too).
+  Simulate = don't commit.
+- Capabilities: `Capabilities.Item.BLOCK`, `Capabilities.Fluid.BLOCK` / `ITEM`
+  (`BlockCapability<ResourceHandler<..>, @Nullable Direction>`); on the server cache lookups with
+  `BlockCapabilityCache.create(cap, serverLevel, pos, side)` (auto-invalidates). Register with
+  `RegisterCapabilitiesEvent.registerBlockEntity` (see `FluidTankBlockEntity.registerCapabilities`).
+- Helpers: `ResourceHandlerUtil.insertStacking`, `ItemUtil.insertItemReturnRemaining`,
+  `FluidUtil.interactWithFluidHandler`; port helpers `foundation/item/ItemHelper` (`extract` with
+  `ExtractionCountMode`, `insertItemStacked`, `fromItemEntity`), `foundation/fluid/SmartFluidTank`, `FluidHelper`,
+  `foundation/blockEntity/behaviour/inventory/InvManipulationBehaviour`.
+
+## Rendering
+
+- BERs are extract -> render state -> submit: `BlockEntityRenderer<BE, State>` with `createRenderState`,
+  `extractRenderState(be, state, partialTicks, cameraPos, crumbling)`, `submit(state, PoseStack,
+  SubmitNodeCollector, CameraRenderState)` (`net.minecraft.client.renderer.state.level.CameraRenderState`).
+  Culling: `getRenderBoundingBox(BE)`; `shouldRenderOffScreen`.
+- Kinetic parts: `KineticBlockEntityRenderer.submitPart / submitPartial`; partials authored facing SOUTH.
+  Partials: `AllPartialModels.block(path)` + `CachedBuffers.partial(partial, state).light(l).submit(ms, collector)`.
+- Items: `ItemModelResolver.updateForTopItem(renderState, stack, ItemDisplayContext, level, null, 0)` then
+  `ItemStackRenderState.submit(ms, collector, light, OverlayTexture.NO_OVERLAY, 0)`.
+- Fluids: port `FluidRenderer.renderFluidBox(...)` / `renderFluidStream(...)`.
+- `BakedQuad` is a record; block model geometry is lit by the shader from normals (no CPU diffuse).
+- Model JSON `"render_type": "minecraft:cutout"` for see-through models (funnels, chutes, windows).
+
+## Recipes and JEI
+
+- Client recipe access: sync the type in `Create.onDatapackSync` (`event.sendRecipes(...)`), look up with
+  `CreateRecipeAccess.byType(level, type)` (not `level.getRecipeManager()` on the client).
+- Every new recipe type gets a JEI category in `compat/jei/CreateJEI.java` (`ProcessingCategory` covers item +
+  fluid slots and heat).
+
+## Not available: write around it
+
+Flywheel (port renderers without visuals), Catnip / Ponder (white-room `foundation/lib`, names kept, see
+`docs/catnip-replacements.md`; `tools/port_imports.py FILE` rewrites the imports), Registrate (plain
+`DeferredRegister`, JSON by hand or `modkit port-assets`), advancements, connected textures (not ported yet).

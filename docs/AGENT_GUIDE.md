@@ -1,167 +1,100 @@
-# Agent / LLM hand-off guide: creating-minamalism
+# Agent / LLM guide: creating-minamalism
 
-Read this first. It is enough to pick the work up in a new context window. It says what the project is, the
-rules, where everything is, how to get the reference sources, and how to check work without a compiler.
+Read this first; it is enough to start in a new context window. Then read only what the task needs.
+Token rule: use the tools in section 5 instead of opening large source files.
 
 ## 1. What this is
 
-A minimal working port of **Create** (simibubi / Creators of Create, 1.21.1 line) to **Minecraft 26.1.2 /
-NeoForge 26.1.2.130**. The goal is Create's main machines and recipes. It is not a full port.
+A minimal working port of **Create** (1.21.1 line) to **Minecraft 26.1.2 / NeoForge 26.1.2.130**: Create's main
+machines and recipes, not a full port. Repo `https://github.com/kragnoth/creating-minamalism`, branch `main`.
+Mod id `create`, package `com.simibubi.create`; Create's ids, asset / data paths and save keys are unchanged, so
+Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code for later versions).
 
-- Repo: `https://github.com/kragnoth/creating-minamalism`, branch `main` (the only branch).
-- Mod id `create`, package `com.simibubi.create`. Create's ids, assets, data paths and save keys stay unchanged,
-  so Create data drops in.
-- Java 21+. Build with ModDevGradle (`./gradlew runClient`). `gradle.properties`: `minecraft_version=26.1.2`,
-  `neo_version=26.1.2.130`.
-- The port stays on 26.1.2. Upstream Create is moving to 26.4+, so do not write code for later versions.
+## 2. Owner rules (Kragnoth). Follow them exactly.
 
-## 2. Rules from the owner (Kragnoth). Follow them exactly.
+1. **Don't change Create's behaviour or API.** Port additions are a separate, documented layer. Differences forced
+   by 26.1.2 are fine and must be written down (class javadoc + CHANGELOG).
+2. **Document as you go and push.** Every pass: a `CHANGELOG.md` entry (newest first: what landed, port changes,
+   not done yet), README table rows updated, push.
+3. **Commit identity:** `git -c user.name=Kragnoth -c user.email=kragnoth@users.noreply.github.com commit ...`
+   Never a real name.
+4. **Don't compile or launch the game** unless asked. The owner compiles and tests in game, then reports errors.
+5. "Can you do X?" = answer feasibility briefly; implement only when asked.
+6. Replies short and direct; no recaps of older open items.
+7. Do exactly what a specific instruction says; if you have serious doubts, say so and offer an alternative.
+8. **No Catnip / Flywheel / Ponder** (white-room replacements in `foundation/lib` with Catnip's names).
+9. Gear slipping (port addition) stays on in config for testing.
+10. Licence: the README's "MIT" line is probably wrong (Create 6 code is All Rights Reserved upstream). Flagged to
+    the owner; don't change it unless asked.
+11. **JEI as you go:** every new recipe type gets a JEI category and is added to the client recipe sync.
 
-1. **Do not change Create's behaviour or API.** Additions that are not in Create sit as a separate layer and are
-   documented as port additions. Behaviour differences forced by 26.1.2 are allowed, and must be written down.
-2. **Document as you go and push.** Every pass adds a `CHANGELOG.md` entry, newest first (older ones live in
-   `docs/changelog-archive.md`; move the oldest there when the file passes ~400 lines), saying what landed,
-   what the port changes, and what is not done yet. Update the `README.md` tables too. Push to `main` so other
-   agents can see it.
-3. **Commit identity:** handle only, never a real name:
-   `git -c user.name=Kragnoth -c user.email=kragnoth@users.noreply.github.com commit ...`
-4. **Do not compile or launch the game** unless the owner asks for it. He compiles and tests in game himself.
-   Check code statically instead (section 6). Nothing from phase G onwards has been compiled yet. Expect a
-   compile-fix pass when he reports errors.
-5. A "can you do X?" question means answer briefly whether it is feasible. Only implement when asked.
-6. Keep replies direct and short. Do not end them with recaps of older open items.
-7. When he gives a specific instruction (paths, approach), do exactly that. If you have serious doubts, say so
-   and offer an alternative. Do not silently substitute your own approach.
-8. **No Catnip / Flywheel / Ponder.** They are replaced white-room in `foundation.lib`, using Catnip's names
-   (see `docs/catnip-replacements.md`). Write lean code native to 26.1.2. Borrow from Create Fly's 26.1 port
-   only where it is clearly better, and note where it came from.
-9. Gear slipping (a port addition) is on in config for testing. It will probably be off by default at release.
-10. Licence: Create 6 code is "All Rights Reserved" upstream. The README's "MIT" line is probably wrong. This has
-    been flagged to the owner. Do not change it unless he asks.
-11. **JEI as you go.** Every new recipe type gets a JEI category in `compat/jei/CreateJEI.java` (usually a
-    `ProcessingCategory`, which handles item and fluid slots and heat) with its machines as catalysts, and its
-    type is added to the client sync in `Create.onDatapackSync` (JEI reads recipes from `CreateRecipeAccess`).
+## 3. Status (2026-12-13)
 
-## 3. Status (2026-12-12)
-
-Everything listed in `README.md` ("What's in" table) is pushed; do not duplicate it here. Per-pass detail is in
-`CHANGELOG.md` (recent entries) and `docs/changelog-archive.md` (6.8.0 and earlier, including "Plan - Phase L").
-Read only the top of `CHANGELOG.md` for the current state; open the archive only when you need history.
-
-- Landed: kinetics, behaviour layer, belts, Phase L (basin, mixer, compacting, heat, fluids), zinc, crushing wheels,
-  spout / item drain, fluid pipes / pump / tank, andesite funnels / chutes, gearshift / clutch, brass materials,
-  sand paper, rose quartz, electron tube.
-- Next: the natural stones (asurine, crimsite, limestone, ochrum, scoria, scorchia, veridium), then the deployer and
-  saw, then tunnels. Recipes that need heat (honey, tea, chocolate, brass) wait for their fluids / items. The list /
-  attribute filter items (L2c-2) can land any time.
-- Not compiled unless the owner says so; he compiles and tests in game. Hand-off tasks for other agents are in
-  `docs/handoff/`.
+- Everything up to commit `64daac0` (6.10.0) is compiled and **tested in game by the owner**. Later entries in
+  `CHANGELOG.md` are untested until he says so.
+- What exists: the README "What's in" table. Quick numbers: `python3 tools/modkit/modkit.py brief`.
+- Landed: kinetics, belts, depot, basin / mixer / press / compacting, heat (blaze burner), millstone, fan
+  processing, crushing wheels, spout / item drain, fluid pipes / pump / tank, andesite + brass funnels, chutes,
+  gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes.
+- Not yet (candidates): deployer, saw, tunnels, smart chute, connected textures, stone worldgen, vanilla-stone
+  palettes, list / attribute filters, mechanical crafter, Create's other decoration (ladders, bars, windows,
+  copper shingles / tiles). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.
+- Hand-off jobs for other windows: `docs/handoff/`.
 
 ## 4. Repo map
 
 | Path | What |
 |---|---|
-| `src/main/java/com/simibubi/create/` | `Create.java` (common entry, capability registration), `CreateClient.java` (client events, renderers, models, GUI layers), `All*.java` registries (blocks, items, block entities, partial models, sprite shifts, data components, recipe types, creative tabs) |
-| `content/kinetics/...` | Kinetic blocks: `base/` (KineticBlock, KineticBlockEntity, KineticBlockEntityRenderer), `belt/`, `press/`, `fan/`, `millstone/`, `waterwheel/`, `hydrodam/`, `gauge/`, `motor/`, `simpleRelays/`, `deployer/` (recipe params only) |
-| `content/logistics/depot/`, `content/equipment/` | Depot, goggles, wrench |
-| `content/processing/recipe/` | `ProcessingRecipe`, params, outputs, `HeatCondition` |
-| `content/fluids/transfer/` | `GenericItemEmptying` |
-| `foundation/blockEntity/` | `SmartBlockEntity`, behaviours (`behaviour/`, `fluid/`, `scrollValue/`, value boxes) |
-| `foundation/lib/` | Catnip replacement: `math`, `data`, `animation`, `render`, `theme` |
-| `foundation/` (other) | `item/`, `utility/` (Iterate, LangBuilder, CreateLang), `placement/`, `networking/`, `gui/`, `model/` |
-| `infrastructure/config/` | `AllConfigs` (common), `CClient` (client) |
-| `src/main/resources/assets/create`, `data/create` | Hand-written or copied JSON, models and textures (no datagen) |
-| `docs/` | This guide, `catnip-replacements.md`, `changelog-archive.md`, `handoff/` |
-| `tools/` | `port_imports.py` (rewrites Catnip imports in a ported file and reports gaps), `check_model_uvs.py`, `dev/` (checks and edit helpers, section 6) |
-| `CHANGELOG.md`, `README.md` | Recent pass history; feature and difference tables (older history: `docs/changelog-archive.md`) |
+| `src/main/java/com/simibubi/create/` | `Create.java` (common entry, capabilities, datapack sync), `CreateClient.java` (renderers, models, GUI), `All*.java` registries |
+| `content/kinetics/`, `content/processing/`, `content/fluids/`, `content/logistics/` (depot, funnel, chute), `content/equipment/`, `content/decoration/palettes/` | Ported content, Create's package layout |
+| `foundation/blockEntity/` | `SmartBlockEntity` + behaviours (filtering, scroll values, inventory manipulation, fluid tanks) |
+| `foundation/lib/` | Catnip replacement (`docs/catnip-replacements.md`) |
+| `compat/jei/` | `CreateJEI` and categories |
+| `infrastructure/config/AllConfigs` | Common config |
+| `src/main/resources/` | Hand-written / copied JSON, models, textures (no datagen) |
+| `docs/` | This guide, `PORTING_NOTES.md` (26.1.2 API cheat sheet), `catnip-replacements.md`, `changelog-archive.md`, `handoff/` |
+| `tools/modkit/` | Static checker + porting kit (section 5); config `modkit.json`, rules `modkit_rules.json` at the repo root |
+| `tools/` other | `port_imports.py` (Catnip import rewrite), `check_model_uvs.py`, `recolor_casing.py`, `dev/check_content.py` (loot / mineable tag checks), `dev/ed.py` (edit helpers) |
 
-## 5. Reference sources you need, and how to get them
+## 5. Tools (do this instead of reading big files)
 
-The sandbox usually reaches GitHub but **not** the Mojang or NeoForge maven repositories. Clone what lives on
-GitHub. Ask the owner to attach the rest. Expected local layout (the check scripts default to these paths; set
-`MC_SRC` / `NEO_SRC` to override):
+Setup once per sandbox: `pip install --break-system-packages -r tools/modkit/requirements.txt`. Sources: see
+section 6. `modkit.json` has `env_defaults` for the usual layout, so with that layout nothing needs exporting.
 
-| What | Local path used so far | How to get it |
+| Need | Command (`M="python3 tools/modkit/modkit.py"`) |
+|---|---|
+| Project state in ~20 lines | `$M brief` (`--missing` lists Create blocks / items not registered yet) |
+| A vanilla / NeoForge / port signature | `$M api BlockBehaviour --grep updateShape` (`--inherited`, `--fields`) |
+| Check everything before pushing | `$M check` (imports, signatures, assets, json; ~3 s) plus `python3 tools/check_model_uvs.py` |
+| What a Create class needs | `$M scope Create/path/Foo.java --ignore 'advancement\|contraption'` |
+| First draft of a ported class | `$M xform <Create file> --out /tmp/x`, then `python3 tools/port_imports.py <file>` |
+| What the port changed in a class | `$M refdiff src/main/java/.../Foo.java` |
+| Copy a block's / item's assets from Create | `$M port-assets name1 name2 --loot` (`--out DIR` stages them) |
+| Copy recipes / tags that are now portable | `$M port-data --kinds recipe --glob 'name' --copy --convert` (`--assume newitem` counts items you're adding; `--out DIR` stages) |
+| Merge a staged folder | `$M install DIR --rm` |
+| Ranking of what to port next | `$M port-data --kinds recipe` (blocker histogram) |
+
+All of it is in `tools/modkit/MODKIT.md`. `0 findings` is not a proof: signatures of argument types, behaviour and
+rendering are only checked in game.
+
+## 6. Reference sources
+
+| What | Usual path (`modkit.json` env_defaults) | Get it |
 |---|---|---|
-| This repo | `/home/claude/creating-minamalism` | Attach `kragnoth/creating-minamalism` with push access (session repo tool), or `git clone https://github.com/kragnoth/creating-minamalism` |
-| Create 1.21.1 source (the reference for everything ported) | `/home/claude/src/create/Create-mc1.21.1-dev` | `git clone -b mc1.21.1/dev --depth 1 https://github.com/Creators-of-Create/Create`. Generated JSON (blockstates, recipes, loot) is under `src/generated/resources` |
-| Minecraft 26.1.2 decompiled sources + vanilla assets | `/home/claude/src/mc26` (`net/minecraft/...java`, `com/mojang/...`, `assets/`, `version.json`) | Not downloadable here. Ask the owner to attach the Minecraft 26.1.2 sources jar from his dev setup (the decompiled Minecraft / NeoForge sources jar ModDevGradle produces for the IDE). Or ask for the 26.1.2 client jar (26.x ships unobfuscated) and decompile it with Vineflower. Unzip so that `net/minecraft/...` sits at the root |
-| NeoForge 26.1.2.130 sources | `/home/claude/src/neo26/src` (`net/neoforged/neoforge/...`), patches in `/home/claude/src/neo26/ud/patches` | Ask the owner for `neoforge-26.1.2.130-sources.jar` (unzip to `neo26/src`) and `neoforge-26.1.2.130-userdev.jar` (its patches show NeoForge's changes to vanilla classes). Both are at `maven.neoforged.net/releases/net/neoforged/neoforge/26.1.2.130/` |
-| Create Fly (Fabric Create port to 26.1.2; reference only) | `/home/claude/zurrtum/create-fly-26.1` (branch `26.1`), `create-fly` (branch `26.3`) | `git clone -b 26.1 https://github.com/ZurrTum/create-fly`. Its own changes are CC0; its Catnip/Ponder code is MIT (licence in `licenses/`) |
+| Create 1.21.1 (reference) | `/home/claude/src/create/Create-mc1.21.1-dev` (`MODKIT_REF`) | `git clone --depth 1 -b mc1.21.1/dev https://github.com/Creators-of-Create/Create` |
+| Minecraft 26.1.2 sources | `/home/claude/src/mc26` (`MODKIT_MC`; dir containing `net/`, `com/`) | Not downloadable in the sandbox: ask the owner for the decompiled sources jar from his dev setup, unzip |
+| NeoForge 26.1.2.130 sources + patches | `/home/claude/src/neo26/src` (`MODKIT_NEO`), `/home/claude/src/neo26/ud/patches` (`MODKIT_NEO_PATCHES`) | Ask for `neoforge-26.1.2.130-sources.jar` (unzip to `src`) and `-userdev.jar` (unzip to `ud`) |
 
-If one of these is missing, say which file or folder you need and why, and ask for exactly that. Example: "I need
-NeoForge 26.1.2.130's sources jar to check `ResourceHandler`'s API; please attach
-`neoforge-26.1.2.130-sources.jar`." Do not guess 26.1.2 or NeoForge APIs from memory. Many changed (section 7).
+Missing one? Ask for exactly that file and say why. Don't guess 26.1.2 APIs from memory (`docs/PORTING_NOTES.md`).
 
-## 6. Checking work without a compiler (do this before every push)
+## 7. Workflow per pass
 
-```
-python3 tools/dev/check_imports.py      # every import resolves against MC / NeoForge / repo sources -> "unresolved: 0"
-python3 tools/dev/unused_imports.py     # no output = clean
-python3 tools/check_model_uvs.py        # model UVs in 0-16 -> "0 out-of-range face(s)"
-python3 tools/dev/check_content.py      # items/blocks wired (definition, model, texture, lang), recipe ids and tags -> "errors: 0"
-for f in $(git status --short | awk '{print $2}' | grep '\.json$'); do python3 -m json.tool "$f" >/dev/null || echo BAD $f; done
-python3 tools/port_imports.py FILE      # when porting a Create file: rewrites Catnip imports, reports missing classes/members
-```
+1. `$M brief`; read the top of `CHANGELOG.md`. 2. `$M scope` the Create classes. 3. Port into the same package /
+class names, keeping Create's logic, ids and save keys; mark 26.1.2 changes in the class javadoc ("Port of Create's
+X ... 26.1.2 / port changes: ..."). 4. `port-assets` / `port-data`. 5. `$M check`. 6. CHANGELOG entry + README rows.
+7. Commit as Kragnoth, push. 8. Reply: what landed, port differences, what to test.
 
-Run the two `dev` scripts **without arguments** to scan everything. Called with arguments, they check only those
-files. Also check method signatures you override or call against the 26.1.2 and NeoForge sources (grep them).
-Compile errors usually come from there, not from imports. `tools/dev/ed.py` holds the helpers used for exact
-search and replace and for sorted import insertion.
+## 8. Asking the owner
 
-Workflow per pass:
-1. Read Create's classes for the feature.
-2. Port them into the same package and class names, keeping Create's logic, ids and save keys.
-3. Mark each 26.1.2 change in the class javadoc ("Port of Create's X ... 26.1.2 / port changes: ...").
-4. Copy the assets and data, converting to 26.1.2 formats.
-5. Run the checks.
-6. Write the CHANGELOG entry and update the README table.
-7. Commit as Kragnoth and push.
-8. Reply briefly with what landed, the port differences, and what to test.
-
-## 7. 26.1.2 / NeoForge 26.1 notes learned so far (verify against the sources anyway)
-
-- `ResourceLocation` is now `Identifier`. NBT read/write is `ValueInput` / `ValueOutput`:
-  - `getIntOr`, `getBooleanOr`, `getString` (Optional), `read` / `store` with codecs
-  - `child`, `childOrEmpty`, `childrenList` / `addChild`, `childrenListOrEmpty`
-- Block entity rendering is extract, then render state, then submit. The renderer implements
-  `BlockEntityRenderer<BE, State>` and is fed through `SubmitNodeCollector`:
-  - `submitBlockModel`, `submitCustomGeometry(pose, RenderType, (pose, vc) -> ...)`, `submitText`
-  - item models via `ItemModelResolver.updateForTopItem` plus `ItemStackRenderState.submit`
-  - `getRenderBoundingBox(BE)` for culling
-  - `CameraRenderState` is in `net.minecraft.client.renderer.state.level`
-- `BakedQuad` is a record (`position(i)`, `packedUV(i)` via `UVPair.unpackU/V`, `direction()`, `materialInfo()`).
-  `BlockStateModelPart.getQuads(Direction)`. Partial models are NeoForge standalone models (`AllPartialModels`).
-  Block entity geometry is lit by the shader from normals, so there is no CPU diffuse shading.
-- Blocks:
-  - `useItemOn` returns `InteractionResult`; `TRY_WITH_EMPTY_HAND` passes to `useWithoutItem`
-  - `affectNeighborsAfterRemoval` replaces `onRemove`
-  - new signatures for `updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, nPos, nState, random)`,
-    `entityInside(..., InsideBlockEffectApplier, boolean)` and `getCloneItemStack(LevelReader, pos, state, boolean)`
-  - `RenderShape` is only `MODEL` / `INVISIBLE`
-  - `EnumProperty` replaces `DirectionProperty`
-- The port's wrench acts in `onItemUseFirst`, which runs before the block's `useItemOn`. Wrench-specific block
-  logic therefore goes in `IWrenchable.onWrenched` (see `BeltBlock`).
-- Items and fluids use NeoForge's transfer API, not `IItemHandler` / `IFluidHandler`:
-  - `ResourceHandler<ItemResource / FluidResource>`
-  - `ItemStacksResourceHandler`, `FluidStacksResourceHandler`
-  - `SnapshotJournal` for undoable custom handlers
-  - `Transaction.openRoot()`
-  - `Capabilities.Item.BLOCK`, `Capabilities.Fluid.BLOCK / ITEM`
-  - `ItemUtil.insertItemReturnRemaining`, `FluidUtil.interactWithFluidHandler` (player bucket use)
-- Recipe ingredients in JSON are strings (`"minecraft:stone"`, `"#c:stones"`). The port's fluid ingredient is
-  `{"ingredient": "...", "amount": N}`.
-- The default `IBE` ticker is server-only. Blocks that need client ticks (belt, depot, press) override
-  `getTicker`. The kinetic render time is game time (`KineticBlockEntityRenderer.getRenderTime`).
-- `MobEffects.SLOWNESS` is the old `MOVEMENT_SLOWDOWN`. `fallDistance` is a double.
-  `Direction.getUnitVec3i()` / `fromAxisAndDirection(axis, dir)`.
-
-## 8. Asking the owner for things
-
-He compiles, tests in game, and reports errors or logs. Ask him for:
-- compile errors or logs after a pass
-- attachments for missing reference jars (section 5)
-- decisions that change scope or design, for example zinc and brass, or brass casing on belts (which would need
-  a casing-type block state or a model wrapper; see the K4 entry in `docs/changelog-archive.md`)
-
-Keep questions short and specific, and offer a recommended option.
+Ask for compile errors / logs after a pass, missing reference jars (section 6), and scope or design decisions. Keep
+questions short with a recommended option.

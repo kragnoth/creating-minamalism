@@ -65,6 +65,18 @@ for ref in re.findall(r'ITEMS\.registerSimpleBlockItem\(\s*AllBlocks\.(\w+)', it
     else:
         notes.append(f'AllItems: block item for AllBlocks.{ref} not resolved (checked by hand?)')
 
+# registrations made through helper methods (palettes: cube(root, "cut_x"), encasedShaft("brass", ...)):
+# reuse modkit's registry scan when it is available
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'modkit'))
+    import modkit as _mk
+    _reg, _ = _mk.scan_registry(_mk.Cfg(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modkit.json')))
+    for _n in _reg['block']:
+        block_ids.setdefault('@' + _n, _n)
+    item_ids.update(_reg['item'])
+except Exception as _e:  # modkit not installed: helper registrations show as unknown ids
+    notes.append(f'modkit registry scan unavailable ({_e.__class__.__name__}); helper-method registrations not seen')
+
 # every string literal given as the first argument of some register*/Entry call counts as a known id
 known = set(item_ids) | set(block_ids.values())
 for text in all_java.values():

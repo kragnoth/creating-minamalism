@@ -1,0 +1,122 @@
+[
+ {
+  "id": "overlay",
+  "regex": "\\.displayClientMessage\\(([^;]+?),\\s*true\\)",
+  "repl": ".sendOverlayMessage(\\1)",
+  "note": "26.1: action-bar message"
+ },
+ {
+  "id": "normal",
+  "regex": "\\.getNormal\\(\\)",
+  "repl": ".getUnitVec3i()",
+  "note": "Direction"
+ },
+ {
+  "id": "slowness",
+  "regex": "\\bMOVEMENT_SLOWDOWN\\b",
+  "repl": "SLOWNESS",
+  "note": "MobEffects"
+ },
+ {
+  "id": "dirprop",
+  "regex": "\\bDirectionProperty\\b",
+  "repl": "EnumProperty<Direction>",
+  "note": "fix imports"
+ },
+ {
+  "id": "solidside",
+  "regex": "BlockHelper\\.hasBlockSolidSide\\((\\w+),\\s*(\\w+),\\s*([^,()]+),\\s*([^()]+)\\)",
+  "repl": "\\1.isFaceSturdy(\\2, \\3, \\4)",
+  "note": ""
+ },
+ {
+  "id": "stacked",
+  "regex": "ItemHandlerHelper\\.insertItemStacked\\(",
+  "repl": "ItemHelper.insertItemStacked(",
+  "note": "port helper (transfer API); 3rd arg simulate"
+ },
+ {
+  "id": "itemparticle",
+  "regex": "new ItemParticleOption\\(ParticleTypes\\.ITEM,\\s*(\\w+)\\)",
+  "repl": "new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(\\1))",
+  "note": "import ItemStackTemplate"
+ },
+ {
+  "id": "willtick",
+  "regex": "willTickThisTick\\(",
+  "repl": "hasScheduledTick(",
+  "note": "LevelTickAccess"
+ },
+ {
+  "id": "neighbor",
+  "regex": "void neighborChanged\\(BlockState \\w+, Level \\w+, BlockPos \\w+, Block \\w+, BlockPos",
+  "repl": null,
+  "note": "26.1 neighborChanged(state, level, pos, Block, @Nullable Orientation, boolean) has no neighbour pos: neighbour logic -> updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, nPos, nState, random)"
+ },
+ {
+  "id": "updshape",
+  "regex": "updateShape\\(BlockState \\w+, Direction",
+  "repl": null,
+  "note": "updateShape(state, LevelReader, ScheduledTickAccess, pos, dir, neighbourPos, neighbourState, RandomSource)"
+ },
+ {
+  "id": "inside",
+  "regex": "void entityInside\\(BlockState \\w+, Level \\w+, BlockPos \\w+, Entity \\w+\\)",
+  "repl": null,
+  "note": "entityInside(..., InsideBlockEffectApplier, boolean)"
+ },
+ {
+  "id": "clone",
+  "regex": "getCloneItemStack\\(BlockState",
+  "repl": null,
+  "note": "getCloneItemStack(LevelReader, BlockPos, BlockState, boolean includeData)"
+ },
+ {
+  "id": "handlers",
+  "regex": "\\b(?:IItemHandler|ItemStackHandler|IFluidHandler|FluidTank|SmartFluidTankBehaviour)\\b",
+  "repl": null,
+  "note": "transfer API: ResourceHandler<ItemResource|FluidResource>, StacksResourceHandler, SnapshotJournal, Transaction; port helpers in foundation/item/ItemHelper, foundation/fluid/SmartFluidTank"
+ },
+ {
+  "id": "cap",
+  "regex": "Capabilities\\.ItemHandler|Capabilities\\.FluidHandler",
+  "repl": null,
+  "note": "Capabilities.Item.BLOCK / Capabilities.Fluid.BLOCK|ITEM; BlockCapabilityCache on the server"
+ },
+ {
+  "id": "ultrawarm",
+  "regex": "ultraWarm\\(\\)",
+  "repl": null,
+  "note": "level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)"
+ },
+ {
+  "id": "bedo",
+  "regex": "withBlockEntityDo\\(",
+  "repl": null,
+  "note": "the port's IBE has getBlockEntity(level,pos) only: inline it"
+ },
+ {
+  "id": "advancement",
+  "regex": "\\bAllAdvancements\\b|\\bAdvancementBehaviour\\b",
+  "repl": null,
+  "note": "advancements are not ported: drop"
+ },
+ {
+  "id": "packet",
+  "regex": "CatnipServices\\.NETWORK|sendToNear|PacketDistributor",
+  "repl": null,
+  "note": "simple client effects: prefer level.blockEvent + BlockEntity.triggerEvent (see FunnelBlockEntity.flap)"
+ },
+ {
+  "id": "onremove_be",
+  "regex": "public void remove\\(\\)\\s*\\{",
+  "repl": null,
+  "note": "removal side effects with the level: BlockEntity.preRemoveSideEffects(pos, state) runs before the BE is removed (server)"
+ },
+ {
+  "id": "lang",
+  "regex": "\\bLang\\.(?:builder|translate|text|number)\\(",
+  "repl": null,
+  "note": "CreateLang (foundation/utility)"
+ }
+]

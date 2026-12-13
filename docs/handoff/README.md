@@ -1,65 +1,42 @@
-# Hand-off tasks
+# Hand-off jobs
 
-Self-contained tasks for another agent (one context window each). Read `docs/AGENT_GUIDE.md` first: its owner
-rules (section 2) and checks (section 6) apply to every task here.
+Self-contained tasks for another agent, one context window each. Read `docs/AGENT_GUIDE.md` first; its owner rules
+and tools apply here.
 
-## How to work a task
+## Doing a task
 
-1. Clone and branch off `main`, one branch per task:
+1. Clone, set up modkit (guide section 5), branch off `main`: `git checkout -b handoff/<id>`.
+2. If the task has a staging folder `handoff/<id>/`, install it first:
+   `python3 tools/modkit/modkit.py install handoff/<id> --rm` (copies new files, merges lang keys, never
+   overwrites; conflicts are listed and the folder is kept).
+3. Do only what the task file says. Unclear? Note it under "Open questions" in your CHANGELOG entry instead of
+   guessing big.
+4. `python3 tools/modkit/modkit.py check` clean (errors 0) and `python3 tools/check_model_uvs.py`.
+5. CHANGELOG entry `## Unreleased - <title> (<id>)` + README rows. Don't bump `mod_version`.
+6. Commit as Kragnoth, `git push -u origin handoff/<id>` (never `main`).
+7. Reply to the owner: what landed, differences from Create, what to test, open questions. Short.
+
+Don't compile or launch the game. Don't touch files the task doesn't name.
+
+## Writing a task (for the planning agent)
+
+1. Pick content with `modkit brief --missing` and `modkit port-data --kinds recipe` (blocker histogram).
+2. Stage the files so the worker needn't clone Create:
    ```
-   git clone https://github.com/kragnoth/creating-minamalism && cd creating-minamalism
-   git checkout -b handoff/<task-id>
+   M="python3 tools/modkit/modkit.py"; S=handoff/<id>/src/main/resources
+   $M port-assets <block/item ids> --loot --out $S
+   $M port-data --kinds recipe,tags --glob '<ids regex>' --assume <ids> --copy --convert --out $S
    ```
-2. Do only what the task file says. If something is unclear or missing, write it down under "Open questions" in
-   your CHANGELOG entry instead of guessing big.
-3. Run the section 6 checks. All must be clean.
-4. Add a CHANGELOG entry (newest first, `## Unreleased - <title> (<task-id>)`), update the README table rows the
-   task names. Do **not** bump `mod_version` (the owner does that when merging).
-5. Commit as Kragnoth and push the branch, never `main`:
-   ```
-   git add -A
-   git -c user.name=Kragnoth -c user.email=kragnoth@users.noreply.github.com commit -m "<task-id>: <title>"
-   git push -u origin handoff/<task-id>
-   ```
-6. Reply to the owner: what landed, what differs from Create, what to test, open questions. Short.
-
-Do not compile or launch the game. Do not touch files outside the task's list unless the task says so.
-
-## Staged files (no Create clone needed)
-
-Every asset and data file a task needs (textures, blockstates, models, item definitions, loot tables, recipes
-already converted to the port's format, leaf tags) is staged in `handoff/<task-id>/src/...`, laid out exactly as
-it goes into the repo, plus `handoff/<task-id>/lang_additions.json`. They sit outside `src/` so they don't load
-until installed. Install them in step 1 of the task:
-
-```
-cp -r --update=none handoff/<ID>/src/. src/
-python3 - <<'PY'
-import json
-p='src/main/resources/assets/create/lang/en_us.json'
-d=json.load(open(p))
-for k,v in json.load(open('handoff/<ID>/lang_additions.json')).items():
-    d.setdefault(k, v)
-open(p,'w').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
-PY
-git rm -r -q handoff/<ID>
-```
-
-(`--update=none` never overwrites an existing file. The lang script appends at the end without re-sorting.)
-The staged models were checked: every texture they use resolves to a file in the repo or in the staging.
-
-If you need to read Create's own code for comparison (optional), the task file names the class; clone with
-`git clone --depth 1 -b mc1.21.1/dev https://github.com/Creators-of-Create/Create CREATE`.
-
-Minecraft 26.1.2 / NeoForge sources: see AGENT_GUIDE section 5. When you override or call a vanilla method,
-grep its signature there; that is where compile errors come from.
+   Staged files sit outside `src/`, so they don't load (a tag naming an unregistered id would break the whole tag).
+3. Write `docs/handoff/<id>-<name>.md`: goal, Java changes with exact registries and properties, existing files to
+   edit (tags, creative tab), the template classes to copy, checks, owner test list. Keep it short: the worker reads
+   it in full.
+4. Add a row below and push to `main`.
 
 ## Tasks
 
 | Id | Task | Size | Depends on | Status |
 |---|---|---|---|---|
-| B1 | [Brass materials and brass casing](B1-brass-materials.md) | small, registration + tag edits, files staged | - | open |
-| B2 | [Brass funnel and brass belt funnel](B2-brass-funnel.md) | small, one class + registration, files staged | B1 merged | open |
+| - | none open | | | |
 
-Tasks are ordered: do B1 first. B2 is written so it can start on a branch made from B1's branch if B1 isn't
-merged yet (say so in your reply).
+Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch (see the changelog archive).

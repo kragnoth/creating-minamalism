@@ -1,0 +1,1042 @@
+#!/usr/bin/env python3
+"""modkit: static checks and porting helpers for NeoForge mod projects. See MODKIT.md. Needs: pip install tree-sitter tree-sitter-java"""
+import argparse, json, os, re, shutil, subprocess, sys, zipfile
+from collections import Counter, defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jx
+
+CFG_NAME = 'modkit.json'
+ID_RE = re.compile(r'^#?[a-z0-9_.\-]+:[a-z0-9_/.\-]+$')
+
+
+# ------------------------------------------------------------------ config
+def find_cfg(start):
+    d = os.path.abspath(start)
+    while True:
+        if os.path.exists(os.path.join(d, CFG_NAME)): return os.path.join(d, CFG_NAME)
+        p = os.path.dirname(d)
+        if p == d: return None
+        d = p
+
+
+class Cfg:
+    def __init__(self, path=None):
+        path = path or find_cfg('.')
+        if not path: sys.exit('modkit: no modkit.json found (run: modkit init)')
+        self.path = path
+        self.root = os.path.dirname(path)
+        d = json.load(open(path))
+        # "env_defaults": {"MODKIT_MC": "../src/mc26", ...} fills unset env vars (relative paths: from the config dir),
+        # so a checkout with the usual source layout needs no exports
+        for k, v in d.get('env_defaults', {}).items():
+            if not os.environ.get(k):
+                os.environ[k] = v if os.path.isabs(v) else os.path.normpath(os.path.join(self.root, v))
+        g = lambda k, dflt=None: d.get(k, dflt)
+        ab = lambda p: p if os.path.isabs(p) else os.path.normpath(os.path.join(self.root, os.path.expandvars(os.path.expanduser(p))))
+        self.d = d
+        self.namespace = g('namespace')
+        self.java = [ab(p) for p in g('java_roots', ['src/main/java'])]
+        self.res = [ab(p) for p in g('resource_roots', ['src/main/resources'])]
+        self.gen = [ab(p) for p in g('generated_roots', [])]
+        self.libs = [ab(p) for p in g('lib_sources', [])]  # Minecraft, NeoForge, other mods' sources
+        self.patches = [ab(p) for p in g('neo_patches', [])]
+        self.ref_java = [ab(p) for p in g('ref_java', [])]
+        self.ref_res = [ab(p) for p in g('ref_resources', [])]
+        self.ref_ns = g('ref_namespace', self.namespace)
+        self.base_pkg = g('base_package', '')
+        self.target = g('target', '26.1')
+        self.cache = ab(g('cache_dir', '.modkit_cache'))
+        self.tooling = g('index_tooling_roots', [])
+        self.old_libs = [ab(p) for p in g('old_lib_sources', [])]
+        self.old_patches = [ab(p) for p in g('old_neo_patches', [])]
+        self.learned_path = ab(g('learned_file', 'modkit_learned.json'))
+
+    def index(self, extra=()):
+        idx = jx.Index()
+        miss = [r for r in self.libs if not os.path.isdir(r)]
+        if miss or not self.libs:
+            print('modkit: WARNING lib source dirs missing (set lib_sources or env vars): ' + ', '.join(miss or ['<none configured>']) + ' - checks will be blind', file=sys.stderr)
+        for r in self.libs + self.java + list(extra):
+            if os.path.isdir(r): idx.add_root(r, self.cache)
+        for p in self.patches:
+            if os.path.isdir(p): idx.load_patches(p)
+        return idx
+
+    def old_index(self):
+        idx = jx.Index()
+        miss = [r for r in self.old_libs if not os.path.isdir(r)]
+        if miss or not self.old_libs:
+            print('modkit: WARNING old_lib_sources missing: ' + ', '.join(miss or ['<none configured>']), file=sys.stderr)
+        for r in self.old_libs:
+            if os.path.isdir(r): idx.add_root(r, self.cache)
+        for p in self.old_patches:
+            if os.path.isdir(p): idx.load_patches(p)
+        return idx
+
+    def java_files(self):
+        out = []
+        for r in self.java:
+            for dp, _, fs in os.walk(r):
+                out += [os.path.join(dp, f) for f in fs if f.endswith('.java')]
+        return sorted(out)
+
+    def rel(self, p):
+        for r in self.java + self.res + self.gen:
+            if p.startswith(r): return os.path.relpath(p, r)
+        return os.path.relpath(p, self.root)
+
+
+def out_lines(lines, args, title):
+    cnt = Counter(l.split()[1] for l in lines)
+    mx = getattr(args, 'max', 150)
+    print(f"# {title}: {len(lines)} finding(s) " + ' '.join(f'{k}={v}' for k, v in sorted(cnt.items())))
+    for l in lines[:mx]: print(l)
+    if len(lines) > mx: print(f'... +{len(lines) - mx} more (use --max N)')
+    return 1 if any(l.startswith('ERR') for l in lines) else 0
+
+
+# ------------------------------------------------------------------ init
+def cmd_init(a):
+    root = os.path.abspath(a.dir)
+    d = {'namespace': '', 'java_roots': [], 'resource_roots': [], 'lib_sources': ['<minecraft source dir>', '<neoforge source dir>'],
+         'neo_patches': ['<neoforge patches dir, optional>'], 'target': '26.1', 'base_package': ''}
+    gp = os.path.join(root, 'gradle.properties')
+    if os.path.exists(gp):
+        m = re.search(r'^mod_id\s*=\s*(\S+)', open(gp).read(), re.M)
+        if m: d['namespace'] = m.group(1)
+    for j in ('src/main/java',):
+        if os.path.isdir(os.path.join(root, j)): d['java_roots'].append(j)
+    for r in ('src/main/resources', 'src/generated/resources'):
+        if os.path.isdir(os.path.join(root, r)): d['resource_roots'].append(r)
+    bp = ''
+    for r in d['java_roots']:
+        for dp, dn, fs in os.walk(os.path.join(root, r)):
+            if any(f.endswith('.java') for f in fs):
+                bp = os.path.relpath(dp, os.path.join(root, r)).replace(os.sep, '.'); break
+        break
+    d['base_package'] = bp
+    json.dump(d, open(os.path.join(root, CFG_NAME), 'w'), indent=2)
+    print('wrote', os.path.join(root, CFG_NAME), '- fill in lib_sources (and ref_* for porting)')
+
+
+# ------------------------------------------------------------------ sig / imports
+def cmd_sig(a):
+    c = Cfg(a.cfg)
+    idx = c.index()
+    files = [os.path.abspath(f) for f in a.files] if a.files else c.java_files()
+    res = jx.run_check(idx, files)
+    if a.only: res = [r for r in res if r[2] in a.only.split(',')]
+    lines = [f"ERR {code} {c.rel(p)}:{ln} {msg}" for p, ln, code, msg in res]
+    return out_lines(lines, a, 'sig')
+
+
+def cmd_imports(a):
+    c = Cfg(a.cfg)
+    idx = c.index()
+    pkgs = {t.rpartition('.')[0] if not idx.types[t]['outer'] else None for t in idx.types}
+    pkgs.discard(None)
+    pkgs |= {fi['pkg'] for fi in idx.files.values()}
+
+    def check(name, wild):
+        """None = cannot verify (package not indexed), True = exists, False = missing."""
+        if name in idx.types: return True
+        if wild and (name in pkgs or any(t.startswith(name + '.') for t in idx.types)): return True
+        parts = name.split('.')
+        for i in range(len(parts) - 1, 0, -1):
+            pre = '.'.join(parts[:i])
+            if pre in idx.types: return False  # class found, member / nested missing
+        pk = name if wild else name.rpartition('.')[0]
+        return False if pk in pkgs else None
+
+    lines = []
+    files = [os.path.abspath(f) for f in a.files] if a.files else c.java_files()
+    for f in files:
+        fi = idx.files.get(os.path.realpath(f))
+        if not fi: continue
+        text = open(f, encoding='utf8', errors='replace').read()
+        body = re.sub(r'^import[^\n]*\n', '', text, flags=re.M)
+        for ln, line in enumerate(text.splitlines(), 1):
+            m = re.match(r'import\s+(static\s+)?([\w.]+?)(\.\*)?;', line)
+            if not m: continue
+            st, name, wild = m.group(1), m.group(2), bool(m.group(3))
+            if st:
+                cls = name if wild else name.rpartition('.')[0]
+                ok = check(cls, False)
+                if ok is False: lines.append(f'ERR UNRESOLVED_IMPORT {c.rel(f)}:{ln} static import class {cls}')
+                elif ok and not wild:
+                    mem = name.rpartition('.')[2]
+                    order, comp = idx.hierarchy(cls)
+                    if comp and not any(mem in idx.types[x]['methods'] or mem in idx.types[x]['fields'] or mem in idx.types[x]['consts'] or mem in idx.types[x]['nested'] for x in order) and not any(mem in idx.patched.get(x, ()) for x in order):
+                        lines.append(f'ERR UNRESOLVED_IMPORT {c.rel(f)}:{ln} static member {name}')
+                continue
+            if check(name, wild) is False:
+                lines.append(f'ERR UNRESOLVED_IMPORT {c.rel(f)}:{ln} {name}{".*" if wild else ""}')
+            if not wild:
+                simple = name.rpartition('.')[2]
+                if not re.search(r'\b%s\b' % re.escape(simple), body):
+                    lines.append(f'WRN UNUSED_IMPORT {c.rel(f)}:{ln} {name}')
+    return out_lines(lines, a, 'imports')
+
+
+# ------------------------------------------------------------------ registry scan
+def scan_registry(c):
+    """{'block': {name: const}, 'item': {...}, 'other': {...}} from DeferredRegister declarations and register calls."""
+    reg = {'block': {}, 'item': {}, 'be': {}, 'other': {}}
+    consts, nolot = {}, set()
+    texts = []
+    for f in c.java_files():
+        texts.append(open(f, encoding='utf8', errors='replace').read())
+    full = '\n'.join(texts)
+    kind_of = {}
+    for m in re.finditer(r'DeferredRegister(?:\.(\w+))?(?:<([^;=]*?)>)?\s+(\w+)\s*=', full):
+        sub, gen, var = m.group(1), (m.group(2) or ''), m.group(3)
+        k = 'block' if sub == 'Blocks' or gen.strip().startswith('Block>') or gen.strip() == 'Block' else \
+            'item' if sub == 'Items' or gen.strip() == 'Item' else \
+            'be' if 'BlockEntityType' in gen else 'other'
+        kind_of[var] = k
+    for m in re.finditer(r'(?:(\w+)\s*=\s*)?(\w+)\.(register\w*)\(\s*([A-Za-z_][\w.]*|"[^"]+")', full):
+        const, var, meth, arg = m.groups()
+        if var not in kind_of: continue
+        k = kind_of[var]
+        if arg.startswith('"'):
+            name = arg.strip('"')
+            if meth == 'registerSimpleBlockItem': k = 'item'
+        elif meth == 'registerSimpleBlockItem':
+            cname = arg.rpartition('.')[2]
+            name = next((n for n, cn in reg['block'].items() if cn == cname), None)
+            k = 'item'
+            if name is None: continue
+        else:
+            continue
+        reg[k][name] = const or name
+        if const:
+            consts[const] = name
+            seg = full[m.start():m.start() + 600]
+            if 'noLootTable' in seg.split(';')[0]: nolot.add(name)
+    _scan_helpers(texts, kind_of, reg)
+    reg['nolot'] = nolot
+    return reg, full
+
+
+def _split_args(s, start):
+    """Arguments of the call whose '(' is at s[start]; returns ([arg strings], end index)."""
+    depth, i, cur, args, q = 0, start, [], [], None
+    while i < len(s):
+        ch = s[i]
+        if q:
+            cur.append(ch)
+            if ch == '\\': cur.append(s[i + 1]); i += 1
+            elif ch == q: q = None
+        elif ch in '"\'':
+            q = ch; cur.append(ch)
+        elif ch in '([{':
+            depth += 1
+            if depth > 1: cur.append(ch)
+        elif ch in ')]}':
+            depth -= 1
+            if depth == 0:
+                args.append(''.join(cur).strip()); return args, i
+            cur.append(ch)
+        elif ch == ',' and depth == 1:
+            args.append(''.join(cur).strip()); cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    return args, i
+
+
+METHOD_HDR = re.compile(r'(\w+)\s*\(([^()]*)\)\s*(?:throws[^{;]*)?\{')
+
+
+def _scan_helpers(texts, kind_of, reg):
+    """Registrations hidden in helper methods: `Foo cube(String id) { return BLOCKS.registerBlock(id, ...) }` called as
+    `cube("cut_x")`. Finds helpers whose parameter is passed as the id to a DeferredRegister.register* call, then
+    collects string literals passed at that position. Blocks found this way also count as items when the helper's file
+    registers block items from a variable (registerSimpleBlockItem(block)). Heuristic, one level of indirection."""
+    helpers = {}
+    for txt in texts:
+        for m in re.finditer(r'(\w+)\.(register\w*)\(\s*(?:"([a-z0-9_/]*)"\s*\+\s*)?([A-Za-z_]\w*)(?:\s*\+\s*"([a-z0-9_/]*)")?\s*,', txt):
+            var, meth, pre_lit, arg, suf_lit = m.groups()
+            if var not in kind_of or meth == 'registerSimpleBlockItem': continue
+            hdr = None
+            for h in METHOD_HDR.finditer(txt, 0, m.start()):
+                hdr = h
+            if hdr is None: continue
+            params = [x.strip().split()[-1] for x in hdr.group(2).split(',') if x.strip()]
+            if arg in params and hdr.group(1) not in ('if', 'for', 'while', 'switch', 'catch'):
+                items_too = bool(re.search(r'registerSimpleBlockItem\(\s*[a-z]\w*\s*\)', txt))
+                helpers[hdr.group(1)] = (params.index(arg), kind_of[var], items_too, pre_lit or '', suf_lit or '')
+    if not helpers: return
+    pat = re.compile(r'\b(' + '|'.join(map(re.escape, helpers)) + r')\s*\(')
+    for txt in texts:
+        for m in pat.finditer(txt):
+            pre = txt[max(0, m.start() - 40):m.start()]
+            if re.search(r'(?:\w+\s+)$', pre) and re.search(r'\b(?:void|static|private|public|protected|[A-Z]\w*>?)\s+$', pre):
+                continue  # the declaration itself
+            pos, kind, items_too, pre_lit, suf_lit = helpers[m.group(1)]
+            args, _ = _split_args(txt, m.end() - 1)
+            if pos < len(args) and re.fullmatch(r'"[a-z0-9_/.]+"', args[pos]):
+                name = pre_lit + args[pos].strip('"') + suf_lit
+                reg[kind].setdefault(name, name)
+                if kind == 'block' and items_too: reg['item'].setdefault(name, name)
+
+
+def jfind(roots, sub, rel):
+    for r in roots:
+        for s in ([sub] if isinstance(sub, str) else sub):
+            p = os.path.join(r, s, rel)
+            if os.path.exists(p): return p
+    return None
+
+
+def cmd_assets(a):
+    c = Cfg(a.cfg)
+    ns = c.namespace
+    reg, full = scan_registry(c)
+    L = []
+    E = lambda code, where, msg, sev='ERR': L.append(f'{sev} {code} {where} {msg}')
+    A = lambda rel: jfind(c.res + c.gen, 'assets/' + ns, rel)
+    D = lambda sub, rel: jfind(c.res + c.gen, ['data/' + ns + '/' + s for s in (sub if isinstance(sub, list) else [sub])], rel)
+    has_items_dir = any(os.path.isdir(os.path.join(r, 'assets', ns, 'items')) for r in c.res + c.gen)
+    lang = {}
+    for r in c.res + c.gen:
+        p = os.path.join(r, 'assets', ns, 'lang', 'en_us.json')
+        if os.path.exists(p): lang.update(json.load(open(p)))
+
+    def model_ok(mid, where, seen=None):
+        if ':' in mid: n, _, p = mid.partition(':')
+        else: n, p = 'minecraft', mid
+        if n != ns: return
+        f = A('models/' + p + '.json')
+        if not f: E('MISSING_MODEL', where, f'{mid}'); return
+        check_model(f, where)
+
+    done = set()
+
+    def check_model(f, where):
+        if f in done: return
+        done.add(f)
+        try: d = json.load(open(f))
+        except Exception as e: E('BAD_JSON', c.rel(f), str(e)); return
+        rel = c.rel(f)
+        if 'parent' in d:
+            p = d['parent']; n, _, pp = (p.partition(':') if ':' in p else ('minecraft', '', p))
+            if n == ns:
+                pf = A('models/' + pp + '.json')
+                if not pf: E('MISSING_PARENT', rel, p)
+                else: check_model(pf, where)
+        for k, t in (d.get('textures') or {}).items():
+            if isinstance(t, str) and not t.startswith('#'):
+                n, _, pp = t.partition(':') if ':' in t else ('minecraft', '', t)
+                if n == ns and not A('textures/' + pp + '.png'): E('MISSING_TEXTURE', rel, f'{k}={t}')
+        if 'model' in d and isinstance(d['model'], str) and d.get('loader', '').endswith('obj'):
+            n, _, pp = d['model'].partition(':')
+            of = A(pp) if n == ns else None
+            if n == ns and not of: E('MISSING_OBJ', rel, d['model'])
+            elif of:
+                for ln in open(of, errors='replace'):
+                    if ln.startswith('mtllib'):
+                        mt = os.path.join(os.path.dirname(of), ln.split(None, 1)[1].strip())
+                        if not os.path.exists(mt): E('MISSING_MTL', c.rel(of), ln.strip())
+
+    # blocks
+    for b in sorted(reg['block']):
+        w = f'block:{b}'
+        bs = A(f'blockstates/{b}.json')
+        if not bs: E('MISSING_BLOCKSTATE', w, '')
+        else:
+            d = json.load(open(bs))
+            models = []
+            def collect(x):
+                if isinstance(x, dict):
+                    if 'model' in x and isinstance(x['model'], str): models.append(x['model'])
+                    for v in x.values(): collect(v)
+                elif isinstance(x, list):
+                    for v in x: collect(v)
+            collect(d)
+            for m in models: model_ok(m, w)
+        if f'block.{ns}.{b}' not in lang: E('MISSING_LANG', w, f'block.{ns}.{b}', 'WRN')
+        if b not in reg['nolot'] and not D(['loot_table/blocks', 'loot_tables/blocks'], b + '.json'): E('MISSING_LOOT', w, '', 'WRN')
+    # items
+    for i in sorted(reg['item']):
+        w = f'item:{i}'
+        if has_items_dir:
+            f = A(f'items/{i}.json')
+            if not f: E('MISSING_ITEM_DEF', w, '')
+            else:
+                d = json.load(open(f)); mods = []
+                def coll(x):
+                    if isinstance(x, dict):
+                        if isinstance(x.get('model'), str): mods.append(x['model'])
+                        for v in x.values(): coll(v)
+                    elif isinstance(x, list):
+                        for v in x: coll(v)
+                coll(d)
+                for m in mods: model_ok(m, w)
+        else:
+            if not A(f'models/item/{i}.json'): E('MISSING_ITEM_MODEL', w, '')
+        if f'item.{ns}.{i}' not in lang and f'block.{ns}.{i}' not in lang: E('MISSING_LANG', w, f'item.{ns}.{i}', 'WRN')
+    # all other models in the project (catches orphan breakage too)
+    for r in c.res + c.gen:
+        md = os.path.join(r, 'assets', ns, 'models')
+        for dp, _, fs in os.walk(md):
+            for f in fs:
+                if f.endswith('.json'): check_model(os.path.join(dp, f), 'models')
+    # lang keys for things that are not registered
+    for k in lang:
+        m = re.match(r'(block|item)\.%s\.([a-z0-9_]+)$' % re.escape(ns), k)
+        if m and m.group(2) not in reg['block'] and m.group(2) not in reg['item']: E('LANG_UNREGISTERED', k, '', 'WRN')
+    # data: recipes, tags, loot
+    known_items = set(reg['block']) | set(reg['item'])
+    def tag_exists(t):
+        n, _, p = t.lstrip('#').partition(':')
+        return any(jfind(c.res + c.gen, [f'data/{ns}/tags/{k}' for k in ('item', 'block', 'items', 'blocks', 'entity_type', 'fluid', 'worldgen/biome')], p + '.json') for _ in [0])
+    for r in c.res + c.gen:
+        for sub in ('recipe', 'recipes', 'loot_table', 'loot_tables', 'tags'):
+            base = os.path.join(r, 'data', ns, sub)
+            for dp, _, fs in os.walk(base):
+                for f in fs:
+                    if not f.endswith('.json'): continue
+                    fp = os.path.join(dp, f)
+                    try: d = json.load(open(fp))
+                    except Exception as e: E('BAD_JSON', c.rel(fp), str(e)); continue
+                    kinds = []
+                    def walk(x, key=None):
+                        if isinstance(x, dict):
+                            for k, v in x.items(): walk(v, k)
+                        elif isinstance(x, list):
+                            for v in x: walk(v, key)
+                        elif isinstance(x, str) and ID_RE.match(x):
+                            kinds.append((key, x))
+                    walk(d)
+                    for key, x in kinds:
+                        n, _, p = x.lstrip('#').partition(':')
+                        if n != ns: continue
+                        if key == 'type':
+                            if not re.search(r'"%s"' % re.escape(p), full): E('UNKNOWN_TYPE', c.rel(fp), x)
+                        elif x.startswith('#'):
+                            if not tag_exists(x): E('MISSING_TAG', c.rel(fp), x)
+                        elif sub == 'tags' or key in ('item', 'id', 'result', 'ingredient', 'ingredients', 'values', 'name', 'items') or key is None:
+                            if p not in known_items and not (sub == 'tags' and '/entity_type' in dp.replace(os.sep, '/')):
+                                if key in ('item', 'id', 'result', 'ingredient', 'ingredients', 'values', 'name', 'items') or sub == 'tags':
+                                    E('UNKNOWN_ID', c.rel(fp), x)
+    return out_lines(L, a, f'assets ns={ns} blocks={len(reg["block"])} items={len(reg["item"])}')
+
+
+# ------------------------------------------------------------------ port-data / port-assets
+def out_root(c, a):
+    """Write target for port-assets / port-data: the project's first resource root, or --out DIR (a staging tree laid
+    out like a resource root, e.g. handoff/X/src/main/resources) for hand-off tasks."""
+    return os.path.abspath(a.out) if getattr(a, 'out', None) else c.res[0]
+
+
+def in_project(c, rel):
+    """True if resources-relative path rel already exists in any project resource root (so staging skips it)."""
+    return any(os.path.exists(os.path.join(r, rel)) for r in c.res)
+
+
+def conv_ingredients(x):
+    if isinstance(x, dict):
+        if set(x) == {'item'}: return x['item']
+        if set(x) == {'tag'}: return '#' + x['tag']
+        return {k: conv_ingredients(v) for k, v in x.items()}
+    if isinstance(x, list): return [conv_ingredients(v) for v in x]
+    return x
+
+
+DIRMAP = {'recipes': 'recipe', 'loot_tables': 'loot_table', 'advancements': 'advancement', 'structures': 'structure',
+          'tags/items': 'tags/item', 'tags/blocks': 'tags/block', 'tags/entity_types': 'tags/entity_type', 'tags/fluids': 'tags/fluid'}
+
+
+def tag_in_project(c, ns, path):
+    for r in c.res + c.gen:
+        for k in ('item', 'block', 'items', 'blocks', 'entity_type', 'entity_types', 'fluid', 'fluids', 'worldgen/biome'):
+            if os.path.exists(os.path.join(r, 'data', ns, 'tags', k, path + '.json')): return True
+    return False
+
+
+def cmd_port_data(a):
+    c = Cfg(a.cfg)
+    ns, rns = c.namespace, c.ref_ns
+    reg, _ = scan_registry(c)
+    have = set(reg['block']) | set(reg['item'])
+    assume = set(a.assume or [])
+    kinds = a.kinds.split(',')
+    rows, blockers = [], Counter()
+    only_blocker = Counter()
+    ok_files = []
+    for r in c.ref_res:
+        for kind in kinds:
+            for src in (kind, kind + 's', DIRMAP.get(kind, kind), DIRMAP.get(kind + 's', kind)):
+                base = os.path.join(r, 'data', rns, src)
+                for dp, _, fs in os.walk(base):
+                    for f in fs:
+                        if not f.endswith('.json'): continue
+                        fp = os.path.join(dp, f)
+                        if a.glob and not re.search(a.glob, os.path.relpath(fp, base)): continue
+                        try: d = json.load(open(fp))
+                        except Exception: continue
+                        ids = []
+                        def walk(x, key=None):
+                            if isinstance(x, dict):
+                                for k, v in x.items(): walk(v, k)
+                            elif isinstance(x, list):
+                                for v in x: walk(v, key)
+                            elif isinstance(x, str):
+                                y = ('#' + x.lstrip('#')) if key == 'tag' else x
+                                if ID_RE.match(y): ids.append(y)
+                        walk(d)
+                        miss = []
+                        for x in ids:
+                            n, _, p = x.lstrip('#').partition(':')
+                            if n != rns: continue
+                            if x.startswith('#'):
+                                if not tag_in_project(c, ns, p): miss.append('#' + p)
+                                continue
+                            if p in have or p in assume or any(re.fullmatch(s, p) for s in assume): continue
+                            if p == d.get('type', '').partition(':')[2] or x == d.get('type'): continue
+                            miss.append(p)
+                        miss = sorted(set(miss))
+                        rel = os.path.relpath(fp, base)
+                        if miss:
+                            for m in miss: blockers[m] += 1
+                            if len(miss) == 1: only_blocker[miss[0]] += 1
+                            rows.append((kind, rel, miss))
+                        else:
+                            ok_files.append((kind, fp, base, rel, d))
+                break
+    print(f'# port-data kinds={a.kinds}: {len(ok_files)} portable, {len(rows)} blocked')
+    print('# blockers (item: recipes blocked / recipes unlocked by it alone):')
+    for m, n in blockers.most_common(a.top):
+        print(f'  {m}: {n} / {only_blocker[m]}')
+    if a.copy:
+        n = 0
+        dest_root = out_root(c, a)
+        for kind, fp, base, rel, d in ok_files:
+            dk = DIRMAP.get(kind, kind) if c.target != '1.20' else kind
+            if kind in ('recipe', 'recipes'):
+                d = conv_ingredients(d) if a.convert else d
+            dest_root = out_root(c, a)
+            dest = os.path.join(dest_root, 'data', ns, dk, rel)
+            if (os.path.exists(dest) or in_project(c, os.path.join('data', ns, dk, rel))) and not a.force: continue
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            txt = json.dumps(d, indent=2) + '\n'
+            if rns != ns: txt = txt.replace(rns + ':', ns + ':')
+            open(dest, 'w').write(txt); n += 1
+        print(f'# copied {n} file(s) into {dest_root}/data/{ns}')
+    else:
+        print('# dry run; add --copy [--convert] to write portable files')
+
+
+def cmd_port_assets(a):
+    c = Cfg(a.cfg)
+    ns, rns = c.namespace, c.ref_ns
+    copied = []
+    def ref(rel):
+        for r in c.ref_res:
+            p = os.path.join(r, 'assets', rns, rel)
+            if os.path.exists(p): return p
+        return None
+    def put(rel, srcp, text=None):
+        dest = os.path.join(out_root(c, a), 'assets', ns, rel)
+        if in_project(c, os.path.join('assets', ns, rel)) and not a.force: return
+        if os.path.exists(dest) and not a.force: return
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        if text is not None: open(dest, 'w').write(text)
+        else: shutil.copy(srcp, dest)
+        copied.append(rel)
+    seen = set()
+    def model(mid):
+        n, _, p = mid.partition(':') if ':' in mid else ('minecraft', '', mid)
+        if n != rns or ('m', p) in seen: return
+        seen.add(('m', p))
+        f = ref('models/' + p + '.json')
+        if not f: print('  missing ref model', mid); return
+        d = json.load(open(f))
+        txt = open(f).read().replace(rns + ':', ns + ':') if rns != ns else open(f).read()
+        put('models/' + p + '.json', f, txt)
+        if 'parent' in d: model(d['parent'])
+        for t in (d.get('textures') or {}).values():
+            if isinstance(t, str) and t.startswith(rns + ':'): tex(t.partition(':')[2])
+        if isinstance(d.get('model'), str) and d['model'].startswith(rns + ':'):
+            op = d['model'].partition(':')[2]
+            of = ref(op)
+            if of:
+                put(op, of)
+                base = os.path.dirname(of)
+                for ln in open(of, errors='replace'):
+                    if ln.startswith('mtllib'):
+                        mt = ln.split(None, 1)[1].strip()
+                        put(os.path.join(os.path.dirname(op), mt), os.path.join(base, mt))
+    def tex(p):
+        if ('t', p) in seen: return
+        seen.add(('t', p))
+        for ext in ('.png', '.png.mcmeta'):
+            f = ref('textures/' + p + ext)
+            if f: put('textures/' + p + ext, f)
+            elif ext == '.png': print('  missing ref texture', p)
+    def walk_models(x):
+        if isinstance(x, dict):
+            if isinstance(x.get('model'), str): model(x['model'])
+            for v in x.values(): walk_models(v)
+        elif isinstance(x, list):
+            for v in x: walk_models(v)
+    reflang = {}
+    for r in c.ref_res:
+        p = os.path.join(r, 'assets', rns, 'lang', 'en_us.json')
+        if os.path.exists(p): reflang.update(json.load(open(p)))
+    newlang = {}
+    for nm in a.names:
+        bs = ref(f'blockstates/{nm}.json')
+        if bs:
+            walk_models(json.load(open(bs)))
+            put(f'blockstates/{nm}.json', bs, open(bs).read().replace(rns + ':', ns + ':') if rns != ns else None)
+        idf = ref(f'items/{nm}.json')
+        if idf:
+            walk_models(json.load(open(idf)))
+            put(f'items/{nm}.json', idf, open(idf).read().replace(rns + ':', ns + ':') if rns != ns else None)
+        im = ref(f'models/item/{nm}.json')
+        if im: model(f'{rns}:item/{nm}')
+        if not (bs or idf or im): print('  nothing found for', nm)
+        for pre in ('block', 'item'):
+            k = f'{pre}.{rns}.{nm}'
+            if k in reflang: newlang[f'{pre}.{ns}.{nm}'] = reflang[k]
+        for k, v in reflang.items():
+            if k.startswith((f'block.{rns}.{nm}.', f'item.{rns}.{nm}.')): newlang[k.replace(f'.{rns}.', f'.{ns}.', 1)] = v
+        if a.loot:
+            for r in c.ref_res:
+                for sub in ('loot_table', 'loot_tables'):
+                    lp = os.path.join(r, 'data', rns, sub, 'blocks', nm + '.json')
+                    if os.path.exists(lp):
+                        dest = os.path.join(out_root(c, a), 'data', ns, 'loot_table', 'blocks', nm + '.json')
+                        if not (os.path.exists(dest) or in_project(c, os.path.join('data', ns, 'loot_table', 'blocks', nm + '.json'))) or a.force:
+                            os.makedirs(os.path.dirname(dest), exist_ok=True)
+                            open(dest, 'w').write(open(lp).read().replace(rns + ':', ns + ':')); copied.append('data/loot ' + nm)
+    lp = os.path.join(c.res[0], 'assets', ns, 'lang', 'en_us.json')
+    cur = json.load(open(lp)) if os.path.exists(lp) else {}
+    added = {k: v for k, v in newlang.items() if k not in cur}
+    if getattr(a, 'out', None):  # staging: write only the new keys; `modkit install` merges them
+        lp = os.path.join(out_root(c, a), 'assets', ns, 'lang', 'en_us.json')
+        cur = json.load(open(lp)) if os.path.exists(lp) else {}
+    if added:
+        cur.update(added)
+        os.makedirs(os.path.dirname(lp), exist_ok=True)
+        json.dump(cur, open(lp, 'w'), indent=2, ensure_ascii=False); open(lp, 'a').write('\n')
+    print(f'# port-assets: copied {len(copied)} file(s), {len(added)} lang key(s)')
+    for x in copied: print('  +', x)
+
+
+# ------------------------------------------------------------------ scope
+def cmd_scope(a):
+    c = Cfg(a.cfg)
+    base = c.base_pkg
+    ref_files = {}
+    for r in c.ref_java:
+        for dp, _, fs in os.walk(r):
+            for f in fs:
+                if f.endswith('.java'):
+                    p = os.path.join(dp, f)
+                    ref_files[os.path.relpath(p, r).replace(os.sep, '/')[:-5].replace('/', '.')] = p
+    mine = {}
+    for f in c.java_files():
+        for r in c.java:
+            if f.startswith(r): mine[os.path.relpath(f, r).replace(os.sep, '/')[:-5].replace('/', '.')] = f
+    mine_simple = {k.rpartition('.')[2]: k for k in mine}
+    starts = []
+    for n in a.targets:
+        hit = [k for k in ref_files if k == n or k.endswith('.' + n) or k.endswith('.' + n.replace('/', '.').removesuffix('.java'))]
+        starts += hit
+        if not hit: print('  not found in ref:', n)
+    seen, order, ext, allref, regs = {}, [], Counter(), Counter(), Counter()
+    ign = re.compile(a.ignore) if a.ignore else None
+    q = [(s, 0) for s in starts]
+    while q:
+        k, d = q.pop(0)
+        if k in seen: continue
+        seen[k] = d
+        if d > a.depth or (ign and ign.search(k)): continue
+        if d > 0 and re.search(r'\.All[A-Z]\w*$', k):  # registry classes: checked member-wise below, not traversed
+            order.append((k, d, 0)); continue
+        p = ref_files[k]
+        txt = open(p, encoding='utf8', errors='replace').read()
+        body = re.sub(r'^import[^\n]*\n', '', txt, flags=re.M)
+        order.append((k, d, txt.count('\n')))
+        for m in re.finditer(r'^import\s+(?:static\s+)?([\w.]+?)(?:\.\*)?;', txt, re.M):
+            imp = m.group(1)
+            if base and imp.startswith(base):
+                cls = imp
+                while cls and cls not in ref_files: cls = cls.rpartition('.')[0]
+                if cls and cls not in seen and (cls in mine or True): 
+                    if cls not in mine and cls not in mine_simple.values(): q.append((cls, d + 1))
+                    else: seen.setdefault(cls, d + 1)
+            elif imp.startswith(('net.createmod', 'com.tterrag', 'dev.engine_room', 'com.jozufozu', 'net.minecraftforge')):
+                ext[imp] += 1
+        for m in re.finditer(r'\b(All[A-Z]\w+)\.((?:[A-Z][A-Z0-9_]+))\b', body):
+            regs[m.group(1) + '.' + m.group(2)] += 1
+        for m in re.finditer(r'AllConfigs\.\w+\(\)((?:\.\w+)+)', body):
+            regs['config' + m.group(1)] += 1
+    missing_regs = []
+    for r in regs:
+        if r.startswith('config'): missing_regs.append(r); continue
+        cls, _, mem = r.partition('.')
+        src = mine.get(base + '.' + cls) or next((v for k, v in mine.items() if k.endswith('.' + cls)), None)
+        if not src or not re.search(r'\b%s\b' % re.escape(mem), open(src, encoding='utf8', errors='replace').read()):
+            missing_regs.append(r)
+    print(f'# scope: {len(order)} ref class(es) needed (from {len(starts)} target(s)); depth, lines, class, status')
+    tot = 0
+    for k, d, n in sorted(order, key=lambda x: (x[1], x[0])):
+        st = 'PORTED' if k in mine or k.rpartition('.')[2] in mine_simple else 'MISSING'
+        if st == 'MISSING': tot += n
+        if st == 'MISSING' or a.all: print(f'  {st:7} d{d} {n:5} {k}')
+    print(f'# missing lines to port: {tot}')
+    if ext:
+        print('# external (needs replacement) imports:')
+        for k, n in ext.most_common(15): print(f'  {k} x{n}')
+    if missing_regs:
+        print('# registry/config members used but not in project:')
+        for r in sorted(missing_regs)[:60]: print('  ', r)
+
+
+# ------------------------------------------------------------------ xform (1.21.1 -> 26.1 mechanical rewrites)
+RULES = [
+    # (id, regex, replacement, note)   replacement None = flag only
+    ('has', r'\b(All(?:Blocks|BlockEntityTypes))\.(\w+)\.has\(([^()]+)\)', r'\3.is(\1.\2.get())', 'BlockEntry.has -> state.is(X.get())'),
+    ('defstate', r'\b(AllBlocks\.\w+)\.getDefaultState\(\)', r'\1.get().defaultBlockState()', ''),
+    ('asstack', r'\b(All(?:Blocks|Items)\.\w+)\.asStack\(\)', r'new ItemStack(\1.get())', ''),
+    ('isin', r'\b(AllItems\.\w+)\.isIn\(([^()]+)\)', r'\2.is(\1.get())', ''),
+    ('isclient', r'\b(\w+)\.isClientSide\b(?!\()', r'\1.isClientSide()', 'field -> method'),
+    ('random', r'\b(level|world|worldIn)\.random\b(?!\()', r'\1.getRandom()', ''),
+    ('iir_pass', r'ItemInteractionResult\.PASS_TO_DEFAULT_BLOCK_INTERACTION', 'InteractionResult.TRY_WITH_EMPTY_HAND', ''),
+    ('iir', r'\bItemInteractionResult\b', 'InteractionResult', 'also fix imports'),
+    ('rl', r'\bResourceLocation\b', 'Identifier', 'net.minecraft.resources.Identifier'),
+    ('write', r'void write\(CompoundTag (\w+), HolderLookup\.Provider \w+, boolean (\w+)\)', r'void write(ValueOutput \1, boolean \2)', 'NBT -> ValueOutput; fix body: getXOr(...)'),
+    ('read', r'void read\(CompoundTag (\w+), HolderLookup\.Provider \w+, boolean (\w+)\)', r'void read(ValueInput \1, boolean \2)', ''),
+    ('getInt', r'\b(\w+)\.getInt\("([^"]+)"\)', r'\1.getIntOr("\2", 0)', 'ValueInput'),
+    ('getBool', r'\b(\w+)\.getBoolean\("([^"]+)"\)', r'\1.getBooleanOr("\2", false)', 'ValueInput'),
+    ('getFloat', r'\b(\w+)\.getFloat\("([^"]+)"\)', r'\1.getFloatOr("\2", 0)', 'ValueInput'),
+    ('onRemove', r'\bvoid onRemove\(', None, 'onRemove -> affectNeighborsAfterRemoval(state, ServerLevel, pos, movedByPiston) (+ BE preRemoveSideEffects)'),
+    ('holder', r'InteractionResultHolder', None, 'use(...) returns InteractionResult now'),
+    ('hurtbreak', r'hurtAndBreak\([^;]*EquipmentSlot', None, 'hurtAndBreak(int, LivingEntity, InteractionHand|EquipmentSlot)'),
+    ('flywheel', r'dev\.engine_room\.flywheel', None, 'Flywheel is not available: port the renderer without visuals'),
+    ('catnip', r'net\.createmod\.catnip', None, 'Catnip replacement needed (see the project replacement table)'),
+    ('onlyin', r'@OnlyIn\(', None, 'OnlyIn is gone in 26.1'),
+]
+
+
+def cmd_xform(a):
+    c = Cfg(a.cfg) if find_cfg('.') or a.cfg else None
+    rules = list(RULES)
+    rp = os.path.join(c.root, 'modkit_rules.json') if c else None
+    if rp and os.path.exists(rp):
+        for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
+    for f in a.files:
+        txt = open(f, encoding='utf8', errors='replace').read()
+        orig, flags, applied = txt, [], Counter()
+        for rid, rx, rep, note in rules:
+            if rep is None:
+                for m in re.finditer(rx, txt):
+                    flags.append((txt.count('\n', 0, m.start()) + 1, rid, note))
+            else:
+                txt, n = re.subn(rx, rep, txt)
+                if n: applied[rid] += n
+        print(f'# {f}: applied ' + (' '.join(f'{k}x{v}' for k, v in applied.items()) or 'nothing'))
+        grp = defaultdict(list)
+        for ln, rid, note in flags: grp[(rid, note)].append(ln)
+        for (rid, note), lns in grp.items(): print(f'  REVIEW {rid} lines {",".join(map(str, lns[:12]))}: {note}')
+        if a.out:
+            dest = a.out if not os.path.isdir(a.out) else os.path.join(a.out, os.path.basename(f))
+            open(dest, 'w').write(txt); print('  wrote', dest)
+        elif a.inplace and txt != orig:
+            open(f, 'w').write(txt)
+
+
+# ------------------------------------------------------------------ check (everything) / release
+def cmd_check(a):
+    rc = 0
+    a.files = []; a.only = None
+    for fn in (cmd_imports, cmd_sig, cmd_assets):
+        rc |= fn(a) or 0
+    # json validity
+    c = Cfg(a.cfg); bad = []
+    for r in c.res + c.gen:
+        for dp, _, fs in os.walk(r):
+            for f in fs:
+                if f.endswith(('.json', '.mcmeta')):
+                    try: json.load(open(os.path.join(dp, f), encoding='utf8'))
+                    except Exception as e: bad.append(f'ERR BAD_JSON {c.rel(os.path.join(dp, f))} {e}')
+    rc |= out_lines(bad, a, 'json') or 0
+    return rc
+
+
+SELFTEST_JAVA = '''package modkit_selftest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ExperienceOrb;
+public class Bad extends Block {
+	public Bad(Properties p) { super(p); }
+	@Override protected InteractionResult useItemOn(ItemStack stack, BlockState state) { return null; }
+	@Override protected void noSuchSuperMethod(BlockState s) {}
+	void f(Level level, Player player, BlockPos pos) {
+		level.getBlockState(pos).noSuchMethodZ(1);
+		player.noSuchPlayerMethod(null, true);
+		new ExperienceOrb(level, 1, 2);
+		Direction d = null;
+	}
+}
+'''
+
+
+def cmd_selftest(a):
+    import tempfile
+    c = Cfg(a.cfg)
+    tmp = tempfile.mkdtemp()
+    os.makedirs(os.path.join(tmp, 'modkit_selftest'))
+    p = os.path.join(tmp, 'modkit_selftest', 'Bad.java')
+    open(p, 'w').write(SELFTEST_JAVA)
+    idx = c.index([tmp])
+    codes = Counter(r[2] for r in jx.run_check(idx, [os.path.realpath(p)]))
+    want = {'OVERRIDE': 2, 'NO_MEMBER': 2, 'CTOR': 1, 'UNRESOLVED': 1}
+    ok = all(codes.get(k, 0) >= v for k, v in want.items())
+    print('selftest', 'PASS' if ok else 'FAIL', dict(codes), 'expected >=', want)
+    if not ok: print('check lib_sources / neo_patches in modkit.json: the Minecraft and NeoForge sources must be indexed')
+    shutil.rmtree(tmp, ignore_errors=True)
+    return 0 if ok else 1
+
+
+def cmd_learn(a):
+    import migrate
+    c = Cfg(a.cfg)
+    data = migrate.harvest(c.ref_java, c.java)
+    json.dump(data, open(c.learned_path, 'w'), indent=1, sort_keys=True)
+    print(f"# learn: {data['pairs']} ref/ported file pairs -> {len(data['members'])} member rename(s), {len(data['classes'])} class/import change(s) -> {c.learned_path}")
+    top = sorted(data['members'].items(), key=lambda kv: -sum(kv[1].values()))[:a.top]
+    for o, n in top: print(f'  {o} -> {", ".join(f"{k} x{v}" for k, v in n.items())}')
+
+
+def cmd_migrate(a):
+    import migrate
+    c = Cfg(a.cfg)
+    new = c.index(extra=c.ref_java)
+    old = c.old_index()
+    learned = json.load(open(c.learned_path)) if os.path.exists(c.learned_path) else {'members': {}, 'classes': {}}
+    files = []
+    for t in a.files:
+        if os.path.exists(t): files.append(os.path.abspath(t)); continue
+        t2 = t.replace('\\', '/')
+        t2 = t2 if t2.endswith('.java') else t2 + '.java'
+        hit = [p for p in new.files if p.replace(os.sep, '/').endswith('/' + t2) and any(p.startswith(os.path.realpath(r)) for r in c.ref_java)]
+        if not hit: print('  not found:', t)
+        files += hit[:1]
+    lines, edits = migrate.migrate_files(c, new, old, files, learned)
+    print(f'# migrate: {len(lines)} break(s) in {len(files)} file(s)  [score = confidence 0-100]')
+    for l in lines[:a.max]: print(l)
+    if a.out:
+        done = migrate.apply_edits(edits, a.out)
+        for d, n in done: print(f'# applied {n} confident rename(s) -> {d}')
+    return 0
+
+
+def cmd_release(a):
+    c = Cfg(a.cfg)
+    gp = os.path.join(c.root, 'gradle.properties')
+    txt = open(gp).read()
+    m = re.search(r'^(mod_version\s*=\s*)(\d+)\.(\d+)\.(\d+)', txt, re.M)
+    if a.bump and m:
+        M, N, P = int(m.group(2)), int(m.group(3)), int(m.group(4))
+        new = {'major': (M + 1, 0, 0), 'minor': (M, N + 1, 0), 'patch': (M, N, P + 1)}[a.bump]
+        txt = txt[:m.start()] + f'{m.group(1)}{new[0]}.{new[1]}.{new[2]}' + txt[m.end():]
+        open(gp, 'w').write(txt); print('mod_version ->', '.'.join(map(str, new)))
+    if a.zip:
+        skip = {'.git', '.gradle', 'build', 'run', '.modkit_cache', '.idea', 'runs'}
+        with zipfile.ZipFile(a.zip, 'w', zipfile.ZIP_DEFLATED) as z:
+            for dp, dn, fs in os.walk(c.root):
+                dn[:] = [d for d in dn if d not in skip]
+                for f in fs:
+                    p = os.path.join(dp, f)
+                    if os.path.abspath(p) == os.path.abspath(a.zip): continue
+                    z.write(p, os.path.relpath(p, c.root))
+        print('wrote', a.zip)
+
+
+# ------------------------------------------------------------------ LLM token savers
+def _find_types(idx, name):
+    if name in idx.types: return [name]
+    name = name.replace('$', '.')
+    hits = [f for f, t in idx.types.items() if t['simple'] == name.rpartition('.')[2] and f.endswith(name)]
+    return sorted(hits, key=len)[:6]
+
+
+def cmd_api(a):
+    """Compact member list of a Minecraft / NeoForge / project type (instead of opening a 3000-line source file)."""
+    c = Cfg(a.cfg); idx = c.index()
+    rx = re.compile(a.grep, re.I) if a.grep else None
+    for name in a.types:
+        fqns = _find_types(idx, name)
+        if not fqns: print(f'? {name}: not indexed'); continue
+        for fqn in fqns:
+            t = idx.types[fqn]
+            order = idx.hierarchy(fqn)[0] if a.inherited else [fqn]
+            ext = ', '.join(t['ext']); imp = ', '.join(t['impl'])
+            print(f"# {t['kind']} {fqn}{' extends ' + ext if ext else ''}{' implements ' + imp if imp else ''}  ({c.rel(t['file'])}:{t['line']})")
+            if not a.no_ctors:
+                for ps, va in t['ctors']:
+                    sig = f"new {t['simple']}({', '.join(ps)}{'...' if va else ''})"
+                    if not rx or rx.search(sig): print('  ' + sig)
+            for owner in order:
+                ot = idx.types.get(owner)
+                if ot is None: continue
+                tag = '' if owner == fqn else f"  [{ot['simple']}]"
+                for nm in sorted(ot['methods']):
+                    if rx and not rx.search(nm): continue
+                    for m in ot['methods'][nm]:
+                        tp = ('<' + ','.join(m.get('tp') or []) + '> ') if m.get('tp') else ''
+                        print(f"  {'static ' if m['st'] else ''}{tp}{m['ret']} {nm}({', '.join(m['p'])}{'...' if m['va'] else ''}) :{m['line']}{tag}")
+                if a.fields:
+                    for fn, f in sorted(ot['fields'].items()):
+                        if rx and not rx.search(fn): continue
+                        print(f"  {'static ' if f['st'] else ''}{f['t']} {fn}{tag}")
+            pat = idx.patched.get(fqn)
+            if pat:
+                names = sorted(n for n in pat if not rx or rx.search(n))
+                if names: print('  + NeoForge-patched members (bodies not indexed): ' + ', '.join(names[:40]))
+    return 0
+
+
+def cmd_install(a):
+    """Merge a staged resource tree (made with port-assets/port-data --out) into the project: copies files that don't
+    exist yet, merges lang/en_us.json keys, reports conflicts, optionally deletes the staging dir."""
+    c = Cfg(a.cfg); src = os.path.abspath(a.dir); dst = c.res[0]
+    if os.path.isdir(os.path.join(src, 'src', 'main', 'resources')): src = os.path.join(src, 'src', 'main', 'resources')
+    n = conflicts = 0; langs = 0
+    for dp, _, fs in os.walk(src):
+        for f in fs:
+            sp = os.path.join(dp, f); rel = os.path.relpath(sp, src); tp = os.path.join(dst, rel)
+            if rel.replace(os.sep, '/').endswith('lang/en_us.json'):
+                cur = json.load(open(tp)) if os.path.exists(tp) else {}
+                add = {k: v for k, v in json.load(open(sp)).items() if k not in cur}
+                cur.update(add); langs += len(add)
+                os.makedirs(os.path.dirname(tp), exist_ok=True)
+                open(tp, 'w').write(json.dumps(cur, indent=2, ensure_ascii=False) + '\n'); continue
+            if os.path.exists(tp):
+                same = open(sp, 'rb').read() == open(tp, 'rb').read()
+                if not same: print('CONFLICT', rel); conflicts += 1
+                continue
+            os.makedirs(os.path.dirname(tp), exist_ok=True); shutil.copy(sp, tp); n += 1
+    print(f'# install: {n} file(s) copied, {langs} lang key(s), {conflicts} conflict(s) (kept the project file)')
+    if a.rm and not conflicts: shutil.rmtree(os.path.abspath(a.dir)); print('# removed', a.dir)
+    return 1 if conflicts else 0
+
+
+def cmd_brief(a):
+    """Project snapshot for an LLM starting cold: version, registry counts, recipe types, git head, changelog titles,
+    and (with ref_resources) how many reference blocks / items are still missing."""
+    c = Cfg(a.cfg)
+    gp = os.path.join(c.root, 'gradle.properties')
+    props = dict(re.findall(r'^(\w+)\s*=\s*(.*)$', open(gp).read(), re.M)) if os.path.exists(gp) else {}
+    print('# ' + ' '.join(f'{k}={props[k]}' for k in ('mod_version', 'minecraft_version', 'neo_version') if k in props))
+    reg, full = scan_registry(c)
+    print(f"registered: blocks={len(reg['block'])} items={len(reg['item'])} block_entities={len(reg['be'])}")
+    types = set()
+    for r in c.res:
+        d = os.path.join(r, 'data', c.namespace, 'recipe')
+        if os.path.isdir(d):
+            for dp, _, fs in os.walk(d):
+                for f in fs:
+                    if f.endswith('.json'):
+                        try: types.add(json.load(open(os.path.join(dp, f))).get('type', '?'))
+                        except Exception: pass
+    print('recipe types in data: ' + ', '.join(sorted(types)))
+    if c.ref_res:
+        ref_b, ref_i = set(), set()
+        for r in c.ref_res:
+            bs = os.path.join(r, 'assets', c.ref_ns, 'blockstates')
+            if os.path.isdir(bs): ref_b |= {f[:-5] for f in os.listdir(bs) if f.endswith('.json')}
+            it = os.path.join(r, 'assets', c.ref_ns, 'models', 'item')
+            if os.path.isdir(it): ref_i |= {f[:-5] for f in os.listdir(it) if f.endswith('.json')}
+        mb = sorted(ref_b - set(reg['block'])); mi = sorted(ref_i - set(reg['item']) - ref_b)
+        print(f'reference blocks not registered: {len(mb)} / {len(ref_b)}; items (non-block): {len(mi)}')
+        if a.missing:
+            print('  blocks: ' + ' '.join(mb)); print('  items: ' + ' '.join(mi))
+    try:
+        log = subprocess.run(['git', '-C', c.root, 'log', '--oneline', '-n', str(a.commits)], capture_output=True, text=True).stdout
+        print('git:\n' + ''.join('  ' + l + '\n' for l in log.splitlines()), end='')
+    except Exception: pass
+    cl = os.path.join(c.root, 'CHANGELOG.md')
+    if os.path.exists(cl):
+        heads = re.findall(r'^## (.+)$', open(cl).read(), re.M)[:a.entries]
+        print('changelog: ' + ' | '.join(heads))
+    return 0
+
+
+def _strip_java(text):
+    out = []
+    in_c = False
+    for line in text.splitlines():
+        st = line.strip()
+        if in_c:
+            if '*/' in st: in_c = False
+            continue
+        if st.startswith('/*'):
+            if '*/' not in st: in_c = True
+            continue
+        if not st or st.startswith('//') or st.startswith('import ') or st.startswith('package '): continue
+        out.append(re.sub(r'\s+', ' ', st))
+    return out
+
+
+def cmd_refdiff(a):
+    """Diff of a ported file against the reference class with the same package path, ignoring imports, comments and
+    whitespace: shows only what the port changed (review aid; much smaller than reading both files)."""
+    c = Cfg(a.cfg)
+    for f in a.files:
+        fp = os.path.abspath(f)
+        rel = None
+        for r in c.java:
+            if fp.startswith(r + os.sep): rel = os.path.relpath(fp, r)
+        ref = jfind(c.ref_java, '', rel) if rel else None
+        if not ref: print(f'? {f}: no reference file at the same path'); continue
+        import difflib
+        A, B = _strip_java(open(ref).read()), _strip_java(open(fp).read())
+        d = list(difflib.unified_diff(A, B, 'ref', 'port', n=a.context, lineterm=''))
+        same = sum(1 for x in difflib.SequenceMatcher(None, A, B).get_matching_blocks() for _ in range(x.size))
+        print(f'# {rel}: ref {len(A)} / port {len(B)} code lines, {same} identical')
+        for line in d[2:]: print(line)
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(prog='modkit')
+    com = argparse.ArgumentParser(add_help=False)
+    com.add_argument('--cfg'); com.add_argument('--max', type=int, default=150)
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    p = sp.add_parser('init', parents=[com]); p.add_argument('dir', nargs='?', default='.'); p.set_defaults(f=cmd_init)
+    p = sp.add_parser('sig', parents=[com]); p.add_argument('files', nargs='*'); p.add_argument('--only'); p.set_defaults(f=cmd_sig)
+    p = sp.add_parser('imports', parents=[com]); p.add_argument('files', nargs='*'); p.set_defaults(f=cmd_imports)
+    p = sp.add_parser('assets', parents=[com]); p.set_defaults(f=cmd_assets)
+    p = sp.add_parser('check', parents=[com]); p.set_defaults(f=cmd_check)
+    p = sp.add_parser('port-data', parents=[com]); p.add_argument('--kinds', default='recipe'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--glob'); p.add_argument('--copy', action='store_true')
+    p.add_argument('--convert', action='store_true'); p.add_argument('--force', action='store_true'); p.add_argument('--top', type=int, default=25)
+    p.add_argument('--assume', nargs='*', help='ref item names to treat as available (regex ok)'); p.set_defaults(f=cmd_port_data)
+    p = sp.add_parser('port-assets', parents=[com]); p.add_argument('names', nargs='+'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--force', action='store_true'); p.add_argument('--loot', action='store_true'); p.set_defaults(f=cmd_port_assets)
+    p = sp.add_parser('scope', parents=[com]); p.add_argument('targets', nargs='+'); p.add_argument('--all', action='store_true'); p.add_argument('--depth', type=int, default=2); p.add_argument('--ignore', help='regex of ref classes to skip (advancement|contraption...)'); p.set_defaults(f=cmd_scope)
+    p = sp.add_parser('xform', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out'); p.add_argument('--inplace', action='store_true'); p.set_defaults(f=cmd_xform)
+    p = sp.add_parser('learn', parents=[com]); p.add_argument('--top', type=int, default=25); p.set_defaults(f=cmd_learn)
+    p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('api', parents=[com], help='member signatures of a type'); p.add_argument('types', nargs='+'); p.add_argument('--grep'); p.add_argument('--inherited', action='store_true'); p.add_argument('--fields', action='store_true'); p.add_argument('--no-ctors', action='store_true'); p.set_defaults(f=cmd_api)
+    p = sp.add_parser('install', parents=[com], help='merge a staged resource tree'); p.add_argument('dir'); p.add_argument('--rm', action='store_true'); p.set_defaults(f=cmd_install)
+    p = sp.add_parser('brief', parents=[com], help='project snapshot for an LLM'); p.add_argument('--missing', action='store_true'); p.add_argument('--commits', type=int, default=8); p.add_argument('--entries', type=int, default=8); p.set_defaults(f=cmd_brief)
+    p = sp.add_parser('refdiff', parents=[com], help='port vs reference diff, code only'); p.add_argument('files', nargs='+'); p.add_argument('--context', type=int, default=1); p.set_defaults(f=cmd_refdiff)
+    p = sp.add_parser('selftest', parents=[com]); p.set_defaults(f=cmd_selftest)
+    p = sp.add_parser('release', parents=[com]); p.add_argument('--bump', choices=['major', 'minor', 'patch']); p.add_argument('--zip'); p.set_defaults(f=cmd_release)
+    a = ap.parse_args()
+    sys.exit(a.f(a) or 0)
+
+
+if __name__ == '__main__':
+    main()

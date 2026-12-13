@@ -28,11 +28,13 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Fluid Tank | Create's tank: tanks join into multiblocks up to 3x3 wide and `fluidTankMaxHeight` high (8 buckets per block, config), fill level and light from bright fluids, windows toggled with the wrench, layer placement, comparator output, goggles. As in Create, buckets only work on it in creative; fill it through pipes. Not yet: connected textures (each block draws its own frame), the boiler, the creative tank |
 | Fluid Pipes | Create's pipes: six-way fluid pipes that connect to pipes, tanks, basins, spouts, drains, burners and cauldrons; the wrench makes a straight pipe a glass pipe (shows the flowing fluid) and back; copper casing encases them. Flows, pressure, fluid networks and open ends (pipes pour into and drain from the world, water + lava in a pipe makes cobblestone) as in Create. Rim / drain attachments are drawn by a renderer instead of being baked into the model. Not yet: brackets, smart pipe, valve |
 | Mechanical Pump | Create's pump: pushes fluid out of its front and pulls it in at the back, up to `mechanicalPumpRange` (16) pipes each way, speed sets the flow rate; flips with the wrench; places itself to connect to pipes. 4 SU |
-| Andesite Funnel | Create's andesite funnel and belt funnel: collects into / extracts from the inventory behind it (wrench toggles), redstone pauses it, belt funnels take from / push onto belts and depots, depots and basins output into funnels, flaps animate. No filtering (brass funnels not ported) |
+| Andesite Funnel | Create's andesite funnel and belt funnel: collects into / extracts from the inventory behind it (wrench toggles), redstone pauses it, belt funnels take from / push onto belts and depots, depots and basins output into funnels, flaps animate. No filter (see Brass Funnel) |
+| Brass Funnel | Create's brass funnel and brass belt funnel: the andesite funnel with an item filter and an extraction amount (scroll on the filter slot). Crafted from an electron tube, brass ingot and dried kelp |
 | Chute | Create's chute: items fall through, from the inventory above to the one below; window (wrench), encased (industrial iron), diagonal chutes; encased fans push items up or pull from a belt / the ground below. No smart chute, no air particles |
 | Sand Paper / Red Sand Paper | Create's sandpaper: right-click with an item that has a `create:sandpaper_polishing` recipe in the other hand, or look at one on the floor, and hold for 1.6 s to polish it (the item shows on the paper); letting go gives it back. Right-click a block to scrape oxidation or wax off it, like an axe. 8 uses, takes Unbreaking. Craft: paper + sand / red sand. JEI category included. Not yet: deployer and belt polishing |
 | Rose Quartz / Polished Rose Quartz / Electron Tube | Items only: rose quartz is crafted from a quartz and 8 redstone dust, polished with sand paper (`create:sandpaper_polishing`), and an electron tube is polished rose quartz over an iron sheet (Create's shaped craft). Not yet: rose quartz lamp; the machines that use electron tubes |
 | Rose Quartz Block / Tiles / Small Tiles | Create's rose quartz block (a pillar, placeable on any axis) and the two tile blocks. Stonecut from rose quartz (block) or polished rose quartz (tiles), 2 per item; the two tile types convert into each other in the crafting grid |
+| Natural stones and palettes | Create's asurine, crimsite, limestone, ochrum, scoria, scorchia and veridium, each with cut, polished cut, cut bricks and small bricks (stairs, slab, wall each), layered and pillar variants; Create's crafting and stonecutting recipes, crushing / recycling recipes. Not yet: connected textures (layered and pillar don't connect), worldgen, the vanilla-stone palettes (cut andesite, granite, ...) |
 | Zinc | Zinc ore (stone and deepslate), raw zinc, ingot, nugget, crushed raw zinc, storage blocks; overworld worldgen; smelting, blasting, compacting and andesite alloy recipes; ores and raw zinc crush into crushed raw zinc, nuggets of experience and cobblestone |
 | Brass (B1) | Brass ingot, nugget, sheet and storage block; mixing (copper + zinc in a heated basin, 2 brass), pressing (sheet), compacting and nugget / block crafting recipes; brass casing (brass ingot on a stripped log / wood) with brass encased shaft / cogwheel / large cogwheel (port addition, like the copper ones; joins encasing and casing swaps) |
 | Crushing Wheel (Z2) | Create's crushing wheels: two wheels two blocks apart, turning towards each other (8 SU/RPM each), crush what falls between them: items (the `create:crushing` recipes, then milling recipes; 51 recipes: vanilla and zinc ores and raw blocks, wool, tuff, blaze rods, amethyst, ...) and mobs (4 damage a hit, `crushingDamage`; death message, drops stay put). Results go to a belt in front, or are thrown out the facing side; players, mobs and items riding on a wheel are carried. Crafted two at a time from andesite alloy, planks and stone in a 3x3 (Create's 5x5 mechanical crafting is not ported). Also adds crushed raw iron / copper / gold (smelting, blasting, washing), nuggets of experience (right-click for XP), cinder flour and powdered obsidian |
@@ -42,7 +44,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Copper Casing | Copper ingot on a stripped log or wood (by hand / on a depot) |
 | Gear tooth skipping (not in Create) | Config `kinetics.gearSlipping` (on for testing) / `gearSlipThreshold` 1.25: up to 125% load the first gear mesh from the strongest source slips (smoke, grinding) and everything past it runs at capacity / stress speed instead of stopping |
 | Millstone | Create's millstone: throw items on top or use hoppers/chutes; right-click empty-handed takes outputs (or the input if none); sneak + empty hand takes both. 4 SU/RPM |
-| Encased Fan | Create's fan: pushes / pulls entities and items (range scales with RPM); items in the air are washed (water), blasted (lava), smoked (fire / campfire) or haunted (soul fire / soul campfire). 2 SU/RPM. Propeller item. Items on a depot in the air stream are processed too. Chutes and the nozzle are not ported |
+| Encased Fan | Create's fan: pushes / pulls entities and items (range scales with RPM); items in the air are washed (water), blasted (lava), smoked (fire / campfire) or haunted (soul fire / soul campfire). 2 SU/RPM. Propeller item. Items on a depot in the air stream are processed too; vertical fans push / pull chutes. The nozzle is not ported |
 | Speedometer / Stressometer | Create's gauges (dial, colours, comparator output). Goggles show Create's readout; right-click with an empty hand for the exact reading in the action bar: RPM at that gauge, or the network's used / total SU |
 | Mechanical Press | Presses loose items on the ground below it, and the item a depot two blocks below hands it (Create's belt processing; one per cycle unless `recipes.bulkPressing` is on; extra results go to the depot's output buffer). Runs pressing steps of sequenced assemblies. Sneak-right-click the top of a depot with the press to place it two blocks up. 8 SU impact. Over a basin it compacts: `create:compacting` recipes (andesite / diorite / granite from flint, ice) and, unless `kinetics.allowShapedSquareInPress` is off, any 2x2 or 3x3 crafting recipe of one item (ingots to blocks) |
 | Iron / Copper Sheet, Wheat Flour | Items for the pressing and milling recipes |
@@ -80,7 +82,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 - **Stress extras:** the red/green overstress colour flash (26.1.2 block model submits take no colour; needs
   another approach).
-- **Behaviours:** inventory manipulation (lands with its first users: deployer, funnels, chutes), the list / attribute
+- **Behaviours:** the list / attribute
   filter items and sided filtering (L2c-2; only the plain-item `FilteringBehaviour` exists),
   scroll option (icon) boxes, the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
   config screen and custom overlay colours.
@@ -95,7 +97,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   of it runs slower (theoretical speed x capacity / stress, so the load balances), with a stuttering spin and
   heavy smoke at the slipping mesh. Decisions: with several sources, the slipping mesh is the one nearest
   the strongest source; gearboxes count as a mesh (they contain gears). Shaft-only paths, or stress past
-  the threshold, stop as in Create. Build after the millstone and press (phases E/F).
+  the threshold, stop as in Create. Implemented; on in config for testing (likely off by default at release).
 - **Encased behaviour, native to the port:** Create's encasing (shafts/cogs in casings), including encased
   fans and their processing catalysts (water, fire/lava, soul fire, etc. in front of the fan).
 - **Live casing swaps:** placing a casing on any machine (press, fan, etc.) re-skins it in place. Every casing
@@ -130,7 +132,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
   clients) that calls the same API, with looks from a resource pack. KubeJS startup support possibly later.
   Datapacks/tags alone cannot add casings (blocks only register at startup). Until then: the port's own
   casings only.
-- **Belt slipping (later, once belts are ported):** belt drives slip the same way as cog meshes on slight
+- **Belt slipping (later):** belt drives slip the same way as cog meshes on slight
   overstress - no tooth stutter, a smooth slowdown with belt-squeal and smoke at the slipping belt.
 
 ## Building

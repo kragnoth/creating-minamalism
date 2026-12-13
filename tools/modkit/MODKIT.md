@@ -1,0 +1,80 @@
+# modkit - static checks + porting helpers for NeoForge mod projects (LLM hand-off sheet)
+
+Purpose: catch what `./gradlew runClient` would catch (wrong overrides/signatures, missing members/imports, broken
+assets/recipes/tags) in ~1 s without a JDK, and automate the repetitive parts of porting. Works on any NeoForge
+mod (1.21.x / 26.x): it reads the Minecraft + NeoForge SOURCES you point it at. Python 3.10+.
+
+## Setup (once per project)
+```
+pip install -r tools/modkit/requirements.txt          # tree-sitter, tree-sitter-java
+cp tools/modkit/modkit.example.json modkit.json       # edit: namespace, base_package, lib_sources, target
+export MODKIT_MC=<decompiled/unpacked Minecraft source root: dir containing net/ and com/>
+export MODKIT_NEO=<NeoForge java source root(s) merged: dir containing net/neoforged/>   # src/main/java (+ src/client/java)
+export MODKIT_NEO_PATCHES=<NeoForge patches/ dir>      # optional; stops false "missing method" on patched MC classes
+python3 tools/modkit/modkit.py selftest                # must print PASS; if FAIL, lib_sources are wrong
+```
+`modkit.py init` writes a starter modkit.json. `"env_defaults": {"MODKIT_MC": "/path", ...}` in modkit.json fills
+unset env vars (relative paths from the config dir), so a project with a fixed source layout needs no exports. Config keys: namespace, java_roots, resource_roots (also generated),
+lib_sources (any number of source dirs incl. other mods), neo_patches, base_package, target, cache_dir; porting only:
+ref_java, ref_resources, ref_namespace; version migration: old_lib_sources, old_neo_patches (OLD Minecraft+NeoForge sources;
+NeoForge old sources: `git clone --depth 1 -b 1.21.1 https://github.com/neoforged/NeoForge`, java in src/main/java, patches in patches/), learned_file. Paths may use $ENV. Index cache = `cache_dir` (auto-invalidated on change).
+Run from anywhere under the project (modkit.json is found upward) or `--cfg path`.
+
+## Commands (output: one line per finding `ERR|WRN CODE file:line message`; exit 1 if any ERR; `--max N`)
+| cmd | does |
+|---|---|
+| `check` | imports + sig + assets + json validity. Run before every delivery. |
+| `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
+| `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
+| `assets` | registry scan -> checks blockstate/item model/loot/lang for every registered block+item, model parents, textures, OBJ+MTL, recipes (ids, tags, types), tag entries, lang keys. |
+| `port-data --kinds recipe[,tags,loot_table,..] [--glob RE] [--assume NAME..] [--copy --convert --force]` | classifies ref-mod data files portable/blocked by items not in the project; prints blocker histogram "item: blocked / unlocked-if-added" = what to port next; `--copy` writes portable ones (`--convert` rewrites ingredient objects to 26.x strings, remaps namespace). |
+| `port-assets NAME.. [--loot] [--force]` | copies blockstate/item def/models(+parents)/textures/OBJ+MTL/lang for blocks/items from the ref mod, remapping namespace. |
+| `scope CLASS.. [--depth 2] [--ignore RE] [--all]` | import-closure of ref classes: which are PORTED/MISSING (+lines), external libs needing replacements, `AllX.MEMBER`/config refs the project lacks. Registry classes (`AllFoo`) are checked member-wise, not traversed. |
+| `xform FILE.. [--out DIR\|--inplace]` | mechanical 1.21.1->26.1 rewrites (see RULES in modkit.py; extend via modkit_rules.json `[{id,regex,repl,note}]`); prints REVIEW lines for things needing hands. |
+| `learn` | harvests rename pairs from already-ported files (ref file vs ported file, line diff) into `modkit_learned.json` (commit it; re-run after porting more classes). |
+| `migrate FILE.. [--out DIR]` | for original-version files: lists every break against the NEW sources (class/import gone, member gone, override signature changed) with ranked replacement candidates `[score reason]`, old vs new signatures, and `learned xN` hits. `--out` writes copies with only high-confidence 1:1 renames applied (unique same-signature rename, learned x>=2, class moved package). Needs `old_lib_sources`. |
+| `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
+| `selftest` | verifies tool + sources wired correctly. |
+| `api TYPE.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
+| `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
+| `refdiff FILE..` | diff of a ported file vs the reference file at the same package path, imports/comments/whitespace stripped: only what the port changed. |
+| `install DIR [--rm]` | merges a staged resource tree (from `port-assets/port-data --out`) into the project: copies new files, merges `lang/en_us.json` keys, lists conflicts (never overwrites); `--rm` deletes DIR when clean. |
+
+`port-assets` and `port-data` take `--out DIR`: write into DIR (laid out like a resource root) instead of the
+project, skipping files the project already has. Use it to stage hand-off jobs. Registry scan also follows one level
+of helper methods (`cube(root, "cut_x")` -> `BLOCKS.registerBlock(id, ...)`, including `prefix + id + "suffix"`).
+Project xform rules: `modkit_rules.json` next to modkit.json (`[{id, regex, repl|null, note}]`, null = REVIEW flag).
+
+## sig codes (jx.py) - precision over recall
+- OVERRIDE: `@Override` matches no supertype method (name / param count / param types; generics wild). Shows candidates.
+- NO_MEMBER: `X.m()`, `x.m()`, `X.FIELD` where X's type is known and member absent (shows similar names).
+- ARITY: method exists, wrong arg count. CTOR: `new X(n args)` with no matching constructor.
+- UNRESOLVED: type/annotation name not imported, not in package, not java.lang.
+Types are inferred from declared locals/params/fields, `var`, casts, `new`, method return types, chains.
+Skipped silently (no finding): unknown receiver type, lambda params, anonymous class bodies, supertypes not
+indexed (JDK classes except a few functional interfaces), members added by NeoForge patches (patch scan) or
+`I<X>Extension`/`<X>Extension` interfaces. Hence 0 findings != proven correct; it removes the cheap error class.
+Not checked: argument TYPES, generics, access modifiers, definite assignment, resources not named in Java strings.
+
+## Typical workflows
+- Porting a feature: `scope <RefClass.java> --ignore 'advancement|contraption'` -> port classes -> `xform` ref file to
+  get a first draft -> edit -> `sig` + `imports` -> `port-assets <names>` -> `port-data --kinds recipe --copy --convert`
+  -> `assets` -> `check` -> `release --bump minor --zip out.zip`.
+- What to port next: `port-data --kinds recipe` and read the blocker histogram (top item unlocks most content).
+- Fixing a wrong 26.x API call: `sig` prints the real candidates; open the MC/NeoForge source for the class named.
+
+## migrate scoring (0-100)
+100 unique same-signature rename in the class hierarchy | 98/92 learned from your own ported files | 99 same override name, params changed
+(shows new signature) | 85 static helper became an instance method of its first parameter's class | 55-65 similar name / similar
+signature | 45 Codec on a related type. Score < 80 = suggestion only. Not solvable by it: paradigm changes (NBT -> ValueInput/Output,
+ItemStackHandler -> transfer API, Flywheel/Catnip) and behaviour changes; it lists the break and the nearest candidates.
+Typical: `learn` once, then `migrate path/Class.java --out /tmp/draft`, hand-fix REVIEW + low-score items, `sig` the result.
+
+## Known limits / gotchas
+- Asset scan finds registrations by `DeferredRegister` variable + `.register*("name"`; Registrate/other systems or
+  registrations in loops are invisible (LANG_UNREGISTERED false positives, missing blocks not checked).
+- `assets` checks only the project namespace; vanilla/other-mod ids and textures are assumed to exist.
+- Item definition files (`assets/<ns>/items/`) are required only if that dir exists (1.21.4+ layout).
+- The index of Minecraft+NeoForge (~11k types) takes ~10 s the first time, <1 s cached.
+- Decompiled MC sources must be unpatched vanilla; NeoForge additions are covered by `neo_patches` + extension heuristics.
+- Always still compile/run once in game: rendering, behaviour and data semantics are not verified.
