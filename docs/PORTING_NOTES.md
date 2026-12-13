@@ -71,6 +71,19 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
   `ExtractionCountMode`, `insertItemStacked`, `fromItemEntity`), `foundation/fluid/SmartFluidTank`, `FluidHelper`,
   `foundation/blockEntity/behaviour/inventory/InvManipulationBehaviour`.
 
+## Players and entities
+
+- `GameProfile` (authlib) is a final record (`id()`, `name()`): build it, don't subclass. NeoForge `FakePlayer(ServerLevel, GameProfile)`.
+- `LivingEntity.eat` is gone (food = `DataComponents.FOOD` + consumable); `Item.use` returns `InteractionResult`
+  (new stack: `Success.heldItemTransformedTo()`, else the hand item); `Entity.interact(player, hand, Vec3 location)`.
+- Inventory save: `inventory.save(output.list(k, ItemStackWithSlot.CODEC))` / `load(input.listOrEmpty(...))`;
+  UUIDs `store(k, UUIDUtil.CODEC, id)`.
+- No mixins: drops a block pops during an interaction can be caught with an `EntityJoinLevelEvent` listener keyed
+  by block position (`DeployerHandler`). Limit an item's own raycast with a transient `BLOCK_INTERACTION_RANGE`
+  modifier instead of a wrapped level.
+- `IEntityExtension.captureDrops` still exists (`modkit api Entity --inherited` doesn't list it: grep the NeoForge
+  extension when a member seems missing).
+
 ## Rendering
 
 - BERs are extract -> render state -> submit: `BlockEntityRenderer<BE, State>` with `createRenderState`,

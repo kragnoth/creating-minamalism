@@ -78,3 +78,10 @@ Typical: `learn` once, then `migrate path/Class.java --out /tmp/draft`, hand-fix
 - The index of Minecraft+NeoForge (~11k types) takes ~10 s the first time, <1 s cached.
 - Decompiled MC sources must be unpatched vanilla; NeoForge additions are covered by `neo_patches` + extension heuristics.
 - Always still compile/run once in game: rendering, behaviour and data semantics are not verified.
+
+## Known gaps (2026-12-13)
+
+- `api --grep` is a regex on member **names**: `foo\(` matches nothing (no error). Use `^foo$`.
+- `api --inherited` doesn't list every NeoForge `I*Extension` default (e.g. `IEntityExtension.captureDrops`).
+- `migrate` ranks by name similarity: low scores (<70) are usually wrong; the hand fixes of past ports are
+  `modkit_rules.json` REVIEW notes, so run `xform` on the draft too. Cheapest loop: draft -> write -> `check`.

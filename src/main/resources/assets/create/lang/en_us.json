@@ -317,6 +317,14 @@
   "block.create.small_veridium_brick_slab": "Small Veridium Brick Slab",
   "block.create.small_veridium_brick_wall": "Small Veridium Brick Wall",
   "block.create.layered_veridium": "Layered Veridium",
-  "block.create.veridium_pillar": "Veridium Pillar"
+  "block.create.veridium_pillar": "Veridium Pillar",
+  "block.create.deployer": "Deployer",
+  "item.create.brass_hand": "Brass Hand",
+  "create.block.deployer.damage_source_name": "a rogue Deployer",
+  "create.hint.full_deployer": "It appears this _Deployer_ contains _excess_ _items_ that need to be _extracted._ Use a _hopper,_ _funnel_ or other means to free it from its overflow.",
+  "create.hint.full_deployer.title": "Deployer cannot activate",
+  "create.tooltip.deployer.contains": "Item: %1$s x%2$s",
+  "create.tooltip.deployer.header": "Deployer Information",
+  "create.tooltip.deployer.punching": "Mode: Attack",
+  "create.tooltip.deployer.using": "Mode: Use"
 }
-

@@ -98,7 +98,7 @@ public class CreateJEI implements IModPlugin {
 			new ItemApplicationCategory<>(itemApplication, Component.translatable("create.recipe.item_application"),
 				gui.createDrawableItemLike(AllItems.ANDESITE_CASING.get())),
 			new ItemApplicationCategory<>(deploying, Component.translatable("create.recipe.deploying"),
-				gui.createDrawableItemLike(AllItems.DEPOT.get())),
+				gui.createDrawableItemLike(AllItems.DEPLOYER.get())),
 			new SequencedAssemblyCategory(sequencedAssembly,
 				gui.createDrawableItemLike(AllItems.PRECISION_MECHANISM.get())),
 			new ProcessingCategory<>(fanWashing, Component.translatable("create.recipe.fan_washing"),
@@ -157,10 +157,11 @@ public class CreateJEI implements IModPlugin {
 		registration.addCraftingStation(RecipeTypes.SMOKING, AllItems.ENCASED_FAN.get());
 		registration.addCraftingStation(RecipeTypes.BLASTING, AllItems.ENCASED_FAN.get());
 		registration.addCraftingStation(RecipeTypes.SMELTING, AllItems.ENCASED_FAN.get());
-		// No deployer yet: item application / deploying are done by hand on a depot
-		registration.addCraftingStation(itemApplication, AllItems.DEPOT.get());
-		registration.addCraftingStation(deploying, AllItems.DEPOT.get());
-		registration.addCraftingStation(sequencedAssembly, AllItems.DEPOT.get(), AllItems.MECHANICAL_PRESS.get());
+		// Deployer as in Create; the depot stays a catalyst (manual depot application is a port addition)
+		registration.addCraftingStation(itemApplication, AllItems.DEPLOYER.get(), AllItems.DEPOT.get());
+		registration.addCraftingStation(deploying, AllItems.DEPLOYER.get(), AllItems.DEPOT.get());
+		registration.addCraftingStation(sequencedAssembly, AllItems.DEPLOYER.get(), AllItems.DEPOT.get(),
+			AllItems.MECHANICAL_PRESS.get());
 	}
 
 	private static <I extends RecipeInput, R extends Recipe<I>> List<RecipeHolder<R>> recipes(RecipeType<R> type) {

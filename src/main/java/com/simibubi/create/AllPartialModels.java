@@ -70,6 +70,10 @@ public class AllPartialModels {
 		FLUID_PIPE_CASING = block("fluid_pipe/casing");
 
 	public static final Partial FUNNEL_FLAP = block("funnel/flap"), BELT_FUNNEL_FLAP = block("belt_funnel/flap");
+	public static final Partial DEPLOYER_POLE = block("deployer/pole"),
+		DEPLOYER_HAND_POINTING = block("deployer/hand_pointing"),
+		DEPLOYER_HAND_PUNCHING = block("deployer/hand_punching"),
+		DEPLOYER_HAND_HOLDING = block("deployer/hand_holding");
 
 	/** Create: PIPE_ATTACHMENTS, the rim / connection / drain parts of pipe ends, one per side. */
 	public static final Map<FluidTransportBehaviour.AttachmentTypes.ComponentPartials, Map<Direction, Partial>> PIPE_ATTACHMENTS =

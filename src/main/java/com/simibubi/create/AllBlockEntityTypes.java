@@ -20,6 +20,7 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockEntity;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
@@ -160,6 +161,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("mechanical_press", () -> new BlockEntityType<>(
 			(pos, state) -> new MechanicalPressBlockEntity(AllBlockEntityTypes.MECHANICAL_PRESS.get(), pos, state),
 			Set.of(AllBlocks.MECHANICAL_PRESS.get())));
+
+	public static final Supplier<BlockEntityType<DeployerBlockEntity>> DEPLOYER =
+		BLOCK_ENTITY_TYPES.register("deployer", () -> new BlockEntityType<>(
+			(pos, state) -> new DeployerBlockEntity(AllBlockEntityTypes.DEPLOYER.get(), pos, state),
+			Set.of(AllBlocks.DEPLOYER.get())));
 
 	public static final Supplier<BlockEntityType<HydroDamHousingBlockEntity>> HYDRO_DAM_HOUSING =
 		BLOCK_ENTITY_TYPES.register("hydro_dam_housing", () -> new BlockEntityType<>(

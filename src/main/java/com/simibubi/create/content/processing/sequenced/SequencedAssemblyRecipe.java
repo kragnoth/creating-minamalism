@@ -87,6 +87,15 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 	 */
 	public static <R extends ProcessingRecipe<?, ?>> Optional<R> getRecipe(Level level, ItemStack item,
 		RecipeType<?> type, Class<R> recipeClass) {
+		return getRecipeHolder(level, item, type, recipeClass).map(RecipeHolder::value);
+	}
+
+	/**
+	 * Create's {@code getRecipe(Level, ItemStack, RecipeType, Class)}: the next step's recipe wrapped in a holder
+	 * with the sequenced assembly's id (the deployer's recipe search works on holders).
+	 */
+	public static <R extends ProcessingRecipe<?, ?>> Optional<RecipeHolder<R>> getRecipeHolder(Level level,
+		ItemStack item, RecipeType<?> type, Class<R> recipeClass) {
 		for (RecipeHolder<SequencedAssemblyRecipe> holder : CreateRecipeAccess.byType(level,
 			AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type())) {
 			SequencedAssemblyRecipe assembly = holder.value();
@@ -99,7 +108,7 @@ public class SequencedAssemblyRecipe implements Recipe<RecipeInput> {
 			if (recipe.getType() != type || !recipeClass.isInstance(recipe))
 				continue;
 			recipe.enforceNextResult(() -> assembly.advance(id, item, level.getRandom()));
-			return Optional.of(recipeClass.cast(recipe));
+			return Optional.of(new RecipeHolder<>(holder.id(), recipeClass.cast(recipe)));
 		}
 		return Optional.empty();
 	}

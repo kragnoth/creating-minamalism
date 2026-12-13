@@ -35,6 +35,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_mixer", 4d);
 		DEFAULT_IMPACTS.put("mechanical_pump", 4d);
 		DEFAULT_IMPACTS.put("encased_fan", 2d);
+		DEFAULT_IMPACTS.put("deployer", 4d);
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
@@ -99,6 +100,15 @@ public class AllConfigs {
 	public static final ModConfigSpec.IntValue MAX_BELT_LENGTH = BUILDER
 		.comment("Maximum length in blocks of mechanical belts.")
 		.defineInRange("maxBeltLength", 20, 5, Integer.MAX_VALUE);
+
+	// Create: CKinetics.ignoreDeployerAttacks
+	public enum DeployerAggroSetting {
+		ALL, CREEPERS, NONE
+	}
+
+	public static final ModConfigSpec.EnumValue<DeployerAggroSetting> IGNORE_DEPLOYER_ATTACKS = BUILDER
+		.comment("Select what mobs should ignore Deployers when attacked by them.")
+		.defineEnum("ignoreDeployerAttacks", DeployerAggroSetting.CREEPERS);
 
 	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
 	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();

@@ -24,6 +24,7 @@ import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
@@ -217,6 +218,10 @@ public class AllBlocks {
 	public static final DeferredBlock<MechanicalPressBlock> MECHANICAL_PRESS = BLOCKS.registerBlock("mechanical_press",
 		MechanicalPressBlock::new, p -> stone(p).noOcclusion()
 			.mapColor(MapColor.PODZOL));
+
+	// Create: SharedProperties::stone, MapColor.PODZOL, axe or pickaxe (no noOcclusion, as in Create).
+	public static final DeferredBlock<DeployerBlock> DEPLOYER = BLOCKS.registerBlock("deployer", DeployerBlock::new,
+		p -> stone(p).mapColor(MapColor.PODZOL));
 
 	public static final DeferredBlock<MechanicalMixerBlock> MECHANICAL_MIXER = BLOCKS.registerBlock("mechanical_mixer",
 		MechanicalMixerBlock::new, p -> stone(p).noOcclusion()

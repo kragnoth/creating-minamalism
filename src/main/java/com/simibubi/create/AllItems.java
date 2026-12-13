@@ -72,6 +72,8 @@ public class AllItems {
 
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_MIXER = ITEMS.registerItem("mechanical_mixer",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_MIXER.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<AssemblyOperatorBlockItem> DEPLOYER = ITEMS.registerItem("deployer",
+		p -> new AssemblyOperatorBlockItem(AllBlocks.DEPLOYER.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_PRESS = ITEMS.registerItem("mechanical_press",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_PRESS.get(), p), p -> p.useBlockDescriptionPrefix());
 
@@ -153,6 +155,7 @@ public class AllItems {
 	public static final DeferredItem<Item> BRASS_SHEET = ITEMS.registerSimpleItem("brass_sheet");
 	public static final DeferredItem<Item> IRON_SHEET = ITEMS.registerSimpleItem("iron_sheet");
 	public static final DeferredItem<Item> WHISK = ITEMS.registerSimpleItem("whisk");
+	public static final DeferredItem<Item> BRASS_HAND = ITEMS.registerSimpleItem("brass_hand");
 	public static final DeferredItem<Item> GOLDEN_SHEET = ITEMS.registerSimpleItem("golden_sheet");
 	public static final DeferredItem<Item> PRECISION_MECHANISM = ITEMS.registerSimpleItem("precision_mechanism");
 	public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_PRECISION_MECHANISM =

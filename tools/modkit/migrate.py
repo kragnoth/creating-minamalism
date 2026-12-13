@@ -241,6 +241,15 @@ def migrate_files(cfg, new_idx, old_idx, files, learned, show_all=False):
     for f in files:
         rf = os.path.realpath(f)
         fi = new_idx.files.get(rf)
+        if not fi and '/src/main/java/' in rf:
+            # a copy outside MODKIT_REF (e.g. a hand-off kit's create-ref/): use the indexed snapshot file at the same package path
+            pkg_rel = rf.split('/src/main/java/', 1)[1]
+            for r in cfg.ref_java:
+                alt = os.path.realpath(os.path.join(r, pkg_rel))
+                if alt in new_idx.files:
+                    if open(alt, 'rb').read() != open(rf, 'rb').read():
+                        lines.append(f'WRN COPY_DIFFERS {f} (using snapshot {alt})')
+                    rf, fi = alt, new_idx.files[alt]; break
         if not fi: lines.append(f'WRN NOT_INDEXED {f}'); continue
         refs = tuple(os.path.realpath(r) for r in cfg.ref_java)
         rel = cfg.rel(rf) if not rf.startswith(refs) else os.path.relpath(rf, refs[0]).replace('com/simibubi/create/', '', 1)

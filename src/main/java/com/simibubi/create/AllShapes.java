@@ -99,7 +99,14 @@ public class AllShapes {
 	public static final VoxelShape MECHANICAL_PROCESSOR_SHAPE =
 		Shapes.join(Shapes.block(), Block.box(4, 0, 4, 12, 16, 12), BooleanOp.ONLY_FIRST);
 
-	// Funnels. Create: the FUNNEL_* / BELT_FUNNEL_* shapes, built the same way (boxes or'd, then turned).
+	/** Create: CASING_12PX = shape(0, 0, 0, 16, 12, 16).forDirectional() (authored UP). */
+	public static final VoxelShaper CASING_12PX = VoxelShaper.forDirectional(Block.box(0, 0, 0, 16, 12, 16), Direction.UP);
+
+	/** Create: DEPLOYER_INTERACTION = shape(CASING_12PX.get(UP)).add(SIX_VOXEL_POLE.get(Axis.Y)).forDirectional(UP). */
+	public static final VoxelShaper DEPLOYER_INTERACTION = VoxelShaper.forDirectional(
+		Shapes.or(CASING_12PX.get(Direction.UP), SIX_VOXEL_POLE.get(Axis.Y)), Direction.UP);
+
+	// Funnels. Create: the FUNNEL_*/ BELT_FUNNEL_* shapes, built the same way (boxes or'd, then turned).
 	public static final VoxelShaper FUNNEL_COLLISION = VoxelShaper.forDirectional(Block.box(0, 0, 0, 16, 4, 16),
 		Direction.UP);
 

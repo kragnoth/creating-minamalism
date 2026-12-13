@@ -26,6 +26,7 @@
     "create:mechanical_mixer",
     "create:gearshift",
     "create:clutch",
-    "create:belt"
+    "create:belt",
+    "create:deployer"
   ]
 }

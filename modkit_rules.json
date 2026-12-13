@@ -118,5 +118,95 @@
   "regex": "\\bLang\\.(?:builder|translate|text|number)\\(",
   "repl": null,
   "note": "CreateLang (foundation/utility)"
+ },
+ {
+  "id": "serverlevel",
+  "regex": "\\.serverLevel\\(\\)",
+  "repl": ".level()",
+  "note": "ServerPlayer.serverLevel() -> level() (returns ServerLevel)"
+ },
+ {
+  "id": "nearestdir",
+  "regex": "Direction\\.getNearest\\((?=[^,]+,[^,]+,[^,)]+\\))",
+  "repl": "Direction.getApproximateNearest(",
+  "note": "Direction.getNearest(x, y, z)"
+ },
+ {
+  "id": "uuidtag",
+  "regex": "\\.(getUUID|putUUID)\\(",
+  "repl": null,
+  "note": "UUID in NBT: output.store(k, UUIDUtil.CODEC, id) / input.read(k, UUIDUtil.CODEC) (same int-array format)"
+ },
+ {
+  "id": "stacktag",
+  "regex": "ItemStack\\.parseOptional\\(|\\.saveOptional\\(",
+  "repl": null,
+  "note": "ItemStack NBT: output.store(k, ItemStack.OPTIONAL_CODEC, s) / input.read(k, ItemStack.OPTIONAL_CODEC)"
+ },
+ {
+  "id": "invtag",
+  "regex": "getInventory\\(\\)\\s*\\.\\s*(save|load)\\(",
+  "repl": null,
+  "note": "Inventory.save/load take ValueOutput.list(k, ItemStackWithSlot.CODEC) / ValueInput.listOrEmpty(k, ItemStackWithSlot.CODEC); buffer as List<ItemStackWithSlot> if the inventory doesn't exist yet (DeployerBlockEntity)"
+ },
+ {
+  "id": "descid",
+  "regex": "\\.getDescriptionId\\(\\)",
+  "repl": null,
+  "note": "ItemStack.getDescriptionId is gone: getItemName() / getHoverName()"
+ },
+ {
+  "id": "playonserver",
+  "regex": "\\.playOnServer\\(",
+  "repl": null,
+  "note": "port AllSoundEvents are DeferredHolders: level.playSound(null, pos, X.get(), SoundSource.BLOCKS, vol, pitch)"
+ },
+ {
+  "id": "gameprofile",
+  "regex": "extends GameProfile\\b|new GameProfile\\(",
+  "repl": null,
+  "note": "authlib GameProfile is a final record (id(), name()): no subclass; build the profile once (DeployerFakePlayer)"
+ },
+ {
+  "id": "recipewrapper",
+  "regex": "\\bRecipeWrapper\\b",
+  "repl": null,
+  "note": "RecipeWrapper is deprecated (IItemHandler): use a RecipeInput record, e.g. ItemApplicationInput"
+ },
+ {
+  "id": "foodprops",
+  "regex": "\\.getFoodProperties\\(",
+  "repl": null,
+  "note": "food: stack.get(DataComponents.FOOD); LivingEntity.eat is gone (Consumable component)"
+ },
+ {
+  "id": "wrappedlevel",
+  "regex": "\\bWrappedLevel\\b",
+  "repl": null,
+  "note": "no WrappedLevel in the port; to limit an item's own raycast use a transient BLOCK_INTERACTION_RANGE modifier (DeployerHandler)"
+ },
+ {
+  "id": "entityinteract",
+  "regex": "\\.interact\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)",
+  "repl": null,
+  "note": "Entity.interact(Player, hand, Vec3 location) (location relative to the entity)"
+ },
+ {
+  "id": "itemuse",
+  "regex": "InteractionResultHolder<ItemStack>|\\.getObject\\(\\)",
+  "repl": null,
+  "note": "Item.use returns InteractionResult; new stack = Success.heldItemTransformedTo() (else the hand item), as ServerPlayerGameMode.useItem"
+ },
+ {
+  "id": "popresource",
+  "regex": "CAPTURED_BLOCK_DROPS|@Mixin",
+  "repl": null,
+  "note": "no mixins in the port: catch drops with an EntityJoinLevelEvent listener (DeployerHandler.captureBlockDrops)"
+ },
+ {
+  "id": "destroyedbyplayer",
+  "regex": "\\.onDestroyedByPlayer\\(",
+  "repl": null,
+  "note": "26.1.2 adds the tool ItemStack: (level, pos, player, toolStack, canHarvest, fluid)"
  }
 ]
