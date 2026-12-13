@@ -4,6 +4,9 @@ import java.util.function.Supplier;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.neoforged.neoforge.registries.DeferredItem;
+import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
@@ -94,6 +97,10 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.BLAZE_CAKE_BASE.get());
 			output.accept(AllItems.BLAZE_CAKE.get());
 			output.accept(AllItems.CREATIVE_BLAZE_CAKE.get());
+
+			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {
+				output.accept(item.get());
+}
 		})
 		.build());
 
