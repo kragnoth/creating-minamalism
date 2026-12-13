@@ -1,0 +1,32 @@
+{
+  "values": [
+    "create:cut_asurine_stairs",
+    "create:polished_cut_asurine_stairs",
+    "create:cut_asurine_brick_stairs",
+    "create:small_asurine_brick_stairs",
+    "create:cut_crimsite_stairs",
+    "create:polished_cut_crimsite_stairs",
+    "create:cut_crimsite_brick_stairs",
+    "create:small_crimsite_brick_stairs",
+    "create:cut_limestone_stairs",
+    "create:polished_cut_limestone_stairs",
+    "create:cut_limestone_brick_stairs",
+    "create:small_limestone_brick_stairs",
+    "create:cut_ochrum_stairs",
+    "create:polished_cut_ochrum_stairs",
+    "create:cut_ochrum_brick_stairs",
+    "create:small_ochrum_brick_stairs",
+    "create:cut_scoria_stairs",
+    "create:polished_cut_scoria_stairs",
+    "create:cut_scoria_brick_stairs",
+    "create:small_scoria_brick_stairs",
+    "create:cut_scorchia_stairs",
+    "create:polished_cut_scorchia_stairs",
+    "create:cut_scorchia_brick_stairs",
+    "create:small_scorchia_brick_stairs",
+    "create:cut_veridium_stairs",
+    "create:polished_cut_veridium_stairs",
+    "create:cut_veridium_brick_stairs",
+    "create:small_veridium_brick_stairs"
+  ]
+}
