@@ -25,6 +25,7 @@ rewrite instead of a redesign.
 | `math.AngleHelper` | `foundation.lib.math.AngleHelper` | Adapted, same API |
 | `math.VecHelper` | `foundation.lib.math.VecHelper` | Adapted, same API |
 | `math.VoxelShaper` | `foundation.lib.math.VoxelShaper` | Adapted. Existing blocks still use hand-written `AllShapes` |
+| `math.Pointing` | `foundation.lib.math.Pointing` | Adapted, same API (steam engine value box) |
 | `math.BlockFace` | `foundation.lib.math.BlockFace` | Adapted. No `serializeNBT`/`fromNBT`: use `BlockFace.CODEC` with `ValueOutput.store` |
 | `data.Couple`, `data.Pair` | `foundation.lib.data.*` | Adapted. No `ListTag` `serializeEach`/`deserializeEach`: use `Couple.codec(...)` |
 | `data.Iterate` | `foundation.utility.Iterate` | Pre-existing subset |

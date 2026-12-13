@@ -67,7 +67,9 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 	public static final MapCodec<FluidPipeBlock> CODEC = simpleCodec(FluidPipeBlock::new);
 
 	public FluidPipeBlock(Properties properties) {
-		super(4 / 16f, properties);
+		// 26.1.2: PipeBlock takes the core's width in pixels (Create's 1.21.1 call passed the apothem in blocks, 4 / 16f;
+		// passed through unchanged that made the outline / hit box a 0.25 px speck, so pipes couldn't be targeted)
+		super(8f, properties);
 		this.registerDefaultState(super.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
 	}
 

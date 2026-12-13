@@ -28,6 +28,8 @@ import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntit
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.ClutchBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.GearshiftBlockEntity;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity;
+import com.simibubi.create.content.kinetics.steamEngine.SteamEngineBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
@@ -154,6 +156,16 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("item_vault", () -> new BlockEntityType<>(
 			(pos, state) -> new ItemVaultBlockEntity(AllBlockEntityTypes.ITEM_VAULT.get(), pos, state),
 			Set.of(AllBlocks.ITEM_VAULT.get())));
+
+	public static final Supplier<BlockEntityType<SteamEngineBlockEntity>> STEAM_ENGINE =
+		BLOCK_ENTITY_TYPES.register("steam_engine", () -> new BlockEntityType<>(
+			(pos, state) -> new SteamEngineBlockEntity(AllBlockEntityTypes.STEAM_ENGINE.get(), pos, state),
+			Set.of(AllBlocks.STEAM_ENGINE.get())));
+
+	public static final Supplier<BlockEntityType<PoweredShaftBlockEntity>> POWERED_SHAFT =
+		BLOCK_ENTITY_TYPES.register("powered_shaft", () -> new BlockEntityType<>(
+			(pos, state) -> new PoweredShaftBlockEntity(AllBlockEntityTypes.POWERED_SHAFT.get(), pos, state),
+			Set.of(AllBlocks.POWERED_SHAFT.get())));
 
 	public static final Supplier<BlockEntityType<ChuteBlockEntity>> CHUTE =
 		BLOCK_ENTITY_TYPES.register("chute", () -> new BlockEntityType<>(

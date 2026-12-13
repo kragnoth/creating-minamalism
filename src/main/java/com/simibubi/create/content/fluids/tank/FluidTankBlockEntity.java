@@ -47,7 +47,12 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
  * {@code TankContent}, {@code Luminosity}, {@code Uninitialized}, {@code ForceFluidLevel}, {@code LazySync}); the
  * render bounding box comes from the renderer.
  * <p>
- * Not ported yet: the boiler (steam engines), advancements, the creative tank, contraption (virtual) paths.
+ * Boiler (M1): {@link BoilerData} is back as in Create (ticked by the controller, saved under {@code Boiler}; an active
+ * boiler exposes its water-only {@link BoilerData.BoilerFluidHandler} instead of the tank, forces windows off, and
+ * its status replaces the fluid goggle tooltip). Neighbour updates below the tank reach
+ * {@link #updateBoilerTemperature()} through {@link FluidTankBlock}'s {@code updateShape}.
+ * <p>
+ * Not ported yet: advancements, the creative tank, contraption (virtual) paths.
  */
 public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, IMultiBlockEntityContainer.Fluid {
 
@@ -64,6 +69,8 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	protected int luminosity;
 	protected int width;
 	protected int height;
+
+	public BoilerData boiler;
 
 	private static final int SYNC_RATE = 8;
 	protected int syncCooldown;
@@ -82,6 +89,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		window = true;
 		height = 1;
 		width = 1;
+		boiler = new BoilerData();
 	}
 
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -126,6 +134,15 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 			updateConnectivity();
 		if (fluidLevel != null)
 			fluidLevel.tickChaser();
+		if (isController())
+			boiler.tick(this);
+	}
+
+	@Override
+	public void lazyTick() {
+		super.lazyTick();
+		if (isController())
+			boiler.updateOcclusion(this);
 	}
 
 	@Override
@@ -223,6 +240,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		controller = null;
 		width = 1;
 		height = 1;
+		boiler.clear();
 		onFluidStackChanged(tankInventory.getFluid());
 
 		BlockState state = getBlockState();
@@ -243,7 +261,18 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		FluidTankBlockEntity be = getControllerBE();
 		if (be == null)
 			return;
+		if (be.boiler.isActive())
+			return;
 		be.setWindows(!be.window);
+	}
+
+	public void updateBoilerTemperature() {
+		FluidTankBlockEntity be = getControllerBE();
+		if (be == null)
+			return;
+		if (!be.boiler.isActive())
+			return;
+		be.boiler.needsHeatLevelUpdate = true;
 	}
 
 	public void sendDataImmediately() {
@@ -298,6 +327,29 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		}
 	}
 
+	public void updateBoilerState() {
+		if (!isController())
+			return;
+
+		boolean wasBoiler = boiler.isActive();
+		boolean changed = boiler.evaluate(this);
+
+		if (wasBoiler != boiler.isActive()) {
+			if (boiler.isActive())
+				setWindows(false);
+
+			for (int yOffset = 0; yOffset < height; yOffset++)
+				for (int xOffset = 0; xOffset < width; xOffset++)
+					for (int zOffset = 0; zOffset < width; zOffset++)
+						if (level.getBlockEntity(
+							worldPosition.offset(xOffset, yOffset, zOffset)) instanceof FluidTankBlockEntity fbe)
+							fbe.refreshCapability();
+		}
+
+		if (changed)
+			notifyUpdate();
+	}
+
 	@Override
 	public void setController(BlockPos controller) {
 		if (level.isClientSide())
@@ -317,7 +369,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 
 	private ResourceHandler<FluidResource> handlerForCapability() {
 		if (isController())
-			return tankInventory;
+			return boiler.isActive() ? boiler.createHandler() : tankInventory;
 		FluidTankBlockEntity controllerBE = getControllerBE();
 		return controllerBE != null ? controllerBE.handlerForCapability() : EmptyResourceHandler.instance();
 	}
@@ -339,6 +391,8 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		FluidTankBlockEntity controllerBE = getControllerBE();
 		if (controllerBE == null)
 			return false;
+		if (controllerBE.boiler.addToGoggleTooltip(tooltip, isPlayerSneaking, controllerBE.getTotalTankSize()))
+			return true;
 		return containedFluidTooltip(tooltip, isPlayerSneaking, controllerBE.tankInventory);
 	}
 
@@ -369,6 +423,8 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 			if (overflow > 0)
 				tankInventory.drain(overflow, false);
 		}
+
+		boiler.read(compound.childOrEmpty("Boiler"), width * width * height);
 
 		boolean forceFluidLevel = compound.getBooleanOr("ForceFluidLevel", false);
 		if (forceFluidLevel || fluidLevel == null)
@@ -411,6 +467,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 	protected void write(ValueOutput compound, boolean clientPacket) {
 		if (updateConnectivity)
 			compound.putBoolean("Uninitialized", true);
+		boiler.write(compound.child("Boiler"));
 		if (lastKnownPos != null)
 			compound.store("LastKnownPos", BlockPos.CODEC, lastKnownPos);
 		if (!isController())
@@ -501,6 +558,7 @@ public class FluidTankBlockEntity extends SmartBlockEntity implements IHaveGoggl
 		if (isController())
 			setWindows(window);
 		onFluidStackChanged(tankInventory.getFluid());
+		updateBoilerState();
 		setChanged();
 	}
 

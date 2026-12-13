@@ -5,6 +5,64 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Fixes: pipe hit box, pumps pulling from the world, steam engine arm
+
+Branch `fix/pumps-pipes-engine` (main + M1 merged + these fixes). Untested; not compiled.
+
+- **Fluid pipes couldn't be targeted or broken** (waterlogged or not): 26.1.2's `PipeBlock` takes the core width in
+  pixels, the port passed Create's 1.21.1 apothem (`4 / 16f` blocks), so the outline / hit box was a 0.25 px speck.
+  Now `8` px, Create's size. Commit `dd7d4fd`, on main's code only.
+- **Pumps didn't pull from the world:** Create's `FlowSource.provideFluid` simulates a 1 mB drain of any fluid, which
+  makes an empty open pipe end offer the world's source block. The transfer-API port only offered fluid already in
+  the end's buffer, so nothing ever flowed. `OpenEndedPipe.provideFluid` now offers the world's fluid when its buffer
+  is empty (same commit).
+- **Steam engine arm (piston / linkage / connector) and steam not drawn:** the powered shaft only ticked on the
+  server, so its client copy kept the 3-tick `Warmup` it was first synced with and never counted as powered; the
+  engine found no shaft on the client. `PoweredShaftBlock` now counts the warm-up down on the client too.
+- **Test:** pipes outline / break / connect normally (also waterlogged); pump with an open pipe end in water fills a
+  tank (the source turns to flowing water, as Create); a running engine shows its moving arm and steam.
+
+## Unreleased - Steam engine and boiler (M1)
+
+Branch `handoff/M1`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
+
+- **Landed:** `create:steam_engine` and `create:powered_shaft` (`content/kinetics/steamEngine`: `SteamEngineBlock(Entity)`,
+  `PoweredShaftBlock(Entity)`, `SteamEngineRenderer`, `SteamEngineValueBox`, `SteamJetParticle(Data)`), the boiler
+  (`content/fluids/tank/BoilerData`, `BoilerHeaters`, `SoundPool`, `api/boiler/BoilerHeater`) re-added to
+  `FluidTankBlockEntity` (tick / lazy tick, `Boiler` save key, capability switch, wrench window lock, goggle status)
+  and `FluidTankBlock` (heat update from below, static `updateBoilerState`), the boiler gauge in `FluidTankRenderer`.
+  Registered: blocks (engine: copper metal; powered shaft: stone / metal, drops a shaft), block entity types, engine
+  item + creative tab (after the tank), renderers, `AllShapes.STEAM_ENGINE(_CEILING / _WALL)`, partials
+  `steam_engine/{piston, linkage, shaft_connector, gauge, gauge_dial}`, particle type `steam_jet` (23 sprites),
+  sound `create:steam`, stress capacity `steam_engine` = 1024 (config), heaters at common setup (blaze burner +
+  `create:passive_boiler_heaters`), pickaxe tag, blockstates / models / textures / loot / recipe / lang (boiler,
+  rotation direction, subtitle). Create's numbers unchanged (boiler levels, 10 mB/t per level, engine efficiency,
+  16-64 RPM, passive 1/8).
+- **Port changes (26.1.2):** `BoilerHeater.REGISTRY` is a small plain-map registry (same `register` /
+  `registerProvider` / `get`) instead of Create's `SimpleRegistry`. The boiler's fluid handler is a transfer API
+  `ResourceHandler` that takes any amount of water into the supply, journaled per transaction. `PoweredShaftBlock`
+  extends `RotatedPillarKineticBlock` with `IBE<PoweredShaftBlockEntity>` (the port's `AbstractShaftBlock` is typed to
+  `SimpleKineticBlockEntity`); no waterlogging on it (the port's shafts have none). The engine ticks on both sides
+  (own `getTicker`); `onRemove` -> `affectNeighborsAfterRemoval`; new `updateShape` signatures (engine and tank).
+  Renderers use extract -> state -> submit (no Flywheel visuals); the steam jet is four `extractRotatedQuad`s on the
+  opaque particle layer. `getTargetAngle` takes partial ticks. `RotationDirection` lives in a placeholder
+  `content/contraptions/bearing/WindmillBearingBlockEntity` (enum only, until contraptions are ported). Catnip
+  `Pointing` added to `foundation/lib/math`; `LangBuilder` / `CreateLang.translateDirect` resolve `LangBuilder`
+  arguments (Catnip's `resolveBuilders`; the boiler tooltip needs it).
+- **Not ported:** steam whistles (never counted; `Whistles` key still saved), creative tank supply, advancements
+  (`STEAM_ENGINE`, `STEAM_ENGINE_MAXED`, `PIPE_ORGAN`), Flywheel visuals, display link source, contraption handling of
+  the powered shaft, the engine's item tooltip speed range (`setGeneratorSpeed`).
+- **Checks:** `modkit check` imports / sig / holders / json / texcheck 0 findings (assets: the 6 existing
+  encased-cogwheel `LANG_UNREGISTERED` warnings only); `check_model_uvs.py` 0. Not checked: compile, rendering,
+  particle orientation, sounds.
+- **Open questions:** none.
+- **Test:** 1-block tank + water piped in + lit blaze burner under it + engine on a side + shaft two blocks out:
+  the shaft becomes a powered shaft and turns (goggles: 1024 SU at the engine's level); passive heater (e.g. magma /
+  campfire) gives the passive 1/8; bigger tank, more heat (seething = 2 per burner) and more engines raise the boiler
+  level; the gauge dial on the tank sides; no water / no heat -> stops; goggles on the tank show the boiler status;
+  wrench on the tank can't add windows while it is a boiler; the engine's value box flips direction; steam jets and
+  puff sounds while running; break the engine -> the shaft turns back into a normal shaft.
+
 ## Unreleased - Shared UI / packets (M0)
 
 Branch `handoff/M0`. Untested; not compiled. `mod_version` not bumped. Ported from the kit's Create snapshot (6.0.11).
@@ -241,39 +299,3 @@ Hand-off D1 (branch `handoff/D1`). Untested; not compiled (owner compiles). `mod
   template per material from `materials.json`, 51 materials), its README (plus a section on using it here),
   credits, preview sheet and the prebuilt resource pack `dist/material_dusts.zip`. Regenerating reproduces the
   same 67 files. No mod content changed. Listed in the agent guide's tool table.
-
-## Unreleased - Cleanup, modkit, undocumented work recorded (on 6.10.0)
-
-Housekeeping after the owner's in-game test. `mod_version` not bumped.
-
-- **Recorded (landed earlier without an entry, owner-tested):**
-  - Brass funnel and brass belt funnel (hand-off B2): `BrassFunnelBlock`, `FunnelBlockEntity.supportsFiltering()`
-    on for brass, blocks / item / assets / recipe (electron tube + brass ingot + dried kelp).
-  - Natural stones and palettes: `content/decoration/palettes/AllPaletteBlocks` registers asurine, crimsite,
-    limestone, ochrum, scoria, scorchia, veridium with cut / polished cut / cut bricks / small bricks (stairs, slab,
-    wall), layered and pillar (~250 blocks, explicit ids, `ofFullCopy` properties as in Create), creative tab, all
-    assets, loot, Create's crafting and stonecutting recipes, crushing and recycling recipes (asurine, crimsite,
-    ochrum, veridium). Not yet: connected textures (layered / pillar), stone worldgen, vanilla-stone palettes.
-- **Fixes found by modkit:** `crushing/veridium` and `veridium_recycling` named `create:copper_nugget` (does not
-  exist; those recipes failed to load) -> `minecraft:copper_nugget`; added Create's
-  `textures/block/belt/brass_belt_casing.png` (12 belt casing models referenced it).
-- **Tooling:** `tools/modkit/` added (owner's static checker / porting kit, see `tools/modkit/MODKIT.md`), with
-  `modkit.json` and project rules `modkit_rules.json` at the repo root. Additions to the kit:
-  - `api TYPE [--grep RE] [--inherited] [--fields]`: member signatures of any indexed MC / NeoForge / project type
-    (instead of reading the source file).
-  - `brief`: project snapshot (versions, registry counts, recipe types, ref content still missing, git, changelog).
-  - `refdiff FILE`: port vs Create diff, code only (imports, comments, whitespace ignored).
-  - `install DIR [--rm]`: merges a staged resource tree (files + lang keys) into the project.
-  - `port-assets` / `port-data` take `--out DIR` (stage into a hand-off folder; files the project already has are
-    skipped).
-  - `env_defaults` in `modkit.json` (no exports needed with the usual source layout); registry scan follows helper
-    methods (`cube(root, "cut_asurine")`, `encasedShaft("brass", ...)`); `sig` understands `x instanceof Foo name`
-    pattern variables (3 false NO_MEMBERs gone); `port-data --copy` crash with nothing to copy fixed.
-  - 20 port-specific `xform` rules / review flags learned in this port (`modkit_rules.json`).
-- **Removed:** `tools/dev/check_imports.py`, `tools/dev/unused_imports.py` (superseded by `modkit imports`).
-- **Docs:** CHANGELOG entries since 6.9.0 moved to the archive; `docs/AGENT_GUIDE.md` rewritten (current status,
-  modkit workflow); 26.1.2 API notes moved to `docs/PORTING_NOTES.md`; hand-off README switched to modkit staging,
-  finished tasks B1 / B2 removed; README rows updated (brass funnel, palettes, fan / chutes, slipping, inventory
-  behaviours).
-- **Checks run:** `modkit check`: imports 0, sig 0, assets 0 errors (6 lang warnings: encased cogwheel names built with
-  a ternary the scan can't follow), json 0.

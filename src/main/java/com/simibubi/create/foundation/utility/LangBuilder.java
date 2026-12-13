@@ -36,7 +36,15 @@ public class LangBuilder {
 
 	/** Appends a translation of {@code namespace + "." + langKey}. */
 	public LangBuilder translate(String langKey, Object... args) {
-		return add(Component.translatable(namespace + "." + langKey, args));
+		return add(Component.translatable(namespace + "." + langKey, resolveBuilders(args)));
+	}
+
+	/** Catnip's resolveBuilders: LangBuilder arguments become their components. */
+	public static Object[] resolveBuilders(Object[] args) {
+		for (int i = 0; i < args.length; i++)
+			if (args[i] instanceof LangBuilder builder)
+				args[i] = builder.component();
+		return args;
 	}
 
 	public LangBuilder text(String literalText) {

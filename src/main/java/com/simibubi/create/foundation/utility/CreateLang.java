@@ -20,7 +20,7 @@ public class CreateLang {
 	}
 
 	public static MutableComponent translateDirect(String key, Object... args) {
-		return Component.translatable(Create.ID + "." + key, args);
+		return Component.translatable(Create.ID + "." + key, LangBuilder.resolveBuilders(args));
 	}
 
 	/** Create: one translated component per key, {@code prefix.key} (the rows of a value settings board). */

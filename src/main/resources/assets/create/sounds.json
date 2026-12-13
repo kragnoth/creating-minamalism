@@ -11,5 +11,11 @@
       { "type": "file", "name": "create:sanding_short_1" }
     ],
     "subtitle": "create.subtitle.sanding_short"
+  },
+  "steam": {
+    "sounds": [
+      { "type": "file", "name": "create:steam", "attenuation_distance": 32 }
+    ],
+    "subtitle": "create.subtitle.steam"
   }
 }

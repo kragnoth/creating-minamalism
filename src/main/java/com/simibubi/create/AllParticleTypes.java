@@ -3,6 +3,7 @@ package com.simibubi.create;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticleData;
 import com.simibubi.create.content.kinetics.fan.AirFlowParticleData;
+import com.simibubi.create.content.kinetics.steamEngine.SteamJetParticleData;
 
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Port of Create's AllParticleTypes (the two the ported blocks use, same ids). Client providers are registered in
+ * Port of Create's AllParticleTypes (the ones the ported blocks use, same ids). Client providers are registered in
  * {@code CreateClient} through {@code RegisterParticleProvidersEvent}.
  */
 public class AllParticleTypes {
@@ -27,6 +28,9 @@ public class AllParticleTypes {
 
 	public static final DeferredHolder<ParticleType<?>, ParticleType<AirFlowParticleData>> AIR_FLOW =
 		register("air_flow", AirFlowParticleData.CODEC, AirFlowParticleData.STREAM_CODEC);
+
+	public static final DeferredHolder<ParticleType<?>, ParticleType<SteamJetParticleData>> STEAM_JET =
+		register("steam_jet", SteamJetParticleData.CODEC, SteamJetParticleData.STREAM_CODEC);
 
 	private static <T extends ParticleOptions> DeferredHolder<ParticleType<?>, ParticleType<T>> register(String name,
 		MapCodec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
