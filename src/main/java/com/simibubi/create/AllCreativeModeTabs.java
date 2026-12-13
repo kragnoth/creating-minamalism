@@ -46,6 +46,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.HYDRO_DAM.get());
 			output.accept(AllItems.HYDRO_DAM_HOUSING.get());
 			output.accept(AllItems.MECHANICAL_PRESS.get());
+			output.accept(AllItems.DEPLOYER.get());
 			output.accept(AllItems.MECHANICAL_MIXER.get());
 			output.accept(AllItems.SPOUT.get());
 			output.accept(AllItems.ITEM_DRAIN.get());
@@ -72,6 +73,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.BRASS_SHEET.get());
 			output.accept(AllItems.IRON_SHEET.get());
 			output.accept(AllItems.WHISK.get());
+			output.accept(AllItems.BRASS_HAND.get());
 			output.accept(AllItems.GOLDEN_SHEET.get());
 			output.accept(AllItems.PRECISION_MECHANISM.get());
 			output.accept(AllItems.INDUSTRIAL_IRON_BLOCK.get());

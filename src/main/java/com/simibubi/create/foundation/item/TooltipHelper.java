@@ -3,6 +3,8 @@ package com.simibubi.create.foundation.item;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.simibubi.create.foundation.utility.CreateLang;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,6 +19,18 @@ import net.minecraft.network.chat.MutableComponent;
 public class TooltipHelper {
 
 	public static final int MAX_CHARS_PER_LINE = 38;
+
+	/** Create's TooltipHelper.addHint: a gold title line and the hint text cut into goggle lines. */
+	public static void addHint(List<Component> tooltip, String hintKey, Object... messageParams) {
+		CreateLang.translate(hintKey + ".title")
+			.style(ChatFormatting.GOLD)
+			.forGoggles(tooltip);
+		Component hint = CreateLang.translateDirect(hintKey, messageParams);
+		for (Component component : cutTextComponent(hint, ChatFormatting.GRAY, ChatFormatting.WHITE))
+			CreateLang.builder()
+				.add(component)
+				.forGoggles(tooltip);
+	}
 
 	public static String makeProgressBar(int length, int filledLength) {
 		StringBuilder bar = new StringBuilder(" ");

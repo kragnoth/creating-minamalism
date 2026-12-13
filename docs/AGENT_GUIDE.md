@@ -68,7 +68,8 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 | A vanilla / NeoForge / port signature | `$M api BlockBehaviour --grep updateShape` (`--inherited`, `--fields`) |
 | Check everything before pushing | `$M check` (imports, signatures, assets, json; ~3 s) plus `python3 tools/check_model_uvs.py` |
 | What a Create class needs | `$M scope Create/path/Foo.java --ignore 'advancement\|contraption'` |
-| First draft of a ported class | `$M xform <Create file> --out /tmp/x`, then `python3 tools/port_imports.py <file>` |
+| First draft of ported classes | `$M port content/kinetics/foo/FooBlock content/kinetics/foo/FooBlockEntity` (drafts in place + one fix list; then small edits, `$M check`) |
+| Many signatures at once | `$M api ServerPlayer.openMenu Inventory.save BucketItem.getContent` |
 | What the port changed in a class | `$M refdiff src/main/java/.../Foo.java` |
 | Copy a block's / item's assets from Create | `$M port-assets name1 name2 --loot` (`--out DIR` stages them) |
 | Copy recipes / tags that are now portable | `$M port-data --kinds recipe --glob 'name' --copy --convert` (`--assume newitem` counts items you're adding; `--out DIR` stages) |
@@ -91,7 +92,8 @@ Missing one? Ask for exactly that file and say why. Don't guess 26.1.2 APIs from
 
 ## 7. Workflow per pass
 
-1. `$M brief`; read the top of `CHANGELOG.md`. 2. `$M scope` the Create classes. 3. Port into the same package /
+1. `$M brief`; read the top of `CHANGELOG.md`. 2. `$M scope` the Create classes. 3. `$M port` the classes, fix the listed lines
+with small edits (never rewrite a whole file; never print whole drafts). Port into the same package /
 class names, keeping Create's logic, ids and save keys; mark 26.1.2 changes in the class javadoc ("Port of Create's
 X ... 26.1.2 / port changes: ..."). 4. `port-assets` / `port-data`. 5. `$M check`. 6. CHANGELOG entry + README rows.
 7. Commit as Kragnoth, push. 8. Reply: what landed, port differences, what to test.

@@ -4,6 +4,49 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
 
+## Unreleased - modkit: learning from finished ports, `port` command (tooling)
+
+- `learn --pair OLD NEW`: harvests other mods' finished 1.21.1 -> 26.1.2 ports into the shipped
+  `tools/modkit/learned_ports.json` (NeoVitae + Thaumaturge: 3480 file pairs -> 170 renames, 72 class moves, 37 call
+  rewrites, 293 override parameter changes). New learned kinds: call rewrites (`.getInt(k)` -> `.getIntOr(k, 0)`,
+  `.hurt(s, a)` -> `.hurtServer(level, s, a)`) and changed override parameter lists (`saveAdditional`,
+  `appendHoverText`, `entityInside`, `neighborChanged`, ...). `modkit_learned.json` rebuilt from Create vs the port.
+- `migrate`: REWRITE findings from learned rewrites (strong ones auto-applied with `--out`), learned new parameter
+  lists under OVERRIDE findings, same-name package moves applied from one learned hit.
+- `port CLASS..`: migrate + xform + `port_imports.py`, draft written at its package path, one fix list judged on the
+  final draft (already-fixed findings dropped). Agent guide / MODKIT.md: fix listed lines with small edits instead of
+  rewriting files.
+- `api Type.member ..`: many exact, inherited lookups in one call; `--grep 'foo('` accepted. `xform --out DIR` with
+  several files creates DIR (it wrote one file named DIR before). `uuidtag` rule no longer flags `entity.getUUID()`.
+
+## Unreleased - Deployer (D1)
+
+Hand-off D1 (branch `handoff/D1`). Untested; not compiled (owner compiles). `mod_version` not bumped.
+
+- **Landed:** `DeployerBlock`, `DeployerBlockEntity`, `DeployerHandler`, `DeployerFakePlayer`, `DeployerItemHandler`,
+  `DeployerFilterSlot`, `DeployerRecipeSearchEvent`, `content/processing/AssemblyOperatorUseContext`. Registered:
+  `AllBlocks.DEPLOYER` (stone, `MapColor.PODZOL`, axe + pickaxe tags), `AllBlockEntityTypes.DEPLOYER`,
+  `AllItems.DEPLOYER` (`AssemblyOperatorBlockItem`), `AllItems.BRASS_HAND`, creative tab, stress impact 4.0,
+  `AllShapes.CASING_12PX` / `DEPLOYER_INTERACTION`, partials `DEPLOYER_POLE` / `DEPLOYER_HAND_*` (for D2), config
+  `ignoreDeployerAttacks` (kinetics), item tag `create:deployable_drink`, item capability, staged assets / loot /
+  recipes / lang. JEI: deployer is a catalyst for item application, deploying and sequenced assembly (depot kept);
+  the deploying category icon is the deployer.
+- **Port changes (26.1.2):** item capability on the transfer API (journaled); save data through ValueOutput (same
+  keys / formats); fake player dropped in `preRemoveSideEffects` (no `onRemove`); `GameProfile` is a final record
+  (profile built once from owner id + last known name); no `eat` override (food is a component; `canEat` false);
+  Create's `BlockMixin` drop capture is an `EntityJoinLevelEvent` listener; Create's `ItemUseWorld` (bucket / sand
+  paper rays) is a transient block-reach modifier; `Item.use` / `Entity.interact` / `onDestroyedByPlayer` new
+  signatures; recipe search on `ItemApplicationInput` with `SequencedAssemblyRecipe.getRecipeHolder` (new, Create's
+  holder-returning `getRecipe`). Helpers added: `BlockHelper.extinguishFire` / `invokeUse`, `TooltipHelper.addHint`.
+- **Not done (later tasks):** renderer (D2: block model only, no pole / hand; client tick not added yet);
+  belt / depot processing (D3: no `BeltProcessingBehaviour`, so a deployer facing down onto a belt or depot does
+  nothing yet, exactly where Create hands over to `BeltDeployerCallbacks`). Out of scope: contraptions, trains /
+  minecart assemblers, advancements, Ponder.
+- **Tooling:** `modkit migrate` maps Create files outside `MODKIT_REF` (e.g. a hand-off's `create-ref/`) onto the
+  snapshot by package path (was `NOT_INDEXED`); 15 new `modkit_rules.json` xform rules from this port (UUID / stack
+  / inventory NBT, `serverLevel`, `getNearest`, `GameProfile`, `RecipeWrapper`, food, `Item.use`, `Entity.interact`,
+  mixins, `playOnServer`, ...).
+
 ## Unreleased - Material dust kit (tooling)
 
 - `tools/material_dust_kit/`: the owner's dust texture generator (`dustgen.py`: recolours Neo Vitae's copper dust

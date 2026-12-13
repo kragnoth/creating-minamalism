@@ -1,288 +1,249 @@
 {
  "classes": {
-  "com.google.common.base.Predicates": {
-   "com.mojang.serialization.MapCodec": 1
+  "com.google.common.base.Predicate": {
+   "java.util.function.Predicate": 1
   },
-  "com.mojang.blaze3d.vertex.VertexConsumer": {
-   "com.mojang.math.Axis": 1
-  },
-  "com.simibubi.create.AllBlocks": {
-   "com.simibubi.create.AllBlockEntityTypes": 1,
-   "org.jspecify.annotations.Nullable": 2
-  },
-  "com.simibubi.create.AllFluids": {
-   "com.simibubi.create.Create": 1
-  },
-  "com.simibubi.create.AllItems": {
-   "com.mojang.blaze3d.vertex.PoseStack": 1
-  },
-  "com.simibubi.create.AllKeys": {
-   "com.simibubi.create.Create": 1
-  },
-  "com.simibubi.create.AllPackets": {
-   "com.simibubi.create.Create": 1
-  },
-  "com.simibubi.create.AllSoundEvents": {
-   "com.simibubi.create.Create": 1
-  },
-  "com.simibubi.create.AllTags.AllItemTags": {
-   "com.simibubi.create.api.data.datamaps.BlazeBurnerFluidFuel": 1
-  },
-  "com.simibubi.create.CreateClient": {
-   "com.simibubi.create.content.equipment.wrench.WrenchItem": 1
-  },
-  "com.simibubi.create.content.contraptions.StructureTransform": {
-   "com.simibubi.create.foundation.utility.Iterate": 1
-  },
-  "com.simibubi.create.content.equipment.wrench.IWrenchableWithBracket": {
-   "com.simibubi.create.content.equipment.wrench.IWrenchable": 1
-  },
-  "com.simibubi.create.content.equipment.zapper.terrainzapper.WorldshaperItem": {
-   "com.simibubi.create.content.fluids.tank.FluidTankItem": 1
-  },
-  "com.simibubi.create.content.fluids.potion.PotionFluidHandler": {
-   "com.simibubi.create.foundation.recipe.CreateRecipeAccess": 1
-  },
-  "com.simibubi.create.content.kinetics.base.AbstractEncasedShaftBlock": {
-   "com.simibubi.create.content.decoration.encasing.EncasingRegistry": 1
-  },
-  "com.simibubi.create.content.kinetics.simpleRelays.BracketedKineticBlockEntityRenderer": {
-   "com.simibubi.create.content.kinetics.base.KineticRenderState": 1
-  },
-  "com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity.SequenceContext": {
-   "com.simibubi.create.content.kinetics.slip.GearSlipping": 1
-  },
-  "com.simibubi.create.content.logistics.box.PackageItem": {
-   "com.mojang.math.Axis": 1
-  },
-  "com.simibubi.create.content.logistics.funnel.FunnelBlock": {
-   "com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock": 2
-  },
-  "com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder": {
-   "com.simibubi.create.foundation.recipe.IRecipeTypeInfo": 1
-  },
-  "com.simibubi.create.content.schematics.requirement.ItemRequirement": {
-   "com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity": 1
-  },
-  "com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer": {
-   "com.simibubi.create.foundation.lib.render.FluidRenderer": 1
-  },
-  "com.simibubi.create.foundation.fluid.CombinedTankWrapper": {
-   "com.simibubi.create.foundation.fluid.FluidHelper": 1,
-   "com.simibubi.create.foundation.lib.animation.LerpedFloat": 1
-  },
-  "com.simibubi.create.foundation.fluid.FluidHelper": {
-   "com.simibubi.create.foundation.lib.math.VecHelper": 1
+  "com.simibubi.create.AllDamageTypes": {
+   "com.simibubi.create.foundation.damageTypes.AllDamageTypes": 1
   },
   "com.simibubi.create.foundation.fluid.FluidRenderer": {
-   "com.simibubi.create.foundation.utility.Iterate": 1
+   "com.simibubi.create.foundation.lib.render.FluidRenderer": 1
   },
-  "com.simibubi.create.foundation.fluid.SmartFluidTank": {
-   "com.simibubi.create.foundation.lib.animation.LerpedFloat.Chaser": 1
-  },
-  "com.simibubi.create.foundation.item.ItemHelper": {
-   "com.simibubi.create.foundation.blockEntity.SmartBlockEntity": 1,
-   "com.simibubi.create.foundation.lib.data.Pair": 1
-  },
-  "com.simibubi.create.foundation.mixin.accessor.FlowingFluidAccessor": {
-   "com.simibubi.create.foundation.lib.math.BlockFace": 1
-  },
-  "com.simibubi.create.foundation.model.BakedModelHelper": {
-   "com.simibubi.create.content.kinetics.base.KineticRenderState": 1
-  },
-  "com.simibubi.create.foundation.particle.AirParticleData": {
-   "com.simibubi.create.foundation.lib.animation.LerpedFloat": 1
-  },
-  "com.simibubi.create.foundation.sound.SoundScapes": {
-   "com.simibubi.create.foundation.lib.math.VecHelper": 1
-  },
-  "com.simibubi.create.foundation.sound.SoundScapes.AmbienceGroup": {
-   "com.simibubi.create.foundation.recipe.CreateRecipeAccess": 1
-  },
-  "com.simibubi.create.foundation.utility.BlockHelper": {
-   "com.simibubi.create.foundation.lib.math.VecHelper": 1
-  },
-  "com.simibubi.create.foundation.utility.CreateLang": {
-   "com.simibubi.create.foundation.recipe.CreateRecipeAccess": 1
-  },
-  "com.simibubi.create.infrastructure.config.AllConfigs": {
-   "com.simibubi.create.foundation.utility.Iterate": 1,
-   "com.simibubi.create.infrastructure.config.CClient": 1
-  },
-  "com.tterrag.registrate.util.entry.BlockEntry": {
-   "com.simibubi.create.foundation.lib.math.VoxelShaper": 1
-  },
-  "dev.engine_room.flywheel.lib.model.baked.PartialModel": {
-   "net.minecraft.client.Minecraft": 1
-  },
-  "java.util.ArrayList": {
-   "com.simibubi.create.content.fluids.transfer.GenericItemEmptying": 1
-  },
-  "java.util.EnumMap": {
-   "java.util.LinkedHashMap": 1
-  },
-  "java.util.HashMap": {
-   "java.util.concurrent.ConcurrentHashMap": 1
-  },
-  "java.util.LinkedList": {
-   "java.util.ArrayList": 2
-  },
-  "java.util.List": {
-   "com.simibubi.create.foundation.item.ItemHelper": 1
-  },
-  "java.util.concurrent.ExecutionException": {
-   "java.util.Map": 1
-  },
-  "java.util.function.BiFunction": {
-   "com.simibubi.create.foundation.lib.math.VoxelShaper": 1
-  },
-  "java.util.function.DoubleSupplier": {
-   "com.simibubi.create.infrastructure.config.AllConfigs": 1
-  },
-  "javax.annotation.ParametersAreNonnullByDefault": {
-   "java.util.Locale": 1,
-   "org.jspecify.annotations.Nullable": 3
+  "net.createmod.catnip.animation.AnimationTickHolder": {
+   "com.simibubi.create.foundation.lib.animation.AnimationTickHolder": 1
   },
   "net.createmod.catnip.animation.LerpedFloat": {
-   "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart": 1
+   "com.simibubi.create.foundation.lib.animation.LerpedFloat": 9
+  },
+  "net.createmod.catnip.animation.LerpedFloat.Chaser": {
+   "com.simibubi.create.foundation.lib.animation.LerpedFloat.Chaser": 5
   },
   "net.createmod.catnip.data.Couple": {
-   "net.minecraft.client.renderer.block.dispatch.BlockModelRotation": 1
+   "com.simibubi.create.foundation.lib.data.Couple": 4
+  },
+  "net.createmod.catnip.data.IntAttached": {
+   "com.simibubi.create.foundation.lib.data.IntAttached": 2
   },
   "net.createmod.catnip.data.Iterate": {
-   "net.minecraft.client.renderer.SubmitNodeCollector": 1,
-   "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart": 1
+   "com.simibubi.create.foundation.utility.Iterate": 35
   },
-  "net.createmod.catnip.lang.Lang": {
-   "net.minecraft.client.renderer.block.dispatch.ModelState": 1
+  "net.createmod.catnip.data.Pair": {
+   "com.mojang.datafixers.util.Pair": 3,
+   "com.simibubi.create.foundation.lib.data.Pair": 3
+  },
+  "net.createmod.catnip.data.WorldAttached": {
+   "com.simibubi.create.foundation.lib.data.WorldAttached": 1
+  },
+  "net.createmod.catnip.lang.LangBuilder": {
+   "com.simibubi.create.foundation.utility.LangBuilder": 3
+  },
+  "net.createmod.catnip.math.AngleHelper": {
+   "com.simibubi.create.foundation.lib.math.AngleHelper": 7
+  },
+  "net.createmod.catnip.math.BlockFace": {
+   "com.simibubi.create.foundation.lib.math.BlockFace": 7
+  },
+  "net.createmod.catnip.math.VecHelper": {
+   "com.simibubi.create.foundation.lib.math.VecHelper": 30
   },
   "net.createmod.catnip.math.VoxelShaper": {
-   "com.simibubi.create.foundation.lib.math.VoxelShaper": 1
+   "com.simibubi.create.foundation.lib.math.VoxelShaper": 3
+  },
+  "net.createmod.catnip.placement.IPlacementHelper": {
+   "com.simibubi.create.foundation.placement.IPlacementHelper": 3
+  },
+  "net.createmod.catnip.placement.PlacementHelpers": {
+   "com.simibubi.create.foundation.placement.PlacementHelpers": 3
+  },
+  "net.createmod.catnip.placement.PlacementOffset": {
+   "com.simibubi.create.foundation.placement.PlacementOffset": 2
   },
   "net.createmod.catnip.render.CachedBuffers": {
-   "net.minecraft.client.renderer.SubmitNodeCollector": 1
+   "com.simibubi.create.foundation.lib.render.CachedBuffers": 6
+  },
+  "net.createmod.catnip.render.SpriteShiftEntry": {
+   "com.simibubi.create.foundation.lib.render.SpriteShiftEntry": 3
+  },
+  "net.createmod.catnip.render.SpriteShifter": {
+   "com.simibubi.create.foundation.lib.render.SpriteShifter": 1
   },
   "net.createmod.catnip.render.SuperByteBuffer": {
-   "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart": 1
+   "com.simibubi.create.foundation.lib.render.SuperByteBuffer": 2
   },
-  "net.minecraft.client.renderer.MultiBufferSource": {
-   "net.minecraft.client.renderer.SubmitNodeCollector": 2,
-   "net.minecraft.client.renderer.blockentity.BlockEntityRenderer": 1
-  },
-  "net.minecraft.client.renderer.RenderType": {
-   "net.minecraft.client.renderer.block.dispatch.BlockStateModelPart": 1,
-   "net.minecraft.client.renderer.blockentity.BlockEntityRenderer": 1
+  "net.createmod.catnip.theme.Color": {
+   "com.simibubi.create.foundation.lib.theme.Color": 1
   },
   "net.minecraft.core.Direction.Axis": {
-   "net.minecraft.util.Mth": 1
+   "com.mojang.math.Axis": 6
   },
-  "net.minecraft.core.HolderLookup": {
-   "net.minecraft.world.level.storage.ValueInput": 1
+  "net.minecraft.world.entity.animal.horse.Horse": {
+   "net.minecraft.world.entity.animal.equine.Horse": 1
   },
-  "net.minecraft.nbt.CompoundTag": {
-   "net.minecraft.core.registries.Registries": 1,
-   "net.minecraft.sounds.SoundEvents": 1
-  },
-  "net.minecraft.nbt.Tag": {
-   "net.minecraft.sounds.SoundSource": 1
-  },
-  "net.minecraft.resources.ResourceLocation": {
-   "net.minecraft.resources.Identifier": 2
-  },
-  "net.minecraft.server.level.ServerPlayer": {
-   "net.minecraft.core.registries.Registries": 1
-  },
-  "net.minecraft.sounds.SoundEvents": {
-   "net.minecraft.tags.TagKey": 1
-  },
-  "net.minecraft.util.Mth": {
-   "net.minecraft.network.chat.MutableComponent": 1
-  },
-  "net.minecraft.world.Clearable": {
-   "net.minecraft.world.Containers": 1
-  },
-  "net.minecraft.world.InteractionResultHolder": {
-   "net.minecraft.world.InteractionResult": 1
-  },
-  "net.minecraft.world.ItemInteractionResult": {
-   "net.minecraft.world.InteractionResult": 2
-  },
-  "net.minecraft.world.entity.Entity": {
-   "net.minecraft.util.RandomSource": 1
-  },
-  "net.minecraft.world.entity.LivingEntity": {
-   "net.minecraft.world.entity.InsideBlockEffectApplier": 1
+  "net.minecraft.world.entity.npc.AbstractVillager": {
+   "net.minecraft.world.entity.npc.villager.AbstractVillager": 1
   },
   "net.minecraft.world.entity.projectile.ThrownEgg": {
-   "net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion": 1
-  },
-  "net.minecraft.world.entity.projectile.ThrownPotion": {
    "net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg": 1
   },
-  "net.minecraft.world.item.crafting.Recipe": {
-   "net.minecraft.world.item.ItemStackTemplate": 1
-  },
-  "net.minecraft.world.level.BlockAndTintGetter": {
-   "net.minecraft.world.level.BlockGetter": 1
-  },
-  "net.minecraft.world.level.block.Block": {
-   "net.minecraft.world.level.ScheduledTickAccess": 1,
-   "net.minecraft.world.phys.Vec3": 1
-  },
-  "net.minecraft.world.level.block.state.BlockState": {
-   "net.minecraft.core.Direction": 1
-  },
-  "net.minecraft.world.level.block.state.StateDefinition.Builder": {
-   "net.minecraft.world.level.block.state.StateDefinition": 1
-  },
-  "net.minecraft.world.level.block.state.properties.DirectionProperty": {
-   "net.minecraft.world.level.block.state.properties.EnumProperty": 4
-  },
-  "net.minecraft.world.level.block.state.properties.Property": {
-   "net.minecraft.world.level.block.state.properties.EnumProperty": 1
-  },
-  "net.minecraft.world.phys.AABB": {
-   "net.minecraft.world.level.material.Fluids": 1,
-   "net.minecraft.world.level.storage.ValueInput": 1
-  },
-  "net.neoforged.api.distmarker.Dist": {
-   "net.minecraft.network.RegistryFriendlyByteBuf": 1
-  },
-  "net.neoforged.api.distmarker.OnlyIn": {
-   "net.minecraft.network.codec.StreamCodec": 1
-  },
-  "net.neoforged.neoforge.event.level.BlockEvent": {
-   "net.neoforged.neoforge.event.level.block.BreakBlockEvent": 1
-  },
-  "net.neoforged.neoforge.items.IItemHandler": {
-   "net.neoforged.neoforge.transfer.ResourceHandler": 2
-  },
-  "net.neoforged.neoforge.items.ItemHandlerHelper": {
-   "net.neoforged.neoforge.transfer.item.ItemResource": 2
-  },
-  "net.neoforged.neoforge.items.wrapper.RecipeWrapper": {
-   "net.neoforged.neoforge.transfer.item.ItemResource": 1
-  },
-  "net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps": {
-   "net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent": 1
+  "net.neoforged.neoforge.common.util.TriState": {
+   "net.minecraft.util.TriState": 2
   },
   "org.apache.commons.lang3.tuple.Pair": {
-   "com.simibubi.create.Create": 1,
-   "org.jspecify.annotations.Nullable": 1
-  },
-  "org.jetbrains.annotations.ApiStatus.Internal": {
-   "com.simibubi.create.content.equipment.sandPaper.SandPaperItemComponent": 1,
-   "com.simibubi.create.content.kinetics.fan.processing.FanProcessingType": 1
-  },
-  "org.jetbrains.annotations.ApiStatus.ScheduledForRemoval": {
-   "com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly": 1
-  },
-  "org.jetbrains.annotations.NotNull": {
-   "org.jspecify.annotations.Nullable": 3
+   "com.mojang.datafixers.util.Pair": 2,
+   "com.simibubi.create.foundation.lib.data.Pair": 1
   },
   "org.jetbrains.annotations.Nullable": {
-   "java.util.function.Predicate": 1,
-   "org.jspecify.annotations.Nullable": 21
+   "org.jspecify.annotations.Nullable": 40
+  }
+ },
+ "decls": {
+  "BeltFunnelBlock(BlockEntry,Properties)": {
+   "Supplier<? extends FunnelBlock> parent, Properties p_i48377_1_": 1
+  },
+  "CreateClient(IEventBus)": {
+   "ModContainer modContainer": 1
+  },
+  "DeployerRecipeSearchEvent(DeployerBlockEntity,RecipeWrapper)": {
+   "DeployerBlockEntity blockEntity, ItemApplicationInput inventory": 1
+  },
+  "ItemApplicationRecipe(AllRecipeTypes,ItemApplicationRecipeParams)": {
+   "IRecipeTypeInfo type, ItemApplicationRecipeParams params": 1
+  },
+  "SequencedAssembly(ResourceLocation,int,float)": {
+   "Identifier id, int step, float progress": 1
+  },
+  "addVariant(B,E)": {
+   "Supplier<? extends Block> encasable, Supplier<? extends Block> encased": 1
+  },
+  "advance(ResourceLocation,ItemStack,RandomSource)": {
+   "Identifier id, ItemStack input, RandomSource random": 1
+  },
+  "appliesTo(ResourceLocation,ItemStack)": {
+   "Identifier id, ItemStack input": 1
+  },
+  "applyPolish(Level,Vec3,ItemStack,ItemStack)": {
+   "Level level, ItemStack stack": 1
+  },
+  "assemble(I,Provider)": {
+   "I input": 1
+  },
+  "assemble(RecipeWrapper,Provider)": {
+   "RecipeInput input": 1
+  },
+  "blockUpdate(BlockState,LevelAccessor,BlockPos)": {
+   "LevelAccessor worldIn, BlockPos pos": 1
+  },
+  "calcRedstoneFromInventory(IItemHandler)": {
+   "ResourceHandler<ItemResource> inv": 1
+  },
+  "canPerformAction(ItemStack,ItemAbility)": {
+   "ItemInstance stack, ItemAbility itemAbility": 1
+  },
+  "dropContents(Level,BlockPos,IItemHandler)": {
+   "Level level, BlockPos pos, ResourceHandler<ItemResource> handler": 1
+  },
+  "extinguishLitBurners(Level,BlockPos,Direction)": {
+   "Level world, BlockPos pos": 1
+  },
+  "getAnalogOutputSignal(BlockState,Level,BlockPos)": {
+   "BlockState blockState, Level worldIn, BlockPos pos, Direction direction": 2,
+   "BlockState state, Level level, BlockPos pos, Direction direction": 2
+  },
+  "getCloneItemStack(BlockState,HitResult,LevelReader,BlockPos,Player)": {
+   "LevelReader level, BlockPos pos, BlockState state, boolean includeData": 2
+  },
+  "getOcclusionShape(BlockState,BlockGetter,BlockPos)": {
+   "BlockState state": 1
+  },
+  "getResultItem(Provider)": {
+   "": 1
+  },
+  "handleInput(IItemHandler,float)": {
+   "@Nullable ResourceHandler<ItemResource> inv, float startLocation": 1
+  },
+  "hitOnShaft(BlockState,BlockHitResult)": {
+   "BlockState state, BlockPos pos, BlockHitResult ray": 1
+  },
+  "isCornerOrEndPipe(BlockAndTintGetter,BlockPos,BlockState)": {
+   "BlockGetter world, BlockPos pos, BlockState state": 1
+  },
+  "keyReleased(int,int,int)": {
+   "KeyEvent event": 1
+  },
+  "loadAdditional(CompoundTag,Provider)": {
+   "ValueInput input": 1
+  },
+  "matches(RecipeWrapper,Level)": {
+   "ItemApplicationInput inv, Level level": 1,
+   "RecipeInput inv, Level level": 1
+  },
+  "mouseReleased(double,double,int)": {
+   "MouseButtonEvent event": 1
+  },
+  "onContentsChanged()": {
+   "int index, FluidStack previousContents": 1
+  },
+  "onContentsChanged(int)": {
+   "int index, ItemStack previousContents": 2
+  },
+  "read(CompoundTag,Provider)": {
+   "ValueInput nbt": 2
+  },
+  "read(CompoundTag,Provider,boolean)": {
+   "ValueInput compound, boolean clientPacket": 12,
+   "ValueInput input, boolean clientPacket": 8
+  },
+  "register()": {
+   "IEventBus modEventBus": 3
+  },
+  "register(ResourceKey,boolean,Runnable)": {
+   "NewRegistryEvent event": 1
+  },
+  "render(GuiGraphics,DeltaTracker)": {
+   "GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker": 1
+  },
+  "renderBrassFrame(GuiGraphics,int,int,int,int)": {
+   "GuiGraphicsExtractor graphics, int x, int y, int w, int h": 1
+  },
+  "renderOverlay(GuiGraphics,DeltaTracker)": {
+   "GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker": 1
+  },
+  "renderWindow(GuiGraphics,int,int,float)": {
+   "GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks": 1
+  },
+  "saveAdditional(CompoundTag,Provider)": {
+   "ValueOutput output": 1
+  },
+  "shouldDrawCasing(BlockAndTintGetter,BlockPos,BlockState)": {
+   "BlockGetter world, BlockPos pos, BlockState state": 1
+  },
+  "shouldDrawRim(BlockAndTintGetter,BlockPos,BlockState,Direction)": {
+   "BlockGetter world, BlockPos pos, BlockState state, Direction direction": 1
+  },
+  "shouldRenderHeadOnFace(Level,BlockPos,BlockState,Direction)": {
+   "BlockGetter world, BlockPos pos, BlockState state, Direction face": 1
+  },
+  "shouldRenderOffScreen(FluidTankBlockEntity)": {
+   "": 1
+  },
+  "splash(BlockPos,FluidStack)": {
+   "Level level, BlockPos pos, FluidStack fluidStack": 1
+  },
+  "toRegularPipe(LevelAccessor,BlockPos,BlockState)": {
+   "BlockGetter world, BlockPos pos, BlockState state": 1
+  },
+  "updateSpeed(BlockState,LevelAccessor,BlockPos)": {
+   "BlockState state, LevelReader world, BlockPos pos": 1
+  },
+  "updateWater(LevelAccessor,BlockState,BlockPos)": {
+   "LevelReader level, ScheduledTickAccess ticks, BlockState state, BlockPos pos": 1
+  },
+  "write(CompoundTag,Provider,boolean)": {
+   "ValueOutput compound, boolean clientPacket": 11,
+   "ValueOutput output, boolean clientPacket": 8
+  },
+  "write(Provider)": {
+   "ValueOutput nbt": 1
   }
  },
  "members": {
@@ -304,17 +265,11 @@
   "FIRE_RESISTANT": {
    "DAMAGE_RESISTANT": 1
   },
-  "FUNNEL": {
-   "DEPOT": 1
-  },
   "FluidTank": {
    "SmartFluidTank": 1
   },
   "FormattedText": {
    "Component": 1
-  },
-  "FunFunnelBehaviour": {
-   "FunDepotBehaviour": 1
   },
   "FunnelBlock": {
    "AbstractFunnelBlock": 10
@@ -338,7 +293,7 @@
    "ItemHelper": 3
   },
   "ItemInteractionResult": {
-   "InteractionResult": 26
+   "InteractionResult": 29
   },
   "ItemStack": {
    "ItemInstance": 1
@@ -366,6 +321,7 @@
    "EnumProperty": 4
   },
   "RecipeWrapper": {
+   "ItemApplicationInput": 3,
    "RecipeInput": 1
   },
   "ResourceLocation": {
@@ -395,6 +351,9 @@
   "contains": {
    "getCompound": 1
   },
+  "content": {
+   "getContent": 1
+  },
   "dimensionType": {
    "environmentAttributes": 1
   },
@@ -405,16 +364,16 @@
    "getFluid": 1
   },
   "getInt": {
-   "getIntOr": 5
+   "getIntOr": 6
   },
   "getItem": {
    "getStackInSlot": 2
   },
   "getNearest": {
-   "getApproximateNearest": 1
+   "getApproximateNearest": 2
   },
   "getNormal": {
-   "getUnitVec3i": 21
+   "getUnitVec3i": 24
   },
   "getSlots": {
    "size": 3
@@ -446,6 +405,9 @@
   "remove": {
    "removeLast": 1
   },
+  "serverLevel": {
+   "level": 1
+  },
   "setStackInSlot": {
    "setStack": 2
   },
@@ -459,5 +421,17 @@
    "level": 1
   }
  },
- "pairs": 272
+ "pairs": 280,
+ "rewrites": {
+  "getNearest/3": {
+   ".getApproximateNearest($1, $2, $3)": 1,
+   ".getApproximateNearest((float) $1, (float) $2, (float) $3)": 1
+  },
+  "onDestroyedByPlayer/5": {
+   ".onDestroyedByPlayer($1, $2, $3, heldItem, $4, $5)": 1
+  },
+  "rotateCentered/3": {
+   ".rotateCentered($1, $2, Direction.$3)": 6
+  }
+ }
 }
