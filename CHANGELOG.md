@@ -4,6 +4,13 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
 
+## Unreleased - Material dust kit (tooling)
+
+- `tools/material_dust_kit/`: the owner's dust texture generator (`dustgen.py`: recolours Neo Vitae's copper dust
+  template per material from `materials.json`, 51 materials), its README (plus a section on using it here),
+  credits, preview sheet and the prebuilt resource pack `dist/material_dusts.zip`. Regenerating reproduces the
+  same 67 files. No mod content changed. Listed in the agent guide's tool table.
+
 ## Unreleased - Cleanup, modkit, undocumented work recorded (on 6.10.0)
 
 Housekeeping after the owner's in-game test. `mod_version` not bumped.

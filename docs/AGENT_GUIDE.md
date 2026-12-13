@@ -54,6 +54,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 | `src/main/resources/` | Hand-written / copied JSON, models, textures (no datagen) |
 | `docs/` | This guide, `PORTING_NOTES.md` (26.1.2 API cheat sheet), `catnip-replacements.md`, `changelog-archive.md`, `handoff/` |
 | `tools/modkit/` | Static checker + porting kit (section 5); config `modkit.json`, rules `modkit_rules.json` at the repo root |
+| `tools/material_dust_kit/` | Dust texture generator (`dustgen.py`, `materials.json`, template, prebuilt pack in `dist/`); see its README |
 | `tools/` other | `port_imports.py` (Catnip import rewrite), `check_model_uvs.py`, `recolor_casing.py`, `dev/check_content.py` (loot / mineable tag checks), `dev/ed.py` (edit helpers) |
 
 ## 5. Tools (do this instead of reading big files)
@@ -73,6 +74,7 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 | Copy recipes / tags that are now portable | `$M port-data --kinds recipe --glob 'name' --copy --convert` (`--assume newitem` counts items you're adding; `--out DIR` stages) |
 | Merge a staged folder | `$M install DIR --rm` |
 | Ranking of what to port next | `$M port-data --kinds recipe` (blocker histogram) |
+| A dust item texture in the shared style | `python3 tools/material_dust_kit/dustgen.py tools/material_dust_kit/materials.json /tmp/d --only <material>` (add the material to `materials.json` first; README in that folder) |
 
 All of it is in `tools/modkit/MODKIT.md`. `0 findings` is not a proof: signatures of argument types, behaviour and
 rendering are only checked in game.

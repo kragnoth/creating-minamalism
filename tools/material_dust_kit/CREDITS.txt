@@ -1,0 +1,2 @@
+Dust shape and shading: Neo Vitae's copper_dust texture (Neo Vitae, https://github.com/breakinblocks/NeoVitae;
+MIT, with material adapted from Blood Magic by WayofTime under CC BY 4.0). Recoloured per material by dustgen.
