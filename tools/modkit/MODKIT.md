@@ -31,11 +31,12 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `port-assets NAME.. [--loot] [--force]` | copies blockstate/item def/models(+parents)/textures/OBJ+MTL/lang for blocks/items from the ref mod, remapping namespace. |
 | `scope CLASS.. [--depth 2] [--ignore RE] [--all]` | import-closure of ref classes: which are PORTED/MISSING (+lines), external libs needing replacements, `AllX.MEMBER`/config refs the project lacks. Registry classes (`AllFoo`) are checked member-wise, not traversed. |
 | `xform FILE.. [--out DIR\|--inplace]` | mechanical 1.21.1->26.1 rewrites (see RULES in modkit.py; extend via modkit_rules.json `[{id,regex,repl,note}]`); prints REVIEW lines for things needing hands. |
-| `learn` | harvests rename pairs from already-ported files (ref file vs ported file, line diff) into `modkit_learned.json` (commit it; re-run after porting more classes). |
+| `learn [--pair OLD NEW]..` | harvests renames, class moves, call rewrites and override changes from finished ports (see below); commit the output. |
+| `port CLASS.. [--into DIR] [--force]` | migrate + xform + import rewrite -> drafts at their package paths + one fix list (see Porting loop). |
 | `migrate FILE.. [--out DIR]` | for original-version files: lists every break against the NEW sources (class/import gone, member gone, override signature changed) with ranked replacement candidates `[score reason]`, old vs new signatures, and `learned xN` hits. `--out` writes copies with only high-confidence 1:1 renames applied (unique same-signature rename, learned x>=2, class moved package). Needs `old_lib_sources`. |
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
-| `api TYPE.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
+| `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
 | `refdiff FILE..` | diff of a ported file vs the reference file at the same package path, imports/comments/whitespace stripped: only what the port changed. |
 | `install DIR [--rm]` | merges a staged resource tree (from `port-assets/port-data --out`) into the project: copies new files, merges `lang/en_us.json` keys, lists conflicts (never overwrites); `--rm` deletes DIR when clean. |
@@ -79,9 +80,33 @@ Typical: `learn` once, then `migrate path/Class.java --out /tmp/draft`, hand-fix
 - Decompiled MC sources must be unpatched vanilla; NeoForge additions are covered by `neo_patches` + extension heuristics.
 - Always still compile/run once in game: rendering, behaviour and data semantics are not verified.
 
-## Known gaps (2026-12-13)
+## Porting loop (cheapest in tokens)
 
-- `api --grep` is a regex on member **names**: `foo\(` matches nothing (no error). Use `^foo$`.
-- `api --inherited` doesn't list every NeoForge `I*Extension` default (e.g. `IEntityExtension.captureDrops`).
-- `migrate` ranks by name similarity: low scores (<70) are usually wrong; the hand fixes of past ports are
-  `modkit_rules.json` REVIEW notes, so run `xform` on the draft too. Cheapest loop: draft -> write -> `check`.
+1. `modkit port <Create class paths, no .java>` - per class: migrate (renames, class moves, **learned rewrites**) ->
+   xform -> `tools/port_imports.py` -> draft written at its package path in the project (`--into DIR`; an existing
+   project file is kept and the draft goes to a temp dir unless `--force`), then ONE list of the lines still needing
+   hands, judged on the final draft (fixed findings are dropped).
+2. Fix only those lines with small edits. Don't re-read or rewrite whole files.
+3. `modkit check`; repeat 2-3. Look things up in batches: `modkit api ServerPlayer.openMenu Inventory.save BucketItem.getContent`.
+
+## Learning from finished ports
+
+`learn` harvests from file pairs (same package path in old and new):
+- renames (one identifier changed), class moves (changed imports with the same simple name),
+- **call rewrites** `.getInt(k) -> .getIntOr(k, 0)`: kept only if the new call reuses every old argument, the rewrite
+  covers >= 40% of that call's uses in the old code (drops `Map.get` vs `Registry.get`) and calls no mod-local helper,
+- **override changes** `saveAdditional(CompoundTag,Provider) -> (ValueOutput output)`, shown under OVERRIDE findings.
+
+`learn` alone = this project's port (ref vs project) -> `modkit_learned.json`. `learn --pair OLD NEW [--pair ..]`
+= other mods' finished 1.21.1 -> 26.x ports (whole checkouts; `src/*/java` paired by source set), filtered to
+Minecraft / NeoForge names, merged into the shipped `tools/modkit/learned_ports.json` (`--replace` rebuilds).
+`migrate` / `port` read both. Shipped sources: NeoVitae 1.21.1 -> 26.1.2, Thaumaturge 1.21.1 -> 26.1.2 (3480 file
+pairs). Add any well-ported mod the same way; more pairs = more `learned xN` hits.
+Auto-applied by `migrate --out` / `port`: unique same-signature renames, learned renames x>=2, class moves, learned
+rewrites with >= 5 uses, >= 85% dominance and no local variable in the template. Everything else is listed.
+
+## Notes
+
+- `api --grep` is a regex on member names (`foo(` is accepted); `Type.member` arguments do exact, inherited
+  lookups for many members in one call.
+- `migrate` scores < 70 are usually wrong guesses by name similarity; prefer `learned`, REWRITE and REVIEW lines.

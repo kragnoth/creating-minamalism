@@ -5,7 +5,8 @@ Inputs: new index (target libs + ref mod files), old index (old libs). For each 
   api-diff   same parameter+return types under another name (rename), same signature in a related class (moved)
   class      same simple name in another package, or the class whose member names overlap the old class most (renamed)
   nested     nested class/field whose name shares tokens with the old field (Capabilities.ItemHandler -> Capabilities.Item.BLOCK)
-  learned    pairs harvested from already-ported project files (ref file vs ported file, line diff)
+  learned    pairs harvested from finished ports (ref vs ported file, or any --pair OLD NEW mod checkouts): renames,
+             class moves, call-shape rewrites (.getInt(k) -> .getIntOr(k, 0)), changed override parameter lists
 """
 import os, re, json, difflib
 from collections import Counter, defaultdict
@@ -193,44 +194,200 @@ class Prober:
 
 
 # ---------------------------------------------------------------- learning from the project's own ported files
+# ---------------------------------------------------------------- learning from finished ports
+CALL = re.compile(r'\.([a-zA-Z_]\w*)\s*\(')
+DECL = re.compile(r'^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|protected|private|static|final|abstract|synchronized|default)\s+)*'
+                  r'(?:<[^>]+>\s+)?[\w<>\[\],.? ]+?\s+(\w+)\s*\(([^()]*)\)\s*(?:throws [\w., ]+)?\s*\{?\s*$')
+KEYWORDS = {'true', 'false', 'null', 'new', 'this', 'super', 'instanceof', 'return'}
+
+
+def split_args(s, i):
+    """s[i] is just after '('; returns (args, index of the closing ')') or (None, i)."""
+    depth, cur, args, q = 0, '', [], None
+    while i < len(s):
+        c = s[i]
+        if q:
+            cur += c
+            if c == q and s[i - 1] != '\\': q = None
+        elif c in '"\'': q = c; cur += c
+        elif c in '([{': depth += 1; cur += c
+        elif c in ')]}':
+            if c == ')' and depth == 0:
+                if cur.strip() or args: args.append(cur.strip())
+                return args, i
+            depth -= 1; cur += c
+        elif c == ',' and depth == 0 and cur.count('<') <= cur.count('>'): args.append(cur.strip()); cur = ''
+        else: cur += c
+        i += 1
+    return None, i
+
+
+def calls(line):
+    """[(name, args, start of '.name', index of ')')] for every '.name(...)' on the line."""
+    out = []
+    for m in CALL.finditer(line):
+        a, e = split_args(line, m.end())
+        if a is not None: out.append((m.group(1), a, m.start(), e))
+    return out
+
+
+def _template(oargs, nname, nargs):
+    """new call written in terms of the old call's arguments ($1..$n); None unless every old argument is reused."""
+    if not oargs: return None
+    used = set()
+    def sub(x):
+        for k, a in enumerate(oargs):
+            if a and a == x: used.add(k); return f'${k + 1}'
+        for k, a in enumerate(oargs):
+            if a and len(a) > 2:
+                pat = r'(?<![\w$])' + re.escape(a) + r'(?!\w)'
+                if re.search(pat, x): used.add(k); x = re.sub(pat, f'${k + 1}', x)
+        return x
+    t = [sub(x) for x in nargs]
+    return f'.{nname}(' + ', '.join(t) + ')' if len(used) == len(oargs) else None
+
+
+def context_free(tpl):
+    """True when a rewrite template needs no local variable (only $n, literals, Types / CONSTANTS)."""
+    body = re.sub(r'"[^"]*"', '', tpl.split('(', 1)[1])
+    return not any(w not in KEYWORDS for w in re.findall(r'(?<![\w$.])([a-z]\w*)', body))
+
+
+def apply_template(tpl, args):
+    return re.sub(r'\$(\d+)', lambda m: args[int(m.group(1)) - 1] if int(m.group(1)) <= len(args) else m.group(0), tpl)
+
+
+def _ptypes(params):
+    out = []
+    for p in params.split(','):
+        p = re.sub(r'@\w+(\([^)]*\))?\s*', '', p).replace('final ', '').strip()
+        if not p: continue
+        t = p.rsplit(None, 1)[0] if ' ' in p else p
+        out.append(re.sub(r'<.*>', '', t).split('.')[-1].strip())
+    return ','.join(out)
+
+
+def java_roots(d):
+    """a mod checkout -> {'main': .../src/main/java, ...}; a plain source dir -> {'main': d}."""
+    src = os.path.join(d, 'src')
+    if os.path.isdir(src):
+        r = {s: os.path.join(src, s, 'java') for s in os.listdir(src) if os.path.isdir(os.path.join(src, s, 'java'))}
+        if r: return r
+    return {'main': d}
+
+
+def _learn_file(a, b, acc):
+    members, classes, rewrites, decls, seen = acc
+    for l in a:
+        if not l.lstrip().startswith(('import ', '//', '*', '/*')):
+            for n, ar, _, _ in calls(l): seen[f'{n}/{len(ar)}'] += 1
+    sm = difflib.SequenceMatcher(None, [x.strip() for x in a], [x.strip() for x in b], autojunk=False)
+    # class moves: imports that changed, matched by simple name (independent of line alignment)
+    ia = {l.strip().rstrip(';').split()[-1] for l in a if l.startswith('import ') and not l.startswith('import static')}
+    ib = {l.strip().rstrip(';').split()[-1] for l in b if l.startswith('import ') and not l.startswith('import static')}
+    added = defaultdict(list)
+    for x in ib - ia: added[x.rpartition('.')[2]].append(x)
+    for x in ia - ib:
+        hit = added.get(x.rpartition('.')[2])
+        if hit and len(hit) == 1: classes[x][hit[0]] += 1
+    # overridden / declared methods whose parameter list changed (single-line declarations)
+    da, db = defaultdict(list), defaultdict(list)
+    for l in a:
+        m = DECL.match(l)
+        if m and not l.strip().startswith(('return', 'new ', 'else', 'if', 'throw')): da[m.group(1)].append(m.group(2).strip())
+    for l in b:
+        m = DECL.match(l)
+        if m and not l.strip().startswith(('return', 'new ', 'else', 'if', 'throw')): db[m.group(1)].append(m.group(2).strip())
+    for name, ps in da.items():
+        if len(ps) == 1 and len(db.get(name, ())) == 1 and _ptypes(ps[0]) != _ptypes(db[name][0]):
+            decls[f'{name}({_ptypes(ps[0])})'][db[name][0]] += 1
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag != 'replace' or i2 - i1 != j2 - j1: continue
+        for x, y in zip(a[i1:i2], b[j1:j2]):
+            if x.lstrip().startswith(('import ', '//', '*', '/*')): continue
+            # single identifier substitutions (member / type renames)
+            ta, tb = Counter(IDENT.findall(x)), Counter(IDENT.findall(y))
+            dA, dB = ta - tb, tb - ta
+            if len(dA) == 1 and len(dB) == 1 and sum(dA.values()) == 1 and sum(dB.values()) == 1:
+                o, n = next(iter(dA)), next(iter(dB))
+                dotted = lambda t, line: re.search(r'[.:]\s*' + re.escape(t) + r'\b', line) is not None
+                camel = lambda t: t[0].isupper() and not t.isupper()
+                if o != n and len(o) > 3 and len(n) > 3 and ((dotted(o, x) and dotted(n, y)) or (camel(o) and camel(n))):
+                    members[o][n] += 1
+            # call-shape rewrites: .old(a, b) -> .new(<expr of a, b>)
+            cy = [(n, ar) for n, ar, _, _ in calls(y)]
+            for n, ar, _, _ in calls(x):
+                if (n, ar) in cy: continue
+                for n2, a2 in cy:
+                    if n2 != n and n2.lower()[:3] != n.lower()[:3]: continue
+                    t = _template(ar, n2, a2)
+                    if t and t != f'.{n}(' + ', '.join(f'${k + 1}' for k in range(len(ar))) + ')':
+                        rewrites[f'{n}/{len(ar)}'][t] += 1
+                        break
+
+
+def harvest_pairs(pairs, lib_names=None, min_count=1):
+    """pairs: [(old_root, new_root)] - mod checkouts or source dirs (files paired by package path).
+    lib_names: if given, keep only rewrites / overrides / renames of names that exist in the OLD Minecraft / NeoForge
+    sources (drops each mod's own refactors)."""
+    acc = (defaultdict(Counter), defaultdict(Counter), defaultdict(Counter), defaultdict(Counter), Counter())
+    n_pairs = 0
+    for old, new in pairs:
+        ro, rn = java_roots(old), java_roots(new)
+        for set_name, rnew in rn.items():
+            rold = ro.get(set_name)
+            if not rold: continue
+            for dp, _, fs in os.walk(rnew):
+                for f in fs:
+                    if not f.endswith('.java'): continue
+                    rel = os.path.relpath(os.path.join(dp, f), rnew)
+                    po = os.path.join(rold, rel)
+                    if not os.path.exists(po): continue
+                    n_pairs += 1
+                    _learn_file(open(po, encoding='utf8', errors='replace').read().splitlines(),
+                                open(os.path.join(dp, f), encoding='utf8', errors='replace').read().splitlines(), acc)
+    members, classes, rewrites, decls, seen = acc
+    # a rewrite must cover a real share of that call's uses in the old code (drops Map.get vs Registry.get)
+    rewrites = {k: c for k, c in rewrites.items() if sum(c.values()) >= .4 * seen.get(k, 0)}
+    # templates calling a mod's own helper (rKey(..)) don't transfer
+    rewrites = {k: Counter({t: v for t, v in c.items() if not re.search(r'(?<![\w.$])[a-z]\w*\(', t.split('(', 1)[1])}) for k, c in rewrites.items()}
+    rewrites = {k: c for k, c in rewrites.items() if c}
+    keep = (lambda k: True) if lib_names is None else (lambda k: k.split('/')[0].split('(')[0] in lib_names)
+    lib_cls = (lambda k: True) if lib_names is None else (lambda k: k.startswith(('net.minecraft', 'net.neoforged', 'com.mojang')))
+    return {
+        'members': {o: dict(c.most_common(2)) for o, c in members.items() if keep(o) and sum(c.values()) >= min_count},
+        'classes': {o: dict(c.most_common(2)) for o, c in classes.items() if lib_cls(o) and sum(c.values()) >= min_count},
+        'rewrites': {k: dict(c.most_common(3)) for k, c in rewrites.items() if keep(k) and sum(c.values()) >= min_count},
+        'decls': {k: dict(c.most_common(2)) for k, c in decls.items() if keep(k) and sum(c.values()) >= min_count},
+        'pairs': n_pairs,
+    }
+
+
 def harvest(ref_roots, proj_roots):
-    """pair ref/ported files by relative path; line-diff; one-identifier substitutions -> counts."""
-    refs = {}
-    for r in ref_roots:
-        for dp, _, fs in os.walk(r):
-            for f in fs:
-                if f.endswith('.java'): refs[os.path.relpath(os.path.join(dp, f), r)] = os.path.join(dp, f)
-    members, classes = defaultdict(Counter), defaultdict(Counter)
-    pairs = 0
-    for pr in proj_roots:
-        for dp, _, fs in os.walk(pr):
-            for f in fs:
-                if not f.endswith('.java'): continue
-                rel = os.path.relpath(os.path.join(dp, f), pr)
-                if rel not in refs: continue
-                pairs += 1
-                a = open(refs[rel], encoding='utf8', errors='replace').read().splitlines()
-                b = open(os.path.join(dp, f), encoding='utf8', errors='replace').read().splitlines()
-                sm = difflib.SequenceMatcher(None, [x.strip() for x in a], [x.strip() for x in b], autojunk=False)
-                for tag, i1, i2, j1, j2 in sm.get_opcodes():
-                    if tag != 'replace' or i2 - i1 != j2 - j1: continue
-                    for x, y in zip(a[i1:i2], b[j1:j2]):
-                        if x.lstrip().startswith('import ') and y.lstrip().startswith('import '):
-                            ox, ny = x.strip().rstrip(';').split()[-1], y.strip().rstrip(';').split()[-1]
-                            if ox != ny and not x.startswith('import static'): classes[ox][ny] += 1
-                            continue
-                        ta, tb = Counter(IDENT.findall(x)), Counter(IDENT.findall(y))
-                        da, db = ta - tb, tb - ta
-                        if len(da) == 1 and len(db) == 1 and sum(da.values()) == 1 and sum(db.values()) == 1:
-                            o, n = next(iter(da)), next(iter(db))
-                            dotted = lambda t, line: re.search(r'[.:]\s*' + re.escape(t) + r'\b', line) is not None
-                            camel = lambda t: t[0].isupper() and not t.isupper()
-                            if o != n and len(o) > 3 and len(n) > 3 and ((dotted(o, x) and dotted(n, y)) or (camel(o) and camel(n))):
-                                members[o][n] += 1
-    # keep consistent pairs only
-    mem = {o: dict(c.most_common(2)) for o, c in members.items() if sum(c.values()) >= 1}
-    cls = {o: dict(c.most_common(2)) for o, c in classes.items()}
-    return {'members': mem, 'classes': cls, 'pairs': pairs}
+    """the project's own port: reference (original) sources vs ported sources."""
+    return harvest_pairs([(r, p) for r in ref_roots for p in proj_roots])
+
+
+def merge_learned(*ds):
+    out = {'members': {}, 'classes': {}, 'rewrites': {}, 'decls': {}, 'pairs': 0}
+    for d in ds:
+        if not d: continue
+        out['pairs'] += d.get('pairs', 0)
+        for k in ('members', 'classes', 'rewrites', 'decls'):
+            for o, c in (d.get(k) or {}).items():
+                dst = out[k].setdefault(o, {})
+                for n, v in c.items(): dst[n] = dst.get(n, 0) + v
+    return out
+
+
+def best_rewrite(learned, name, nargs, min_count=3, dominance=.8):
+    """(template, count, share, context_free) of the dominant learned rewrite for .name(n args), or None."""
+    c = (learned.get('rewrites') or {}).get(f'{name}/{nargs}')
+    if not c: return None
+    tpl, n = max(c.items(), key=lambda kv: kv[1])
+    tot = sum(c.values())
+    if n < min_count or n / tot < dominance: return None
+    return tpl, n, n / tot, context_free(tpl)
 
 
 # ---------------------------------------------------------------- driver
@@ -266,6 +423,17 @@ def migrate_files(cfg, new_idx, old_idx, files, learned, show_all=False):
             c = pr.probe_class(fq)
             if c: lines.append(f'{rel}:{ln} CLASS {fq} -> ' + ' | '.join(f'{x[1]} [{x[0]} {x[2]}]' for x in c)); edits[rf].append(('class', fq, c[0]))
             else: lines.append(f'{rel}:{ln} CLASS {fq} -> (no candidate; removed?)')
+        # learned call rewrites (from finished ports): every call whose name/arity has a dominant learned rewrite
+        for ln, line in enumerate(text, 1):
+            if line.lstrip().startswith(('import', '//', '*')): continue
+            for name, args, st, en in calls(line):
+                br = best_rewrite(learned, name, len(args))
+                if not br: continue
+                tpl, n, share, free = br
+                newcall = apply_template(tpl, args)
+                lines.append(f'{rel}:{ln} REWRITE .{name}({", ".join(args)}) -> {newcall} [learned x{n} {share:.0%}'
+                             + ('' if free else '; uses a local: check the name') + ']')
+                if free and n >= 5 and share >= .85: edits[rf].append(('rewrite', ln, name, len(args), tpl))
         ck.check_file(rf)
     seen = set()
     for k, ex in ck.extra.items():
@@ -290,6 +458,11 @@ def migrate_files(cfg, new_idx, old_idx, files, learned, show_all=False):
             c, olds = pr.probe_override(cls, ex['name'], ex['ptypes'])
             o = f" old({', '.join(olds[0][1]['p'])})->{olds[0][1]['ret']}" if olds else ''
             lines.append(f"{rel}:{ln} OVERRIDE {simple(cls)}.{ex['name']}({', '.join(simple(x) for x in ex['ptypes'])}){o} -> " + (' | '.join(f'{x[1]} [{x[0]} {x[2]}]' for x in c) or '(no candidate; removed?)'))
+            key = f"{ex['name']}({','.join(re.sub(r'<.*>', '', x).split('.')[-1] for x in ex['ptypes'])})"
+            ld = (learned.get('decls') or {}).get(key)
+            if ld:
+                lp, ln_ = max(ld.items(), key=lambda kv: kv[1])
+                lines.append(f"{rel}:{ln}   learned x{ln_} new params: ({lp})")
         elif kind == 'ctor':
             lines.append(f"{rel}:{ln} CTOR {msg}")
     return lines, edits
@@ -303,11 +476,19 @@ def apply_edits(edits, out_dir):
         lines = txt.split('\n')
         n = 0
         for e in es:
+            if e[0] == 'rewrite':
+                _, ln, name, na, tpl = e
+                line = lines[ln - 1]
+                for cn, args, st, en in calls(line):
+                    if cn == name and len(args) == na:
+                        lines[ln - 1] = line[:st] + apply_template(tpl, args) + line[en + 1:]; n += 1
+                        break
+                continue
             if e[0] == 'method':
                 _, old, new, ln = e
                 l2 = re.sub(r'\b%s\s*\(' % re.escape(old), new + '(', lines[ln - 1], count=1)
                 if l2 != lines[ln - 1]: lines[ln - 1] = l2; n += 1
-            elif e[0] == 'class' and (e[2][2].startswith('moved') or (e[2][2].startswith('learned x') and int(e[2][2].split('x')[1]) >= 2)):
+            elif e[0] == 'class' and (e[2][2].startswith('moved') or (e[2][2].startswith('learned x') and (int(e[2][2].split('x')[1]) >= 2 or simple(e[1]) == simple(e[2][1])))):
                 old, new = e[1], e[2][1]
                 so, sn = simple(old), simple(new)
                 body = '\n'.join(lines)

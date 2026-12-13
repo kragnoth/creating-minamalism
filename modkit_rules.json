@@ -133,7 +133,7 @@
  },
  {
   "id": "uuidtag",
-  "regex": "\\.(getUUID|putUUID)\\(",
+  "regex": "\\.getUUID\\(\"|\\.putUUID\\(|\\.hasUUID\\(",
   "repl": null,
   "note": "UUID in NBT: output.store(k, UUIDUtil.CODEC, id) / input.read(k, UUIDUtil.CODEC) (same int-array format)"
  },

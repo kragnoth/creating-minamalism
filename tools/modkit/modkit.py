@@ -724,31 +724,108 @@ RULES = [
 ]
 
 
-def cmd_xform(a):
-    c = Cfg(a.cfg) if find_cfg('.') or a.cfg else None
+def load_rules(c):
     rules = list(RULES)
     rp = os.path.join(c.root, 'modkit_rules.json') if c else None
     if rp and os.path.exists(rp):
         for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
+    return rules
+
+
+def xform_text(txt, rules):
+    """apply the mechanical rules; returns (text, [(line, id, note)] review flags, Counter of applied ids)."""
+    flags, applied = [], Counter()
+    for rid, rx, rep, note in rules:
+        if rep is None:
+            for m in re.finditer(rx, txt):
+                flags.append((txt.count('\n', 0, m.start()) + 1, rid, note))
+        else:
+            txt, n = re.subn(rx, rep, txt)
+            if n: applied[rid] += n
+    return txt, flags, applied
+
+
+def cmd_xform(a):
+    c = Cfg(a.cfg) if find_cfg('.') or a.cfg else None
+    rules = load_rules(c)
+    if a.out and len(a.files) > 1: os.makedirs(a.out, exist_ok=True)
     for f in a.files:
-        txt = open(f, encoding='utf8', errors='replace').read()
-        orig, flags, applied = txt, [], Counter()
-        for rid, rx, rep, note in rules:
-            if rep is None:
-                for m in re.finditer(rx, txt):
-                    flags.append((txt.count('\n', 0, m.start()) + 1, rid, note))
-            else:
-                txt, n = re.subn(rx, rep, txt)
-                if n: applied[rid] += n
+        orig = open(f, encoding='utf8', errors='replace').read()
+        txt, flags, applied = xform_text(orig, rules)
         print(f'# {f}: applied ' + (' '.join(f'{k}x{v}' for k, v in applied.items()) or 'nothing'))
         grp = defaultdict(list)
         for ln, rid, note in flags: grp[(rid, note)].append(ln)
         for (rid, note), lns in grp.items(): print(f'  REVIEW {rid} lines {",".join(map(str, lns[:12]))}: {note}')
         if a.out:
-            dest = a.out if not os.path.isdir(a.out) else os.path.join(a.out, os.path.basename(f))
+            dest = os.path.join(a.out, os.path.basename(f)) if os.path.isdir(a.out) else a.out
             open(dest, 'w').write(txt); print('  wrote', dest)
         elif a.inplace and txt != orig:
             open(f, 'w').write(txt)
+
+
+def cmd_port(a):
+    """one pass per class: migrate (renames, learned rewrites, class moves) -> xform -> tools/port_imports.py ->
+    draft written at its package path in the project, plus ONE compact list of the lines still needing hands.
+    Then fix those lines with small edits (don't rewrite the file) and run `check`."""
+    import migrate, tempfile, subprocess
+    c = Cfg(a.cfg)
+    new = c.index(extra=c.ref_java)
+    old = c.old_index()
+    learned = load_learned(c)
+    rules = load_rules(c)
+    refs = tuple(os.path.realpath(r) for r in c.ref_java)
+    files = []
+    for t in a.files:
+        if os.path.exists(t): files.append(os.path.realpath(t)); continue
+        t2 = t.replace('\\', '/'); t2 = t2 if t2.endswith('.java') else t2 + '.java'
+        hit = [p for p in new.files if p.replace(os.sep, '/').endswith('/' + t2) and p.startswith(refs)]
+        if not hit: print('  not found:', t); continue
+        files.append(hit[0])
+    lines, edits = migrate.migrate_files(c, new, old, files, learned)
+    tmp = tempfile.mkdtemp(prefix='modkit_port_')
+    done = dict((os.path.basename(d), n) for d, n in migrate.apply_edits(edits, tmp))
+    into = a.into or (c.java[0] if c.java else '.')
+    pi = os.path.join(c.root, 'tools', 'port_imports.py')
+    for f in files:
+        base = os.path.basename(f)
+        src = os.path.join(tmp, base) if base in done else f
+        real = os.path.realpath(f)
+        if '/src/main/java/' in real: pkg_rel = real.split('/src/main/java/', 1)[1]
+        else: pkg_rel = next((os.path.relpath(real, r) for r in refs if real.startswith(r)), base)
+        dest = os.path.join(into, pkg_rel)
+        txt, flags, applied = xform_text(open(src, encoding='utf8', errors='replace').read(), rules)
+        if os.path.exists(dest) and not a.force:
+            dest = os.path.join(tmp, 'draft', pkg_rel)
+            print(f'WRN EXISTS {pkg_rel}: project file kept; draft at {dest} (--force overwrites)')
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        open(dest, 'w').write(txt)
+        if os.path.exists(pi): subprocess.run([sys.executable, pi, dest], capture_output=True)
+        final = open(dest, encoding='utf8', errors='replace').read()
+        flags = xform_text(final, [r for r in rules if r[2] is None])[1]   # review flags on the final draft only
+        fl = final.split('\n')
+        print(f'== {pkg_rel} -> {c.rel(dest) if dest.startswith(c.root) else dest}  (auto: {done.get(base, 0)} migrate, '
+              + (' '.join(f'{k}x{v}' for k, v in applied.items()) or '0 xform') + ')')
+        out = []
+        for ln, rid, note in flags: out.append((ln, f'REVIEW {rid}: {note}'))
+        name = base[:-5]
+        for l in lines:
+            m = re.match(r'(\S+?):(\d+) (.*)', l)
+            if m and m.group(1).endswith('/' + name + '.java') or (m and m.group(1) == name + '.java'):
+                out.append((int(m.group(2)), m.group(3)))
+        def still_open(ln, msg):
+            """drop findings the automatic steps already fixed (judged on the final draft)."""
+            line = fl[ln - 1] if 0 < ln <= len(fl) else ''
+            m = re.match(r'CLASS ([\w.]+)', msg)
+            if m: return ('import ' + m.group(1) + ';') in final
+            m = re.match(r'(?:METHOD|FIELD) [\w.]*?\.(\w+)|REWRITE \.(\w+)\(', msg)
+            if m: return re.search(r'\b' + (m.group(1) or m.group(2)) + r'\b', line) is not None
+            return True
+        out = [(ln, msg) for ln, msg in out if still_open(ln, msg)]
+        seen = set()
+        for ln, msg in sorted(out):
+            if (ln, msg) in seen: continue
+            seen.add((ln, msg)); print(f'  {ln}: {msg[:a.width]}')
+    print('# next: fix the listed lines with small edits (not a full rewrite), then `modkit check`.')
 
 
 # ------------------------------------------------------------------ check (everything) / release
@@ -809,14 +886,39 @@ def cmd_selftest(a):
     return 0 if ok else 1
 
 
+SHIPPED_LEARNED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'learned_ports.json')
+
+
+def load_learned(c):
+    """project learned file (its own port) + the tool's shipped learned_ports.json (other finished ports)."""
+    import migrate
+    ds = [json.load(open(p)) for p in (c.learned_path, SHIPPED_LEARNED) if os.path.exists(p)]
+    return migrate.merge_learned(*ds)
+
+
 def cmd_learn(a):
+    """project: ref_java vs java -> modkit_learned.json. --pair OLD NEW (mod checkouts, repeatable): other finished
+    ports, filtered to Minecraft / NeoForge names, merged into the shipped tools/modkit/learned_ports.json."""
     import migrate
     c = Cfg(a.cfg)
-    data = migrate.harvest(c.ref_java, c.java)
-    json.dump(data, open(c.learned_path, 'w'), indent=1, sort_keys=True)
-    print(f"# learn: {data['pairs']} ref/ported file pairs -> {len(data['members'])} member rename(s), {len(data['classes'])} class/import change(s) -> {c.learned_path}")
-    top = sorted(data['members'].items(), key=lambda kv: -sum(kv[1].values()))[:a.top]
-    for o, n in top: print(f'  {o} -> {", ".join(f"{k} x{v}" for k, v in n.items())}')
+    if a.pair:
+        old = c.old_index()
+        names = set()
+        for t in old.types.values(): names |= set(t['methods']) | set(t.get('fields', {}) or ())
+        names |= {t['simple'] for t in old.types.values()}
+        data = migrate.harvest_pairs([tuple(p) for p in a.pair], lib_names=names, min_count=a.min)
+        prev = json.load(open(SHIPPED_LEARNED)) if os.path.exists(SHIPPED_LEARNED) and not a.replace else None
+        data = migrate.merge_learned(prev, data)
+        data['sources'] = sorted(set((prev or {}).get('sources', [])) | {os.path.basename(os.path.normpath(n)) for _, n in a.pair})
+        dest = SHIPPED_LEARNED
+    else:
+        data = migrate.harvest(c.ref_java, c.java)
+        dest = c.learned_path
+    json.dump(data, open(dest, 'w'), indent=1, sort_keys=True)
+    print(f"# learn: {data['pairs']} file pairs -> {len(data['members'])} rename(s), {len(data['classes'])} class move(s), "
+          f"{len(data.get('rewrites', {}))} call rewrite(s), {len(data.get('decls', {}))} override change(s) -> {dest}")
+    top = sorted(data.get('rewrites', {}).items(), key=lambda kv: -sum(kv[1].values()))[:a.top]
+    for o, n in top: print(f'  {o} -> ' + ' | '.join(f'{k} x{v}' for k, v in n.items()))
 
 
 def cmd_migrate(a):
@@ -824,7 +926,7 @@ def cmd_migrate(a):
     c = Cfg(a.cfg)
     new = c.index(extra=c.ref_java)
     old = c.old_index()
-    learned = json.load(open(c.learned_path)) if os.path.exists(c.learned_path) else {'members': {}, 'classes': {}}
+    learned = load_learned(c)
     files = []
     for t in a.files:
         if os.path.exists(t): files.append(os.path.abspath(t)); continue
@@ -875,13 +977,24 @@ def _find_types(idx, name):
 def cmd_api(a):
     """Compact member list of a Minecraft / NeoForge / project type (instead of opening a 3000-line source file)."""
     c = Cfg(a.cfg); idx = c.index()
-    rx = re.compile(a.grep, re.I) if a.grep else None
+    def mk(p): return re.compile(re.sub(r'\\?\(\)?$', '', p) + ('$' if p.endswith('(') or p.endswith('\\(') else ''), re.I) if p else None
+    queries = []
     for name in a.types:
+        # Type.member (member lower-case) -> exact member, inherited, only types that have it
+        head, _, mem = name.rpartition('.')
+        if head and mem[:1].islower() and _find_types(idx, head):
+            queries.append((head, re.compile('^' + re.escape(mem) + '$'), True))
+        else:
+            queries.append((name, mk(a.grep), False))
+    for name, rx, member_q in queries:
         fqns = _find_types(idx, name)
         if not fqns: print(f'? {name}: not indexed'); continue
         for fqn in fqns:
             t = idx.types[fqn]
-            order = idx.hierarchy(fqn)[0] if a.inherited else [fqn]
+            order = idx.hierarchy(fqn)[0] if (a.inherited or member_q) else [fqn]
+            if member_q and not any(rx.search(nm) for o in order if o in idx.types for nm in idx.types[o]['methods']) \
+                    and not any(rx.search(f) for o in order if o in idx.types for f in (idx.types[o].get('fields') or {})):
+                continue
             ext = ', '.join(t['ext']); imp = ', '.join(t['impl'])
             print(f"# {t['kind']} {fqn}{' extends ' + ext if ext else ''}{' implements ' + imp if imp else ''}  ({c.rel(t['file'])}:{t['line']})")
             if not a.no_ctors:
@@ -1026,7 +1139,13 @@ def main():
     p = sp.add_parser('port-assets', parents=[com]); p.add_argument('names', nargs='+'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--force', action='store_true'); p.add_argument('--loot', action='store_true'); p.set_defaults(f=cmd_port_assets)
     p = sp.add_parser('scope', parents=[com]); p.add_argument('targets', nargs='+'); p.add_argument('--all', action='store_true'); p.add_argument('--depth', type=int, default=2); p.add_argument('--ignore', help='regex of ref classes to skip (advancement|contraption...)'); p.set_defaults(f=cmd_scope)
     p = sp.add_parser('xform', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out'); p.add_argument('--inplace', action='store_true'); p.set_defaults(f=cmd_xform)
-    p = sp.add_parser('learn', parents=[com]); p.add_argument('--top', type=int, default=25); p.set_defaults(f=cmd_learn)
+    p = sp.add_parser('learn', parents=[com]); p.add_argument('--top', type=int, default=25)
+    p.add_argument('--pair', nargs=2, action='append', metavar=('OLD', 'NEW'), help='finished port: old and new mod checkout (repeatable)')
+    p.add_argument('--min', type=int, default=1, help='min occurrences kept (with --pair)'); p.add_argument('--replace', action='store_true', help='rebuild learned_ports.json instead of merging')
+    p.set_defaults(f=cmd_learn)
+    p = sp.add_parser('port', parents=[com], help='migrate+xform+imports -> drafts in place + one fix list'); p.add_argument('files', nargs='+')
+    p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
+    p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
     p = sp.add_parser('api', parents=[com], help='member signatures of a type'); p.add_argument('types', nargs='+'); p.add_argument('--grep'); p.add_argument('--inherited', action='store_true'); p.add_argument('--fields', action='store_true'); p.add_argument('--no-ctors', action='store_true'); p.set_defaults(f=cmd_api)
     p = sp.add_parser('install', parents=[com], help='merge a staged resource tree'); p.add_argument('dir'); p.add_argument('--rm', action='store_true'); p.set_defaults(f=cmd_install)

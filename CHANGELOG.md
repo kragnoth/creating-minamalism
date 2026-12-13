@@ -4,6 +4,21 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
 
+## Unreleased - modkit: learning from finished ports, `port` command (tooling)
+
+- `learn --pair OLD NEW`: harvests other mods' finished 1.21.1 -> 26.1.2 ports into the shipped
+  `tools/modkit/learned_ports.json` (NeoVitae + Thaumaturge: 3480 file pairs -> 170 renames, 72 class moves, 37 call
+  rewrites, 293 override parameter changes). New learned kinds: call rewrites (`.getInt(k)` -> `.getIntOr(k, 0)`,
+  `.hurt(s, a)` -> `.hurtServer(level, s, a)`) and changed override parameter lists (`saveAdditional`,
+  `appendHoverText`, `entityInside`, `neighborChanged`, ...). `modkit_learned.json` rebuilt from Create vs the port.
+- `migrate`: REWRITE findings from learned rewrites (strong ones auto-applied with `--out`), learned new parameter
+  lists under OVERRIDE findings, same-name package moves applied from one learned hit.
+- `port CLASS..`: migrate + xform + `port_imports.py`, draft written at its package path, one fix list judged on the
+  final draft (already-fixed findings dropped). Agent guide / MODKIT.md: fix listed lines with small edits instead of
+  rewriting files.
+- `api Type.member ..`: many exact, inherited lookups in one call; `--grep 'foo('` accepted. `xform --out DIR` with
+  several files creates DIR (it wrote one file named DIR before). `uuidtag` rule no longer flags `entity.getUUID()`.
+
 ## Unreleased - Deployer (D1)
 
 Hand-off D1 (branch `handoff/D1`). Untested; not compiled (owner compiles). `mod_version` not bumped.
