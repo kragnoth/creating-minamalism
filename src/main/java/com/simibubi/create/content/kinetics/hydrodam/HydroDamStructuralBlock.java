@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.model.TiledBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -63,6 +64,12 @@ public class HydroDamStructuralBlock extends Block implements TiledBlock, IWrenc
 	}
 
 	@Override
+	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
+		CollisionContext context) {
+		return HydroDamProfile.collision(state.getValue(FACING), state.getValue(PART));
+	}
+
+	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state,
 		boolean includeData, Player player) {
 		return new ItemStack(AllItems.HYDRO_DAM.get());
@@ -95,6 +102,12 @@ public class HydroDamStructuralBlock extends Block implements TiledBlock, IWrenc
 		BlockPos offset = state.getValue(PART)
 			.offset(state.getValue(FACING));
 		return pos.offset(-offset.getX(), -offset.getY(), -offset.getZ());
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+		BlockPos master = getMaster(pos, state);
+		HydroDamBlock.spawnSpray(level, master, level.getBlockState(master), random);
 	}
 
 	private static boolean masterValid(BlockGetter level, BlockPos pos, BlockState state) {

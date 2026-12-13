@@ -6,7 +6,9 @@
     "side": "create:block/hydro_dam_side",
     "end": "create:block/hydro_dam_side",
     "back": "create:block/hydro_dam_recess_back",
-    "rside": "create:block/hydro_dam_recess_side"
+    "rside": "create:block/hydro_dam_recess_side",
+    "deck": "create:block/hydro_dam_deck",
+    "rail": "create:block/hydro_dam_rail"
   },
   "elements": [
     {
