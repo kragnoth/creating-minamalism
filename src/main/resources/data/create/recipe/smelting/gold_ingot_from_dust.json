@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": "create:gold_dust",
+  "result": {
+    "count": 1,
+    "id": "minecraft:gold_ingot"
+  }
+}

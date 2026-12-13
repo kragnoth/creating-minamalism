@@ -5,6 +5,25 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
 are untested until he says so.
 
+## Unreleased - Natural material dusts
+
+Branch `handoff/dusts`. Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** 35 dust items `create:<material>_dust` (`AllItems.*_DUST`, list `AllItems.DUSTS`, creative tab after powdered
+  obsidian), textures from `tools/material_dust_kit` (`create:item/<material>_dust` targets added to `materials.json`),
+  item definitions, models, lang, tags `c:dusts` and `c:dusts/<material>`. Metals: iron, gold, copper, zinc, tin, lead,
+  silver, nickel, aluminum, uranium, osmium, platinum, iridium, cobalt, titanium, tungsten, chromium, magnesium.
+  Gems / minerals: diamond, emerald, lapis, quartz, coal, amethyst, ruby, sapphire, peridot, sulfur, saltpeter, salt,
+  fluorite, certus quartz, apatite, cinnabar, graphite. Not added: alloys, charcoal, silicon, netherite, ender pearl
+  (made or dropped, not mined), redstone and obsidian (already exist).
+- **Port changes (owner decision):** washing crushed raw iron / copper / gold / zinc now gives 1 dust of that metal
+  instead of 9 nuggets (the bonus outputs are unchanged). Iron, copper, gold and zinc dust smelt (200 ticks) and blast
+  (100) to their ingot like the crushed raw materials. This differs from Create, where washing gives nuggets.
+- **Not done yet:** dusts of tin, lead, silver, nickel, ... have no recipe (no ingots / ores in the port yet; compat in a
+  later pass). No processing chain for gem dusts. No crushing / milling recipes make dusts; only washing does.
+- **Test:** wash each crushed raw in a fan (1 dust + the old bonus), smelt and blast each dust, creative tab shows 35
+  dusts with textures and names.
+
 ## Unreleased - Chain drives (C1)
 
 Hand-off C1 (branch `handoff/C1`). Untested; not compiled. `mod_version` not bumped.
