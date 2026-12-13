@@ -4,7 +4,8 @@
     "MODKIT_MC": "/home/claude/src/mc26",
     "MODKIT_NEO": "/home/claude/src/neo26/src",
     "MODKIT_NEO_PATCHES": "/home/claude/src/neo26/ud/patches",
-    "MODKIT_REF": "/home/claude/src/create/Create-mc1.21.1-dev"
+    "MODKIT_REF": "/home/claude/src/create/Create-mc1.21.1-dev",
+    "MODKIT_FLY": "/home/claude/src/create-fly"
   },
   "namespace": "create",
   "java_roots": [
@@ -38,5 +39,6 @@
   "old_neo_patches": [
     "$MODKIT_OLD_NEO_PATCHES"
   ],
-  "learned_file": "tools/modkit/modkit_learned.json"
+  "learned_file": "tools/modkit/modkit_learned.json",
+  "fly_root": "$MODKIT_FLY"
 }

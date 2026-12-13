@@ -39,6 +39,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
 | `refdiff FILE..` | diff of a ported file vs the reference file at the same package path, imports/comments/whitespace stripped: only what the port changed. |
+| `fly REGEX [--show \| --copy DIR]` | searches the pinned Create-Fly snapshot (`fly_root`, fetch with `tools/fly/fetch.sh`): Catnip, Ponder, Flywheel and Create already on MC 26.1.2 (Fabric). Lists matches under their original package names; `--show` prints the file with packages mapped back (`net.createmod.catnip/ponder`, `dev.engine_room.flywheel`, `com.simibubi.create`); `--copy DIR` writes it there and lists the Fabric imports to replace. |
 | `install DIR [--rm]` | merges a staged resource tree (from `port-assets/port-data --out`) into the project: copies new files, merges `lang/en_us.json` keys, lists conflicts (never overwrites); `--rm` deletes DIR when clean. |
 
 `port-assets` and `port-data` take `--out DIR`: write into DIR (laid out like a resource root) instead of the

@@ -33,6 +33,7 @@ class Cfg:
             if not os.environ.get(k):
                 os.environ[k] = v if os.path.isabs(v) else os.path.normpath(os.path.join(self.root, v))
         g = lambda k, dflt=None: d.get(k, dflt)
+        self.fly = os.path.expandvars(d['fly_root']) if d.get('fly_root') else ''
         ab = lambda p: p if os.path.isabs(p) else os.path.normpath(os.path.join(self.root, os.path.expandvars(os.path.expanduser(p))))
         self.d = d
         self.namespace = g('namespace')
@@ -1167,6 +1168,72 @@ def cmd_refdiff(a):
     return 0
 
 
+# ------------------------------------------------------------------ Create-Fly reference (Catnip / Ponder / Flywheel on 26.1)
+FLY_PKG = [  # Fly package -> original package (Fly splits client code into ...client...)
+    ('com.zurrtum.create.client.catnip', 'net.createmod.catnip'), ('com.zurrtum.create.catnip', 'net.createmod.catnip'),
+    ('com.zurrtum.create.client.ponder', 'net.createmod.ponder'), ('com.zurrtum.create.ponder', 'net.createmod.ponder'),
+    ('com.zurrtum.create.client.flywheel', 'dev.engine_room.flywheel'),
+    ('com.zurrtum.create.client', 'com.simibubi.create'), ('com.zurrtum.create', 'com.simibubi.create'),
+]
+
+
+def _fly_files(c):
+    if not c.fly or not os.path.isdir(c.fly):
+        sys.exit(f'Create-Fly not found at {c.fly or "(fly_root unset)"}: run bash tools/fly/fetch.sh')
+    out = []
+    for sub in ('src/main/java', 'src/client/java'):
+        root = os.path.join(c.fly, sub)
+        for dp, _, fs in os.walk(root):
+            for f in fs:
+                if f.endswith('.java'): out.append((root, os.path.join(dp, f)))
+    return out
+
+
+def _fly_orig(fqn):
+    for a, b in FLY_PKG:
+        if fqn == a or fqn.startswith(a + '.'): return b + fqn[len(a):]
+    return fqn
+
+
+def cmd_fly(a):
+    """Find code in the pinned Create-Fly snapshot (Fabric, MC 26.1.2; Catnip, Ponder, Flywheel and Create already on
+    26.1 rendering). Lists matches with their original package; --show prints one file; --copy DIR writes it with
+    packages mapped back to the originals (net.createmod.catnip / ponder, dev.engine_room.flywheel,
+    com.simibubi.create) as a starting point. Fabric-only calls (net.fabricmc, Fabric mixins, FabricBlockStateModel)
+    are listed for replacement with NeoForge equivalents."""
+    c = Cfg(a.cfg)
+    rx = re.compile(a.pattern, re.I)
+    hits = []
+    for root, fp in _fly_files(c):
+        rel = os.path.relpath(fp, root)
+        fqn = rel[:-5].replace(os.sep, '.')
+        if rx.search(fqn) or rx.search(os.path.basename(fp)[:-5]):
+            hits.append((fqn, fp))
+    hits.sort(key=lambda h: (len(h[0]), h[0]))
+    if not hits: print('no match'); return 1
+    if a.show or a.copy:
+        fqn, fp = hits[0]
+        text = open(fp, encoding='utf-8', errors='replace').read()
+        mapped = text
+        for x, y in FLY_PKG: mapped = mapped.replace(x + '.', y + '.').replace('package ' + x + ';', 'package ' + y + ';')
+        fab = sorted(set(re.findall(r'^import (net\.fabricmc[\w.]*);', text, re.M)))
+        print(f'# {_fly_orig(fqn)}  (Fly: {c.rel(fp) if fp.startswith(c.root) else fp}, {text.count(chr(10))} lines)')
+        if fab: print('# Fabric imports to replace: ' + ', '.join(fab))
+        if a.copy:
+            dest = os.path.join(a.copy, *_fly_orig(fqn).split('.')) + '.java'
+            os.makedirs(os.path.dirname(dest), exist_ok=True); open(dest, 'w').write(mapped)
+            print('# wrote', dest)
+        else:
+            print(mapped)
+        return 0
+    lim = a.max or 40
+    for fqn, fp in hits[:lim]:
+        n = sum(1 for _ in open(fp, encoding='utf-8', errors='replace'))
+        print(f'{n:5d}  {_fly_orig(fqn)}' + ('' if _fly_orig(fqn) == fqn else f'   [fly: {fqn}]'))
+    if len(hits) > lim: print(f'... {len(hits) - lim} more (--max)')
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(prog='modkit')
     com = argparse.ArgumentParser(add_help=False)
@@ -1195,6 +1262,7 @@ def main():
     p = sp.add_parser('install', parents=[com], help='merge a staged resource tree'); p.add_argument('dir'); p.add_argument('--rm', action='store_true'); p.set_defaults(f=cmd_install)
     p = sp.add_parser('brief', parents=[com], help='project snapshot for an LLM'); p.add_argument('--missing', action='store_true'); p.add_argument('--commits', type=int, default=8); p.add_argument('--entries', type=int, default=8); p.set_defaults(f=cmd_brief)
     p = sp.add_parser('refdiff', parents=[com], help='port vs reference diff, code only'); p.add_argument('files', nargs='+'); p.add_argument('--context', type=int, default=1); p.set_defaults(f=cmd_refdiff)
+    p = sp.add_parser('fly', parents=[com], help='find / show / copy code from the pinned Create-Fly snapshot'); p.add_argument('pattern'); p.add_argument('--show', action='store_true'); p.add_argument('--copy'); p.set_defaults(f=cmd_fly)
     p = sp.add_parser('selftest', parents=[com]); p.set_defaults(f=cmd_selftest)
     p = sp.add_parser('release', parents=[com]); p.add_argument('--bump', choices=['major', 'minor', 'patch']); p.add_argument('--zip'); p.set_defaults(f=cmd_release)
     a = ap.parse_args()

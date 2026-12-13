@@ -123,6 +123,16 @@ Hand-off T1, merged in `3930c51`. **Compiled and tested in game by the owner (20
 - **Open questions:** port Create's `ConnectedPillarBlock` (block-state side flags, so side-by-side pillar columns of
   equal length join)? That changes the pillar blocks' states, so left out here.
 
+## Unreleased - Create-Fly as a pinned reference (tooling)
+
+- `tools/fly/fetch.sh`: fetches Create-Fly (ZurrTum, Fabric port of Create on MC 26.1.2) at commit `797422d` into
+  `MODKIT_FLY` (`/home/claude/src/create-fly`). Reference only, never a build dependency.
+- `modkit fly REGEX [--show | --copy DIR]`: finds Fly classes (Catnip 167 files, Ponder 210, Flywheel 460, Create on
+  26.1 rendering) under their original package names and copies one out with packages mapped back
+  (`net.createmod.catnip/ponder`, `dev.engine_room.flywheel`, `com.simibubi.create`), listing Fabric imports.
+- Agent guide rule 8: Catnip / Ponder / Flywheel stay out as dependencies; tasks may take code from Fly
+  (MIT libraries, Fly's own changes CC0) with credits.
+
 ## Unreleased - Deployer belt processing (D3)
 
 Hand-off D3 (branch `handoff/D3`, from main after D2). Untested; not compiled. `mod_version` not bumped.

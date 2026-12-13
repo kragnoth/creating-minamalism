@@ -22,7 +22,10 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 5. "Can you do X?" = answer feasibility briefly; implement only when asked.
 6. Replies short and direct; no recaps of older open items.
 7. Do exactly what a specific instruction says; if you have serious doubts, say so and offer an alternative.
-8. **No Catnip / Flywheel / Ponder** (white-room replacements in `foundation/lib` with Catnip's names).
+8. **No Catnip / Flywheel / Ponder dependencies** (white-room replacements in `foundation/lib` with Catnip's names).
+   When a task needs more of them, take the 26.1.2 code from the pinned Create-Fly reference (section 5, `modkit fly`):
+   Catnip, Ponder, Flywheel are MIT, Fly's own changes CC0; keep the original package names, replace Fabric calls
+   with NeoForge ones, and credit the source in the class javadoc + `licenses/`.
 9. Gear slipping (port addition) stays on in config for testing.
 10. Licence: the README's "MIT" line is probably wrong (Create 6 code is All Rights Reserved upstream). Flagged to
     the owner; don't change it unless asked.
@@ -78,6 +81,7 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 | Copy a block's / item's assets from Create | `$M port-assets name1 name2 --loot` (`--out DIR` stages them) |
 | Copy recipes / tags that are now portable | `$M port-data --kinds recipe --glob 'name' --copy --convert` (`--assume newitem` counts items you're adding; `--out DIR` stages) |
 | Merge a staged folder | `$M install DIR --rm` |
+| Catnip / Ponder / Flywheel / Create code already on 26.1 (Fabric port) | `bash tools/fly/fetch.sh` once, then `$M fly <regex>` (list), `--show` (print, packages mapped to the originals), `--copy DIR` (write a starting copy; Fabric imports listed) |
 | Ranking of what to port next | `$M port-data --kinds recipe` (blocker histogram) |
 | A dust item texture in the shared style | `python3 tools/material_dust_kit/dustgen.py tools/material_dust_kit/materials.json /tmp/d --only <material>` (add the material to `materials.json` first; README in that folder) |
 
@@ -91,6 +95,8 @@ rendering are only checked in game.
 | Create 1.21.1 (reference) | `/home/claude/src/create/Create-mc1.21.1-dev` (`MODKIT_REF`) | `git clone --depth 1 -b mc1.21.1/dev https://github.com/Creators-of-Create/Create` |
 | Minecraft 26.1.2 sources | `/home/claude/src/mc26` (`MODKIT_MC`; dir containing `net/`, `com/`) | Not downloadable in the sandbox: ask the owner for the decompiled sources jar from his dev setup, unzip |
 | NeoForge 26.1.2.130 sources + patches | `/home/claude/src/neo26/src` (`MODKIT_NEO`), `/home/claude/src/neo26/ud/patches` (`MODKIT_NEO_PATCHES`) | Ask for `neoforge-26.1.2.130-sources.jar` (unzip to `src`) and `-userdev.jar` (unzip to `ud`) |
+
+| Create-Fly (Fabric, MC 26.1.2; Catnip / Ponder / Flywheel embedded) | `/home/claude/src/create-fly` (`MODKIT_FLY`) | `bash tools/fly/fetch.sh` (pinned commit `797422d`) |
 
 If you were given the hand-off kit (`creating-minamalism-handoff.zip`): `bash setup.sh`, then `source env.sh` sets every path above; see its `HANDOFF.md`.
 
