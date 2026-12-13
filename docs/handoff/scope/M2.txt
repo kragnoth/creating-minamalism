@@ -1,0 +1,52 @@
+# scope: 13 ref class(es) needed (from 6 target(s)); depth, lines, class, status
+  MISSING d0    75 com.simibubi.create.content.kinetics.saw.CuttingRecipe
+  MISSING d0   254 com.simibubi.create.content.kinetics.saw.SawBlock
+  MISSING d0   536 com.simibubi.create.content.kinetics.saw.SawBlockEntity
+  MISSING d0    35 com.simibubi.create.content.kinetics.saw.SawFilterSlot
+  MISSING d0   236 com.simibubi.create.content.kinetics.saw.SawRenderer
+  MISSING d0   344 com.simibubi.create.content.kinetics.saw.TreeCutter
+  MISSING d1     0 com.simibubi.create.AllTags
+  MISSING d1   161 com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity
+  MISSING d1   196 com.simibubi.create.content.kinetics.drill.DrillBlock
+  MISSING d1    67 com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer
+  MISSING d1    39 com.simibubi.create.foundation.recipe.RecipeConditions
+  MISSING d1    38 com.simibubi.create.foundation.utility.AbstractBlockBreakQueue
+  MISSING d1   527 com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld
+# missing lines to port: 2508
+# external (needs replacement) imports:
+  net.createmod.catnip.math.VecHelper x4
+  net.createmod.catnip.placement.IPlacementHelper x2
+  net.createmod.catnip.placement.PlacementHelpers x2
+  net.createmod.catnip.placement.PlacementOffset x2
+  dev.engine_room.flywheel.lib.transform.TransformStack x2
+  dev.engine_room.flywheel.api.visualization.VisualizationManager x1
+  dev.engine_room.flywheel.lib.model.baked.PartialModel x1
+  net.createmod.catnip.render.CachedBuffers x1
+  net.createmod.catnip.render.SuperByteBuffer x1
+  net.createmod.catnip.math.AngleHelper x1
+  net.createmod.catnip.data.Iterate x1
+  net.createmod.catnip.nbt.NBTHelper x1
+  net.createmod.ponder.api.level.PonderLevel x1
+  dev.engine_room.flywheel.api.visualization.VisualizationLevel x1
+# registry/config members used but not in project:
+   AllAdvancements.SAW_PROCESSING
+   AllBlockEntityTypes.DRILL
+   AllBlockEntityTypes.SAW
+   AllBlockTags.NON_BREAKABLE
+   AllBlockTags.ROOTS
+   AllBlockTags.SLIMY_LOGS
+   AllBlockTags.SOLID_CROPS
+   AllBlockTags.TREE_ATTACHMENTS
+   AllBlocks.MECHANICAL_DRILL
+   AllBlocks.MECHANICAL_SAW
+   AllPartialModels.SAW_BLADE_HORIZONTAL_ACTIVE
+   AllPartialModels.SAW_BLADE_HORIZONTAL_INACTIVE
+   AllPartialModels.SAW_BLADE_HORIZONTAL_REVERSED
+   AllPartialModels.SAW_BLADE_VERTICAL_ACTIVE
+   AllPartialModels.SAW_BLADE_VERTICAL_INACTIVE
+   AllPartialModels.SAW_BLADE_VERTICAL_REVERSED
+   AllRecipeTypes.CUTTING
+   AllSoundEvents.SAW_ACTIVATE_STONE
+   AllSoundEvents.SAW_ACTIVATE_WOOD
+   config.recipes.allowStonecuttingOnSaw.get
+   config.recipes.bulkCutting.get

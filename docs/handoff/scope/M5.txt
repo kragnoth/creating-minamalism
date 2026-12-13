@@ -1,0 +1,38 @@
+# scope: 11 ref class(es) needed (from 8 target(s)); depth, lines, class, status
+  MISSING d0   192 com.simibubi.create.content.logistics.depot.EjectorBlock
+  MISSING d0   667 com.simibubi.create.content.logistics.depot.EjectorBlockEntity
+  MISSING d0    32 com.simibubi.create.content.logistics.depot.EjectorElytraPacket
+  MISSING d0    51 com.simibubi.create.content.logistics.depot.EjectorItem
+  MISSING d0    65 com.simibubi.create.content.logistics.depot.EjectorPlacementPacket
+  MISSING d0   113 com.simibubi.create.content.logistics.depot.EjectorRenderer
+  MISSING d0   270 com.simibubi.create.content.logistics.depot.EjectorTargetHandler
+  MISSING d0    30 com.simibubi.create.content.logistics.depot.EjectorTriggerPacket
+  MISSING d1    17 com.simibubi.create.content.kinetics.base.ShaftRenderer
+  MISSING d1    50 com.simibubi.create.foundation.networking.BlockEntityConfigurationPacket
+# missing lines to port: 1487
+# external (needs replacement) imports:
+  net.createmod.catnip.platform.CatnipServices x4
+  net.createmod.catnip.math.VecHelper x4
+  net.createmod.catnip.net.base.ServerboundPacketPayload x3
+  dev.engine_room.flywheel.lib.transform.TransformStack x2
+  net.createmod.catnip.data.IntAttached x2
+  net.createmod.catnip.math.AngleHelper x2
+  net.createmod.catnip.animation.LerpedFloat x1
+  net.createmod.catnip.animation.LerpedFloat.Chaser x1
+  net.createmod.catnip.data.Iterate x1
+  net.createmod.catnip.data.Pair x1
+  net.createmod.catnip.nbt.NBTHelper x1
+  net.createmod.catnip.net.base.ClientboundPacketPayload x1
+  dev.engine_room.flywheel.api.visualization.VisualizationManager x1
+  dev.engine_room.flywheel.lib.transform.Rotate x1
+  dev.engine_room.flywheel.lib.transform.Translate x1
+# registry/config members used but not in project:
+   AllBlockEntityTypes.WEIGHTED_EJECTOR
+   AllBlocks.WEIGHTED_EJECTOR
+   AllPackets.EJECTOR_ELYTRA
+   AllPackets.PLACE_EJECTOR
+   AllPackets.S_PLACE_EJECTOR
+   AllPackets.TRIGGER_EJECTOR
+   AllPartialModels.EJECTOR_TOP
+   config.kinetics.ejectorScanInterval.get
+   config.kinetics.maxEjectorDistance.get

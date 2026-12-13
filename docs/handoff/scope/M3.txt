@@ -1,0 +1,72 @@
+# scope: 18 ref class(es) needed (from 10 target(s)); depth, lines, class, status
+  MISSING d0   667 com.simibubi.create.content.kinetics.mechanicalArm.AllArmInteractionPointTypes
+  MISSING d0    86 com.simibubi.create.content.kinetics.mechanicalArm.ArmAngleTarget
+  MISSING d0   117 com.simibubi.create.content.kinetics.mechanicalArm.ArmBlock
+  MISSING d0   672 com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity
+  MISSING d0   219 com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint
+  MISSING d0   229 com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler
+  MISSING d0    45 com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType
+  MISSING d0    44 com.simibubi.create.content.kinetics.mechanicalArm.ArmItem
+  MISSING d0    72 com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket
+  MISSING d0   205 com.simibubi.create.content.kinetics.mechanicalArm.ArmRenderer
+  MISSING d1   287 com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlock
+  MISSING d1   572 com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity
+  MISSING d1   254 com.simibubi.create.content.kinetics.saw.SawBlock
+  MISSING d1   244 com.simibubi.create.content.logistics.tunnel.BeltTunnelBlock
+  MISSING d1     7 com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions
+  MISSING d1    42 com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour
+  MISSING d1     0 com.simibubi.create.foundation.gui.AllIcons
+# missing lines to port: 3762
+# external (needs replacement) imports:
+  net.createmod.catnip.math.VecHelper x6
+  net.createmod.catnip.math.AngleHelper x3
+  net.createmod.catnip.platform.CatnipServices x3
+  net.createmod.catnip.lang.Lang x2
+  net.createmod.catnip.nbt.NBTHelper x2
+  net.createmod.catnip.data.Iterate x2
+  net.createmod.catnip.math.Pointing x2
+  dev.engine_room.flywheel.lib.visualization.VisualizationHelper x1
+  net.createmod.catnip.animation.LerpedFloat x1
+  net.createmod.catnip.outliner.Outliner x1
+  net.createmod.catnip.net.base.ClientboundPacketPayload x1
+  net.createmod.catnip.net.base.ServerboundPacketPayload x1
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecs x1
+  dev.engine_room.flywheel.api.visualization.VisualizationManager x1
+  dev.engine_room.flywheel.lib.transform.TransformStack x1
+# registry/config members used but not in project:
+   AllAdvancements.ARM_BLAZE_BURNER
+   AllAdvancements.ARM_MANY_TARGETS
+   AllAdvancements.CRAFTER
+   AllAdvancements.CRAFTER_LAZY
+   AllAdvancements.MECHANICAL_ARM
+   AllAdvancements.MUSICAL_ARM
+   AllBlockEntityTypes.ANDESITE_TUNNEL
+   AllBlockEntityTypes.MECHANICAL_ARM
+   AllBlockEntityTypes.MECHANICAL_CRAFTER
+   AllBlockEntityTypes.SAW
+   AllBlocks.MECHANICAL_ARM
+   AllBlocks.MECHANICAL_CRAFTER
+   AllBlocks.MECHANICAL_SAW
+   AllBlocks.PACKAGER
+   AllBlocks.REPACKAGER
+   AllBlocks.TRACK_STATION
+   AllBlocks.WEIGHTED_EJECTOR
+   AllIcons.I_ARM_FORCED_ROUND_ROBIN
+   AllIcons.I_ARM_PREFER_FIRST
+   AllIcons.I_ARM_ROUND_ROBIN
+   AllItems.CRAFTER_SLOT_COVER
+   AllPackets.PLACE_ARM
+   AllPackets.S_PLACE_ARM
+   AllPartialModels.ARM_BASE
+   AllPartialModels.ARM_CLAW_BASE
+   AllPartialModels.ARM_CLAW_BASE_GOGGLES
+   AllPartialModels.ARM_CLAW_GRIP_LOWER
+   AllPartialModels.ARM_CLAW_GRIP_UPPER
+   AllPartialModels.ARM_COG
+   AllPartialModels.ARM_LOWER_BODY
+   AllPartialModels.ARM_UPPER_BODY
+   AllShapes.MECHANICAL_ARM
+   AllShapes.MECHANICAL_ARM_CEILING
+   AllSoundEvents.CRAFTER_CLICK
+   AllSoundEvents.CRAFTER_CRAFT
+   config.logistics.mechanicalArmRange.get

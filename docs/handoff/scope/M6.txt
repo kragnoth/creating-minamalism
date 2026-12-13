@@ -1,0 +1,53 @@
+# scope: 20 ref class(es) needed (from 12 target(s)); depth, lines, class, status
+  MISSING d0   244 com.simibubi.create.content.logistics.tunnel.BeltTunnelBlock
+  MISSING d0   214 com.simibubi.create.content.logistics.tunnel.BeltTunnelBlockEntity
+  MISSING d0    47 com.simibubi.create.content.logistics.tunnel.BeltTunnelItem
+  MISSING d0    47 com.simibubi.create.content.logistics.tunnel.BeltTunnelRenderer
+  MISSING d0    53 com.simibubi.create.content.logistics.tunnel.BeltTunnelShapes
+  MISSING d0    63 com.simibubi.create.content.logistics.tunnel.BrassTunnelBlock
+  MISSING d0   811 com.simibubi.create.content.logistics.tunnel.BrassTunnelBlockEntity
+  MISSING d0    50 com.simibubi.create.content.logistics.tunnel.BrassTunnelCTBehaviour
+  MISSING d0    15 com.simibubi.create.content.logistics.tunnel.BrassTunnelFilterSlot
+  MISSING d0    75 com.simibubi.create.content.logistics.tunnel.BrassTunnelItemHandler
+  MISSING d0    18 com.simibubi.create.content.logistics.tunnel.BrassTunnelModeSlot
+  MISSING d0    46 com.simibubi.create.content.logistics.tunnel.TunnelFlapPacket
+  MISSING d1   127 com.simibubi.create.content.logistics.FlapStuffs
+  MISSING d1   149 com.simibubi.create.foundation.blockEntity.behaviour.filtering.SidedFilteringBehaviour
+  MISSING d1     7 com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions
+  MISSING d1    42 com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour
+  MISSING d1    62 com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer
+  MISSING d1     0 com.simibubi.create.foundation.gui.AllIcons
+  MISSING d1    33 com.simibubi.create.foundation.networking.BlockEntityDataPacket
+# missing lines to port: 2103
+# external (needs replacement) imports:
+  net.createmod.catnip.data.Iterate x4
+  net.createmod.catnip.lang.Lang x2
+  net.createmod.catnip.render.SuperByteBuffer x2
+  net.createmod.catnip.nbt.NBTHelper x2
+  net.createmod.catnip.math.VecHelper x2
+  net.createmod.catnip.levelWrappers.WrappedLevel x1
+  dev.engine_room.flywheel.lib.visualization.VisualizationHelper x1
+  net.createmod.catnip.platform.CatnipServices x1
+  net.createmod.catnip.animation.LerpedFloat x1
+  net.createmod.catnip.animation.LerpedFloat.Chaser x1
+  dev.engine_room.flywheel.api.visualization.VisualizationManager x1
+  net.createmod.catnip.render.CachedBuffers x1
+  net.createmod.catnip.math.VoxelShaper x1
+  net.createmod.catnip.data.Couple x1
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders x1
+# registry/config members used but not in project:
+   AllBlockEntityTypes.ANDESITE_TUNNEL
+   AllBlockEntityTypes.BRASS_TUNNEL
+   AllBlocks.ANDESITE_TUNNEL
+   AllBlocks.BRASS_TUNNEL
+   AllIcons.I_TUNNEL_FORCED_ROUND_ROBIN
+   AllIcons.I_TUNNEL_FORCED_SPLIT
+   AllIcons.I_TUNNEL_PREFER_NEAREST
+   AllIcons.I_TUNNEL_RANDOMIZE
+   AllIcons.I_TUNNEL_ROUND_ROBIN
+   AllIcons.I_TUNNEL_SPLIT
+   AllIcons.I_TUNNEL_SYNCHRONIZE
+   AllPackets.TUNNEL_FLAP
+   AllPartialModels.BELT_TUNNEL_FLAP
+   AllSpriteShifts.BRASS_TUNNEL_TOP
+   config.logistics.brassTunnelTimer.get

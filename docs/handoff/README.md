@@ -35,9 +35,18 @@ Don't compile or launch the game. Don't touch files the task doesn't name.
 
 ## Tasks
 
-| Id | Task | Size | Depends on | Status |
-|---|---|---|---|---|
-| V1 | [Item vault](V1-item-vault.md) | medium | - (T1 merged) | landed, untested |
-| C1 | [Encased chain drive, adjustable chain gearshift](C1-chain-drives.md) | small-medium | - | open |
+`scope/<id>.txt` is `modkit scope` for each task (every Create class it needs, ported or not, external imports,
+registry members). Parallel tasks share registries (`AllBlocks` etc.): keep additions in their own blocks of lines to
+merge cleanly.
 
-Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer, T1 connected textures (see the changelogs).
+| Id | Task | Size (Create lines) | Depends on | Status |
+|---|---|---|---|---|
+| M0 | [Shared UI / packets](M0-shared-ui.md) | ~400 | - | open, do first |
+| M1 | [Steam engine + boiler](M1-steam-engine.md) | ~2.5k | M0 | open |
+| M2 | [Mechanical saw (stationary)](M2-mechanical-saw.md) | ~2.5k | - | open |
+| M3 | [Mechanical arm](M3-mechanical-arm.md) | ~3.8k | M0 | open |
+| M4 | [Hand crank, valve handles, sequenced gearshift, speed controller](M4-crank-and-controls.md) | ~2k | - | open |
+| M5 | [Weighted ejector](M5-weighted-ejector.md) | ~1.5k | (M0 optional) | open |
+| M6 | [Andesite + brass tunnels](M6-belt-tunnels.md) | ~2.1k | M0 | open |
+
+Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer, T1 connected textures, V1 item vault, C1 chain drives (see the changelogs).

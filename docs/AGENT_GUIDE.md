@@ -42,7 +42,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
   deployer (block, renderer, belt / depot processing), item vault (V1), connected textures (T1: `CTBlockStateModel`, client table
   `AllCTBehaviours`; new CT blocks are one line there).
 - Landed, untested: item vault (V1, branch `vault`). Open hand-off jobs: none listed here; see `docs/handoff/README.md`.
-- Not yet (candidates): saw, tunnels, smart chute, stone worldgen, vanilla-stone
+- Not yet (candidates): contraptions (the next epic), saw, tunnels, smart chute, stone worldgen, vanilla-stone
   palettes, list / attribute filters, mechanical crafter, Create's other decoration (ladders, bars, windows,
   copper shingles / tiles; their CT now has a home), Create's `ConnectedPillarBlock` (pillar
   columns joining sideways). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.

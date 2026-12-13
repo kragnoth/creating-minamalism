@@ -1,0 +1,37 @@
+# scope: 7 ref class(es) needed (from 5 target(s)); depth, lines, class, status
+  MISSING d0   151 com.simibubi.create.content.kinetics.crank.HandCrankBlock
+  MISSING d0   133 com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity
+  MISSING d0    36 com.simibubi.create.content.kinetics.crank.HandCrankRenderer
+  MISSING d0   114 com.simibubi.create.content.kinetics.crank.ValveHandleBlock
+  MISSING d0   226 com.simibubi.create.content.kinetics.crank.ValveHandleBlockEntity
+  MISSING d1   252 com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity
+  MISSING d1    77 com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions
+# missing lines to port: 989
+# external (needs replacement) imports:
+  net.createmod.catnip.render.CachedBuffers x2
+  net.createmod.catnip.render.SuperByteBuffer x2
+  net.createmod.catnip.math.AngleHelper x2
+  net.createmod.catnip.animation.AnimationTickHolder x1
+  dev.engine_room.flywheel.api.visualization.VisualizationManager x1
+  net.createmod.catnip.math.VecHelper x1
+  net.createmod.catnip.nbt.NBTHelper x1
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders x1
+  net.createmod.catnip.lang.Lang x1
+# registry/config members used but not in project:
+   AllAdvancements.HAND_CRANK
+   AllBlockEntityTypes.HAND_CRANK
+   AllBlockEntityTypes.SEQUENCED_GEARSHIFT
+   AllBlockEntityTypes.VALVE_HANDLE
+   AllBlocks.COPPER_VALVE_HANDLE
+   AllBlocks.DYED_VALVE_HANDLES
+   AllBlocks.HAND_CRANK
+   AllGuiTextures.SEQUENCER_AWAIT
+   AllGuiTextures.SEQUENCER_DELAY
+   AllGuiTextures.SEQUENCER_END
+   AllGuiTextures.SEQUENCER_INSTRUCTION
+   AllItems.EXTENDO_GRIP
+   AllPartialModels.HAND_CRANK_HANDLE
+   AllShapes.CRANK
+   AllShapes.VALVE_HANDLE
+   AllSoundEvents.CRANKING
+   config.kinetics.crankHungerMultiplier.getF
