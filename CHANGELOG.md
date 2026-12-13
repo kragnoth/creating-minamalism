@@ -4,6 +4,20 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
 compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
 
+## Unreleased - Deployer renderer (D2)
+
+Hand-off D2 (branch `handoff/D2`, from main after D1). Untested; not compiled. `mod_version` not bumped.
+
+- **Landed:** `DeployerRenderer` (registered in `CreateClient`): rotating shaft, pole and hand partials (pointing /
+  punching / holding by mode and held item) sliding along the facing with `getHandOffset`, held item (block items
+  larger, punching pose, display mode spinning on top of an idle upward deployer). `DeployerBlock.getTicker` now ticks
+  the block entity on both sides (the client runs the timer the animation reads).
+- **Port changes (26.1.2):** extract -> render state -> submit (`DeployerRenderState extends KineticRenderState`);
+  Catnip `SuperByteBuffer` transforms written as the same `PoseStack` rotations; item via `ItemModelResolver` and
+  `ItemStackRenderState`, Create's `BakedModel.isGui3d` check is `usesBlockLight`; spin uses
+  `KineticBlockEntityRenderer.getRenderTime`; render box = block inflated by 3 (Create's). Not ported: Flywheel
+  `DeployerVisual`, contraption rendering, `SafeBlockEntityRenderer`.
+
 ## Unreleased - modkit: learning from finished ports, `port` command (tooling)
 
 - `learn --pair OLD NEW`: harvests other mods' finished 1.21.1 -> 26.1.2 ports into the shipped
