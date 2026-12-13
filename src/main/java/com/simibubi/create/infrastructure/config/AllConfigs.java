@@ -226,10 +226,27 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// Create: CWorldGen.disable
+	static {
+		BUILDER.push("worldgen");
+	}
+
+	public static final ModConfigSpec.BooleanValue DISABLE_WORLDGEN = BUILDER
+		.comment("Prevents all worldgen added by Create from taking effect (zinc ore and the striated stone blobs).")
+		.define("disableWorldGen", false);
+
+	static {
+		BUILDER.pop();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
 		return SPEC.isLoaded() ? value.get() : value.getDefault();
+	}
+
+	public static boolean disableWorldGen() {
+		return get(DISABLE_WORLDGEN);
 	}
 
 	public static int placementAssistRange() {

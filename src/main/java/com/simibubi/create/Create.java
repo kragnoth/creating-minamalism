@@ -32,6 +32,8 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHa
 import com.simibubi.create.foundation.networking.AllPackets;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.simibubi.create.infrastructure.worldgen.AllFeatures;
+import com.simibubi.create.infrastructure.worldgen.AllPlacementModifiers;
 
 
 import net.minecraft.resources.Identifier;
@@ -72,6 +74,8 @@ public class Create {
 		AllDataComponents.register(modEventBus);
 		AllParticleTypes.register(modEventBus);
 		AllSoundEvents.register(modEventBus);
+		AllFeatures.register(modEventBus);
+		AllPlacementModifiers.register(modEventBus);
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
 		modEventBus.addListener(CrushingWheelControllerBlockEntity::registerCapabilities);
