@@ -127,6 +127,11 @@ public class CreateJEI implements IModPlugin {
 		registration.addRecipes(itemApplication,
 			recipes(AllRecipeTypes.ITEM_APPLICATION.<ManualApplicationRecipe>type()));
 		registration.addRecipes(deploying, recipes(AllRecipeTypes.DEPLOYING.<DeployerApplicationRecipe>type()));
+		// Create: sand paper polishing also shown as deploying (DeployerApplicationRecipe.convert)
+		registration.addRecipes(deploying, recipes(AllRecipeTypes.SANDPAPER_POLISHING.<SandPaperPolishingRecipe>type())
+			.stream()
+			.map(DeployerApplicationRecipe::convert)
+			.toList());
 		registration.addRecipes(sequencedAssembly,
 			recipes(AllRecipeTypes.SEQUENCED_ASSEMBLY.<SequencedAssemblyRecipe>type()));
 		registration.addRecipes(fanWashing, recipes(AllRecipeTypes.SPLASHING.<SplashingRecipe>type()));

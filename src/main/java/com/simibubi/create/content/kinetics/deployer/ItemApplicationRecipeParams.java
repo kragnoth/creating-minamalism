@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.deployer;
 
+import net.minecraft.world.item.crafting.Ingredient;
 import java.util.function.Function;
 
 import com.mojang.serialization.Codec;
@@ -41,4 +42,15 @@ public class ItemApplicationRecipeParams extends ProcessingRecipeParams {
 		super.decode(buffer);
 		keepHeldItem = ByteBufCodecs.BOOL.decode(buffer);
 	}
+
+	/** Built in code (Create: {@code ItemApplicationRecipe.Builder}), e.g. for sand paper shown as deploying. */
+	public static ItemApplicationRecipeParams of(Ingredient processed, Ingredient held,
+		java.util.List<com.simibubi.create.content.processing.recipe.ProcessingOutput> results) {
+		ItemApplicationRecipeParams params = new ItemApplicationRecipeParams();
+		params.ingredients.add(processed);
+		params.ingredients.add(held);
+		params.results.addAll(results);
+		return params;
+	}
+
 }
