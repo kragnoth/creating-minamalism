@@ -878,6 +878,15 @@ def cmd_check(a):
                     try: json.load(open(os.path.join(dp, f), encoding='utf8'))
                     except Exception as e: bad.append(f'ERR BAD_JSON {c.rel(os.path.join(dp, f))} {e}')
     rc |= out_lines(bad, a, 'json') or 0
+    # sprite-shift / texture references that point at missing files (tools/texcheck.py, standalone)
+    import subprocess
+    tc = os.path.join(c.root, 'tools', 'texcheck.py')
+    if os.path.exists(tc):
+        r = subprocess.run([sys.executable, tc], cwd=c.root, capture_output=True, text=True)
+        print('# texcheck: ' + (r.stdout.strip().splitlines() or ['no output'])[-1].replace('# texcheck: ', ''))
+        for ln in r.stdout.splitlines():
+            if ln.startswith('ERR'): print(ln)
+        rc |= 1 if r.returncode else 0
     return rc
 
 

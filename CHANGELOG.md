@@ -28,6 +28,13 @@ Branch `handoff/V1` (test branch `vault`). Untested; not compiled. `mod_version`
   `FluidHandler` -> `Item` / `Fluid`, jetbrains -> jspecify `Nullable`, plus review flags for `contains`, `isVirtual` and
   multiblock `splitMulti`. `modkit scope` now accepts repo-style paths (`Create/src/main/java/...`) and names same-named classes.
 
+- **Fixes after first run:** vault connected textures pointed at non-existent `vault_*_connected` files (magenta-black
+  in game): `AllSpriteShifts.vault` now calls `CTSpriteShifter.getCT` with the exact `vault_*_small / _medium / _large`
+  names as Create does; `Level.neighborChanged` takes a nullable `Orientation` (passes `null`, as vanilla's
+  `updateNeighbourForOutputSignal`).
+- **Tooling:** new standalone `tools/texcheck.py` (any Create-style mod): resolves sprite-shift texture names (follows the
+  file's helper methods, string concatenation, ternaries) and reports missing texture files as `MISSING_TEXTURE`; run by
+  `modkit check`. Verified: flags the old vault bug, passes the fixed file.
 - **Test:** place vaults side by side (join up to 3 wide); hopper in / out on any block; funnel and chute in / out; break
   one block (rest keeps its share, the broken block's items drop); wrench on top / bottom face splits a lone vault;
   comparator reads fill level; save / reload keeps contents; shift-place does not join.

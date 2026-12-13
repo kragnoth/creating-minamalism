@@ -110,3 +110,10 @@ rewrites with >= 5 uses, >= 85% dominance and no local variable in the template.
 - `api --grep` is a regex on member names (`foo(` is accepted); `Type.member` arguments do exact, inherited
   lookups for many members in one call.
 - `migrate` scores < 70 are usually wrong guesses by name similarity; prefer `learned`, REWRITE and REVIEW lines.
+
+
+## texcheck (texture references)
+
+`python3 tools/texcheck.py [--src DIR] [--assets DIR] [--ns create]`: reports `CTSpriteShifter.getCT` / `SpriteShifter.get`
+texture names that have no file under `textures/` (missing texture in game). Standalone, works in other Create addons;
+`modkit check` runs it. Unresolvable names (loop variables, config) are skipped and counted, never guessed.
