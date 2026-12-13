@@ -140,6 +140,7 @@ public class AllItems {
 
 	public static final DeferredItem<Item> ROSE_QUARTZ = ITEMS.registerSimpleItem("rose_quartz");
 	public static final DeferredItem<Item> POLISHED_ROSE_QUARTZ = ITEMS.registerSimpleItem("polished_rose_quartz");
+	public static final DeferredItem<Item> ELECTRON_TUBE = ITEMS.registerSimpleItem("electron_tube");
 
 	public static final DeferredItem<Item> WHEAT_FLOUR = ITEMS.registerSimpleItem("wheat_flour");
 	public static final DeferredItem<Item> COPPER_SHEET = ITEMS.registerSimpleItem("copper_sheet");
