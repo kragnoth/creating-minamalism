@@ -5,8 +5,9 @@ blocks share one inventory, exposed as an item capability on every block (hopper
 
 ## Port from the Create snapshot
 `content/logistics/vault/`: `ItemVaultBlock`, `ItemVaultBlockEntity`, `ItemVaultItem` (multi-place),
-`ItemVaultCTBehaviour` (only once T1 is merged; until then the vault draws its non-connected textures, say so in
-the CHANGELOG). Skip `ItemVaultMountedStorage(Type)` (contraptions), packager `InventoryIdentifier`, symmetry wand
+`ItemVaultCTBehaviour` (T1 is merged: extend `ConnectedTextureBehaviour.Base` as in Create, add the vault's
+`AllSpriteShifts.vault(...)` entries, and register it in the client table `AllCTBehaviours` with `ct(...)`; see
+`docs/PORTING_NOTES.md` Rendering). Skip `ItemVaultMountedStorage(Type)` (contraptions), packager `InventoryIdentifier`, symmetry wand
 references, `CART_ASSEMBLER` checks.
 
 ## Templates in the repo

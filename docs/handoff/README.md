@@ -37,8 +37,7 @@ Don't compile or launch the game. Don't touch files the task doesn't name.
 
 | Id | Task | Size | Depends on | Status |
 |---|---|---|---|---|
-| T1 | [Connected textures on 26.1.2](T1-connected-textures.md) | medium-large (model hook + CT classes) | - | open |
-| V1 | [Item vault](V1-item-vault.md) | medium | T1 for its CT only (can start before) | open |
+| V1 | [Item vault](V1-item-vault.md) | medium | - (T1 merged) | open |
 | C1 | [Encased chain drive, adjustable chain gearshift](C1-chain-drives.md) | small-medium | - | open |
 
-Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer (see the changelogs).
+Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer, T1 connected textures (see the changelogs).

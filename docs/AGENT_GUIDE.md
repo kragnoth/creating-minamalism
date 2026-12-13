@@ -30,17 +30,19 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 
 ## 3. Status (2026-12-13)
 
-- Everything up to commit `64daac0` (6.10.0) is compiled and **tested in game by the owner**. Later entries in
-  `CHANGELOG.md` are untested until he says so.
+- Everything up to commit `64daac0` (6.10.0), plus connected textures (T1, merge `3930c51`), is compiled and **tested
+  in game by the owner**. Other later entries in `CHANGELOG.md` are untested until he says so.
 - What exists: the README "What's in" table. Quick numbers: `python3 tools/modkit/modkit.py brief`.
 - Landed: kinetics, belts, depot, basin / mixer / press / compacting, heat (blaze burner), millstone, fan
   processing, crushing wheels, spout / item drain, fluid pipes / pump / tank, andesite + brass funnels, chutes,
   gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes,
-  deployer (block, renderer, belt / depot processing).
-- Open hand-off jobs: connected textures (T1), item vault (V1), chain drives (C1).
+  deployer (block, renderer, belt / depot processing), connected textures (T1: `CTBlockStateModel`, client table
+  `AllCTBehaviours`; new CT blocks are one line there).
+- Open hand-off jobs: item vault (V1), chain drives (C1).
 - Not yet (candidates): saw, tunnels, smart chute, stone worldgen, vanilla-stone
   palettes, list / attribute filters, mechanical crafter, Create's other decoration (ladders, bars, windows,
-  copper shingles / tiles). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.
+  copper shingles / tiles; their CT now has a home), Create's `ConnectedPillarBlock` (pillar
+  columns joining sideways). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.
 - Hand-off jobs for other windows: `docs/handoff/`.
 
 ## 4. Repo map

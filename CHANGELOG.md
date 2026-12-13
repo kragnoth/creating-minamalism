@@ -2,11 +2,12 @@
 
 Newest first. Every pass adds an entry here; when the file passes ~300 lines, move the oldest entries unchanged to
 [`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
-compiled and tested in game by the owner on 2026-12-13. Entries after that are untested until he says so.
+compiled and tested in game by the owner on 2026-12-13, and so is Connected textures (T1). Other entries after that
+are untested until he says so.
 
 ## Unreleased - Connected textures (T1)
 
-Hand-off T1 (branch `handoff/T1`, from main `644051a`). Untested; not compiled. `mod_version` not bumped.
+Hand-off T1, merged in `3930c51`. **Compiled and tested in game by the owner (2026-12-13).** `mod_version` not bumped.
 
 - **Landed:** Create's connected-texture system (`foundation/block/connected`: `CTType`, `AllCTTypes`,
   `CTTypeRegistry`, `CTSpriteShiftEntry`, `CTSpriteShifter`, `ConnectedTextureBehaviour` (+ `Base`), `Simple` /
@@ -31,7 +32,7 @@ Hand-off T1 (branch `handoff/T1`, from main `644051a`). Untested; not compiled. 
 - **Tooling:** modkit's patch scan now picks up record components added by NeoForge patches (e.g.
   `BakedQuad.bakedNormals()` / `bakedColors()`), which `check` used to flag as NO_MEMBER.
 - **Second pass:** encased shafts (all three casings), gearbox and encased fluid pipe added with Create's
-  `EncasedCTBehaviour` and casing predicates, so they join neighbouring casings. Owner tested the first pass in game.
+  `EncasedCTBehaviour` and casing predicates, so they join neighbouring casings.
 - **Not done:** creative tank / casing, railway casing, windows, framed glass,
   shingles (not ported). Item models unchanged (no CT in the inventory, as in Create).
 - **Open questions:** port Create's `ConnectedPillarBlock` (block-state side flags, so side-by-side pillar columns of
