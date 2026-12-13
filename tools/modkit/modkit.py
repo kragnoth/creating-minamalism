@@ -645,9 +645,15 @@ def cmd_scope(a):
     mine_simple = {k.rpartition('.')[2]: k for k in mine}
     starts = []
     for n in a.targets:
-        hit = [k for k in ref_files if k == n or k.endswith('.' + n) or k.endswith('.' + n.replace('/', '.').removesuffix('.java'))]
+        n0 = n.replace('\\', '/')
+        for pre in ('src/main/java/', 'com/simibubi/create/'):  # accept a repo-style path (Create/src/main/java/...)
+            if pre in n0: n0 = n0.split(pre, 1)[1]
+        n0 = n0.removesuffix('.java').replace('/', '.')
+        hit = [k for k in ref_files if k == n0 or k.endswith('.' + n0)]
         starts += hit
-        if not hit: print('  not found in ref:', n)
+        if not hit:
+            simple = [k for k in ref_files if k.rpartition('.')[2] == n0.rpartition('.')[2]]
+            print('  not found in ref:', n, ('(same class name: ' + ', '.join(simple[:3]) + ')') if simple else '')
     seen, order, ext, allref, regs = {}, [], Counter(), Counter(), Counter()
     ign = re.compile(a.ignore) if a.ignore else None
     q = [(s, 0) for s in starts]
@@ -872,6 +878,15 @@ def cmd_check(a):
                     try: json.load(open(os.path.join(dp, f), encoding='utf8'))
                     except Exception as e: bad.append(f'ERR BAD_JSON {c.rel(os.path.join(dp, f))} {e}')
     rc |= out_lines(bad, a, 'json') or 0
+    # sprite-shift / texture references that point at missing files (tools/texcheck.py, standalone)
+    import subprocess
+    tc = os.path.join(c.root, 'tools', 'texcheck.py')
+    if os.path.exists(tc):
+        r = subprocess.run([sys.executable, tc], cwd=c.root, capture_output=True, text=True)
+        print('# texcheck: ' + (r.stdout.strip().splitlines() or ['no output'])[-1].replace('# texcheck: ', ''))
+        for ln in r.stdout.splitlines():
+            if ln.startswith('ERR'): print(ln)
+        rc |= 1 if r.returncode else 0
     return rc
 
 

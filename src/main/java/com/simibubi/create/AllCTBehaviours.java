@@ -15,6 +15,7 @@ import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks.Stone;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankModel;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
+import com.simibubi.create.content.logistics.vault.ItemVaultCTBehaviour;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
@@ -42,7 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * behaviours, shifts and predicates. Read once per model bake ({@link #wrapModels}), when every block exists.
  * <p>
  * Listed: casings, encased shafts / cogwheels / large cogwheels, gearbox, encased fluid pipe, palette layered /
- * pillar, fluid tank.
+ * pillar, fluid tank, item vault.
  */
 public final class AllCTBehaviours {
 
@@ -97,6 +98,9 @@ public final class AllCTBehaviours {
 			ct(models, AllPaletteBlocks.get(v + "_pillar")
 				.get(), new RotatedPillarCTBehaviour(palette(v, Palette.PILLAR), palette(v, Palette.CAP)));
 		}
+
+		// AllBlocks.ITEM_VAULT
+		ct(models, AllBlocks.ITEM_VAULT.get(), new ItemVaultCTBehaviour());
 
 		// AllBlocks.FLUID_TANK: blockModel(FluidTankModel::standard)
 		models.put(AllBlocks.FLUID_TANK.get(), FluidTankModel::standard);

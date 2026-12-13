@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+import com.simibubi.create.foundation.lib.data.Couple;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.block.connected.CTType;
 import com.simibubi.create.foundation.lib.render.SpriteShiftEntry;
@@ -42,6 +43,18 @@ public class AllSpriteShifts {
 	public static final CTSpriteShiftEntry FLUID_TANK = getCT(AllCTTypes.RECTANGLE, "fluid_tank"),
 		FLUID_TANK_TOP = getCT(AllCTTypes.RECTANGLE, "fluid_tank_top"),
 		FLUID_TANK_INNER = getCT(AllCTTypes.RECTANGLE, "fluid_tank_inner");
+
+	public static final Couple<CTSpriteShiftEntry> VAULT_TOP = vault("top"), VAULT_FRONT = vault("front"),
+		VAULT_SIDE = vault("side"), VAULT_BOTTOM = vault("bottom");
+
+	private static Couple<CTSpriteShiftEntry> vault(String name) {
+		String prefixed = "block/vault/vault_" + name;
+		return Couple.create(
+			CTSpriteShifter.getCT(AllCTTypes.RECTANGLE, Create.asResource(prefixed + "_small"),
+				Create.asResource(prefixed + "_medium")),
+			CTSpriteShifter.getCT(AllCTTypes.RECTANGLE, Create.asResource(prefixed + "_small"),
+				Create.asResource(prefixed + "_large")));
+	}
 
 	static {
 		for (DyeColor color : DyeColor.values()) {

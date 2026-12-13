@@ -29,6 +29,7 @@ import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.ClutchBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.GearshiftBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
+import com.simibubi.create.content.logistics.vault.ItemVaultBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -148,6 +149,11 @@ public class AllBlockEntityTypes {
 				AllBlocks.ANDESITE_FUNNEL.get(), AllBlocks.ANDESITE_BELT_FUNNEL.get(),
 				AllBlocks.BRASS_FUNNEL.get(), AllBlocks.BRASS_BELT_FUNNEL.get()
 			)));
+
+	public static final Supplier<BlockEntityType<ItemVaultBlockEntity>> ITEM_VAULT =
+		BLOCK_ENTITY_TYPES.register("item_vault", () -> new BlockEntityType<>(
+			(pos, state) -> new ItemVaultBlockEntity(AllBlockEntityTypes.ITEM_VAULT.get(), pos, state),
+			Set.of(AllBlocks.ITEM_VAULT.get())));
 
 	public static final Supplier<BlockEntityType<ChuteBlockEntity>> CHUTE =
 		BLOCK_ENTITY_TYPES.register("chute", () -> new BlockEntityType<>(

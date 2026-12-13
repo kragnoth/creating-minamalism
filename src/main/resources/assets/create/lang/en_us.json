@@ -364,5 +364,6 @@
   "create.tooltip.deployer.punching": "Mode: Attack",
   "create.tooltip.deployer.using": "Mode: Use",
   "block.create.encased_chain_drive": "Encased Chain Drive",
-  "block.create.adjustable_chain_gearshift": "Adjustable Chain Gearshift"
+  "block.create.adjustable_chain_gearshift": "Adjustable Chain Gearshift",
+  "block.create.item_vault": "Item Vault"
 }

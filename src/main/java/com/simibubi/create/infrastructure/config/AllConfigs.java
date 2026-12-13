@@ -176,6 +176,10 @@ public class AllConfigs {
 		.comment("The amount of ticks a funnel waits between item transferrals, when it is not re-activated by redstone.")
 		.defineInRange("defaultExtractionTimer", 8, 1, Integer.MAX_VALUE);
 
+	public static final ModConfigSpec.IntValue VAULT_CAPACITY = BUILDER
+		.comment("The total amount of stacks an item vault can hold per block in size.")
+		.defineInRange("vaultCapacity", 20, 1, 2048);
+
 	static {
 		BUILDER.pop();
 	}
@@ -245,6 +249,10 @@ public class AllConfigs {
 
 	public static int maxRotationSpeed() {
 		return get(MAX_ROTATION_SPEED);
+	}
+
+	public static int vaultCapacity() {
+		return get(VAULT_CAPACITY);
 	}
 
 	public static int fluidTankCapacity() {
