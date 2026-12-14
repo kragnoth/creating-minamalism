@@ -43,7 +43,9 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.CREATIVE_MOTOR.get());
 			output.accept(AllItems.HAND_CRANK.get()); // M4
 			output.accept(AllItems.COPPER_VALVE_HANDLE.get()); // M4
-			AllItems.DYED_VALVE_HANDLES.values().forEach(i -> output.accept(i.get())); // M4
+			// M4: Create shows the dyed valve handles in creative search only
+			AllItems.DYED_VALVE_HANDLES.values()
+				.forEach(i -> output.accept(i.get(), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 			output.accept(AllItems.ANDESITE_CASING.get());
 			output.accept(AllItems.COPPER_CASING.get());
 			output.accept(AllItems.BRASS_CASING.get());

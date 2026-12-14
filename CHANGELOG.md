@@ -39,8 +39,8 @@ Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`), model U
 - **Tools:** `modkit tidy-imports` (dedupe / drop unused / group imports after hand edits); the asset scan now sees ids
   registered in a `DyeColor` loop (`colour.getSerializedName() + "_x"`) and their block items; `register` output
   `softMetal(p)` now resolves (helper added); rule `renderShape_animated` (`ENTITYBLOCK_ANIMATED` -> `INVISIBLE`).
-- **Open questions:** dyed valve handles are all in the creative tab (Create lists them too, I believe; easy to
-  trim); the valve handle sets a `sequenceContext` that nothing reads until contraptions exist.
+- Dyed valve handles are in creative search only (`SEARCH_TAB_ONLY`, as in Create); the tab shows copper.
+- **Open questions:** the valve handle sets a `sequenceContext` that nothing reads until contraptions exist.
 
 ## Unreleased - Block entities tick on both sides (fix/ibe-client-tick)
 
