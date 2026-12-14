@@ -189,8 +189,12 @@ def build(old_path, new_path, label):
                 best, best_s = cand, s
         if best:
             class_map[c] = best
+            # the only new class with this simple name: the type moved even if its members changed a lot
+            # (RenderType -> rendertype.RenderType); member changes are flagged member by member
+            unique = sum(1 for x in new.by_simple.get(simple, []) if x not in old.classes) == 1
+            conf = max(best_s, 0.88) if unique else best_s
             if acc & ACC_PUBLIC:
-                class_rows.append({'kind': 'class', 'old': c, 'new': [{'to': best, 'conf': round(best_s, 2), 'why': 'moved (same name, member overlap)'}]})
+                class_rows.append({'kind': 'class', 'old': c, 'new': [{'to': best, 'conf': round(conf, 2), 'why': 'moved (same name' + (', only candidate' if unique else '') + f', member overlap {best_s:.2f})'}]})
         else:
             unmatched.append(c)
 

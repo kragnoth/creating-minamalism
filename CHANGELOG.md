@@ -24,6 +24,11 @@ Tooling and data only.
   `getIntOr(k, 0)` / `getBooleanOr(k, false)` / `getCompoundOrEmpty(k)` / `getListOrEmpty(k)`... (same defaults as
   1.21.1), `contains(k, type)` -> `contains(k)`. On Create: 798 template edits; flagged lines 7,623 -> 5,588 with the
   overrides.
+- **More templates**: `getUUID` / `putUUID` / `hasUUID` -> `UUIDUtil.CODEC` read/store (same format),
+  `NbtUtils.writeBlockPos` -> the `IntArrayTag` it used to write.
+- **mapdb**: a class whose simple name moved to exactly one new package counts as moved at >= 0.88 even when its
+  members changed (RenderType, BlockAndTintGetter, AbstractMinecart, BakedQuad: ~580 uses in Create); member changes
+  are flagged per member. Create flagged lines now 4,672; Hallmarked tool-only 172 -> 163; Workbench Wisdom 82.
 
 ## Unreleased - modkit: trial port of Workbench Wisdom; fixers, templates, resfix, shims
 

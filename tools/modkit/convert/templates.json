@@ -94,5 +94,25 @@
     "tpl": "{recv}.getListOrEmpty({0})",
     "conf": 0.97,
     "why": "26.1: getters return Optional; the ...Or getter keeps 1.21.1 defaults"
+  },
+  "net/minecraft/nbt/CompoundTag.getUUID:(Ljava/lang/String;)Ljava/util/UUID;": {
+    "tpl": "{recv}.read({0}, net.minecraft.core.UUIDUtil.CODEC).orElse(null)",
+    "conf": 0.92,
+    "why": "26.1: UUIDs are codec values (same int-array format); null when missing"
+  },
+  "net/minecraft/nbt/CompoundTag.putUUID:(Ljava/lang/String;Ljava/util/UUID;)V": {
+    "tpl": "{recv}.store({0}, net.minecraft.core.UUIDUtil.CODEC, {1})",
+    "conf": 0.95,
+    "why": "26.1: UUIDs are codec values (same int-array format)"
+  },
+  "net/minecraft/nbt/CompoundTag.hasUUID:(Ljava/lang/String;)Z": {
+    "tpl": "{recv}.read({0}, net.minecraft.core.UUIDUtil.CODEC).isPresent()",
+    "conf": 0.9,
+    "why": "26.1: UUIDs are codec values"
+  },
+  "net/minecraft/nbt/NbtUtils.writeBlockPos:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/nbt/Tag;": {
+    "tpl": "new net.minecraft.nbt.IntArrayTag(new int[]{{{0}.getX(), {0}.getY(), {0}.getZ()}})",
+    "conf": 0.92,
+    "why": "exactly what 1.21.1 writeBlockPos wrote (argument evaluated 3x)"
   }
 }
