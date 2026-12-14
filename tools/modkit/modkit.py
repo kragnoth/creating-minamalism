@@ -249,8 +249,31 @@ def scan_registry(c):
             seg = full[m.start():m.start() + 600]
             if 'noLootTable' in seg.split(';')[0]: nolot.add(name)
     _scan_helpers(texts, kind_of, reg)
+    _scan_dyed(full, kind_of, reg)
     reg['nolot'] = nolot
     return reg, full
+
+
+DYE_NAMES = ('white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red '
+             'black').split()
+
+
+def _scan_dyed(full, kind_of, reg):
+    """Dyed variants registered in a loop over DyeColor (Create's DyedBlockList), e.g.
+    `MAP.put(colour, BLOCKS.registerBlock(colour.getSerializedName() + "_valve_handle", ...))`: all 16 ids. Block items
+    from the same map count too: `MAP.forEach((c, b) -> ITEMS.registerSimpleBlockItem(b))` or `...(MAP.get(c))`."""
+    maps = {}
+    for m in re.finditer(r'(?:(\w+)\.put\(\s*\w+\s*,\s*)?(\w+)\.(register\w*)\(\s*(?:"([a-z0-9_/]*)"\s*\+\s*)?'
+                         r'\w+\.getSerializedName\(\)\s*(?:\+\s*"([a-z0-9_/]*)")?', full):
+        mp, var, meth, pre, suf = m.groups()
+        if var not in kind_of or meth == 'registerSimpleBlockItem': continue
+        names = [(pre or '') + d + (suf or '') for d in DYE_NAMES]
+        for n in names: reg[kind_of[var]].setdefault(n, n)
+        if mp: maps[mp] = names
+    for mp, names in maps.items():
+        if re.search(r'\b' + re.escape(mp) + r'\b[^;]{0,200}?registerSimpleBlockItem', full) or \
+                re.search(r'registerSimpleBlockItem\(\s*(?:\w+\.)?' + re.escape(mp) + r'\.get\(', full):
+            for n in names: reg['item'].setdefault(n, n)
 
 
 def _split_args(s, start):
@@ -1412,6 +1435,55 @@ def cmd_oldcp(a):
     print(f'wrote {a.out}: {len(cp.split(os.pathsep))} entries' + (f', {len(missing)} missing (run createMinecraftArtifacts)' if missing else ''))
 
 
+def tidy_imports_text(text):
+    """Dedupe imports, drop non-static ones whose simple name the code no longer uses, and group them the port's way:
+    static | java/javax | org | com | the rest (io, net, ...), sorted, one blank line between groups. Comments and
+    string literals are ignored when looking for uses (a name only in a javadoc {@link} counts as used)."""
+    m = list(re.finditer(r'^import\s+(static\s+)?([\w.]+(?:\.\*)?);[^\n]*\n', text, re.M))
+    if not m: return text, []
+    start, end = m[0].start(), m[-1].end()
+    head, block, tail = text[:start], text[start:end], text[end:]
+    if re.search(r'^(?!import\b|\s*$|\s*//).+$', block, re.M):
+        return text, ['skipped: code between imports']
+    body = re.sub(r'"(?:\\.|[^"\\])*"', '""', tail)
+    links = ' '.join(re.findall(r'\{@(?:link|linkplain|code)\s+([\w.#]+)', body))
+    body = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', body, flags=re.S) + ' ' + links
+    seen, keep, dropped = set(), [], []
+    for x in m:
+        static, name = bool(x.group(1)), x.group(2)
+        key = (static, name)
+        if key in seen: dropped.append(name.rpartition('.')[2] + ' (dup)'); continue
+        seen.add(key)
+        simple = name.rpartition('.')[2]
+        if not static and simple != '*' and not re.search(r'(?<![\w$])' + re.escape(simple) + r'\b', body):
+            dropped.append(simple); continue
+        keep.append(key)
+    def group(k):
+        st, n = k
+        if st: return 0
+        if n.startswith(('java.', 'javax.')): return 1
+        if n.startswith('org.'): return 2
+        if n.startswith('com.'): return 3
+        return 4
+    out, last = [], None
+    for k in sorted(keep, key=lambda k: (group(k), k[1])):
+        g = group(k)
+        if last is not None and g != last: out.append('')
+        out.append(f'import {"static " if k[0] else ""}{k[1]};')
+        last = g
+    new = head + '\n'.join(out) + '\n' + tail
+    return new, ([f'dropped {", ".join(dropped)}'] if dropped else [])
+
+
+def cmd_tidy_imports(a):
+    """tidy the imports of hand-edited files (see tidy_imports_text)."""
+    for f in a.files:
+        t = open(f, encoding='utf8').read()
+        n, notes = tidy_imports_text(t)
+        if n != t and not a.dry: open(f, 'w', encoding='utf8').write(n)
+        print(f'{f}: {"changed" if n != t else "ok"}' + (f' ({"; ".join(notes)})' if notes else ''))
+
+
 def _javac25():
     """javac for 26.1.2 class files (Java 25). A default `javac` older than 25 cannot read the Minecraft jar and
     reports thousands of bogus 'cannot find symbol' errors, so fall back to Gradle's provisioned JDK 25."""
@@ -1700,6 +1772,7 @@ def main():
     p = sp.add_parser('needs', parents=[com], help='stored API-change list for a class of an indexed mod (Create...)'); p.add_argument('classes', nargs='+'); p.add_argument('--top', type=int, default=40); p.add_argument('--limit', type=int, default=5); p.add_argument('--grep', action='store_true'); p.set_defaults(f=cmd_needs)
     p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)
+    p = sp.add_parser('tidy-imports', parents=[com], help='dedupe / drop unused / group imports of edited files'); p.add_argument('files', nargs='+'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_tidy_imports)
     p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.set_defaults(f=cmd_errcount)
     p = sp.add_parser('convert', parents=[com], help='old-version source tree -> converted temp tree + PORT_REPORT.md'); p.add_argument('src'); p.add_argument('--out', required=True); p.add_argument('--cp', required=True, help='old compile classpath (string or @file)'); p.add_argument('--min', type=float, default=0.75); p.add_argument('--no-xform', action='store_true'); p.add_argument('--java'); p.add_argument('--force', action='store_true'); p.set_defaults(f=cmd_convert)
     p = sp.add_parser('map', parents=[com], help='what replaced an old API member (permanent mapdb)'); p.add_argument('queries', nargs='+'); p.add_argument('--top', type=int, default=3); p.add_argument('--min', type=float, default=0.0); p.add_argument('--limit', type=int, default=6); p.set_defaults(f=cmd_map)

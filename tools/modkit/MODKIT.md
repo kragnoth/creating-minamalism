@@ -51,6 +51,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `draft Class.. [--out DIR] [--report]` | extract the stored `convert` draft of an unported class (`portdata/*-drafts.tar.gz`). |
 | `resfix RESOURCES [--dry]` | 26.1 resource fixes in place: recipe ingredient objects -> strings / `"#tag"`, item definitions (`assets/<ns>/items/*.json`) for item models that lack one. |
 | `oldcp PROJECT --out cp.txt [--java-home J]` | compile classpath of a Gradle/ModDevGradle project (runs `createMinecraftArtifacts` first) for `convert --cp` / `errcount --cp`. |
+| `tidy-imports FILE.. [--dry]` | after hand edits: drops duplicate and unused imports (javadoc `{@link}` counts as a use) and groups them static / java / org / com / rest, sorted. Doesn't add missing ones. Run it on the task's own files, not on shared registries (import churn there makes parallel merges conflict). |
 | `errcount SRC --cp @cp.txt` | javac the tree against a classpath: total errors, kinds, missing symbols (measures a conversion). Needs a JDK 25 javac: uses `javac` on PATH if it is 25+, else Gradle's `~/.gradle/jdks/*25*` (after `oldcp`), else `--javac`. |
 | `map Member.. [--top N] [--min C]` | what replaced a 1.21.1 member in 26.1.2, from the permanent mapdb: ranked candidates with confidence 0-1, evidence (`callsite n/m`, signature, body overlap) and a vanilla example caller. Try this before `api` or reading sources. |
 | `mapdb-build --old JARS --new JARS --label A->B` | rebuild the API map from compiled jars (~13 s, no tokens). |
@@ -176,7 +177,9 @@ Typical: `learn` once, then `migrate path/Class.java --out /tmp/draft`, hand-fix
 
 ## Known limits / gotchas
 - Asset scan finds registrations by `DeferredRegister` variable + `.register*("name"`; Registrate/other systems or
-  registrations in loops are invisible (LANG_UNREGISTERED false positives, missing blocks not checked).
+  registrations in loops are invisible (LANG_UNREGISTERED false positives, missing blocks not checked), except
+  loops over `DyeColor` that build the id from `colour.getSerializedName()` (Create's DyedBlockList; block items from the
+  same map count too).
 - `assets` checks only the project namespace; vanilla/other-mod ids and textures are assumed to exist.
 - Item definition files (`assets/<ns>/items/`) are required only if that dir exists (1.21.4+ layout).
 - The index of Minecraft+NeoForge (~11k types) takes ~10 s the first time, <1 s cached.

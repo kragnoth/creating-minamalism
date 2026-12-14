@@ -1,0 +1,163 @@
+package com.simibubi.create.content.kinetics.transmission.sequencer;
+
+import org.jspecify.annotations.Nullable;
+
+import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.AllItems;
+import com.simibubi.create.content.kinetics.base.HorizontalAxisKineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.simibubi.create.foundation.block.IBE;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.SignalGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * Port of Create's SequencedGearshiftBlock. Port changes: 26.1.2 {@code neighborChanged} (an {@link Orientation},
+ * no neighbour position; Create did not use it); the screen opens through {@link SequencedGearshiftScreen#open} on
+ * the client; no {@code TransformableBlock} (contraptions not ported).
+ */
+public class SequencedGearshiftBlock extends HorizontalAxisKineticBlock implements IBE<SequencedGearshiftBlockEntity> {
+
+	public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
+	public static final IntegerProperty STATE = IntegerProperty.create("state", 0, 5);
+
+	public SequencedGearshiftBlock(Properties properties) {
+		super(properties);
+	}
+
+	@Override
+	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder.add(STATE, VERTICAL));
+	}
+
+	@Override
+	public boolean shouldCheckWeakPower(BlockState state, SignalGetter level, BlockPos pos, Direction side) {
+		return false;
+	}
+
+	@Override
+	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+		@Nullable Orientation orientation, boolean isMoving) {
+		if (level.isClientSide())
+			return;
+		if (!level.getBlockTicks()
+			.hasScheduledTick(pos, this))
+			level.scheduleTick(pos, this, 1);
+	}
+
+	@Override
+	protected void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource r) {
+		boolean previouslyPowered = state.getValue(STATE) != 0;
+		boolean isPowered = worldIn.hasNeighborSignal(pos);
+		withBlockEntityDo(worldIn, pos, sgte -> sgte.onRedstoneUpdate(isPowered, previouslyPowered));
+	}
+
+	@Override
+	protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {
+		return false;
+	}
+
+	@Override
+	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
+		if (state.getValue(VERTICAL))
+			return face.getAxis()
+				.isVertical();
+		return super.hasShaftTowards(world, pos, state, face);
+	}
+
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+		if (stack.is(AllItems.WRENCH.get()))
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (stack.getItem() instanceof BlockItem blockItem) {
+			if (blockItem.getBlock() instanceof KineticBlock && hasShaftTowards(level, pos, state, hitResult.getDirection()))
+				return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+
+		if (level.isClientSide())
+			withBlockEntityDo(level, pos, be -> SequencedGearshiftScreen.open(be, player));
+		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		Axis preferredAxis = RotatedPillarKineticBlock.getPreferredAxis(context);
+		if (preferredAxis != null && (context.getPlayer() == null || !context.getPlayer()
+			.isShiftKeyDown()))
+			return withAxis(preferredAxis, context);
+		return withAxis(context.getNearestLookingDirection()
+			.getAxis(), context);
+	}
+
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		BlockState newState = state;
+
+		if (context.getClickedFace()
+			.getAxis() != Axis.Y)
+			if (newState.getValue(HORIZONTAL_AXIS) != context.getClickedFace()
+				.getAxis())
+				newState = newState.cycle(VERTICAL);
+
+		return super.onWrenched(newState, context);
+	}
+
+	private BlockState withAxis(Axis axis, BlockPlaceContext context) {
+		BlockState state = defaultBlockState().setValue(VERTICAL, axis.isVertical());
+		if (axis.isVertical())
+			return state.setValue(HORIZONTAL_AXIS, context.getHorizontalDirection()
+				.getAxis());
+		return state.setValue(HORIZONTAL_AXIS, axis);
+	}
+
+	@Override
+	public Axis getRotationAxis(BlockState state) {
+		if (state.getValue(VERTICAL))
+			return Axis.Y;
+		return super.getRotationAxis(state);
+	}
+
+	@Override
+	public Class<SequencedGearshiftBlockEntity> getBlockEntityClass() {
+		return SequencedGearshiftBlockEntity.class;
+	}
+
+	@Override
+	public BlockEntityType<? extends SequencedGearshiftBlockEntity> getBlockEntityType() {
+		return AllBlockEntityTypes.SEQUENCED_GEARSHIFT.get();
+	}
+
+	@Override
+	protected boolean hasAnalogOutputSignal(BlockState state) {
+		return true;
+	}
+
+	@Override
+	protected int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, Direction direction) {
+		return state.getValue(STATE)
+			.intValue();
+	}
+
+}

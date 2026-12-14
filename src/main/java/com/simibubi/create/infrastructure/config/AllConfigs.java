@@ -47,6 +47,8 @@ public class AllConfigs {
 		DEFAULT_CAPACITIES.put("steam_engine", 1024d);
 		// Not in Create: per flowing hydro dam, provided through its housings at 8 RPM (= 1024 SU, 2x a large wheel)
 		DEFAULT_CAPACITIES.put("hydro_dam", 128d);
+		DEFAULT_CAPACITIES.put("copper_valve_handle", 8.0d); // M4
+		DEFAULT_CAPACITIES.put("hand_crank", 8.0d); // M4
 	}
 
 	private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -114,6 +116,10 @@ public class AllConfigs {
 	public static final ModConfigSpec.EnumValue<DeployerAggroSetting> IGNORE_DEPLOYER_ATTACKS = BUILDER
 		.comment("Select what mobs should ignore Deployers when attacked by them.")
 		.defineEnum("ignoreDeployerAttacks", DeployerAggroSetting.CREEPERS);
+	// M4: Create: CKinetics.crankHungerMultiplier
+	public static final ModConfigSpec.DoubleValue CRANK_HUNGER_MULTIPLIER = BUILDER
+		.comment("multiplier used for calculating exhaustion from speed when a crank is turned.")
+		.defineInRange("crankHungerMultiplier", .01d, 0, 1);
 
 	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
 	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();
@@ -356,6 +362,10 @@ public class AllConfigs {
 
 	public static boolean allowStonecuttingOnSaw() {
 		return get(ALLOW_STONECUTTING_ON_SAW);
+	}
+
+	public static float crankHungerMultiplier() {
+		return get(CRANK_HUNGER_MULTIPLIER).floatValue();
 	}
 
 	public static double getStressImpact(Identifier blockId) {

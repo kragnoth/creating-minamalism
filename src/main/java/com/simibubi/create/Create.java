@@ -19,6 +19,7 @@ import com.simibubi.create.content.kinetics.KineticDebugReadout;
 import com.simibubi.create.content.kinetics.TorquePropagator;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltHelper;
+import com.simibubi.create.content.kinetics.crank.ValveHandleBlock;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
@@ -108,6 +109,7 @@ public class Create {
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(ValueSettingsInputHandler::onBlockActivated);
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ValveHandleBlock::onBlockActivated); // M4
 		NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> BeltHelper.clearUprightCache());
 		NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, WrenchEventHandler::useOwnWrenchLogicForCreateBlocks);
 		NeoForge.EVENT_BUS.addListener(ManualApplicationRecipe::manualApplicationRecipesApplyInWorld);

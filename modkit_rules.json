@@ -658,5 +658,11 @@
     "regex": "(?m)^import net\\.createmod\\.catnip\\.net\\.base\\.\\w+;\\n",
     "repl": "",
     "note": "port packets are NeoForge CustomPacketPayload records with a static handle(packet, IPayloadContext), registered in AllPackets; Catnip's packet bases are not used"
+  },
+  {
+    "id": "renderShape_animated",
+    "regex": "RenderShape\\.ENTITYBLOCK_ANIMATED",
+    "repl": "RenderShape.INVISIBLE",
+    "note": "26.1.2: RenderShape is MODEL / INVISIBLE only; Create's ENTITYBLOCK_ANIMATED (model drawn by the renderer) is INVISIBLE"
   }
 ]

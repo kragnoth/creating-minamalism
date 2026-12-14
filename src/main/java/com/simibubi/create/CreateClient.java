@@ -84,6 +84,8 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import com.simibubi.create.content.kinetics.crank.HandCrankRenderer;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -185,6 +187,10 @@ public class CreateClient {
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), WaterWheelRenderer::large);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.STEAM_ENGINE.get(), SteamEngineRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.HAND_CRANK.get(), HandCrankRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.ROTATION_SPEED_CONTROLLER.get(), SpeedControllerRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.SEQUENCED_GEARSHIFT.get(), SplitShaftRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.VALVE_HANDLE.get(), HandCrankRenderer::new); // M4
 		event.<PoweredShaftBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.POWERED_SHAFT.get(), KineticBlockEntityRenderer::new);
 	}

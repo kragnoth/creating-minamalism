@@ -1,6 +1,7 @@
 package com.simibubi.create.foundation.networking;
 
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket;
+import com.simibubi.create.content.kinetics.transmission.sequencer.ConfigureSequencedGearshiftPacket;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -25,6 +26,8 @@ public class AllPackets {
 		registrar.playToServer(ArmPlacementPacket.TYPE, ArmPlacementPacket.STREAM_CODEC, ArmPlacementPacket::handle);
 		registrar.playToClient(ArmPlacementPacket.ClientBoundRequest.TYPE,
 			ArmPlacementPacket.ClientBoundRequest.STREAM_CODEC, ArmPlacementPacket.ClientBoundRequest::handle);
+		registrar.playToServer(ConfigureSequencedGearshiftPacket.TYPE, ConfigureSequencedGearshiftPacket.STREAM_CODEC,
+			BlockEntityConfigurationPacket::handle); // M4
 	}
 
 }

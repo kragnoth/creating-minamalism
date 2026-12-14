@@ -31,6 +31,9 @@
     "create:adjustable_chain_gearshift",
     "create:belt",
     "create:deployer",
-    "create:mechanical_saw"
+    "create:mechanical_saw",
+    "create:hand_crank",
+    "create:rotation_speed_controller",
+    "create:sequenced_gearshift"
   ]
 }

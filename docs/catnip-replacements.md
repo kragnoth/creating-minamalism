@@ -47,7 +47,9 @@ rewrite instead of a redesign.
 | `codecs.stream.CatnipStreamCodecs`, `CatnipStreamCodecBuilders` | `foundation.lib.codecs.*` | Adapted. Fly dropped `VEC3`, `VEC3I`, `ROTATION`; added back |
 | `outliner.Outliner` (+ `Outline.OutlineParams`) | `foundation.lib.outliner.Outliner` | Same API as Catnip. **Only `showAABB` draws** (M3 arm selection: 12 vanilla edge lines, fixed 3 px, colour only, `ttl` ticks; `tickOutlines()` and `submit(event)` from `CreateClient`). Lines, chasing boxes, clusters and items are still no-ops until the real renderer is ported |
 | `net.base.*PacketPayload` | none (imports deleted by rule `catnip_packet_base_imports`) | Port packets are NeoForge `CustomPacketPayload` records with a static `handle(packet, IPayloadContext)`, registered in `AllPackets` |
-| `gui.*`, `levelWrappers.*` | Not yet | Added when the first ported feature needs them |
+| `gui.AbstractSimiScreen`, `gui.TickableGuiEventListener`, `gui.widget.AbstractSimiWidget`, `gui.element.ScreenElement` | `foundation.lib.gui.*` | Adapted from Create Fly's 26.1 code (M4). The screen keeps its own renderable list (vanilla's is private); widgets draw their tooltip in `extractWidgetRenderState` (vanilla's `extractRenderState` is final). No ponder (`NavigatableSimiScreen`), no `GuiGameElement` (use `GuiGraphicsExtractor.item` with a scaled pose). `AllIcons` implements `ScreenElement` |
+| `gui.ScreenOpener` | none | Open screens with `Minecraft.getInstance().setScreen(..)` from a client-only static method (see `SequencedGearshiftScreen.open`) |
+| `gui.*` (rest), `levelWrappers.*` | Not yet | Added when the first ported feature needs them |
 
 ## SuperByteBuffer
 

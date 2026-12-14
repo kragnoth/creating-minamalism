@@ -33,6 +33,19 @@ public enum AllGuiTextures {
 	VALUE_SETTINGS_CURSOR_ICON("value_settings", 0, 44, 22, 20),
 	VALUE_SETTINGS_LABEL_BG("value_settings", 0, 31, 161, 11),
 
+	// M4: sequenced gearshift screen and Create's buttons (same regions as Create)
+	SEQUENCER("sequencer", 0, 0, 173, 161),
+	SEQUENCER_INSTRUCTION("sequencer", 0, 16, 162, 22),
+	SEQUENCER_DELAY("sequencer", 0, 60, 162, 22),
+	SEQUENCER_END("sequencer", 0, 82, 162, 22),
+	SEQUENCER_EMPTY("sequencer", 0, 104, 162, 22),
+	SEQUENCER_AWAIT("sequencer", 0, 162, 162, 22),
+	BUTTON("widgets", 0, 0, 18, 18),
+	BUTTON_HOVER("widgets", 18, 0, 18, 18),
+	BUTTON_DOWN("widgets", 36, 0, 18, 18),
+	BUTTON_GREEN("widgets", 72, 0, 18, 18),
+	BUTTON_DISABLED("widgets", 90, 0, 18, 18),
+
 	;
 
 	public final Identifier location;

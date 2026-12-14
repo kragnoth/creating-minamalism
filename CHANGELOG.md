@@ -6,6 +6,42 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Hand crank, valve handles, sequenced gearshift, rotation speed controller (M4)
+
+Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`), model UVs clean. Branch `handoff/M4` (on
+`fix/ibe-client-tick`; no per-block `getTicker` overrides).
+
+- **Landed:** `content/kinetics/crank/` (`HandCrankBlock(Entity)`, `ValveHandleBlock(Entity)`, `HandCrankRenderer` for
+  both), `content/kinetics/transmission/sequencer/` (block, BE, `Instruction`, `SequencerInstructions`,
+  `InstructionSpeedModifiers`, `OnIsPoweredResult`, `SequencedGearshiftScreen`, `ConfigureSequencedGearshiftPacket`),
+  `content/kinetics/speedController/` (block, BE, renderer), `content/kinetics/base/HorizontalAxisKineticBlock`.
+  Registered: blocks, items (creative tab after the chain gearshift / creative motor), BE types (valve handle type
+  covers copper + 16 dyed), renderers (sequencer uses `SplitShaftRenderer`), partials, `cranking` sound,
+  `crankHungerMultiplier` config, stress capacity 8 for crank / valve handles, payload, mineable tags, lang. Staged
+  `handoff/M4` assets / recipes / loot / tags installed; Create's dye recipes (`<colour>_valve_handle_from_other_valve_handle`, `copper_valve_handle_from_others`) copied with `port-data` (they were not staged).
+- **Create API restored:** `KineticBlockEntity.sequenceContext` (+ `copySequenceContextFrom`, `syncSequenceContext`,
+  save key `Sequence`), `RotationPropagator` large cog <-> speed controller link (and `isConnected`),
+  `CogWheelBlock` placement axis on a speed controller.
+- **Foundation (reusable):** `foundation.lib.gui.AbstractSimiScreen`, `TickableGuiEventListener`,
+  `widget.AbstractSimiWidget`, `element.ScreenElement` (Catnip, from Create Fly's 26.1 code); Create's
+  `foundation.gui.widget.ScrollInput`, `SelectionScrollInput`, `IconButton`; `AllGuiTextures` sequencer + button
+  regions (`sequencer.png`, `widgets.png` copied); `AllIcons` is a `ScreenElement`; `AllShapes.CRANK`,
+  `VALVE_HANDLE`, `SPEED_CONTROLLER`; `AllBlocks.softMetal` (gold block properties).
+- **Port changes (26.1.2):** crank "lost its support" check in `updateShape` (breaks with drops; `neighborChanged`
+  has no neighbour position), likewise the speed controller's bracket refresh; render shape `INVISIBLE` for crank /
+  valve (renderer draws the model); renderers on extract / render state / submit, no Flywheel visuals; cranking sound
+  from `tick()` on the client (port KBE has no `tickAudio`); valve recolouring keeps the BE through
+  `shouldChangedStateKeepBlockEntity`; valve right-click handler registered in `Create` (`EventPriority.LOW`);
+  `SequenceContext` and the instruction list stored through codecs with Create's keys; the sequencer screen draws the
+  5x item with `GuiGraphicsExtractor.item`; `ScrollInput` has no `writingTo(Label)` yet.
+- **Not ported:** ComputerCraft peripherals (sequencer, speed controller), advancements, extendo grip hunger
+  exemption, `brittle` tag / `TransformableBlock` (contraptions), generator-speed goggle hints.
+- **Tools:** `modkit tidy-imports` (dedupe / drop unused / group imports after hand edits); the asset scan now sees ids
+  registered in a `DyeColor` loop (`colour.getSerializedName() + "_x"`) and their block items; `register` output
+  `softMetal(p)` now resolves (helper added); rule `renderShape_animated` (`ENTITYBLOCK_ANIMATED` -> `INVISIBLE`).
+- **Open questions:** dyed valve handles are all in the creative tab (Create lists them too, I believe; easy to
+  trim); the valve handle sets a `sequenceContext` that nothing reads until contraptions exist.
+
 ## Unreleased - Block entities tick on both sides (fix/ibe-client-tick)
 
 Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`, JDK 25). Branch `fix/ibe-client-tick`.

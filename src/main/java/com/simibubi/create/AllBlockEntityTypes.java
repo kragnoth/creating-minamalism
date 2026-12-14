@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -40,9 +41,14 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.simibubi.create.content.kinetics.crank.HandCrankBlockEntity;
+import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity;
+import com.simibubi.create.content.kinetics.crank.ValveHandleBlockEntity;
 
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
@@ -259,6 +265,38 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("encased_fan", () -> new BlockEntityType<>(
 			(pos, state) -> new EncasedFanBlockEntity(AllBlockEntityTypes.ENCASED_FAN.get(), pos, state),
 			Set.of(AllBlocks.ENCASED_FAN.get())));
+
+	// M4
+	public static final Supplier<BlockEntityType<HandCrankBlockEntity>> HAND_CRANK =
+		BLOCK_ENTITY_TYPES.register("hand_crank", () -> new BlockEntityType<>(
+			(pos, state) -> new HandCrankBlockEntity(AllBlockEntityTypes.HAND_CRANK.get(), pos, state),
+			Set.of(AllBlocks.HAND_CRANK.get())));
+
+	// M4
+	public static final Supplier<BlockEntityType<SpeedControllerBlockEntity>> ROTATION_SPEED_CONTROLLER =
+		BLOCK_ENTITY_TYPES.register("rotation_speed_controller", () -> new BlockEntityType<>(
+			(pos, state) -> new SpeedControllerBlockEntity(AllBlockEntityTypes.ROTATION_SPEED_CONTROLLER.get(), pos, state),
+			Set.of(AllBlocks.ROTATION_SPEED_CONTROLLER.get())));
+
+	// M4
+	public static final Supplier<BlockEntityType<SequencedGearshiftBlockEntity>> SEQUENCED_GEARSHIFT =
+		BLOCK_ENTITY_TYPES.register("sequenced_gearshift", () -> new BlockEntityType<>(
+			(pos, state) -> new SequencedGearshiftBlockEntity(AllBlockEntityTypes.SEQUENCED_GEARSHIFT.get(), pos, state),
+			Set.of(AllBlocks.SEQUENCED_GEARSHIFT.get())));
+
+	// M4
+	public static final Supplier<BlockEntityType<ValveHandleBlockEntity>> VALVE_HANDLE =
+		BLOCK_ENTITY_TYPES.register("valve_handle", () -> new BlockEntityType<>(
+			(pos, state) -> new ValveHandleBlockEntity(AllBlockEntityTypes.VALVE_HANDLE.get(), pos, state),
+			validValveHandles()));
+
+	private static Set<Block> validValveHandles() {
+		Set<Block> blocks = new HashSet<>();
+		blocks.add(AllBlocks.COPPER_VALVE_HANDLE.get());
+		AllBlocks.DYED_VALVE_HANDLES.values()
+			.forEach(b -> blocks.add(b.get()));
+		return blocks;
+	}
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

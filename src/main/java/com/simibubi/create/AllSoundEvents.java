@@ -26,6 +26,8 @@ public class AllSoundEvents {
 	// ("playExisting" entries); SawBlockEntity applies those factors.
 	public static final DeferredHolder<SoundEvent, SoundEvent> SAW_ACTIVATE_WOOD = register("saw_activate_wood");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SAW_ACTIVATE_STONE = register("saw_activate_stone");
+	// M4: Create: playExisting(SoundEvents.WOOD_PLACE, .075f, .5f) (volume / pitch factors)
+	public static final DeferredHolder<SoundEvent, SoundEvent> CRANKING = register("cranking");
 
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Create.asResource(name)));

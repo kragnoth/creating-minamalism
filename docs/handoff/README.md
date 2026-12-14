@@ -48,7 +48,7 @@ merge cleanly.
 |---|---|---|---|---|
 | M2 | [Mechanical saw (stationary)](M2-mechanical-saw.md) | ~2.5k | - | open |
 | M3 | [Mechanical arm](M3-mechanical-arm.md) | ~3.8k | M0 (merged) | open |
-| M4 | [Hand crank, valve handles, sequenced gearshift, speed controller](M4-crank-and-controls.md) | ~2k | - | open |
+| M4 | [Hand crank, valve handles, sequenced gearshift, speed controller](M4-crank-and-controls.md) | ~2k | - | done on `handoff/M4` (untested) |
 | M5 | [Weighted ejector](M5-weighted-ejector.md) | ~1.5k | (M0 optional) | open |
 | M6 | [Andesite + brass tunnels](M6-belt-tunnels.md) | ~2.1k | M0 (merged) | open |
 
