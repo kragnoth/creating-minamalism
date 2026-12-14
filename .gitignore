@@ -51,3 +51,7 @@ __pycache__/
 tools/modkit/mapdb/.work/
 __pycache__/
 javac.*.args
+
+### modkit ###
+# per-machine kit paths, written by `modkit env <kit>/env.sh`
+.modkit_env.sh

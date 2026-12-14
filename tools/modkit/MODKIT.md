@@ -29,7 +29,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 |---|---|
 | `check` | imports + sig + assets + holders (Holder-typed static fields like `SoundEvents.ITEM_BREAK` passed to `*Sound(` without `.value()`) + lang + json validity. Run before every delivery. |
 | `lang [--copy]` | WRN LANG_MISSING: lang keys the Java code uses (`CreateLang.translate("x")`, `.translate("x")` -> `<namespace>.x`; `Component.translatable("full.key")`) that `en_us.json` lacks, marked when the reference has them; `--copy` appends those (file formatting kept). Literal keys only (`"boiler." + label` is not seen). |
-| `env [PATH]` | links an env file (writes `.modkit_env.sh`) / shows the `MODKIT_*` paths in use. |
+| `env [PATH]` | links an env file (writes `.modkit_env.sh`) / shows the `MODKIT_*` paths in use. If the linked paths are not on this machine, `sig` and `wiring` (and so `check`) report one `ERR SKIPPED` line instead of false `UNRESOLVED` / recipe findings: run `env` again. |
 | `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
 | `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing, incl. nested classes of a missing class; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
 | `assets` | registry scan -> checks blockstate/item model/loot/lang for every registered block+item, model parents, textures, OBJ+MTL, recipes (ids, tags, types), tag entries, lang keys. |

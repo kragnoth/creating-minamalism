@@ -31,6 +31,10 @@ Compiled (`compileJava`, `modkit check`: no new findings), not tested in game.
   now. `FilteringBehaviour` refunds a replaced filter item and uses up the applied one (Create's rules), and short
   clicks ignore the mechanical arm as in Create.
 - Not ported: the package (address) filter, `ItemCopyingRecipe` (copying a filter's contents by crafting).
+- **modkit:** `.modkit_env.sh` (per-machine kit paths) is untracked and gitignored, as the docs already said; a
+  committed copy pointing at another machine's kit made `check` report ~120 false `UNRESOLVED` and the BASIN wiring
+  errors. `sig` / `wiring` now print one `ERR SKIPPED ... run modkit env` line when the source dirs are missing.
+  Three unused `Nullable` imports removed.
 
 ## Unreleased - Honey and chocolate fluids, pump honey, lava stone generation
 

@@ -5,7 +5,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 

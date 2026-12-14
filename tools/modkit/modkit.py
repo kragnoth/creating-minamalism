@@ -88,7 +88,7 @@ class Cfg:
         idx = jx.Index()
         miss = [r for r in self.libs if not os.path.isdir(r)]
         if miss or not self.libs:
-            print('modkit: WARNING lib source dirs missing (set lib_sources or env vars): ' + ', '.join(miss or ['<none configured>']) + ' - checks will be blind', file=sys.stderr)
+            print('modkit: WARNING lib source dirs missing (set lib_sources or env vars): ' + ', '.join(miss or ['<none configured>']) + ' - checks will be blind; ' + ENV_HINT, file=sys.stderr)
         for r in self.libs + self.java + list(extra):
             if os.path.isdir(r): idx.add_root(r, self.cache)
         for p in self.patches:
@@ -153,8 +153,20 @@ def cmd_init(a):
 
 
 # ------------------------------------------------------------------ sig / imports
+ENV_HINT = 'run `modkit env <kit>/env.sh` (rewrites .modkit_env.sh for this machine)'
+
+
+def missing_env(c, ref=False):
+    """lib (and optionally ref) source dirs that are configured but not on this machine."""
+    dirs = list(c.libs) + (list(c.ref_java) if ref else [])
+    return [d for d in dirs if not os.path.isdir(d)] or ([] if c.libs else ['<lib_sources not configured>'])
+
+
 def cmd_sig(a):
     c = Cfg(a.cfg)
+    miss = missing_env(c)
+    if miss:  # without Minecraft / NeoForge sources every inherited type looks unresolved: refuse, don't flood
+        return out_lines([f"ERR SKIPPED sig: source dirs missing ({', '.join(miss)}); {ENV_HINT}"], a, 'sig')
     idx = c.index()
     files = [os.path.abspath(f) for f in a.files] if a.files else c.java_files()
     res = jx.run_check(idx, files)
@@ -1029,7 +1041,11 @@ def cmd_task(a):
 def cmd_wiring(a):
     """recipe types synced + in JEI, block entities with client work on a server-only ticker (wiring.py)."""
     import wiring
-    return out_lines(wiring.run(Cfg(a.cfg)), a, 'wiring')
+    c = Cfg(a.cfg)
+    miss = missing_env(c, ref=True)
+    if miss:  # needs Create's reference sources to tell what Create itself syncs / shows in JEI
+        return out_lines([f"ERR SKIPPED wiring: source dirs missing ({', '.join(miss)}); {ENV_HINT}"], a, 'wiring')
+    return out_lines(wiring.run(c), a, 'wiring')
 
 
 def cmd_register(a):

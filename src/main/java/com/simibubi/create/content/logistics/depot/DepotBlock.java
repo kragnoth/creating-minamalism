@@ -7,7 +7,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.util.RandomSource;
 import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
-import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
