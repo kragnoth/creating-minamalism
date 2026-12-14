@@ -51,6 +51,32 @@ class MapDB:
                     name = r['key'].partition(':')[0].rpartition('.')[2]
                     self.members[(dotted(owner), name)].append(r)
                     self.by_name[name].append(r)
+        self._overrides()
+
+    def _overrides(self):
+        """Curated mappings (overrides.json) go first: they replace the computed candidates for that key."""
+        p = os.path.join(HERE, 'overrides.json')
+        if not os.path.exists(p):
+            return
+        for k, cands in json.load(open(p, encoding='utf-8')).items():
+            if k.startswith('_'):
+                continue
+            if k.startswith('class:'):
+                old = k[6:]
+                self.classes[dotted(old)] = {'kind': 'class', 'old': old, 'new': cands, 'curated': True}
+                continue
+            head = k.partition(':')[0]
+            owner, _, name = head.rpartition('.')
+            rows = [r for r in self.members.get((dotted(owner), name), []) if r['key'] == k]
+            if rows:
+                rows[0]['new'] = cands + [c for c in rows[0]['new'] if c.get('key') not in {x.get('key') for x in cands}]
+                rows[0]['status'] = rows[0].get('status') if rows[0].get('status') not in (None, 'same') else 'removed'
+            else:
+                r = {'kind': 'method' if ':' in k else 'field', 'old': f"{owner.rsplit('/', 1)[-1]}.{name}", 'key': k,
+                     'evidence': 0, 'status': 'removed', 'used': 0, 'new': cands}
+                self.members[(dotted(owner), name)].append(r)
+                self.by_name[name].append(r)
+            self.same.pop((dotted(owner), name), None)
 
     def __bool__(self):
         return bool(self.members or self.classes)

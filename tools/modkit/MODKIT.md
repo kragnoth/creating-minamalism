@@ -47,6 +47,8 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `selftest` | verifies tool + sources wired correctly. |
 | `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with access (shown unless public), param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
 | `convert SRC --out DIR --cp @cp.txt [--min 0.75]` | whole old-version source tree -> converted temp tree + `PORT_REPORT.md`: javac-exact resolution of every reference + mapdb edits by confidence + xform rules; leftovers marked `// PORT?` for the LLM. Start a port here. |
+| `needs Class.. [--grep] [--top N]` | stored per-class API-change data (`portdata/*.jsonl.gz`, built by `convert/usage.py REFS SRC OUT --summary MD --ported DIR`): changed members/classes a class of an indexed mod (Create 1.21.1) uses, with lines and replacements. |
+| `draft Class.. [--out DIR] [--report]` | extract the stored `convert` draft of an unported class (`portdata/*-drafts.tar.gz`). |
 | `resfix RESOURCES [--dry]` | 26.1 resource fixes in place: recipe ingredient objects -> strings / `"#tag"`, item definitions (`assets/<ns>/items/*.json`) for item models that lack one. |
 | `oldcp PROJECT --out cp.txt [--java-home J]` | compile classpath of a Gradle/ModDevGradle project (runs `createMinecraftArtifacts` first) for `convert --cp` / `errcount --cp`. |
 | `errcount SRC --cp @cp.txt` | javac the tree against a classpath: total errors, kinds, missing symbols (measures a conversion). |
@@ -91,6 +93,8 @@ definite assignment, resources not named in Java strings.
 - Fixing a wrong 26.x API call: `sig` prints the real candidates; open the MC/NeoForge source for the class named.
 
 ## mapdb: permanent old->new API map (check here before reading sources)
+
+Curated corrections live in `mapdb/overrides.json` (loaded first, survive rebuilds).
 `tools/modkit/mapdb/` classifies every Minecraft / NeoForge member that vanilla or NeoForge code uses, between 1.21.1
 and 26.1.2, with a confidence 0-1 and the evidence. Built once from the compiled jars, so agents look things up
 instead of re-deriving them. Status per member (`used by N` = how many vanilla/NeoForge methods referenced it):

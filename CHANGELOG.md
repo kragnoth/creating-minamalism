@@ -6,6 +6,21 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - portdata: Create 1.21.1 indexed for agents; curated map overrides
+
+Tooling and data only.
+
+- **`tools/modkit/portdata/create-1.21.1.jsonl.gz`** + `docs/porting-data/CREATE_API_CHANGES.md`: Create 6.0.11 resolved
+  with javac against its 1.21.1 classpath (Registrate and CC: Tweaked unavailable in the sandbox: refs through them are
+  skipped), every changed MC/NeoForge member and class per Create class (1,239 classes) with lines, status, top
+  replacement. `modkit needs <Class>`.
+- **`tools/modkit/portdata/create-1.21.1-drafts.tar.gz`**: `convert` drafts of the 1,681 unported Create classes + the
+  full report. `modkit draft <Class>`.
+- **`tools/modkit/mapdb/overrides.json`**: curated mappings loaded before the computed ones (ItemInteractionResult ->
+  InteractionResult and its constants, GuiGraphics -> GuiGraphicsExtractor + drawString/renderItem,
+  LightTexture.FULL_BRIGHT). Add one whenever the same hand fix comes up twice.
+- `convert/usage.py`: the usage index builder, for any resolved mod.
+
 ## Unreleased - modkit: trial port of Workbench Wisdom; fixers, templates, resfix, shims
 
 Tooling and docs only. Trial: kragnoth/workbench-wisdom ported to 26.1.2 with the toolkit (branch `26.1.2`, builds
