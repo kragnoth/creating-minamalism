@@ -18,8 +18,14 @@
     "note": "MobEffects"
   },
   {
+    "id": "dirprop_import",
+    "regex": "import net\\.minecraft\\.world\\.level\\.block\\.state\\.properties\\.DirectionProperty;",
+    "repl": "import net.minecraft.world.level.block.state.properties.EnumProperty;",
+    "note": ""
+  },
+  {
     "id": "dirprop",
-    "regex": "\\bDirectionProperty\\b",
+    "regex": "(?<![\\w.])DirectionProperty\\b",
     "repl": "EnumProperty<Direction>",
     "note": "fix imports"
   },
