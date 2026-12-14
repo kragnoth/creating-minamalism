@@ -46,6 +46,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
 | `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with access (shown unless public), param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
+| `convert SRC --out DIR --cp @cp.txt [--min 0.75]` | whole old-version source tree -> converted temp tree + `PORT_REPORT.md`: javac-exact resolution of every reference + mapdb edits by confidence + xform rules; leftovers marked `// PORT?` for the LLM. Start a port here. |
 | `map Member.. [--top N] [--min C]` | what replaced a 1.21.1 member in 26.1.2, from the permanent mapdb: ranked candidates with confidence 0-1, evidence (`callsite n/m`, signature, body overlap) and a vanilla example caller. Try this before `api` or reading sources. |
 | `mapdb-build --old JARS --new JARS --label A->B` | rebuild the API map from compiled jars (~13 s, no tokens). |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
@@ -119,6 +120,32 @@ Rebuild for another version pair (seconds, no tokens; needs java + an ASM jar, f
 `modkit mapdb-build --old <old patched MC+Neo jars> --new <new jars> --label 1.21.1->26.1.2`. The patched jars come
 from `./gradlew createMinecraftArtifacts` in any project on that version (`build/moddev/artifacts/`); for 26.1 add
 NeoForge's `neoforge-<ver>-universal.jar` from the Gradle cache (the 1.21.1 patched jar already contains NeoForge).
+
+## convert: old-version file tree -> converted temp tree for an LLM to finish
+```
+python3 tools/modkit/modkit.py convert <old src/main/java> --out /tmp/ported --cp @old_classpath.txt [--min 0.75]
+```
+1. `convert/Resolve.java` compiles the tree against the OLD classpath with javac (attribution only) and walks every
+   method: each Minecraft/NeoForge reference gets its exact declaring class + descriptor, spans, receiver type,
+   arguments and the variables in scope; overrides, imports and type uses too. Lambdas/generics are exact.
+2. `convert/convert.py` looks each one up in the mapdb by exact key and edits by confidence: renames, class renames
+   (types + imports), field -> accessor, statics moved to another class (+ import), added parameters filled from a
+   variable of that type in scope (or `(ServerLevel) level`), dropped parameters, override renames. It only rewrites
+   code that would not compile (removed / private / resignatured); members that still work but vanilla abandoned
+   (`callers_moved`, `deprecated`) are flagged, never rewritten.
+3. The `modkit_rules.json` / built-in xform rules run on the result (`--no-xform` to skip).
+
+Output: the converted tree + `PORT_REPORT.md` (flags by confidence, then every applied member edit). In the code,
+`// PORT? 0.72 old -> candidate [why]` = left for the LLM; `// PORT~ 0.81 applied rename: a -> b (check)` = applied
+below 0.90, glance at it. Grep `// PORT` and fix only those lines.
+
+Old classpath: in a Gradle project on the old version add
+`tasks.register('printCp') { doLast { println sourceSets.main.compileClasspath.asPath } }` and save the output
+(needs `./gradlew createMinecraftArtifacts` once for the patched MC jar).
+
+Hallmarked 1.21.1 -> 26.1.2 (84 files, 8 s): javac errors against 26.1.2 456 -> 196 (xform rules alone: 231;
+convert alone: 219), 291 flagged lines, 0 wrong edits found in the audit of the 101 member edits. What is left is
+redesign (TieredItem/ArmorItem -> components, VillagerTradesEvent, GuiGraphics, NBT -> ValueIO overrides).
 
 ## migrate scoring (0-100)
 mapdb candidates score conf x 100 (see the mapdb section).

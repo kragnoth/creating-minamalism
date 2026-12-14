@@ -420,7 +420,10 @@ def build(old_path, new_path, label):
                         continue
                     j = len(set(mine) & set(theirs)) / len(set(mine) | set(theirs))
                     if j >= 0.4:
-                        add(('i', co, cn, cd), round(0.45 * j + 0.25 * name_sim(n, cn) + 0.2 + (0.1 if cd == d else 0), 2), f'body overlap {j:.0%}')
+                        sc = 0.45 * j + 0.25 * name_sim(n, cn) + 0.2 + (0.1 if cd == map_desc(d) else 0)
+                        if jdesc(cd)[1] != jdesc(map_desc(d))[1]:
+                            sc -= 0.2  # different return type: shared helpers, not the same method
+                        add(('i', co, cn, cd), round(sc, 2), f'body overlap {j:.0%}')
 
         for r, c in cands.items():
             acc = (new.methods.get((r[1], r[2], r[3]), (0,))[0] if r[0] == 'i'
@@ -462,6 +465,10 @@ def build(old_path, new_path, label):
         f.write(json.dumps({'mapdb': label, 'classes': len(class_rows), 'members': len(rows)}) + '\n')
         for r in class_rows + rows:
             f.write(json.dumps(r, separators=(',', ':')) + '\n')
+    hier_path = sys.argv[3].replace('.jsonl.gz', '.hier.tsv.gz')
+    with gzip.open(hier_path, 'wt', encoding='utf-8') as f:
+        for c, (sup, ifs, acc) in sorted(new.classes.items()):
+            f.write(f'{c}\t{sup}\t{",".join(ifs)}\n')
     same_path = sys.argv[3].replace('.jsonl.gz', '.same.tsv.gz')
     with gzip.open(same_path, 'wt', encoding='utf-8') as f:
         for (kind, o, n, d), u in sorted(same_rows, key=lambda x: -x[1]):

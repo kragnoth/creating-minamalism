@@ -6,6 +6,20 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - modkit: convert (javac-exact resolver + mapdb rewriter)
+
+Tooling only.
+
+- **`modkit convert SRC --out DIR --cp @old_cp`**: `convert/Resolve.java` attributes the old source tree with javac
+  against the old classpath and emits every Minecraft/NeoForge reference exactly (owner, descriptor, spans, receiver
+  type, arguments, variables in scope, overrides, imports, type uses). `convert/convert.py` applies the mapdb by
+  confidence (renames, class renames + imports, field -> accessor, moved statics, added/dropped parameters,
+  override renames), only where the old code would not compile; the rest becomes `// PORT?` lines and a report.
+  Then the xform rules run.
+- mapdb: ships the new version's class hierarchy (`*.hier.tsv.gz`) so a method now declared on a new supertype
+  (Registry -> HolderGetter) is recognised; body-overlap candidates with a different return type lose 0.2.
+- Hallmarked 1.21.1 -> 26.1.2: 456 -> 196 javac errors in 8 s, 291 flagged lines, no wrong edits in the audit.
+
 ## Unreleased - modkit: mapdb, a permanent 1.21.1 -> 26.1.2 API map
 
 Tooling only.

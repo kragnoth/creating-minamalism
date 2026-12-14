@@ -1257,6 +1257,37 @@ def cmd_mapdb_build(a):
     print('wrote', dest)
 
 
+def cmd_convert(a):
+    """Old-version source tree -> converted temp tree (+ PORT_REPORT.md) using exact javac resolution + the mapdb."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cp = a.cp
+    if cp.startswith('@'): cp = open(cp[1:]).read().strip()
+    java = a.java or 'java'
+    src = os.path.abspath(a.src); out = os.path.abspath(a.out)
+    if os.path.exists(out) and os.listdir(out) and not a.force:
+        print(f'{out} is not empty (--force to overwrite)'); return 1
+    if os.path.exists(out): shutil.rmtree(out)
+    refs = os.path.join(out + '.refs.jsonl')
+    subprocess.run([java, os.path.join(here, 'convert', 'Resolve.java'), refs, cp, src], check=True)
+    subprocess.run([sys.executable, os.path.join(here, 'convert', 'convert.py'), refs, src, out, '--min', str(a.min)], check=True)
+    if not a.no_xform:
+        rules = list(RULES)
+        rp = os.path.join(here, '..', '..', 'modkit_rules.json')
+        if os.path.exists(rp):
+            for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
+        n = 0
+        for dp, _, fs in os.walk(out):
+            for fn in fs:
+                if not fn.endswith('.java'): continue
+                p = os.path.join(dp, fn)
+                txt = open(p, encoding='utf8').read()
+                new, flags, applied = xform_text(txt, rules)
+                if new != txt: open(p, 'w', encoding='utf8').write(new); n += 1
+        print(f'xform rules changed {n} files')
+    os.remove(refs)
+    print(f'converted tree: {out}  (finish: grep -rn "// PORT" {out}; report {os.path.join(out, "PORT_REPORT.md")})')
+
+
 def cmd_api(a):
     """Compact member list of a Minecraft / NeoForge / project type (instead of opening a 3000-line source file)."""
     c = Cfg(a.cfg); idx = c.index()
@@ -1502,6 +1533,7 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('convert', parents=[com], help='old-version source tree -> converted temp tree + PORT_REPORT.md'); p.add_argument('src'); p.add_argument('--out', required=True); p.add_argument('--cp', required=True, help='old compile classpath (string or @file)'); p.add_argument('--min', type=float, default=0.75); p.add_argument('--no-xform', action='store_true'); p.add_argument('--java'); p.add_argument('--force', action='store_true'); p.set_defaults(f=cmd_convert)
     p = sp.add_parser('map', parents=[com], help='what replaced an old API member (permanent mapdb)'); p.add_argument('queries', nargs='+'); p.add_argument('--top', type=int, default=3); p.add_argument('--min', type=float, default=0.0); p.add_argument('--limit', type=int, default=6); p.set_defaults(f=cmd_map)
     p = sp.add_parser('mapdb-build', parents=[com], help='rebuild the API map from old/new jars'); p.add_argument('--old', nargs='+', required=True); p.add_argument('--new', nargs='+', required=True); p.add_argument('--label', required=True, help='e.g. 1.21.1->26.1.2'); p.add_argument('--asm'); p.add_argument('--java'); p.set_defaults(f=cmd_mapdb_build)
     p = sp.add_parser('api', parents=[com], help='member signatures of a type'); p.add_argument('types', nargs='+'); p.add_argument('--grep'); p.add_argument('--inherited', action='store_true'); p.add_argument('--fields', action='store_true'); p.add_argument('--no-ctors', action='store_true'); p.set_defaults(f=cmd_api)
