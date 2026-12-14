@@ -191,7 +191,7 @@ def block_overrides_26_1(text):
         body = re.sub(r'(super\.neighborChanged\(\s*\w+\s*,\s*\w+\s*,\s*\w+\s*,\s*\w+\s*,\s*)' + fp + r'\b', r'\1orientation', body)
         if re.search(r'\b' + fp + r'\b', body):
             notes.append(f'neighborChanged: `{fp}` (the neighbour position) is not passed any more; derive it from the orientation or check all sides')
-        text = text[:m.start()] + m.group(1) + '@org.jspecify.annotations.Nullable net.minecraft.world.level.redstone.Orientation orientation' + m.group(3) + body + text[end:]
+        text = text[:m.start()] + m.group(1) + 'net.minecraft.world.level.redstone.@org.jspecify.annotations.Nullable Orientation orientation' + m.group(3) + body + text[end:]
     text = re.sub(r'  // PORT\? [^\n]*override BlockBehaviour\.(?:updateShape|neighborChanged)\(BlockState, (?:Direction|Level)[^\n]*', '', text)
     return text, notes
 

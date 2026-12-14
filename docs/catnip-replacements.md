@@ -39,7 +39,7 @@ rewrite instead of a redesign.
 | `lang.LangBuilder` | `foundation.utility.LangBuilder` / `CreateLang` | Pre-existing subset |
 | `placement.*` | `foundation.placement.*` | Pre-existing |
 | `lang.FontHelper.Palette` | `foundation.lib.lang.FontHelper.Palette` | White-room record (primary / highlight `Style`), same constants. Wrapping is `TooltipHelper.cutStringTextComponent` (by character count, highlights run across words) |
-| Flywheel `PartialModel` | `AllPartialModels.Partial` / `DirectionalPartial` | NeoForge standalone models. Directional ones are rotated at bake time |
+| Flywheel `PartialModel` | `AllPartialModels.Partial` / `DirectionalPartial` | NeoForge standalone models. Directional ones are rotated at bake time. Addons: `Partial.of(id)` (= `PartialModel.of`, call before models register) |
 | `net.*` packets | NeoForge payloads in `foundation.networking.AllPackets` | Records with `StreamCodec`s |
 | `nbt.NBTHelper` | `foundation.lib.nbt.NBTHelper` | Adapted, Catnip names. Adds `ValueInput`/`ValueOutput` overloads (`readEnum`, `writeEnum`, `readBlockPos`, `putMarker`); `writeItemList`/`readItemList` on `ItemStack.OPTIONAL_CODEC` |
 | `lang.Lang` | `foundation.utility.Lang` | Adapted (`asId`, `nonPluralId`, `builder`) |

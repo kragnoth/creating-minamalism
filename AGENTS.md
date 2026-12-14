@@ -61,7 +61,8 @@ components, `VillagerTradesEvent` -> trade data, `IItemHandler` -> transfer API,
 `ValueOutput` bodies). `$M map` says "no replacement found" for those and names the vanilla callers to read;
 `docs/PORTING_NOTES.md` covers the common ones.
 
-Reference results (tool only): Hallmarked 456 -> 163 javac errors (84 files); Workbench Wisdom 192 -> 82 (29 files),
+Reference results (tool only): Hallmarked 456 -> 163 javac errors (84 files); Workbench Wisdom 192 -> 82 (29 files); Blightworks
+(72 files, Create addon) finished by hand in one session, branch `mc26.1.2` of kragnoth/blightworks (notes in its `PORTING_26.1.2.md`),
 then finished by hand to a clean build in one session. When the same hand fix shows up in a second mod, make it a
 fixer (`convert/structural.py`), template (`convert/templates.json`), rule (`modkit_rules.json`) or shim
 (`tools/modkit/shims/`) so the next port gets it for free.

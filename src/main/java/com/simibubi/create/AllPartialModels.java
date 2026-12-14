@@ -186,6 +186,16 @@ public class AllPartialModels {
 			this.key = new StandaloneModelKey<>(modelId::toString);
 		}
 
+		/**
+		 * Flywheel's {@code PartialModel.of} for addons: a standalone model registered with the port's own partials.
+		 * Call it before models register (e.g. from a static field initialised in the mod constructor).
+		 */
+		public static Partial of(Identifier modelId) {
+			Partial partial = new Partial(modelId);
+			ALL.add(partial);
+			return partial;
+		}
+
 		public @Nullable BlockStateModelPart get() {
 			return Minecraft.getInstance()
 				.getModelManager()

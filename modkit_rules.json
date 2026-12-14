@@ -664,5 +664,35 @@
     "regex": "(?m)^import net\\.createmod\\.catnip\\.net\\.base\\.\\w+;\\n",
     "repl": "",
     "note": "port packets are NeoForge CustomPacketPayload records with a static handle(packet, IPayloadContext), registered in AllPackets; Catnip's packet bases are not used"
+  },
+  {
+    "id": "bet_builder",
+    "regex": "BlockEntityType\\.Builder\\.of\\(([^;]*?)\\)(?:[ \\t]*//[^\\n]*)?\\s*\\.build\\(null\\)(?:;)?(?:[ \\t]*//[^\\n]*)?",
+    "repl": "new BlockEntityType<>(\\1)",
+    "note": "26.1: BlockEntityType.Builder removed; NeoForge's public BlockEntityType(factory, blocks...) (Blightworks). Re-add a ';' if the statement ended there"
+  },
+  {
+    "id": "deferred_props",
+    "regex": "(\\.(?:registerBlock|registerItem|registerSimpleBlockItem)\\([^;]*?,\\s*)(new Item\\.Properties\\(\\)|(?:BlockBehaviour\\.)?Properties\\.(?:of|ofFullCopy|ofLegacyCopy)\\()",
+    "repl": "\\1() -> \\2",
+    "note": "26.1: DeferredRegister.Blocks/Items take Supplier<Properties> (id set by the register) (Blightworks)"
+  },
+  {
+    "id": "lightblock_override",
+    "regex": "\\bint getLightBlock\\(\\s*(?:final\\s+)?BlockState (\\w+),\\s*(?:final\\s+)?BlockGetter \\w+,\\s*(?:final\\s+)?BlockPos \\w+\\)",
+    "repl": "int getLightDampening(BlockState \\1)",
+    "note": "26.1: BlockBehaviour.getLightBlock(state, level, pos) -> getLightDampening(state) (cached per state) (Blightworks)"
+  },
+  {
+    "id": "skylight_override",
+    "regex": "\\bboolean propagatesSkylightDown\\(\\s*(?:final\\s+)?BlockState (\\w+),\\s*(?:final\\s+)?BlockGetter \\w+,\\s*(?:final\\s+)?BlockPos \\w+\\)",
+    "repl": "boolean propagatesSkylightDown(BlockState \\1)",
+    "note": "26.1: propagatesSkylightDown(state) only (Blightworks)"
+  },
+  {
+    "id": "maxlight",
+    "regex": "(?<![\\w.])\\w+\\.getMaxLightLevel\\(\\)",
+    "repl": "LightEngine.MAX_LEVEL",
+    "note": "26.1: BlockGetter.getMaxLightLevel() removed (was 15); import net.minecraft.world.level.lighting.LightEngine (Blightworks)"
   }
 ]
