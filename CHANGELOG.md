@@ -8,7 +8,6 @@ says so.
 
 ## Unreleased - Marble (port addition)
 
-Branch `marble`. Not compiled or tested in game. **Not in Create**: a new natural stone built the way Create builds its own.
 
 - **Blocks (19):** `marble` (four natural base variants, picked per block like asurine / crimsite / ochrum / veridium),
   cut, polished cut, cut bricks, small bricks (each with stairs, slab, wall), layered, pillar. Same patterns, recipes
