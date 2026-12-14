@@ -694,5 +694,17 @@
     "regex": "(?<![\\w.])\\w+\\.getMaxLightLevel\\(\\)",
     "repl": "LightEngine.MAX_LEVEL",
     "note": "26.1: BlockGetter.getMaxLightLevel() removed (was 15); import net.minecraft.world.level.lighting.LightEngine (Blightworks)"
+  },
+  {
+    "id": "ctmodel_import",
+    "regex": "import com\\.simibubi\\.create\\.foundation\\.block\\.connected\\.CTModel;",
+    "repl": "import com.simibubi.create.foundation.model.CTBlockStateModel;",
+    "note": "Create addons: CTModel (BakedModel wrapper) -> the port's CTBlockStateModel (same (model, behaviour) constructor); prefer AllCTBehaviours.connectedTextures"
+  },
+  {
+    "id": "ctmodel",
+    "regex": "(?<![\\w.])CTModel\\b",
+    "repl": "CTBlockStateModel",
+    "note": "see ctmodel_import"
   }
 ]

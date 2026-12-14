@@ -31,6 +31,10 @@ NEVER = [
     ("com.tterrag.registrate.", "no Registrate: DeferredRegister + the AllCTBehaviours / TooltipModifier hooks"),
     ("com.simibubi.create.foundation.data.CreateRegistrate", "no Registrate: DeferredRegister"),
 ]
+# Create classes the port has under another name (a modkit_rules.json rule rewrites them)
+RENAMED = {
+    "com.simibubi.create.foundation.block.connected.CTModel": "com.simibubi.create.foundation.model.CTBlockStateModel",
+}
 # Create classes that only exist for Flywheel / the old renderer API: same advice as Flywheel itself
 FLYWHEEL_SIDE = re.compile(r"\.(\w*Visual|\w*Instance|AllInstanceTypes|VirtualRenderWorld|SafeBlockEntityRenderer|"
                            r"ContraptionMatrices|\w*Visualizer)$")
@@ -70,7 +74,7 @@ def main(src):
     missing, never, ok = defaultdict(list), defaultdict(list), 0
     for fqn in sorted(uses):
         reason = next((r for p, r in NEVER if fqn.startswith(p)), None)
-        if fqn.startswith("com.simibubi.create.") and exists(fqn):
+        if fqn.startswith("com.simibubi.create.") and (exists(fqn) or fqn in RENAMED):
             ok += 1
         elif fqn.startswith(("net.createmod.catnip.", "dev.engine_room.flywheel.lib.")) and port_imports.resolve(fqn):
             ok += 1

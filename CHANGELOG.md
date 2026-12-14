@@ -23,6 +23,8 @@ Compiled (`compileJava`), not tested in game. Create's own blocks behave as befo
   `EffectCures`), `AllOpenPipeEffectHandlers`; applied when the open end's fill commits. No potion / tea handlers (no
   such fluids yet).
 - **Tooling / docs:** `modkit addon-gap SRC` (`tools/modkit/addongap.py`); `docs/ADDON_GUIDE.md`; AGENTS.md row.
+- **From the addon scans (Creative Engineering, unpublished_work, Cog & Cultivar):** `AllSpecialTextures` + `textures/special/`;
+  rules `ctmodel_import` / `ctmodel` (Create's `CTModel` -> `CTBlockStateModel`).
 
 ## Unreleased - Addon API for Blightworks
 
