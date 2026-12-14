@@ -3,6 +3,9 @@
 Self-contained tasks for another agent, one context window each. Read `docs/AGENT_GUIDE.md` first; its owner rules
 and tools apply here.
 
+Tool map for every agent: `AGENTS.md` at the repo root. `$M map <Member>` answers "what replaced X in 26.1.2"
+without reading sources.
+
 ## Doing a task
 
 1. Clone, set up modkit (guide section 5), branch off `main`: `git checkout -b handoff/<id>`.

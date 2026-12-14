@@ -47,6 +47,8 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `selftest` | verifies tool + sources wired correctly. |
 | `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with access (shown unless public), param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
 | `convert SRC --out DIR --cp @cp.txt [--min 0.75]` | whole old-version source tree -> converted temp tree + `PORT_REPORT.md`: javac-exact resolution of every reference + mapdb edits by confidence + xform rules; leftovers marked `// PORT?` for the LLM. Start a port here. |
+| `oldcp PROJECT --out cp.txt [--java-home J]` | compile classpath of a Gradle/ModDevGradle project (runs `createMinecraftArtifacts` first) for `convert --cp` / `errcount --cp`. |
+| `errcount SRC --cp @cp.txt` | javac the tree against a classpath: total errors, kinds, missing symbols (measures a conversion). |
 | `map Member.. [--top N] [--min C]` | what replaced a 1.21.1 member in 26.1.2, from the permanent mapdb: ranked candidates with confidence 0-1, evidence (`callsite n/m`, signature, body overlap) and a vanilla example caller. Try this before `api` or reading sources. |
 | `mapdb-build --old JARS --new JARS --label A->B` | rebuild the API map from compiled jars (~13 s, no tokens). |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |

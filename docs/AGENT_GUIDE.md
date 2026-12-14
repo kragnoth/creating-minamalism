@@ -62,7 +62,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 | `infrastructure/config/AllConfigs` | Common config |
 | `src/main/resources/` | Hand-written / copied JSON, models, textures (no datagen) |
 | `docs/` | This guide, `PORTING_NOTES.md` (26.1.2 API cheat sheet), `catnip-replacements.md`, `changelog-archive.md`, `handoff/` |
-| `tools/modkit/` | Static checker + porting kit (section 5); config `modkit.json`, rules `modkit_rules.json` at the repo root |
+| `tools/modkit/` | Static checker + porting kit (section 5); config `modkit.json`, rules `modkit_rules.json` at the repo root; `mapdb/` = permanent 1.21.1 -> 26.1.2 API map, `convert/` = whole-tree converter (`AGENTS.md`) |
 | `tools/material_dust_kit/` | Dust texture generator (`dustgen.py`, `materials.json`, template, prebuilt pack in `dist/`); see its README |
 | `tools/worldgen/` | `gen_worldgen.py`: Create's layer patterns / placement / biome modifiers -> `data/create/worldgen` + `neoforge/biome_modifier` JSON (`--check` compares with Create's own generated JSON) |
 | `tools/hydrodam/` | Hydro dam / housing looks: `gen_models.py` (all cell + item models), `gen_textures.py RUST_AND_REBAR_CHECKOUT` (clean steel, grate, rail, pipe, gauge, read-out), `preview.py OUT.png` (offline render of a dam row + housing, ~2 min) |
@@ -76,6 +76,9 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 | Need | Command (`M="python3 tools/modkit/modkit.py"`) |
 |---|---|
 | Project state in ~20 lines | `$M brief` (`--missing` lists Create blocks / items not registered yet) |
+| What replaced a 1.21.1 member (or proof it's unchanged) | `$M map Entity.hurt Inventory.items ResourceLocation` (permanent API map: status, usage, ranked replacements with confidence; try this before `api` or sources) |
+| Convert a whole old-version source tree | `$M convert <old src/main/java> --out /tmp/ported --cp @oldcp.txt` (javac-exact + API map + rules; leftovers marked `// PORT?`; see `AGENTS.md`) |
+| Old / new compile classpath, error count of a tree | `$M oldcp <gradle project> --out cp.txt`, `$M errcount <tree> --cp @cp.txt` |
 | A vanilla / NeoForge / port signature | `$M api BlockBehaviour --grep updateShape` (`--inherited`, `--fields`) |
 | Check everything before pushing | `$M check` (imports, signatures incl. override access / generic returns / unknown constants, assets, lang keys, json; ~5 s) plus `python3 tools/check_model_uvs.py` |
 | Lang keys the code uses but `en_us.json` lacks | `$M lang` (`--copy` takes them from Create) |
@@ -114,6 +117,9 @@ it, so each new shell needs no `source`); see its `HANDOFF.md`. `$M env` shows t
 Missing one? Ask for exactly that file and say why. Don't guess 26.1.2 APIs from memory (`docs/PORTING_NOTES.md`).
 
 ## 7. Workflow per pass
+
+Start of any session: `AGENTS.md` (repo root) maps every tool and doc. Porting a mod other than Create: its recipe
+(`oldcp` -> `convert` -> `errcount` -> fix `// PORT?` lines). For this repo:
 
 1. `$M brief`; read the top of `CHANGELOG.md`. 2. `$M scope` the Create classes. 3. `$M port` the classes, fix the listed lines
 with small edits (never rewrite a whole file; never print whole drafts). Port into the same package /

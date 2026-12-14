@@ -6,6 +6,17 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - AGENTS.md, modkit oldcp / errcount
+
+Tooling and docs only.
+
+- **`AGENTS.md`** (repo root): the entry point for every agent: what lives where in `tools/modkit/` (API map,
+  converter, rules, learned data), and the recipe for porting any mod 1.21.1 -> 26.1.2. README, `docs/AGENT_GUIDE.md`
+  and `docs/handoff/README.md` point to it; the guide's tool table lists `map`, `convert`, `oldcp`, `errcount`.
+- **`modkit oldcp PROJECT --out cp.txt`**: compile classpath of a Gradle project (old or new branch of a mod) through
+  an init script (the project isn't edited); runs `createMinecraftArtifacts` first.
+- **`modkit errcount SRC --cp @cp.txt`**: javac error count + kinds + missing symbols for a tree.
+
 ## Unreleased - modkit: convert (javac-exact resolver + mapdb rewriter)
 
 Tooling only.
