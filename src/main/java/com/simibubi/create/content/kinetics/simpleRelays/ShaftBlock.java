@@ -1,5 +1,8 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
 
+import net.minecraft.core.Direction.Axis;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock;
 import java.util.function.Predicate;
 
 import com.mojang.serialization.MapCodec;
@@ -60,6 +63,20 @@ public class ShaftBlock extends AbstractShaftBlock {
 		InteractionResult result = super.useItemOn(stack, state, level, pos, player, hand, hitResult);
 		if (result.consumesAction())
 			return result;
+
+		// Create: a metal girder on a horizontal shaft makes a girder encased shaft
+		if (stack.is(AllBlocks.METAL_GIRDER.asItem()) && state.getValue(AXIS) != Axis.Y) {
+			KineticBlockEntity.switchToBlockState(level, pos, AllBlocks.METAL_GIRDER_ENCASED_SHAFT.get()
+				.defaultBlockState()
+				.setValue(WATERLOGGED, state.getValue(WATERLOGGED))
+				.setValue(GirderEncasedShaftBlock.HORIZONTAL_AXIS, state.getValue(AXIS) == Axis.Z ? Axis.Z : Axis.X));
+			if (!level.isClientSide() && !player.isCreative()) {
+				stack.shrink(1);
+				if (stack.isEmpty())
+					player.setItemInHand(hand, ItemStack.EMPTY);
+			}
+			return InteractionResult.SUCCESS;
+		}
 
 		IPlacementHelper helper = PlacementHelpers.get(placementHelperId);
 		if (helper.matchesItem(stack) && stack.getItem() instanceof BlockItem blockItem)

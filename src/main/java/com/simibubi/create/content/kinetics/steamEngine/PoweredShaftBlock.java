@@ -1,5 +1,10 @@
 package com.simibubi.create.content.kinetics.steamEngine;
 
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -46,12 +51,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the port's {@code AbstractShaftBlock} is typed to {@code SimpleKineticBlockEntity} (Create: {@code KineticBlockEntity}).
  * No waterlogging (the port's shafts have none), new {@code getCloneItemStack} signature, {@code codec()}.
  */
-public class PoweredShaftBlock extends RotatedPillarKineticBlock implements IBE<PoweredShaftBlockEntity> {
+public class PoweredShaftBlock extends RotatedPillarKineticBlock implements IBE<PoweredShaftBlockEntity>, ProperWaterloggedBlock {
 
 	public static final MapCodec<PoweredShaftBlock> CODEC = simpleCodec(PoweredShaftBlock::new);
 
 	public PoweredShaftBlock(Properties properties) {
 		super(properties);
+		registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
 	}
 
 	@Override
@@ -127,7 +133,8 @@ public class PoweredShaftBlock extends RotatedPillarKineticBlock implements IBE<
 	protected void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
 		if (!stillValid(pState, pLevel, pPos))
 			pLevel.setBlock(pPos, AllBlocks.SHAFT.get().defaultBlockState()
-				.setValue(ShaftBlock.AXIS, pState.getValue(AXIS)), Block.UPDATE_ALL);
+				.setValue(ShaftBlock.AXIS, pState.getValue(AXIS))
+				.setValue(WATERLOGGED, pState.getValue(WATERLOGGED)), Block.UPDATE_ALL);
 	}
 
 	@Override
@@ -159,7 +166,31 @@ public class PoweredShaftBlock extends RotatedPillarKineticBlock implements IBE<
 
 	public static BlockState getEquivalent(BlockState stateForPlacement) {
 		return AllBlocks.POWERED_SHAFT.get().defaultBlockState()
-			.setValue(PoweredShaftBlock.AXIS, stateForPlacement.getValue(ShaftBlock.AXIS));
+			.setValue(PoweredShaftBlock.AXIS, stateForPlacement.getValue(ShaftBlock.AXIS))
+			.setValue(WATERLOGGED, stateForPlacement.hasProperty(WATERLOGGED) && stateForPlacement.getValue(WATERLOGGED));
+	}
+
+	// Create: ProperWaterloggedBlock
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder.add(WATERLOGGED));
+	}
+
+	@Override
+	protected FluidState getFluidState(BlockState state) {
+		return fluidState(state);
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+		Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		updateWater(level, ticks, state, pos);
+		return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbourState, random);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		return withWater(super.getStateForPlacement(context), context);
 	}
 
 }

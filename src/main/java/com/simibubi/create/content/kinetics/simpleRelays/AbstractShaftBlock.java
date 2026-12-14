@@ -1,5 +1,12 @@
 package com.simibubi.create.content.kinetics.simpleRelays;
 
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.util.RandomSource;
+import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import com.simibubi.create.content.decoration.encasing.EncasableBlock;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -29,13 +36,14 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
  * takes over from Create's Flywheel visuals.
  */
 public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock
-	implements IBE<SimpleKineticBlockEntity>, EncasableBlock {
+	implements IBE<SimpleKineticBlockEntity>, EncasableBlock, ProperWaterloggedBlock {
 
 	public AbstractShaftBlock(Properties properties) {
 		super(properties);
+		registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
 	}
 
-	/** Create's ShaftBlock / CogWheelBlock useItemOn: encase with a casing (girders not ported; the shaft's placement helper is in ShaftBlock). */
+	/** Create's ShaftBlock / CogWheelBlock useItemOn: encase with a casing (the girder and placement helper interactions are in ShaftBlock). */
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hitResult) {
@@ -75,6 +83,29 @@ public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock
 	@Override
 	public Axis getRotationAxis(BlockState state) {
 		return state.getValue(AXIS);
+	}
+
+	// Create: ProperWaterloggedBlock
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder.add(WATERLOGGED));
+	}
+
+	@Override
+	protected FluidState getFluidState(BlockState state) {
+		return fluidState(state);
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+		Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		updateWater(level, ticks, state, pos);
+		return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbourState, random);
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		return withWater(super.getStateForPlacement(context), context);
 	}
 
 }

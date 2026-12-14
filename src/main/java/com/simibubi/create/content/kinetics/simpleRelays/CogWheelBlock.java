@@ -110,8 +110,8 @@ public class CogWheelBlock extends AbstractShaftBlock implements ICogWheel {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return this.defaultBlockState()
-			.setValue(AXIS, getAxisForPlacement(context));
+		return withWater(this.defaultBlockState()
+			.setValue(AXIS, getAxisForPlacement(context)), context);
 	}
 
 	@Override

@@ -1,5 +1,12 @@
 package com.simibubi.create.content.logistics.depot;
 
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.util.RandomSource;
+import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -37,7 +44,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Catches items thrown on top and has comparator output (phase J), as in Create. Wrench (phase I): sneak-wrench
  * picks it up, as in Create. Not ported yet: waterlogging.
  */
-public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrenchable {
+public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrenchable, ProperWaterloggedBlock {
 
 	public static final MapCodec<DepotBlock> CODEC = simpleCodec(DepotBlock::new);
 
@@ -46,6 +53,30 @@ public class DepotBlock extends Block implements IBE<DepotBlockEntity>, IWrencha
 
 	public DepotBlock(Properties properties) {
 		super(properties);
+		registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
+	}
+
+	// Create: ProperWaterloggedBlock
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder.add(WATERLOGGED));
+	}
+
+	@Override
+	protected FluidState getFluidState(BlockState state) {
+		return fluidState(state);
+	}
+
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+		Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		updateWater(level, ticks, state, pos);
+		return state;
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		return withWater(super.getStateForPlacement(context), context);
 	}
 
 	@Override

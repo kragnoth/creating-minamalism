@@ -6,6 +6,23 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Waterlogging pass
+
+Compiled (`compileJava`, `modkit check` clean), not tested in game. Every ported block that Create makes waterloggable
+now is, checked against Create's class tree (directly or by inheritance).
+
+- **Added (were missing):** shafts and cogwheels (`AbstractShaftBlock`: shaft, cogwheel, large cogwheel), powered shaft
+  (steam engine; keeps the water when it turns back into a shaft and when a shaft becomes one), depot. Same as Create:
+  `WATERLOGGED` state, water fluid state, water ticks from `updateShape`, waterlogged when placed in water.
+- **Fixed:** placement helpers (shaft / cog line placement, girders, every `PlacementOffset.placeInWorld`) now waterlog
+  the placed block in water, as Catnip does; waterlogged glass fluid pipes schedule water ticks (Create misses this
+  one, so water around them did not flow).
+- **Shaft + metal girder:** using a girder on a horizontal shaft makes a girder encased shaft, keeping the water (Create's
+  `ShaftBlock.useItemOn`).
+- Already right, unchanged: belts, chutes, funnels (all kinds), fluid pipes, pump, steam engine, girders.
+- Not waterloggable in Create, so not here either: encased shafts / cogs, gearbox, casings, the hydro dam (port addition,
+  full blocks).
+
 ## Unreleased - Metal girders
 
 Compiled (`compileJava`, `modkit check` clean), not tested in game.

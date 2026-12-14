@@ -1,5 +1,9 @@
 package com.simibubi.create.content.fluids.pipes;
 
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.util.RandomSource;
+import net.minecraft.core.Direction;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -73,6 +77,15 @@ public class GlassFluidPipeBlock extends AxisPipeBlock implements IBE<StraightPi
 		BlockState state = super.getStateForPlacement(context);
 		return state == null ? null
 			: state.setValue(BlockStateProperties.WATERLOGGED, ifluidstate.getType() == Fluids.WATER);
+	}
+
+	/** Port fix (Create misses it): a waterlogged glass pipe schedules water ticks like every other waterlogged block. */
+	@Override
+	protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos,
+		Direction direction, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+		if (state.getValue(BlockStateProperties.WATERLOGGED))
+			ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
+		return super.updateShape(state, world, ticks, pos, direction, neighbourPos, neighbourState, random);
 	}
 
 	@Override

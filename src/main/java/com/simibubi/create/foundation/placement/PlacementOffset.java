@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.placement;
 
+import com.simibubi.create.foundation.block.ProperWaterloggedBlock;
 import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
@@ -77,8 +78,9 @@ public class PlacementOffset {
 			.canBeReplaced())
 			return InteractionResult.PASS;
 
-		BlockState state = stateTransform.apply(item.getBlock()
-			.defaultBlockState());
+		// Catnip: a waterloggable block placed into water comes out waterlogged
+		BlockState state = ProperWaterloggedBlock.withWater(level, stateTransform.apply(item.getBlock()
+			.defaultBlockState()), pos);
 		if (!state.canSurvive(level, pos))
 			return InteractionResult.FAIL;
 		if (level.isClientSide())
