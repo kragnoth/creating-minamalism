@@ -1,7 +1,5 @@
 package com.simibubi.create.content.kinetics.steamEngine;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.serialization.MapCodec;
 
 import com.simibubi.create.AllBlockEntityTypes;
@@ -29,8 +27,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -72,22 +68,6 @@ public class PoweredShaftBlock extends RotatedPillarKineticBlock implements IBE<
 	@Override
 	public BlockEntityType<? extends PoweredShaftBlockEntity> getBlockEntityType() {
 		return AllBlockEntityTypes.POWERED_SHAFT.get();
-	}
-
-	/**
-	 * Server: the port's usual {@code IBE} ticker. Client: only the warm-up countdown. Create ticks the shaft on both
-	 * sides; without it the client copy keeps the {@code Warmup} it was first synced with, never counts as powered
-	 * ({@link PoweredShaftBlockEntity#canBePoweredBy}) and the engine draws no piston / linkage and no steam.
-	 */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		if (!level.isClientSide())
-			return IBE.super.getTicker(level, state, type);
-		return (l, p, s, be) -> {
-			if (be instanceof PoweredShaftBlockEntity shaft && shaft.initialTicks > 0)
-				shaft.initialTicks--;
-		};
 	}
 
 	@Override

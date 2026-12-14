@@ -24,9 +24,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -173,15 +170,6 @@ public abstract class AbstractChuteBlock extends Block implements IWrenchable, I
 	protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext context) {
 		return ChuteShapes.getCollisionShape(state);
-	}
-
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof ChuteBlockEntity chute)
-				chute.tick();
-		};
 	}
 
 	@Override

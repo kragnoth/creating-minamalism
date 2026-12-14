@@ -38,8 +38,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -55,7 +53,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Port of Create's SteamEngineBlock. 26.1.2 / port changes: {@code onRemove} is {@code affectNeighborsAfterRemoval}
  * (the block entity is removed by vanilla; the tank's boiler and the shaft are updated there), new
  * {@code updateShape} signature (still no survival check, as in Create), no placement advancement; ticks on both
- * sides (the port's {@code IBE} ticker is server-only).
+ * sides (IBE's ticker, as in Create).
  */
 public class SteamEngineBlock extends FaceAttachedHorizontalDirectionalBlock
 	implements SimpleWaterloggedBlock, IWrenchable, IBE<SteamEngineBlockEntity> {
@@ -162,16 +160,6 @@ public class SteamEngineBlock extends FaceAttachedHorizontalDirectionalBlock
 	public static boolean isShaftValid(BlockState state, BlockState shaft) {
 		return (shaft.is(AllBlocks.SHAFT.get()) || shaft.is(AllBlocks.POWERED_SHAFT.get()))
 			&& shaft.getValue(ShaftBlock.AXIS) != getFacing(state).getAxis();
-	}
-
-	/** Ticks on both sides, as in Create: the client spawns the steam jets and queues the boiler sounds. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof SteamEngineBlockEntity engine)
-				engine.tick();
-		};
 	}
 
 	@Override

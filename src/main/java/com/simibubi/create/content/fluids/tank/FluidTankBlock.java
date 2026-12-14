@@ -38,8 +38,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -257,16 +255,6 @@ public class FluidTankBlock extends Block implements IWrenchable, IBE<FluidTankB
 			return FluidStack.EMPTY;
 		return handler.getResource(0)
 			.toStack(handler.getAmountAsInt(0));
-	}
-
-	/** Ticks on both sides: the client animates the fill level. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof FluidTankBlockEntity tank)
-				tank.tick();
-		};
 	}
 
 	@Override

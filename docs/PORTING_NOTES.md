@@ -47,8 +47,14 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
 - Tick checks: `level.getBlockTicks().hasScheduledTick(pos, block)` (`willTickThisTick` is gone).
 - Block events for cheap client effects: `level.blockEvent(pos, block, id, param)` -> `Block.triggerEvent` ->
   `BlockEntity.triggerEvent(id, param)` on server and nearby clients (used for funnel flaps instead of a packet).
-- The port's `IBE` default ticker is **server only**; blocks that animate override `getTicker` (both sides).
-  The port's `IBE` has no `withBlockEntityDo`: use `getBlockEntity(level, pos)`.
+- **SmartBlockEntities tick on both sides** (the port's `IBE` ticker = Create's `SmartBlockEntityTicker`, since
+  `fix/ibe-client-tick`). Don't override `getTicker` to add a client tick. In `tick()` / `lazyTick()` /
+  `initialize()`, guard server-only work (inventory changes, recipes, `sendData` / `notifyUpdate` / `setChanged`,
+  item drops, `addFreshEntity`, sounds sent from the server) with `level.isClientSide()`, as Create does.
+  Create's `isVirtual()` (ponder) checks fall away: `level.isClientSide && !isVirtual()` is `level.isClientSide()`.
+  `modkit check` (wiring) warns on a `getTicker` override that re-adds a tick (`TICKER_OVERRIDE`). A `getTicker`
+  override that returns `null` for some states and otherwise `IBE.super.getTicker` is fine (blaze burner).
+- `IBE` has Create's `withBlockEntityDo` / `onBlockEntityUse` / `getBlockEntityOptional` helpers.
 - The port's wrench acts in `onItemUseFirst` (before `useItemOn`): wrench logic goes in `IWrenchable.onWrenched`.
 
 ## Items and fluids: NeoForge transfer API (no IItemHandler / IFluidHandler)

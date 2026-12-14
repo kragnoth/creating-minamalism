@@ -115,16 +115,13 @@ public class BlazeBurnerBlock extends HorizontalDirectionalBlock implements IBE<
 		return IBE.super.newBlockEntity(pos, state);
 	}
 
-	/** Ticks on both sides: the client animates the head and spawns particles. */
+	/** Port addition: an empty burner ({@code HEAT_LEVEL NONE}) gets no ticker; otherwise IBE's (both sides). */
 	@Override
 	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
 		BlockEntityType<S> type) {
 		if (state.getValue(HEAT_LEVEL) == HeatLevel.NONE)
 			return null;
-		return (l, p, s, be) -> {
-			if (be instanceof BlazeBurnerBlockEntity burner)
-				burner.tick();
-		};
+		return IBE.super.getTicker(level, state, type);
 	}
 
 	@Override

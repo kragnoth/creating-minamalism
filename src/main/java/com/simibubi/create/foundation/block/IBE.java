@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Port of Create's IBE helper: ties a block to its block entity type, Create's withBlockEntityDo / onBlockEntityUse /
  * onBlockEntityUseItemOn / getBlockEntityOptional helpers, and
- * hooks up the server-side ticker for {@link SmartBlockEntity}s.
+ * hooks up the ticker for {@link SmartBlockEntity}s on both sides (as Create's SmartBlockEntityTicker).
  */
 public interface IBE<T extends BlockEntity> extends EntityBlock {
 
@@ -37,11 +37,13 @@ public interface IBE<T extends BlockEntity> extends EntityBlock {
 	@Override
 	default <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
 		BlockEntityType<S> type) {
-		if (level.isClientSide())
-			return null;
+		// Create's SmartBlockEntityTicker: both sides. Client ticks drive animation; server-only work in tick()
+		// must check level.isClientSide() (docs/PORTING_NOTES.md).
 		if (!SmartBlockEntity.class.isAssignableFrom(getBlockEntityClass()))
 			return null;
 		return (l, p, s, be) -> {
+			if (!be.hasLevel())
+				be.setLevel(l);
 			if (be instanceof SmartBlockEntity sbe)
 				sbe.tick();
 		};

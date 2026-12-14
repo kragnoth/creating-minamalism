@@ -1,13 +1,10 @@
 package com.simibubi.create.content.kinetics.crusher;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.core.BlockPos;
@@ -27,7 +24,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -47,7 +43,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>
  * 26.1.2: {@code entityInside}, {@code updateShape} and the removal hook have the new signatures
  * ({@code updateSpeed} takes a {@link LevelReader}, all it needs); the block entity ticks on both sides (the
- * entity pull is client-authoritative for players), see {@link #getTicker}. Entities remember which controller just
+ * entity pull is client-authoritative for players). Entities remember which controller just
  * released them in their persistent data ({@code BypassCrushingWheel}, an int array position instead of an NBT
  * block pos). Not ported: the advancements.
  */
@@ -204,16 +200,6 @@ public class CrushingWheelControllerBlock extends DirectionalBlock
 			return Shapes.empty();
 
 		return standardShape;
-	}
-
-	/** Both sides tick: the entity pull of a player is decided by the client. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof SmartBlockEntity sbe)
-				sbe.tick();
-		};
 	}
 
 	@Override

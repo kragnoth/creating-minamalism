@@ -66,13 +66,6 @@ public class MillstoneBlockEntity extends KineticBlockEntity {
 	}
 
 	/** Client tick: grinding particles (Create spawns them from the shared tick while the timer runs). */
-	public void clientTick() {
-		if (getSpeed() == 0 || timer <= 0 || isOutputFull())
-			return;
-		timer -= getProcessingSpeed();
-		spawnParticles();
-	}
-
 	@Override
 	public void tick() {
 		super.tick();
@@ -84,6 +77,10 @@ public class MillstoneBlockEntity extends KineticBlockEntity {
 
 		if (timer > 0) {
 			timer -= getProcessingSpeed();
+			if (level.isClientSide()) {
+				spawnParticles();
+				return;
+			}
 			if (timer <= 0)
 				process();
 			return;

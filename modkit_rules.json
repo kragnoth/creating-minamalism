@@ -465,7 +465,7 @@
     "id": "tickaudio",
     "regex": "void tickAudio\\(\\)",
     "repl": null,
-    "note": "port: KineticBlockEntity has no tickAudio: make it private, call it from tick() when level.isClientSide(); the block then needs a client ticker (getTicker, see DeployerBlock)"
+    "note": "port: KineticBlockEntity has no tickAudio: make it private, call it from tick() when level.isClientSide() (IBE ticks both sides; no getTicker override)"
   },
   {
     "id": "blockdrops",

@@ -6,6 +6,29 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Block entities tick on both sides (fix/ibe-client-tick)
+
+Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`, JDK 25). Branch `fix/ibe-client-tick`.
+
+- **Fix:** `IBE.getTicker` now ticks every `SmartBlockEntity` on both sides, like Create's `SmartBlockEntityTicker`
+  (sets the level if missing, then `tick()`). The arm's client-side angle code now runs, so it animates.
+- **Audit:** every `tick` / `lazyTick` / `initialize` in the port compared with Create 6.0.11. Two classes would have
+  done server work on the client and are fixed: millstone (Create's `if (level.isClientSide()) { spawnParticles();
+  return; }` restored; it would have run recipes client-side) and encased fan (`tickAirCurrent(!level.isClientSide())`).
+  The rest already guard as Create does.
+- **Removed `getTicker` overrides** that only re-added ticking: basin, chute, depot, funnel, pump, spout, fluid /
+  glass / encased pipes, fluid tank, item drain, crushing wheel controller, deployer, saw, belt, steam engine,
+  powered shaft, press, mixer, millstone, gauge, fan. Their client-half methods went with them: press /
+  millstone / fan `clientTick` (now inside `tick()`), the mixer's sound is now in `tick()` (client only), and the
+  gauge dial is in `GaugeBlockEntity.tick()` (both sides, as in Create).
+- **Kept:** `BlazeBurnerBlock.getTicker` (port addition: no ticker for an empty burner, `HEAT_LEVEL NONE`; otherwise
+  `IBE.super`).
+- **Tools:** `modkit check` (wiring) replaces `CLIENT_TICK` with `TICKER_OVERRIDE` (WRN: a `getTicker` override that
+  re-adds a tick) and `IBE_TICK_SIDE` (ERR: IBE made one-sided again). `errcount` picks a JDK 25 javac itself (Java 21
+  `javac` gives ~8.6k bogus errors on 26.1.2 jars). `docs/PORTING_NOTES.md`: "SmartBlockEntities tick on both sides".
+- **Behaviour change to watch:** kinetic blocks that never ticked on the client now do (shafts, cogs, gearboxes, motors,
+  water wheels, vault, chain drives, hydro dam housing). Their tick code is Create's or guarded; no visible change expected.
+
 ## Unreleased - Mechanical arm (M3)
 
 Not compiled and not tested (no build in the hand-off sandbox): `modkit check` is clean, nothing more. Branch `handoff/M3`.

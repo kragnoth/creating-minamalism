@@ -978,7 +978,7 @@ def cmd_task(a):
     errs = [l for l in r.stdout.splitlines() if l.startswith('ERR')]
     print('# check: ' + str(len(errs)) + ' error(s)')
     for l in r.stdout.splitlines():
-        if l.startswith(('ERR', 'WRN CLIENT_TICK', '# ')): print('  ' + l)
+        if l.startswith(('ERR', 'WRN TICKER_OVERRIDE', '# ')): print('  ' + l)
     for u in undecided: print(f'  dependency not ported (decide from the task file; --deps to add): {u}')
     print('# next: fix the listed port lines + check errors with small edits, JEI category for new recipe types, '
           'CHANGELOG + README, commit as Kragnoth, push handoff/' + tid)
@@ -1412,6 +1412,23 @@ def cmd_oldcp(a):
     print(f'wrote {a.out}: {len(cp.split(os.pathsep))} entries' + (f', {len(missing)} missing (run createMinecraftArtifacts)' if missing else ''))
 
 
+def _javac25():
+    """javac for 26.1.2 class files (Java 25). A default `javac` older than 25 cannot read the Minecraft jar and
+    reports thousands of bogus 'cannot find symbol' errors, so fall back to Gradle's provisioned JDK 25."""
+    import glob, shutil
+    j = shutil.which('javac')
+    if j:
+        v = subprocess.run([j, '-version'], capture_output=True, text=True)
+        m = re.search(r'javac (\d+)', v.stdout + v.stderr)
+        if m and int(m.group(1)) >= 25: return j
+    for home in sorted(glob.glob(os.path.expanduser('~/.gradle/jdks/*25*')) + glob.glob('/usr/lib/jvm/*25*')):
+        if os.path.exists(os.path.join(home, 'bin', 'javac')):
+            print(f'# errcount: using {home}/bin/javac (default javac is older than 25)')
+            return os.path.join(home, 'bin', 'javac')
+    print('# errcount: WARNING no JDK 25 javac found; results will be bogus (pass --javac)')
+    return j or 'javac'
+
+
 def cmd_errcount(a):
     """javac a source tree against a classpath: total errors + what kinds (measures a conversion; nothing is kept)."""
     import tempfile
@@ -1420,7 +1437,7 @@ def cmd_errcount(a):
     files = [os.path.join(d, f) for d, _, fs in os.walk(a.src) for f in fs if f.endswith('.java')]
     with tempfile.TemporaryDirectory() as tmp:
         lst = os.path.join(tmp, 'files.txt'); open(lst, 'w').write('\n'.join(files))
-        r = subprocess.run([a.javac or 'javac', '-proc:none', '-nowarn', '-Xmaxerrs', '100000', '-d', os.path.join(tmp, 'out'),
+        r = subprocess.run([a.javac or _javac25(), '-proc:none', '-nowarn', '-Xmaxerrs', '100000', '-d', os.path.join(tmp, 'out'),
                             '-cp', cp, '@' + lst], capture_output=True, text=True)
     log = r.stderr + r.stdout
     errs = re.findall(r'^(.*?\.java):\d+: error: (.*)$', log, re.M)

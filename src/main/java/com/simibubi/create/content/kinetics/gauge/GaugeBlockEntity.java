@@ -44,6 +44,12 @@ public abstract class GaugeBlockEntity extends KineticBlockEntity {
 	}
 
 	/** Create's GaugeBlockEntity.tick dial easing (client side here). */
+	@Override
+	public void tick() {
+		super.tick();
+		tickDial();
+	}
+
 	public void tickDial() {
 		if (level == null)
 			return;

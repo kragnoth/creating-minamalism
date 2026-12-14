@@ -63,11 +63,6 @@ public class MechanicalPressBlockEntity extends BasinOperatingBlockEntity implem
 		return pressingBehaviour;
 	}
 
-	/** Client-side tick for the head animation (see MechanicalPressBlock#getTicker). */
-	public void clientTick() {
-		pressingBehaviour.tick();
-	}
-
 	@Override
 	public boolean tryProcessInWorld(ItemEntity itemEntity, boolean simulate) {
 		ItemStack item = itemEntity.getItem();

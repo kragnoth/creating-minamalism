@@ -3,8 +3,6 @@ package com.simibubi.create.content.kinetics.gauge;
 import java.util.EnumMap;
 import java.util.Map;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.mojang.serialization.MapCodec;
@@ -26,8 +24,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -230,18 +226,6 @@ public class GaugeBlock extends DirectionalAxisKineticBlock implements IBE<Gauge
 	@Override
 	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 		return false;
-	}
-
-	/** Create ticks the dial on the client; IBE's ticker is server-only, so add a client one. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		if (level.isClientSide())
-			return (l, p, s, be) -> {
-				if (be instanceof GaugeBlockEntity gauge)
-					gauge.tickDial();
-			};
-		return IBE.super.getTicker(level, state, type);
 	}
 
 	@Override
