@@ -8,7 +8,7 @@ says so.
 
 ## Unreleased - Addon API for Blightworks
 
-Compiled (`compileJava`), not tested in game. Branch `blightworks-support`. Nothing in Create's own behaviour changes.
+Compiled (`compileJava`), not tested in game. Nothing in Create's own behaviour changes.
 
 - **Landed:** `api/registry/SimpleRegistry` + `impl/registry/SimpleRegistryImpl`, `TagProviderImpl` (as Create; `get(StateHolder)`
   handles block and fluid states, no mixin accessor). `BlockStressValues.IMPACTS` / `CAPACITIES`: a registered value wins, else the
