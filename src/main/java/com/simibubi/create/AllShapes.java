@@ -18,6 +18,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class AllShapes {
 
+	/** Create: MECHANICAL_ARM = shape(2, 0, 2, 14, 10, 14).add(3, 0, 3, 13, 14, 13). */
+	public static final VoxelShape MECHANICAL_ARM =
+		Shapes.or(Block.box(2, 0, 2, 14, 10, 14), Block.box(3, 0, 3, 13, 14, 13));
+
+	/** Create: MECHANICAL_ARM_CEILING = shape(2, 6, 2, 14, 16, 14).add(3, 2, 3, 13, 16, 13). */
+	public static final VoxelShape MECHANICAL_ARM_CEILING =
+		Shapes.or(Block.box(2, 6, 2, 14, 16, 14), Block.box(3, 2, 3, 13, 16, 13));
+
 	/** Create: HEATER_BLOCK_SHAPE. */
 	public static final VoxelShape HEATER_BLOCK_SHAPE = Block.box(1, 0, 1, 15, 14, 15);
 

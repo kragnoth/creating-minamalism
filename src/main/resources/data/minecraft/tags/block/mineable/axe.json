@@ -1,5 +1,6 @@
 {
   "values": [
+    "create:mechanical_arm",
     "create:cogwheel",
     "create:large_cogwheel",
     "create:gearbox",

@@ -22,6 +22,7 @@ import com.simibubi.create.content.kinetics.belt.BeltHelper;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlockEntity;
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
+import com.simibubi.create.content.kinetics.mechanicalArm.AllArmInteractionPointTypes;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
 import com.simibubi.create.content.kinetics.saw.SawBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
@@ -95,7 +96,10 @@ public class Create {
 		modEventBus.addListener(AllPackets::register);
 		modEventBus.addListener(CreateBuiltInRegistries::register);
 		AllFanProcessingTypes.REGISTER.register(modEventBus);
-		modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(BoilerHeaters::registerDefaults));
+		modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+			BoilerHeaters.registerDefaults();
+			AllArmInteractionPointTypes.init();
+		}));
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
 

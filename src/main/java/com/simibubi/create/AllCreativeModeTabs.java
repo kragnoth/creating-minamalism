@@ -58,6 +58,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.FLUID_TANK.get());
 			output.accept(AllItems.STEAM_ENGINE.get());
 			output.accept(AllItems.ITEM_VAULT.get());
+			output.accept(AllItems.MECHANICAL_ARM.get());
 			output.accept(AllItems.ANDESITE_FUNNEL.get());
 			output.accept(AllItems.BRASS_FUNNEL.get());
 			output.accept(AllItems.CHUTE.get());

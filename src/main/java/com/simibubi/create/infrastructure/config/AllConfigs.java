@@ -38,6 +38,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_pump", 4d);
 		DEFAULT_IMPACTS.put("encased_fan", 2d);
 		DEFAULT_IMPACTS.put("deployer", 4d);
+		DEFAULT_IMPACTS.put("mechanical_arm", 2d);
 		DEFAULT_IMPACTS.put("mechanical_saw", 4d); // M2
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
@@ -184,6 +185,10 @@ public class AllConfigs {
 	public static final ModConfigSpec.IntValue DEFAULT_EXTRACTION_TIMER = BUILDER
 		.comment("The amount of ticks a funnel waits between item transferrals, when it is not re-activated by redstone.")
 		.defineInRange("defaultExtractionTimer", 8, 1, Integer.MAX_VALUE);
+
+	public static final ModConfigSpec.IntValue MECHANICAL_ARM_RANGE = BUILDER
+		.comment("Maximum distance in blocks a Mechanical Arm can reach across.")
+		.defineInRange("mechanicalArmRange", 5, 1, Integer.MAX_VALUE);
 
 	public static final ModConfigSpec.IntValue VAULT_CAPACITY = BUILDER
 		.comment("The total amount of stacks an item vault can hold per block in size.")

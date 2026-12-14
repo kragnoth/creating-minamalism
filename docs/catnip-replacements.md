@@ -45,7 +45,7 @@ rewrite instead of a redesign.
 | `platform.CatnipServices` | `foundation.lib.platform.CatnipServices` | White-room: `PLATFORM.getEnv().isClient()/isServer()`, `PLATFORM.isDevelopmentEnvironment()` on FMLEnvironment |
 | Flywheel `lib.transform.*` (`TransformStack`, `PoseTransformStack`, `Translate`, `Rotate`, `Scale`, `Affine`, `Transform`) | `foundation.lib.transform.*` | Adapted (Flywheel MIT, `licenses/Flywheel-LICENSE`). `TransformStack.of(poseStack)` wraps the stack; same fluent API (`center`, `rotateYDegrees`, `nudge`...) |
 | `codecs.stream.CatnipStreamCodecs`, `CatnipStreamCodecBuilders` | `foundation.lib.codecs.*` | Adapted. Fly dropped `VEC3`, `VEC3I`, `ROTATION`; added back |
-| `outliner.Outliner` (+ `Outline.OutlineParams`) | `foundation.lib.outliner.Outliner` | **Placeholder: same API, draws nothing.** Selection/placement highlights are invisible until the real renderer is ported (Fly: ~1,900 lines + render types + a level-render hook). `showOutline(slot, Outline)` not provided |
+| `outliner.Outliner` (+ `Outline.OutlineParams`) | `foundation.lib.outliner.Outliner` | Same API as Catnip. **Only `showAABB` draws** (M3 arm selection: 12 vanilla edge lines, fixed 3 px, colour only, `ttl` ticks; `tickOutlines()` and `submit(event)` from `CreateClient`). Lines, chasing boxes, clusters and items are still no-ops until the real renderer is ported |
 | `net.base.*PacketPayload` | none (imports deleted by rule `catnip_packet_base_imports`) | Port packets are NeoForge `CustomPacketPayload` records with a static `handle(packet, IPayloadContext)`, registered in `AllPackets` |
 | `gui.*`, `levelWrappers.*` | Not yet | Added when the first ported feature needs them |
 

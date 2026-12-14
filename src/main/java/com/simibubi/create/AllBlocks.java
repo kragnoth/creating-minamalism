@@ -47,6 +47,7 @@ import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlock;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -344,6 +345,13 @@ public class AllBlocks {
 			.mapColor(MapColor.TERRACOTTA_BLUE)
 			.sound(SoundType.NETHERITE_BLOCK)
 			.explosionResistance(1200));
+
+	// Create: SharedProperties::softMetal is the gold block's properties; MapColor.TERRACOTTA_YELLOW, axe or pickaxe.
+	public static final DeferredBlock<ArmBlock> MECHANICAL_ARM = BLOCKS.registerBlock("mechanical_arm", ArmBlock::new,
+		p -> p.strength(3.0f, 6.0f)
+			.requiresCorrectToolForDrops()
+			.mapColor(MapColor.TERRACOTTA_YELLOW)
+			.sound(SoundType.NETHERITE_BLOCK));
 
 	public static final DeferredBlock<Block> INDUSTRIAL_IRON_BLOCK = BLOCKS.registerBlock("industrial_iron_block",
 		Block::new, p -> p.strength(3.0f, 6.0f)

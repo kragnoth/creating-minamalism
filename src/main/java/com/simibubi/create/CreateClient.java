@@ -60,6 +60,9 @@ import com.simibubi.create.foundation.model.TiledBlockStateModel;
 import com.simibubi.create.foundation.placement.PlacementClient;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.infrastructure.config.CClient;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmRenderer;
+import com.simibubi.create.foundation.lib.outliner.Outliner;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -114,7 +117,9 @@ public class CreateClient {
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
 		AnimationTickHolder.tick(Minecraft.getInstance());
+		Outliner.getInstance().tickOutlines();
 		PlacementClient.tick();
+		ArmInteractionPointHandler.tick();
 		BeltConnectorHandler.tick();
 		ValueSettingsClient.INSTANCE.tick();
 		ScrollValueRenderer.tick();
@@ -129,6 +134,7 @@ public class CreateClient {
 	@SubscribeEvent
 	static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
 		PlacementClient.submitGhost(event);
+		Outliner.getInstance().submit(event);
 		ScrollValueRenderer.submit(event);
 		FilteringRenderer.submit(event);
 	}
@@ -137,6 +143,7 @@ public class CreateClient {
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_ARM.get(), ArmRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_SHAFT.get(), EncasedShaftRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ADJUSTABLE_CHAIN_GEARSHIFT.get(), EncasedShaftRenderer::new);
 		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(

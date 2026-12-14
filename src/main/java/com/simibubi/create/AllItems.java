@@ -17,6 +17,7 @@ import com.simibubi.create.content.logistics.funnel.FunnelItem;
 import com.simibubi.create.content.materials.ExperienceNuggetItem;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmItem;
 
 import java.util.List;
 
@@ -84,6 +85,9 @@ public class AllItems {
 		p -> new AssemblyOperatorBlockItem(AllBlocks.DEPLOYER.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_PRESS = ITEMS.registerItem("mechanical_press",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_PRESS.get(), p), p -> p.useBlockDescriptionPrefix());
+
+	public static final DeferredItem<ArmItem> MECHANICAL_ARM = ITEMS.registerItem("mechanical_arm",
+		p -> new ArmItem(AllBlocks.MECHANICAL_ARM.get(), p), p -> p.useBlockDescriptionPrefix());
 
 	// Phase Z1: zinc
 	public static final DeferredItem<BlockItem> ZINC_ORE = ITEMS.registerSimpleBlockItem(AllBlocks.ZINC_ORE);

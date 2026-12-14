@@ -6,6 +6,42 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Mechanical arm (M3)
+
+Not compiled and not tested (no build in the hand-off sandbox): `modkit check` is clean, nothing more. Branch `handoff/M3`.
+
+- **Landed:** `content/kinetics/mechanicalArm/` - `ArmBlock` (floor / ceiling, goggles, take the held item), `ArmBlockEntity`
+  (same logic, ids and save keys as Create; scroll option behaviour `SelectionMode`), `ArmItem`, `ArmRenderer`,
+  `ArmAngleTarget`, `ArmInteractionPoint` / `ArmInteractionPointType`, `AllArmInteractionPointTypes`,
+  `ArmInteractionPointHandler` (client selection + outline), `ArmPlacementPacket`. Registered: block, item (creative
+  tab after the item vault), block entity type, shapes, `ARM_*` partials, `mechanicalArmRange` (5) and stress impact 2
+  (`mechanical_arm`), mineable by pickaxe / axe, renderer, payloads, lang. Staged `handoff/M3` assets installed.
+- **Targets ported:** belt, depot, chute, funnel, basin, blaze burner, deployer, crushing wheels, millstone, jukebox,
+  composter, campfire, respawn anchor, saw (M2 is merged; spinning, facing up), any inventory. Not ported (their
+  blocks are not in the port): crafter, packager / repackager, weighted ejector / track station as depot targets.
+- **Outliner:** main's same-API placeholder `foundation.lib.outliner.Outliner` now draws `showAABB` (12 vanilla edge
+  lines on `SubmitCustomGeometryEvent`, `ttl` ticks, fixed 3 px; `lineWidth` kept but unused); `tickOutlines()` and
+  `submit(event)` are called from `CreateClient`. Other outline kinds are still no-ops; not Create-Fly's (Flywheel-bound).
+- **Port changes (26.1.2):** NBT with `ValueInput` / `ValueOutput` (interaction points are a `List<CompoundTag>` stored with
+  `CompoundTag.CODEC`); item access on the transfer API (`ResourceHandler<ItemResource>`, `ItemHelper.insertItemStacked`,
+  `ArmInteractionPoint.extractFrom`); arm interaction point types in an id-keyed map in `ArmInteractionPointType`
+  (ids `create:basin` ... as in Create; sorted once in common setup by `AllArmInteractionPointTypes.init()`), no custom
+  registry; campfire through 26.1.2's `placeFood`, composter through NeoForge's `ComposterWrapper`; blaze burner through
+  `BlazeBurnerBlock.tryInsert(..., leftover[])`; no Flywheel (`ArmVisual`): one renderer path (Create's non-Flywheel
+  one) as `extract -> render state -> submit`; `canAttackBlock` is `Item.canDestroyBlock`; the render box is
+  `ArmRenderer.getRenderBoundingBox` (inflate 3); `ArmPlacementPacket` is a NeoForge payload and the server ignores it
+  from a spectator / player who cannot build / player over 64 blocks away (Create trusts the client).
+- **Not done:** the rainbow tint of the dancing arm (movement is kept; no per-part colour in the port), advancements
+  (Busy Hands, Combust-o-Tron, Organize-o-Tron, Musical Arm), contraption movement and `transform`, schematic
+  `writeSafe`, ponder text, the other arm lang keys (ponder, advancement).
+- **Test:** place an arm, hold it before placing and right-click a depot (blue) and a chest (yellow twice) - outlines in
+  the mode colours, status text, left-click deselects; place: items move depot -> chest; belt -> belt; arm feeding a
+  basin / deployer; wrench on the placed arm shows its selection; the three modes via the value panel; out-of-range
+  points are dropped with a message; redstone lock; goggles on the claw; right-click takes the held item; break the arm
+  with an item (drops it); a jukebox target with a record makes it dance.
+- **Open questions:** none blocking. If the dancing arm should be tinted, the port needs a per-part tint (a tint
+  index in the arm partial models would do it).
+
 ## Unreleased - Marble (port addition)
 
 

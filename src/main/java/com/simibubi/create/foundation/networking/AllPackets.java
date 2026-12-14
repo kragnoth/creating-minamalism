@@ -1,5 +1,6 @@
 package com.simibubi.create.foundation.networking;
 
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -21,6 +22,9 @@ public class AllPackets {
 	public static void register(RegisterPayloadHandlersEvent event) {
 		PayloadRegistrar registrar = event.registrar(NETWORK_VERSION);
 		registrar.playToServer(ValueSettingsPacket.TYPE, ValueSettingsPacket.STREAM_CODEC, ValueSettingsPacket::handle);
+		registrar.playToServer(ArmPlacementPacket.TYPE, ArmPlacementPacket.STREAM_CODEC, ArmPlacementPacket::handle);
+		registrar.playToClient(ArmPlacementPacket.ClientBoundRequest.TYPE,
+			ArmPlacementPacket.ClientBoundRequest.STREAM_CODEC, ArmPlacementPacket.ClientBoundRequest::handle);
 	}
 
 }

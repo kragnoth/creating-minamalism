@@ -37,6 +37,7 @@ import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -198,6 +199,11 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("deployer", () -> new BlockEntityType<>(
 			(pos, state) -> new DeployerBlockEntity(AllBlockEntityTypes.DEPLOYER.get(), pos, state),
 			Set.of(AllBlocks.DEPLOYER.get())));
+
+	public static final Supplier<BlockEntityType<ArmBlockEntity>> MECHANICAL_ARM =
+		BLOCK_ENTITY_TYPES.register("mechanical_arm", () -> new BlockEntityType<>(
+			(pos, state) -> new ArmBlockEntity(AllBlockEntityTypes.MECHANICAL_ARM.get(), pos, state),
+			Set.of(AllBlocks.MECHANICAL_ARM.get())));
 
 	public static final Supplier<BlockEntityType<HydroDamHousingBlockEntity>> HYDRO_DAM_HOUSING =
 		BLOCK_ENTITY_TYPES.register("hydro_dam_housing", () -> new BlockEntityType<>(
