@@ -48,10 +48,10 @@ merge cleanly.
 |---|---|---|---|---|
 | M2 | [Mechanical saw (stationary)](M2-mechanical-saw.md) | ~2.5k | - | merged to main |
 | M3 | [Mechanical arm](M3-mechanical-arm.md) | ~3.8k | M0 (merged) | merged to main |
-| M4 | [Hand crank, valve handles, sequenced gearshift, speed controller](M4-crank-and-controls.md) | ~2k | - | merged to main (compiles, untested) |
+| M4 | [Hand crank, valve handles, sequenced gearshift, speed controller](M4-crank-and-controls.md) | ~2k | - | merged to main (tested in game 2026-12-14) |
 | M5 | [Weighted ejector](M5-weighted-ejector.md) | ~1.5k | (M0 optional) | open |
 | M6 | [Andesite + brass tunnels](M6-belt-tunnels.md) | ~2.1k | M0 (merged) | open |
-| C0 | [Contraption prep: collision, SimpleRegistry, structure transforms + retrofit](C0-contraption-prep.md) | ~1.5k | `fix/ibe-client-tick`, M4 | merged to main (compiles, untested) |
+| C0 | [Contraption prep: collision, SimpleRegistry, structure transforms + retrofit](C0-contraption-prep.md) | ~1.5k | `fix/ibe-client-tick`, M4 | merged to main (tested in game 2026-12-14) |
 | C2 | [Contraption hooks for ported blocks (saw, deployer, funnel, basin, burner, tank, vault, depot)](C2-contraption-hooks.md) | ~1.6k | C0, C1 (core, not written) | blocked |
 
 Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer, T1 connected textures, V1 item vault, C1 chain drives, M0 shared UI / packets, M1 steam engine + boiler (see the changelogs).

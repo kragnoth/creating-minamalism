@@ -1,14 +1,13 @@
 # Changelog
 
 Newest first. Every pass adds an entry here; when the file passes ~300 lines, move the oldest entries unchanged to
-[`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `64daac0` (6.10.0) was
-compiled and tested in game by the owner on 2026-12-13, and so are Connected textures (T1), the steam engine and
-boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
-says so.
+[`docs/changelog-archive.md`](docs/changelog-archive.md). State: everything up to commit `eb309d0` (filters, modkit env fix, honey / chocolate, drill + cobblegen, girders,
+waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
+2026-12-13. Entries after `eb309d0` are untested until he says so.
 
 ## Unreleased - List filter and attribute filter
 
-Compiled (`compileJava`, `modkit check`: no new findings), not tested in game.
+Tested in game by the owner (2026-12-14).
 
 - **Items:** `create:filter` (List Filter) and `create:attribute_filter`, Create's recipes (nugget-wool-nugget: iron
   for the list filter, brass for the attribute filter), the clear-by-crafting recipes, models, textures, creative tab, all of
@@ -38,7 +37,7 @@ Compiled (`compileJava`, `modkit check`: no new findings), not tested in game.
 
 ## Unreleased - Honey and chocolate fluids, pump honey, lava stone generation
 
-Compiled (`compileJava`, `modkit check` clean), not tested in game.
+Tested in game by the owner (2026-12-14).
 
 - **Fluids:** `AllFluids` with Create's honey and chocolate: source + flowing fluid, placeable liquid block, bucket
   (dispensers place it and keep the empty bucket, as Create), Create's viscosity / density / flow settings, still /
@@ -58,7 +57,7 @@ Compiled (`compileJava`, `modkit check` clean), not tested in game.
 
 ## Unreleased - Mechanical drill + cobblestone generator optimisation
 
-Compiled (`compileJava`, `modkit check` clean), not tested in game.
+Tested in game by the owner (2026-12-14).
 
 - **Landed:** `content/kinetics/drill/`: `DrillBlock` (stationary drill: breaks the block in front, hurts entities
   inside (`create:mechanical_drill` damage, bypasses armour), line placement helper; **waterloggable**, as Create),
@@ -93,7 +92,7 @@ now is, checked against Create's class tree (directly or by inheritance).
 
 ## Unreleased - Metal girders
 
-Compiled (`compileJava`, `modkit check` clean), not tested in game.
+Tested in game by the owner (2026-12-14).
 
 - **Landed:** `content/decoration/girder/`: `GirderBlock` (beams, poles, top / bottom caps, waterlogging, joins walls,
   lanterns, chains, ceiling / floor attached blocks, chutes and full faces), `GirderEncasedShaftBlock` (use a shaft on a
