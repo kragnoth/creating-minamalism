@@ -153,7 +153,50 @@ def jei_29(text):
     return t, notes
 
 
-FIXERS = [recipe_26_1, serializer_record, json_reload_listener, jei_29]
+_P = r'(?:final\s+)?(?:@\w+\s+)*'
+
+
+def block_overrides_26_1(text):
+    """BlockBehaviour overrides whose signature changed shape:
+    updateShape(state, dir, nState, LevelAccessor level, pos, nPos) ->
+        updateShape(state, LevelReader level, ScheduledTickAccess tickAccess, pos, dir, nPos, nState, RandomSource random)
+        (level.scheduleTick -> tickAccess.scheduleTick; super calls reordered; writes through level are flagged)
+    neighborChanged(state, level, pos, block, BlockPos fromPos, moving) ->
+        neighborChanged(state, level, pos, block, @Nullable Orientation orientation, moving)
+        (super calls follow; uses of fromPos are flagged)."""
+    notes = []
+    W = r'(?:\s|//[^\n]*)*'  # whitespace, including the trailing notes convert adds to header lines
+    us = re.compile(r'(BlockState\s+updateShape\(' + W + ')' + _P + r'BlockState\s+(\w+)' + W + ',' + W + _P + r'Direction\s+(\w+)' + W + ',' + W + _P +
+                    r'BlockState\s+(\w+)' + W + ',' + W + _P + r'(?:net\.minecraft\.world\.level\.)?LevelAccessor\s+(\w+)' + W + ',' + W + _P +
+                    r'BlockPos\s+(\w+)' + W + ',' + W + _P + r'BlockPos\s+(\w+)' + W + r'\)' + W + r'\{')
+    for m in list(us.finditer(text))[::-1]:
+        st, d, ns, lv, pos, np_ = m.group(2, 3, 4, 5, 6, 7)
+        head = (f'{m.group(1)}{st} state_, ' if False else m.group(1)) + (
+            f'BlockState {st}, net.minecraft.world.level.LevelReader {lv}, net.minecraft.world.level.ScheduledTickAccess tickAccess, '
+            f'BlockPos {pos}, Direction {d}, BlockPos {np_}, BlockState {ns}, net.minecraft.util.RandomSource random) {{')
+        end = match_brace(text, m.end() - 1)
+        body = text[m.end():end]
+        body = re.sub(r'\b' + lv + r'\.scheduleTick\(', 'tickAccess.scheduleTick(', body)
+        body = re.sub(r'super\.updateShape\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\)',
+                      r'super.updateShape(\1, \4, tickAccess, \5, \2, \6, \3, random)', body)
+        if re.search(r'\b' + lv + r'\.(setBlock|removeBlock|destroyBlock|levelEvent|playSound|addParticle|isClientSide)\b', body):
+            notes.append(f'updateShape: `{lv}` is a LevelReader now (no writes/sounds/side checks here); move those to tickAccess or elsewhere')
+        text = text[:m.start()] + head + body + text[end:]
+    nc = re.compile(r'(void\s+neighborChanged\(' + W + _P + r'BlockState\s+\w+' + W + ',' + W + _P + r'Level\s+\w+' + W + ',' + W + _P + r'BlockPos\s+\w+' + W + ',' + W + _P +
+                    r'Block\s+\w+' + W + ',' + W + ')' + _P + r'BlockPos\s+(\w+)(' + W + ',' + W + _P + r'boolean\s+\w+' + W + r'\)' + W + r'\{)')
+    for m in list(nc.finditer(text))[::-1]:
+        fp = m.group(2)
+        end = match_brace(text, m.end() - 1)
+        body = text[m.end():end]
+        body = re.sub(r'(super\.neighborChanged\(\s*\w+\s*,\s*\w+\s*,\s*\w+\s*,\s*\w+\s*,\s*)' + fp + r'\b', r'\1orientation', body)
+        if re.search(r'\b' + fp + r'\b', body):
+            notes.append(f'neighborChanged: `{fp}` (the neighbour position) is not passed any more; derive it from the orientation or check all sides')
+        text = text[:m.start()] + m.group(1) + '@org.jspecify.annotations.Nullable net.minecraft.world.level.redstone.Orientation orientation' + m.group(3) + body + text[end:]
+    text = re.sub(r'  // PORT\? [^\n]*override BlockBehaviour\.(?:updateShape|neighborChanged)\(BlockState, (?:Direction|Level)[^\n]*', '', text)
+    return text, notes
+
+
+FIXERS = [recipe_26_1, serializer_record, json_reload_listener, jei_29, block_overrides_26_1]
 
 
 def apply_all(text):

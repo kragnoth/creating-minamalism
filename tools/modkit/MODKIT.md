@@ -143,7 +143,8 @@ python3 tools/modkit/modkit.py convert <old src/main/java> --out /tmp/ported --c
 3. `convert/structural.py` fixers for redesigns with a fixed shape: classes implementing `Recipe<>` (assemble,
    concrete getSerializer/getType, placementInfo / recipeBookCategory / showNotification / group, methods no longer on
    Recipe lose @Override), anonymous `RecipeSerializer` -> record, `SimpleJsonResourceReloadListener` (codec +
-   FileToIdConverter), JEI 19 -> 29 (only in files importing JEI's RecipeType). `convert/templates.json`: expression
+   FileToIdConverter), JEI 19 -> 29 (only in files importing JEI's RecipeType), BlockBehaviour `updateShape` /
+   `neighborChanged` override headers. `convert/templates.json`: expression
    templates for exact old members with no 1:1 replacement (`Ingredient.getItems()` -> `items()...toArray`).
 4. The `modkit_rules.json` / built-in xform rules run on the result, on code only (`// PORT` notes are kept apart and
    dropped where a rule fixed the line; `--no-xform` to skip). `xform` outside this repo now loads these shared rules.

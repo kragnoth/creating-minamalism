@@ -29,6 +29,10 @@ Tooling and data only.
 - **mapdb**: a class whose simple name moved to exactly one new package counts as moved at >= 0.88 even when its
   members changed (RenderType, BlockAndTintGetter, AbstractMinecart, BakedQuad: ~580 uses in Create); member changes
   are flagged per member. Create flagged lines now 4,672; Hallmarked tool-only 172 -> 163; Workbench Wisdom 82.
+- **Fixer `block_overrides_26_1`**: `updateShape` (LevelReader + ScheduledTickAccess + RandomSource, reordered;
+  `level.scheduleTick` -> `tickAccess.scheduleTick`; super calls reordered; writes through the level flagged) and
+  `neighborChanged` (neighbour BlockPos -> `@Nullable Orientation`; uses of the old position flagged). 104 headers in
+  Create. Header patterns skip the `// PORT` notes convert puts on header lines.
 
 ## Unreleased - modkit: trial port of Workbench Wisdom; fixers, templates, resfix, shims
 
