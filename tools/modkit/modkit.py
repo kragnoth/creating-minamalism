@@ -822,6 +822,9 @@ RULES = [
 def load_rules(c):
     rules = list(RULES)
     rp = os.path.join(c.root, 'modkit_rules.json') if c else None
+    if not (rp and os.path.exists(rp)):
+        # outside creating-minamalism (porting another mod): the shared rules next to this toolkit
+        rp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modkit_rules.json')
     if rp and os.path.exists(rp):
         for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
     return rules
@@ -1257,6 +1260,40 @@ def cmd_mapdb_build(a):
     print('wrote', dest)
 
 
+def cmd_resfix(a):
+    """1.21.1 -> 26.1.2 resource fixes in place: recipe ingredients become strings / "#tag", and every item model
+    without an item definition gets assets/<ns>/items/<name>.json (26.1 needs one per item)."""
+    root = os.path.abspath(a.resources)
+    changed = made = 0
+    data = os.path.join(root, 'data')
+    for dp, _, fs in os.walk(data):
+        if '/recipe' not in dp.replace(os.sep, '/') and '/recipes' not in dp.replace(os.sep, '/'): continue
+        for fn in fs:
+            if not fn.endswith('.json'): continue
+            p = os.path.join(dp, fn)
+            try: j = json.load(open(p, encoding='utf8'))
+            except Exception: print('  unreadable', p); continue
+            k = conv_ingredients(j)
+            if k != j:
+                changed += 1
+                if not a.dry: json.dump(k, open(p, 'w', encoding='utf8'), indent=2)
+    assets = os.path.join(root, 'assets')
+    for ns in (os.listdir(assets) if os.path.isdir(assets) else []):
+        mdir = os.path.join(assets, ns, 'models', 'item')
+        if not os.path.isdir(mdir): continue
+        for dp, _, fs in os.walk(mdir):
+            for fn in fs:
+                if not fn.endswith('.json'): continue
+                rel = os.path.relpath(os.path.join(dp, fn), mdir)[:-5].replace(os.sep, '/')
+                dest = os.path.join(assets, ns, 'items', rel + '.json')
+                if os.path.exists(dest): continue
+                made += 1
+                if not a.dry:
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    json.dump({'model': {'type': 'minecraft:model', 'model': f'{ns}:item/{rel}'}}, open(dest, 'w'), indent=2)
+    print(f'{"would change" if a.dry else "changed"} {changed} recipe files, {"would add" if a.dry else "added"} {made} item definitions')
+
+
 def cmd_convert(a):
     """Old-version source tree -> converted temp tree (+ PORT_REPORT.md) using exact javac resolution + the mapdb."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -1281,7 +1318,18 @@ def cmd_convert(a):
                 if not fn.endswith('.java'): continue
                 p = os.path.join(dp, fn)
                 txt = open(p, encoding='utf8').read()
-                new, flags, applied = xform_text(txt, rules)
+                # rules see code only: PORT notes are set aside, and dropped where a rule changed the line
+                lines = txt.split('\n')
+                notes = {}
+                for i, l in enumerate(lines):
+                    k = l.find('  // PORT')
+                    if k >= 0: notes[i] = l[k:]; lines[i] = l[:k]
+                code = '\n'.join(lines)
+                new, flags, applied = xform_text(code, rules)
+                nl = new.split('\n')
+                if len(nl) == len(lines):
+                    nl = [l + (notes[i] if i in notes and l == lines[i] else '') for i, l in enumerate(nl)]
+                new = '\n'.join(nl)
                 if new != txt: open(p, 'w', encoding='utf8').write(new); n += 1
         print(f'xform rules changed {n} files')
     os.remove(refs)
@@ -1578,6 +1626,7 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)
     p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.set_defaults(f=cmd_errcount)
     p = sp.add_parser('convert', parents=[com], help='old-version source tree -> converted temp tree + PORT_REPORT.md'); p.add_argument('src'); p.add_argument('--out', required=True); p.add_argument('--cp', required=True, help='old compile classpath (string or @file)'); p.add_argument('--min', type=float, default=0.75); p.add_argument('--no-xform', action='store_true'); p.add_argument('--java'); p.add_argument('--force', action='store_true'); p.set_defaults(f=cmd_convert)

@@ -628,5 +628,29 @@
     "regex": "\\bResourceLocationArgument\\b",
     "repl": "IdentifierArgument",
     "note": "26.1 rename"
+  },
+  {
+    "id": "itemstack_strict_codec",
+    "regex": "\\bItemStack\\.STRICT_CODEC\\b",
+    "repl": "ItemStack.CODEC",
+    "note": "26.1: STRICT_CODEC is gone; CODEC validates"
+  },
+  {
+    "id": "gui_error_icon",
+    "regex": "\\brenderErrorIcon\\b",
+    "repl": "extractErrorIcon",
+    "note": "26.1: ItemCombinerScreen.renderErrorIcon -> extractErrorIcon"
+  },
+  {
+    "id": "gui_super_labels",
+    "regex": "\\bsuper\\.renderLabels\\(",
+    "repl": "super.extractLabels(",
+    "note": "26.1: renderLabels -> extractLabels"
+  },
+  {
+    "id": "gui_blitsprite",
+    "regex": "\\.blitSprite\\((?!\\s*(?:net\\.minecraft\\.client\\.renderer\\.)?RenderPipelines)",
+    "repl": ".blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ",
+    "note": "26.1: blitSprite takes the render pipeline first"
   }
 ]

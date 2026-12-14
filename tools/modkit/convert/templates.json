@@ -1,0 +1,7 @@
+{
+  "_doc": "Expression templates for redesigned members with no one-to-one replacement, keyed by the exact OLD member (owner.name:desc as Resolve.java reports it). {recv} = receiver text, {0}.. = argument texts. Applied before the API map; conf works like map confidence.",
+  "net/minecraft/world/item/crafting/Ingredient.getItems:()[Lnet/minecraft/world/item/ItemStack;": {
+    "tpl": "{recv}.items().map(net.minecraft.world.item.ItemStack::new).toArray(net.minecraft.world.item.ItemStack[]::new)",
+    "conf": 0.95, "why": "26.1: ingredients are holder sets; same array as before"
+  }
+}

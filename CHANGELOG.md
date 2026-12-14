@@ -6,6 +6,22 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - modkit: trial port of Workbench Wisdom; fixers, templates, resfix, shims
+
+Tooling and docs only. Trial: kragnoth/workbench-wisdom ported to 26.1.2 with the toolkit (branch `26.1.2`, builds
+clean). Tool-only errors 192 -> 82 (Hallmarked 196 -> 172 with the same changes).
+
+- **`convert/structural.py`**: fixers run by `convert`: Recipe classes (assemble, generic getSerializer/getType,
+  placementInfo / recipeBookCategory / showNotification / group, dropped @Override), anonymous RecipeSerializer ->
+  record, SimpleJsonResourceReloadListener (codec + FileToIdConverter), JEI 19 -> 29 (gated on JEI's import).
+- **`convert/templates.json`**: expression templates for exact old members (`Ingredient.getItems()`).
+- **`modkit resfix`**: recipe ingredients -> strings / `"#tag"`, missing item definitions.
+- **`tools/modkit/shims/ItemKinds.java`**: ArmorItem / TieredItem / Tiers / Equipable -> data components.
+- **Rules**: `ItemStack.STRICT_CODEC`, `renderErrorIcon`, `super.renderLabels`, `blitSprite` pipeline. Rules now
+  run on code only (PORT notes no longer rewritten into false claims), and `xform` outside this repo loads them.
+- **mapdb**: a member that still exists but vanilla stopped using keeps `callers_moved` (was mislabelled
+  `resignatured`, e.g. `ItemStack.STREAM_CODEC`).
+
 ## Unreleased - AGENTS.md, modkit oldcp / errcount
 
 Tooling and docs only.

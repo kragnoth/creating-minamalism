@@ -440,7 +440,7 @@ def build(old_path, new_path, label):
             same_arity = kind == 'g' or (d.startswith('(') and tr[3].startswith('(') and len(jdesc(d)[0]) == len(jdesc(tr[3])[0]))
             if tr[1] != no and tr[1] in new.ancestors(no) and same_arity:
                 st = 'inherited'   # now declared on a supertype (TypedInstance.is): call sites usually compile as is
-            elif same_arity and st in ('removed', 'callers_moved'):
+            elif same_arity and st == 'removed':
                 st = 'resignatured'  # same name and arity, types changed (Mth.sin(float) -> sin(double))
         if st == 'callers_moved' and not (top and top[1]['conf'] >= 0.75):
             st = None  # callers were rewritten wholesale; nothing points at a replacement: treat as unchanged

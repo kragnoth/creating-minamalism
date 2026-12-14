@@ -25,6 +25,8 @@ reading big sources), stop when returns diminish.
 | `mapdb/*.hier.tsv.gz` | 26.1.2 class hierarchy (supertype checks) | same |
 | `mapdb/Extract.java`, `build.py` | how the map is built (ASM over the jars, call-site diffing) | - |
 | `convert/Resolve.java`, `convert.py` | **converter**: javac-exact resolution of an old source tree + map-driven rewrite | - |
+| `convert/structural.py`, `convert/templates.json` | fixers for redesigns with a fixed shape (Recipe classes, serializers, JSON reload listeners, JEI 29) and expression templates for exact members | edit by hand |
+| `shims/` | drop-in helpers for redesigns (`ItemKinds`: ArmorItem/TieredItem/Tiers -> data components) | - |
 | `modkit_rules.json` (repo root), built-in rules | regex rewrites (`xform`) for patterns the map can't express (GUI, events) | edit by hand |
 | `modkit_learned.json`, `learned_ports.json` | rewrites learned from finished ports (Create, Sophisticated*, Mekanism, AE2) | `$M learn` |
 
@@ -40,7 +42,9 @@ $M convert /path/to/mod-1.21.1/src/main/java --out /tmp/ported --cp @/tmp/oldcp.
 # 3. measure against 26.1.2 (classpath of the mod's 26.1.2 branch / build setup)
 $M oldcp /path/to/mod-26.1.2 --out /tmp/newcp.txt
 $M errcount /tmp/ported --cp @/tmp/newcp.txt
-# 4. finish by hand/LLM: only the marked lines
+# 3b. resources: recipe ingredients -> strings, item definitions
+$M resfix /path/to/mod-26.1.2/src/main/resources
+# 4. finish by hand/LLM: only the marked lines (shared helpers for redesigns: tools/modkit/shims/)
 grep -rn "// PORT?" /tmp/ported      # needs a decision; candidates + confidence in the comment
 grep -rn "// PORT~" /tmp/ported      # applied below 0.90: glance at it
 # 5. one member at a time
@@ -55,7 +59,10 @@ components, `VillagerTradesEvent` -> trade data, `IItemHandler` -> transfer API,
 `ValueOutput` bodies). `$M map` says "no replacement found" for those and names the vanilla callers to read;
 `docs/PORTING_NOTES.md` covers the common ones.
 
-Reference result (Hallmarked, 84 files): 456 -> 196 javac errors in 8 s, no wrong edits in the audit.
+Reference results (tool only): Hallmarked 456 -> 172 javac errors (84 files); Workbench Wisdom 192 -> 82 (29 files),
+then finished by hand to a clean build in one session. When the same hand fix shows up in a second mod, make it a
+fixer (`convert/structural.py`), template (`convert/templates.json`), rule (`modkit_rules.json`) or shim
+(`tools/modkit/shims/`) so the next port gets it for free.
 
 ## Tools for the Create port specifically
 `brief`, `scope`, `port`, `task`, `register`, `check`, `port-assets`, `port-data`, `fly`: see `docs/AGENT_GUIDE.md`

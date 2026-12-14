@@ -54,6 +54,9 @@ def tname(d):
 class Converter:
     def __init__(self, min_conf=0.75, review_below=0.9):
         self.review = review_below
+        self.templates = {k: v for k, v in json.load(open(os.path.join(HERE, 'templates.json'))).items() if not k.startswith('_')}
+        self.notes = []
+        sys.path.insert(0, HERE)
         self.db = mapdb.MapDB()
         self.min = min_conf
         self.rows = {}
@@ -155,6 +158,11 @@ class Converter:
                 self.do_override(r, src, edit, flag)
 
         out = self.apply(src, edits, flags, imports_needed, imported)
+        import structural
+        out, notes = structural.apply_all(out)
+        for n_ in notes:
+            stats['flagged'] += 1
+            self.notes.append((path, n_))
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         open(out_path, 'w', encoding='utf-8').write(out)
         return stats, edits, flags
@@ -180,6 +188,17 @@ class Converter:
     def do_ref(self, r, src, edit, flag, imports_needed):
         k, o, n, d = r['k'], r['o'], r['n'], r['d']
         key = f'{o}.{n}' + (f':{d}' if k != 'f' else '')
+        t = self.templates.get(key)
+        if t and r.get('cs', -1) >= 0 and r.get('ce', -1) > r['cs'] and (r.get('rs', -1) >= 0 or '{recv}' not in t['tpl']):
+            recv = src[r['rs']:r['re']] if r.get('rs', -1) >= 0 else ''
+            args = [src[a_[0]:a_[1]] for a_ in r.get('a', [])]
+            try:
+                text = t['tpl'].format(*args, recv=recv)
+            except (IndexError, KeyError):
+                text = None
+            if text and t['conf'] >= self.min:
+                edit(r['cs'], r['ce'], text, t['conf'], 'template')
+                return
         row, x = self.candidate(key)
         if not row:
             return
@@ -439,6 +458,10 @@ def main():
                 + f'\nflagged lines to finish: {total["flagged"]} (grep "// PORT?")\n\n')
         for c, where, t in sorted(report, key=lambda x: -x[0]):
             f.write(f'- {c:.2f} {where} {t}\n')
+        if conv.notes:
+            f.write('\n## Structural (read the class)\n\n')
+            for pth, n_ in conv.notes:
+                f.write(f'- {os.path.relpath(pth, src_root)}: {n_}\n')
         f.write('\n## Applied member edits (class renames and imports not listed)\n\n')
         for c, where, t in sorted(applied, key=lambda x: x[0]):
             f.write(f'- {c:.2f} {where} {t}\n')
