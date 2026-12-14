@@ -38,7 +38,10 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `scope CLASS.. [--depth 2] [--ignore RE] [--all]` | import-closure of ref classes: which are PORTED/MISSING (+lines), external libs needing replacements, `AllX.MEMBER`/config refs the project lacks. Registry classes (`AllFoo`) are checked member-wise, not traversed. |
 | `xform FILE.. [--out DIR\|--inplace]` | mechanical 1.21.1->26.1 rewrites (see RULES in modkit.py; extend via modkit_rules.json `[{id,regex,repl,note}]`); prints REVIEW lines for things needing hands. |
 | `learn [--pair OLD NEW]..` | harvests renames, class moves, call rewrites and override changes from finished ports (see below); commit the output. |
-| `port CLASS.. [--into DIR] [--force]` | migrate + xform + import rewrite -> drafts at their package paths + one fix list (see Porting loop). |
+| `port CLASS.. [--into DIR] [--force]` | migrate + xform + import rewrite + portfix (typed receivers e.g. ProcessingInventory, strips contraption / ponder / JEI-animation methods, Catnip packets -> NeoForge payloads, auto imports, dead imports) + renderer conversion (`render_port.py`: renderSafe -> extract / state / submit) -> drafts at their package paths + one fix list (`~` lines = what was done automatically). |
+| `register [IDS..] [--apply] [--tag M3] [-v]` | registry wiring from Create's Registrate entries for every AllBlocks / AllItems / AllBlockEntityTypes / AllPartialModels / AllRecipeTypes / AllSoundEvents / AllConfigs member the project references but lacks (only for classes already ported): block + item + creative tab + mineable tags + stress + model render_type, block entity + renderer + capabilities, partials, recipe type + client sync, sounds (+ port-assets --sound), config value + accessor, payloads in AllPackets. Dry run unless --apply; untranslatable parts as TODO. |
+| `task ID [--dry] [--deps RE] [--skip RE] [--force]` | a hand-off job end to end: install `handoff/ID`, port the task's own classes (scope d0, live: already-ported ones skipped), register --apply, lang --copy, check; lists dependency classes to decide on (`--deps` adds them). |
+| `wiring` | (also in `check`) RECIPE_SYNC / RECIPE_JEI: recipe types Create shows in JEI must be synced and have a category; CLIENT_TICK: block entity with client work on the server-only IBE ticker. |
 | `migrate FILE.. [--out DIR]` | for original-version files: lists every break against the NEW sources (class/import gone, member gone, override signature changed) with ranked replacement candidates `[score reason]`, old vs new signatures, and `learned xN` hits. `--out` writes copies with only high-confidence 1:1 renames applied (unique same-signature rename, learned x>=2, class moved package). Needs `old_lib_sources`. |
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
@@ -117,8 +120,9 @@ Typical: `learn` once, then `migrate path/Class.java --out /tmp/draft`, hand-fix
 `learn` alone = this project's port (ref vs project) -> `modkit_learned.json`. `learn --pair OLD NEW [--pair ..]`
 = other mods' finished 1.21.1 -> 26.x ports (whole checkouts; `src/*/java` paired by source set), filtered to
 Minecraft / NeoForge names, merged into the shipped `tools/modkit/learned_ports.json` (`--replace` rebuilds).
-`migrate` / `port` read both. Shipped sources: NeoVitae 1.21.1 -> 26.1.2, Thaumaturge 1.21.1 -> 26.1.2 (3480 file
-pairs). Add any well-ported mod the same way; more pairs = more `learned xN` hits.
+`migrate` / `port` read both. Shipped sources: NeoVitae, Thaumaturge, Sophisticated Storage, Sophisticated Backpacks, Mekanism, Applied
+Energistics 2 (all 1.21.1 -> 26.1.2; 7173 file pairs). They mostly help with vanilla / NeoForge API (NBT -> ValueIO,
+GUI, transfer, overrides); Create-specific conventions are the rules, portfix and render_port. Add any well-ported mod the same way; more pairs = more `learned xN` hits.
 Auto-applied by `migrate --out` / `port`: unique same-signature renames, learned renames x>=2, class moves, learned
 rewrites with >= 5 uses, >= 85% dominance and no local variable in the template. Everything else is listed.
 

@@ -6,6 +6,29 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - modkit: predictive porting tools
+
+Branch `tooling/predictive`. Not compiled. Measured by replaying ports from scratch and counting `modkit check` errors
+before any hand edit: M2 (saw, from the pre-M2 commit) 129 -> 15; M3-M6 (not tuned on) 54 / 90 / 64 / 45 -> 41 / 67 /
+47 / 23.
+
+- **Learned ports:** Sophisticated Storage, Sophisticated Backpacks, Mekanism and AE2 (1.21.1 -> 26.1.2) added to
+  `learned_ports.json` (renames 170 -> 303, call rewrites 37 -> 88, override changes 293 -> 567); project file
+  re-learned including M2. Their BE renderers gave the 26.1.2 conversion table `render_port.py` uses.
+- **`port`:** new `portfix.py` step (ProcessingInventory receiver renames, strips contraption / ponder / JEI-animation
+  methods, Catnip packets -> NeoForge payloads, auto imports, dead imports) and `render_port.py` (renderSafe
+  renderers -> extract / state / submit drafts that keep Create's body). About 40 new rules in `modkit_rules.json`
+  (config accessors, advancements, isVirtual, entityInside / fall-on, ItemStack NBT, crafting remainder, playAt,
+  hurt, ItemInteractionResult, CatnipServices.NETWORK sends, nested-argument `has` / `isIn` / `hasBlockSolidSide`).
+- **New commands:** `register` (registry wiring from Create's Registrate entries, see MODKIT.md), `task` (a hand-off
+  job end to end), `wiring` (also in `check`: recipe sync / JEI coverage, client tickers).
+- **Port code (Create API restored, used by converted drafts):** `IBE.withBlockEntityDo` / `onBlockEntityUse` /
+  `onBlockEntityUseItemOn` / `getBlockEntityOptional`; `KineticBlockEntityRenderer.shaft` /
+  `kineticRotationTransform` / `standardKineticRotationTransform` / `renderRotatingBuffer` (26.1.2 shapes: submit +
+  partial tick; no overstress colouring).
+- **Not done (by design, token cost vs gain):** AllTags (no M3-M6 class uses it), custom Create registries
+  (ARM_INTERACTION_POINT_TYPE), NBT list / ValueIO conversions (case by case), dyed variant blocks registered in loops.
+
 ## Unreleased - Mechanical saw (M2)
 
 Branch `handoff/M2`. Not compiled or tested in game.

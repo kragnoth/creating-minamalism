@@ -6,7 +6,9 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
 
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,6 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -190,6 +193,35 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> implements
 	public static Direction.Axis getRotationAxisOf(KineticBlockEntity be) {
 		BlockState state = be.getBlockState();
 		return state.getBlock() instanceof IRotate rotate ? rotate.getRotationAxis(state) : Direction.Axis.Y;
+	}
+
+
+	// Create's static helpers, kept for renderers converted by `modkit port` (26.1.2 shapes: they submit instead of
+	// writing to a VertexConsumer, and the angle needs the frame's partial tick). No kinetic-debugger / overstress
+	// colouring (not ported).
+
+	public static BlockState shaft(Direction.Axis axis) {
+		return AllBlocks.SHAFT.get()
+			.defaultBlockState()
+			.setValue(BlockStateProperties.AXIS, axis);
+	}
+
+	public static SuperByteBuffer kineticRotationTransform(SuperByteBuffer buffer, KineticBlockEntity be,
+		Direction.Axis axis, float angle, int light) {
+		return buffer.light(light)
+			.rotateCentered(angle, Direction.get(Direction.AxisDirection.POSITIVE, axis));
+	}
+
+	public static SuperByteBuffer standardKineticRotationTransform(SuperByteBuffer buffer, KineticBlockEntity be,
+		int light, float partialTicks) {
+		Direction.Axis axis = getRotationAxisOf(be);
+		return kineticRotationTransform(buffer, be, axis, getAngleForBe(be, be.getBlockPos(), axis, partialTicks),
+			light);
+	}
+
+	public static void renderRotatingBuffer(KineticBlockEntity be, SuperByteBuffer buffer, PoseStack poseStack,
+		SubmitNodeCollector collector, int light, float partialTicks) {
+		standardKineticRotationTransform(buffer, be, light, partialTicks).submit(poseStack, collector);
 	}
 
 }

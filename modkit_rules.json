@@ -25,7 +25,7 @@
   },
   {
     "id": "solidside",
-    "regex": "BlockHelper\\.hasBlockSolidSide\\((\\w+),\\s*(\\w+),\\s*([^,()]+),\\s*([^()]+)\\)",
+    "regex": "BlockHelper\\.hasBlockSolidSide\\(((?:[^(),]|\\((?:[^()]|\\([^()]*\\))*\\))+),\\s*((?:[^(),]|\\((?:[^()]|\\([^()]*\\))*\\))+),\\s*((?:[^(),]|\\((?:[^()]|\\([^()]*\\))*\\))+),\\s*((?:[^(),]|\\((?:[^()]|\\([^()]*\\))*\\))+)\\)",
     "repl": "\\1.isFaceSturdy(\\2, \\3, \\4)",
     "note": ""
   },
@@ -88,12 +88,6 @@
     "regex": "ultraWarm\\(\\)",
     "repl": null,
     "note": "level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)"
-  },
-  {
-    "id": "bedo",
-    "regex": "withBlockEntityDo\\(",
-    "repl": null,
-    "note": "the port's IBE has getBlockEntity(level,pos) only: inline it"
   },
   {
     "id": "advancement",
@@ -282,15 +276,243 @@
     "note": "the port uses jspecify"
   },
   {
-    "id": "isvirtual",
-    "regex": "\\bisVirtual\\(\\)",
-    "repl": null,
-    "note": "no isVirtual on the port's SmartBlockEntity: drop the check (see FluidTankBlockEntity.setController)"
-  },
-  {
     "id": "multiblock_remove",
     "regex": "ConnectivityHandler\\.splitMulti\\(",
     "repl": null,
     "note": "multiblock BEs split in preRemoveSideEffects(pos, state): removeBlockEntity(pos) first, then splitMulti (FluidTankBlockEntity / ItemVaultBlockEntity)"
+  },
+  {
+    "id": "nonnull_import",
+    "regex": "import net\\.minecraft\\.MethodsReturnNonnullByDefault;\\n",
+    "repl": "",
+    "note": "26.1.2: gone (MethodsReturnNonnullByDefault)"
+  },
+  {
+    "id": "nonnull_ann",
+    "regex": "[ \\t]*@MethodsReturnNonnullByDefault\\n",
+    "repl": "",
+    "note": ""
+  },
+  {
+    "id": "config_server_f",
+    "regex": "AllConfigs\\.server\\(\\)(?:\\.\\w+)*?\\.(\\w+)\\.getF\\(\\)",
+    "repl": "AllConfigs.\\1()",
+    "note": "port config accessor (float)"
+  },
+  {
+    "id": "config_server",
+    "regex": "AllConfigs\\.server\\(\\)(?:\\.\\w+)*?\\.(\\w+)\\.get\\(\\)",
+    "repl": "AllConfigs.\\1()",
+    "note": "port config: static accessor per value in AllConfigs (add the ModConfigSpec value + accessor if check says NO_MEMBER)"
+  },
+  {
+    "id": "config_server_ref",
+    "regex": "AllConfigs\\.server\\(\\)",
+    "repl": null,
+    "note": "port config: values are static ModConfigSpec fields + accessors in AllConfigs (no server() tree)"
+  },
+  {
+    "id": "awardables",
+    "regex": "\\n[ \\t]*registerAwardables\\([^;]*\\);",
+    "repl": "",
+    "note": "port: no advancements"
+  },
+  {
+    "id": "award",
+    "regex": "\\n[ \\t]*award\\(AllAdvancements\\.\\w+\\);",
+    "repl": "",
+    "note": "port: no advancements"
+  },
+  {
+    "id": "advancement_import",
+    "regex": "import com\\.simibubi\\.create\\.foundation\\.advancement\\.\\w+;\\n",
+    "repl": "",
+    "note": ""
+  },
+  {
+    "id": "isvirtual_and",
+    "regex": "\\s*&&\\s*!isVirtual\\(\\)",
+    "repl": "",
+    "note": "port: no ponder (isVirtual)"
+  },
+  {
+    "id": "net_server",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToServer\\(",
+    "repl": "ClientPacketDistributor.sendToServer(",
+    "note": ""
+  },
+  {
+    "id": "net_client",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToClient\\(",
+    "repl": "PacketDistributor.sendToPlayer(",
+    "note": "first arg must be a ServerPlayer"
+  },
+  {
+    "id": "net_all",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToAllClients\\(",
+    "repl": "PacketDistributor.sendToAllPlayers(",
+    "note": ""
+  },
+  {
+    "id": "net_entity",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToClientsTrackingEntity\\(",
+    "repl": "PacketDistributor.sendToPlayersTrackingEntity(",
+    "note": ""
+  },
+  {
+    "id": "net_entity_self",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToClientsTrackingAndSelf\\(",
+    "repl": "PacketDistributor.sendToPlayersTrackingEntityAndSelf(",
+    "note": ""
+  },
+  {
+    "id": "net_chunk",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToClientsTrackingChunk\\(",
+    "repl": "PacketDistributor.sendToPlayersTrackingChunk(",
+    "note": "(ServerLevel, ChunkPos, payload)"
+  },
+  {
+    "id": "net_around",
+    "regex": "\\bCatnipServices\\.NETWORK\\.sendToClientsAround\\(",
+    "repl": null,
+    "note": "PacketDistributor.sendToPlayersNear(serverLevel, null, x, y, z, range, payload)"
+  },
+  {
+    "id": "isvirtual_false",
+    "regex": "\\bisVirtual\\(\\)",
+    "repl": "false",
+    "note": "port: no ponder, never virtual"
+  },
+  {
+    "id": "isin_call",
+    "regex": "\\b(All(?:Blocks|Items))\\.(\\w+)\\.isIn\\(((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))+)\\)",
+    "repl": "\\3.is(\\1.\\2.asItem())",
+    "note": ""
+  },
+  {
+    "id": "fallon",
+    "regex": "\\bupdateEntityAfterFallOn\\(",
+    "repl": "updateEntityMovementAfterFallOn(",
+    "note": "26.1.2 rename"
+  },
+  {
+    "id": "inside4",
+    "regex": "(?:public|protected) void entityInside\\(BlockState (\\w+), Level (\\w+), BlockPos (\\w+), Entity (\\w+)\\)",
+    "repl": "protected void entityInside(BlockState \\1, Level \\2, BlockPos \\3, Entity \\4, InsideBlockEffectApplier effectApplier, boolean isPrecise)",
+    "note": "26.1.2 signature"
+  },
+  {
+    "id": "stack_save",
+    "regex": "(\\w+)\\.put\\((\\\"[^\\\"]+\\\"), (\\w+)\\.saveOptional\\(\\w+\\)\\)",
+    "repl": "\\1.store(\\2, ItemStack.OPTIONAL_CODEC, \\3)",
+    "note": "ValueOutput"
+  },
+  {
+    "id": "stack_parse",
+    "regex": "if \\((\\w+)\\.contains\\((\\\"[^\\\"]+\\\")\\)\\)\\s*\\n(\\s*)(\\w+) = ItemStack\\.parseOptional\\(\\w+, \\1\\.\\w+\\(\\2\\)\\);",
+    "repl": "\\1.read(\\2, ItemStack.OPTIONAL_CODEC)\\n\\3.ifPresent(stack -> \\4 = stack);",
+    "note": "ValueInput"
+  },
+  {
+    "id": "remainder",
+    "regex": "if \\((\\w+)\\.hasCraftingRemainingItem\\(\\)\\)\\s*\\n(\\s*)ItemHelper\\.addToList\\(\\1\\.getCraftingRemainingItem\\(\\), (\\w+)\\);",
+    "repl": "ItemStackTemplate remainder = \\1.getCraftingRemainder();\\n\\2if (remainder != null)\\n\\2\\tItemHelper.addToList(remainder.create(), \\3);",
+    "note": "26.1.2: getCraftingRemainder() is a nullable ItemStackTemplate"
+  },
+  {
+    "id": "remainder_ref",
+    "regex": "\\.(?:has|get)CraftingRemainingItem\\(\\)",
+    "repl": null,
+    "note": "26.1.2: ItemStack.getCraftingRemainder() returns a nullable ItemStackTemplate (.create())"
+  },
+  {
+    "id": "ignore_automation",
+    "regex": "\\bAllRecipeTypes\\.shouldIgnoreInAutomation\\(",
+    "repl": "MechanicalMixerBlockEntity.shouldIgnoreInAutomation(",
+    "note": "port helper"
+  },
+  {
+    "id": "isin",
+    "regex": "\\b(All(?:Blocks|Items))\\.(\\w+)::isIn\\b",
+    "repl": "stack -> stack.is(\\1.\\2.asItem())",
+    "note": ""
+  },
+  {
+    "id": "hurt",
+    "regex": "(\\w+)\\.hurt\\((CreateDamageSources\\.\\w+\\([^()]*\\)), ",
+    "repl": "CreateDamageSources.hurt(\\1, \\2, ",
+    "note": "26.1.2: hurtServer; port helper"
+  },
+  {
+    "id": "playat",
+    "regex": "\\b(AllSoundEvents\\.\\w+)\\.playAt\\((\\w+), (\\w+), ([^,()]+), ([^,()]+), (true|false)\\)",
+    "repl": "\\2.playLocalSound(\\3, \\1.value(), SoundSource.BLOCKS, \\4, \\5, \\6)",
+    "note": "port: plain SoundEvent holders; multiply in Create's playExisting volume / pitch if the entry has one"
+  },
+  {
+    "id": "render_bb",
+    "regex": "AABB createRenderBoundingBox\\(\\)",
+    "repl": null,
+    "note": "26.1.2: the renderer's getRenderBoundingBox(be) (move it there)"
+  },
+  {
+    "id": "tickaudio",
+    "regex": "void tickAudio\\(\\)",
+    "repl": null,
+    "note": "port: KineticBlockEntity has no tickAudio: make it private, call it from tick() when level.isClientSide(); the block then needs a client ticker (getTicker, see DeployerBlock)"
+  },
+  {
+    "id": "blockdrops",
+    "regex": "RULE_DOBLOCKDROPS",
+    "repl": null,
+    "note": "26.1.2: level instanceof ServerLevel s && s.getGameRules().get(GameRules.BLOCK_DROPS)"
+  },
+  {
+    "id": "assembly_recipe",
+    "regex": "SequencedAssemblyRecipe\\.getRecipe\\(",
+    "repl": null,
+    "note": "port: getRecipe -> Optional<R>; getRecipeHolder -> Optional<RecipeHolder<R>>"
+  },
+  {
+    "id": "alltags",
+    "regex": "\\bAllTags\\b|\\bAll(?:Block|Item|Fluid|Entity)Tags\\b",
+    "repl": null,
+    "note": "port has no AllTags: declare a TagKey constant (see TreeCutter.SOLID_CROPS)"
+  },
+  {
+    "id": "recipe_result",
+    "regex": "\\.getResultItem\\(\\w+\\.registryAccess\\(\\)\\)",
+    "repl": null,
+    "note": "26.1.2: no Recipe#getResultItem; ProcessingRecipe.getResultItem(), SingleItemRecipe.assemble(new SingleRecipeInput(stack))"
+  },
+  {
+    "id": "insertitem",
+    "regex": "\\.insertItem\\(\\d+, ",
+    "repl": null,
+    "note": "transfer API: try (Transaction t = Transaction.openRoot()) { n = handler.insert(slot, ItemResource.of(stack), count, t); t.commit(); }"
+  },
+  {
+    "id": "item_interaction",
+    "regex": "\\bItemInteractionResult\\.PASS_TO_DEFAULT_BLOCK_INTERACTION\\b",
+    "repl": "InteractionResult.TRY_WITH_EMPTY_HAND",
+    "note": "26.1.2: ItemInteractionResult merged into InteractionResult"
+  },
+  {
+    "id": "item_interaction_skip",
+    "regex": "\\bItemInteractionResult\\.SKIP_DEFAULT_BLOCK_INTERACTION\\b",
+    "repl": "InteractionResult.PASS",
+    "note": "26.1.2"
+  },
+  {
+    "id": "item_interaction_sided",
+    "regex": "\\bItemInteractionResult\\.sidedSuccess\\([^()]*\\)",
+    "repl": "InteractionResult.SUCCESS",
+    "note": "26.1.2: no sidedSuccess"
+  },
+  {
+    "id": "item_interaction_type",
+    "regex": "\\bItemInteractionResult\\b",
+    "repl": "InteractionResult",
+    "note": "26.1.2: ItemInteractionResult merged into InteractionResult (SUCCESS / CONSUME / FAIL / TRY_WITH_EMPTY_HAND)"
   }
 ]
