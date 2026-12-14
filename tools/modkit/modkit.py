@@ -1324,6 +1324,28 @@ def cmd_needs(a):
             if len(x['changes']) > a.top: print(f"  ... {len(x['changes']) - a.top} more (--top)")
 
 
+def cmd_draft(a):
+    """Extract `modkit convert` drafts of unported classes from tools/modkit/portdata/*-drafts.tar.gz."""
+    import glob, tarfile
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = os.path.abspath(a.out)
+    n = 0
+    for p in sorted(glob.glob(os.path.join(here, 'portdata', '*-drafts.tar.gz'))):
+        with tarfile.open(p) as t:
+            names = t.getnames()
+            for q in a.classes:
+                ql = q.replace('.', '/').removesuffix('/java')
+                for m in names:
+                    if not m.endswith('.java'): continue
+                    stem = m[:-5].removeprefix('./')
+                    if stem == ql or stem.endswith('/' + ql) or (a.grep and ql.lower() in stem.lower()):
+                        t.extract(m, out, filter='data'); n += 1
+                        print('draft:', os.path.join(out, m.removeprefix('./')))
+            if a.report:
+                t.extract('./PORT_REPORT.md' if './PORT_REPORT.md' in names else 'PORT_REPORT.md', out, filter='data')
+    if not n: print('no draft (already ported, or no such class)')
+
+
 def cmd_convert(a):
     """Old-version source tree -> converted temp tree (+ PORT_REPORT.md) using exact javac resolution + the mapdb."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -1656,6 +1678,7 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('draft', parents=[com], help='extract stored convert drafts of unported classes'); p.add_argument('classes', nargs='+'); p.add_argument('--out', default='/tmp/drafts'); p.add_argument('--grep', action='store_true'); p.add_argument('--report', action='store_true'); p.set_defaults(f=cmd_draft)
     p = sp.add_parser('needs', parents=[com], help='stored API-change list for a class of an indexed mod (Create...)'); p.add_argument('classes', nargs='+'); p.add_argument('--top', type=int, default=40); p.add_argument('--limit', type=int, default=5); p.add_argument('--grep', action='store_true'); p.set_defaults(f=cmd_needs)
     p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)

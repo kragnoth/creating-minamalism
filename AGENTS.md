@@ -28,6 +28,7 @@ reading big sources), stop when returns diminish.
 | `convert/structural.py`, `convert/templates.json` | fixers for redesigns with a fixed shape (Recipe classes, serializers, JSON reload listeners, JEI 29) and expression templates for exact members | edit by hand |
 | `shims/` | drop-in helpers for redesigns (`ItemKinds`: ArmorItem/TieredItem/Tiers -> data components) | - |
 | `modkit_rules.json` (repo root), built-in rules | regex rewrites (`xform`) for patterns the map can't express (GUI, events) | edit by hand |
+| `portdata/create-1.21.1-drafts.tar.gz` | `convert` drafts of every unported Create class + full `PORT_REPORT.md` (`$M draft`) | rerun `convert` on the Create ref |
 | `portdata/create-1.21.1.jsonl.gz` | **per-class data for the Create port**: every changed MC/NeoForge member and class each of Create's 1,239 affected classes uses (lines, status, top replacement, confidence); summary in `docs/porting-data/CREATE_API_CHANGES.md` | `convert/usage.py` (MODKIT.md) |
 | `modkit_learned.json`, `learned_ports.json` | rewrites learned from finished ports (Create, Sophisticated*, Mekanism, AE2) | `$M learn` |
 
@@ -68,6 +69,9 @@ fixer (`convert/structural.py`), template (`convert/templates.json`), rule (`mod
 ## Tools for the Create port specifically
 Before porting a Create class: `$M needs content/kinetics/fan/EncasedFanBlockEntity` (or a simple name, `--grep`) lists
 exactly which 26.1.2 changes it hits, with line numbers and replacements; no source reading needed for that part.
+`$M draft <Class> [--out DIR] [--report]` extracts its `convert` draft (javac-exact edits already applied, leftovers marked
+`// PORT?`) from `portdata/create-1.21.1-drafts.tar.gz` (1,681 unported classes). Compare with `$M port`'s draft (which adds
+Create-specific fixes: portfix, render_port, learned rewrites) and keep the better start; both mark what's left.
 
 `brief`, `scope`, `port`, `task`, `register`, `check`, `port-assets`, `port-data`, `fly`: see `docs/AGENT_GUIDE.md`
 section 5. `port` and `migrate` use the API map automatically.
