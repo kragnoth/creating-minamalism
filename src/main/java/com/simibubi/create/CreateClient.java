@@ -175,8 +175,12 @@ public class CreateClient {
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
 		GirderWrenchBehavior.tick();
-		GLUE_HANDLER.tick(); // C1p
-		ChassisRangeDisplay.tick(); // C1p
+		// C1p: Create runs these only in a world (ClientEvents checks isGameActive): no player on the title screen
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level != null && mc.player != null) {
+			GLUE_HANDLER.tick();
+			ChassisRangeDisplay.tick();
+		}
 		AnimationTickHolder.tick(Minecraft.getInstance());
 		ServerSpeedProvider.clientTick(); // C0
 		Outliner.getInstance().tickOutlines();
