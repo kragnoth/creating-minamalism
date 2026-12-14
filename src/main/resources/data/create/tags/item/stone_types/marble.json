@@ -1,0 +1,19 @@
+{
+  "values": [
+    "create:cut_marble",
+    "create:cut_marble_stairs",
+    "create:cut_marble_wall",
+    "create:polished_cut_marble",
+    "create:polished_cut_marble_stairs",
+    "create:polished_cut_marble_wall",
+    "create:cut_marble_bricks",
+    "create:cut_marble_brick_stairs",
+    "create:cut_marble_brick_wall",
+    "create:small_marble_bricks",
+    "create:small_marble_brick_stairs",
+    "create:small_marble_brick_wall",
+    "create:layered_marble",
+    "create:marble_pillar",
+    "create:marble"
+  ]
+}

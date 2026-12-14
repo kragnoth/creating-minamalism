@@ -6,6 +6,34 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Marble (port addition)
+
+
+- **Blocks (19):** `marble` (four natural base variants, picked per block like asurine / crimsite / ochrum / veridium),
+  cut, polished cut, cut bricks, small bricks (each with stairs, slab, wall), layered, pillar. Same patterns, recipes
+  (stonecutting from the `create:stone_types/marble` tag, crafted stairs / slab / wall, slab recycling), drops (itself),
+  pickaxe / stairs / slabs / walls tags and connected textures (layered, pillar, caps) as the other palette stones.
+  Properties are diorite's (hardness 1.5, resistance 6, stone sound), map colour quartz.
+- **Textures (15, all new):** a cool white-grey ramp with grey veins, made from limestone's structure (grout, bevels, the
+  connected-texture sheets) so it fits the set. Veins are on the base, cut, polished, bricks and slab and tile without a
+  seam; polished and slab have a diagonal sheen; layered / pillar / caps are recoloured only (veins would break at every
+  connected join). `tools/marble/marble_textures.py` makes them.
+- **Worldgen:** its own feature `create:striated_marble` (Create's `striated_ores_*` data is untouched): overworld,
+  1 in 60 chunks, y -30..70, size 32, the same `create:layered_ore` blobs and the same `worldgen.disableWorldGen` switch.
+  Pattern: marble (weight 4, 2-5 thick) banded with calcite (2, 1-3), Create's limestone (1, 1-2) and stone / deepslate
+  (1, 1-2), so the blob grades into the surrounding rock. For scale, each of Create's six overworld patterns is about
+  1 in 108 chunks.
+- **Tooling:** `tools/marble/gen_marble.py` clones asurine's JSON set as marble (156 files), adds marble to the shared
+  tag lists and `en_us.json`, writes the textures and worldgen JSON, adds `Stone.MARBLE` and the registrations to
+  `AllPaletteBlocks`, and these docs. Re-runnable; shared files are patched in place. `AllCTBehaviours` picks marble up
+  from `Stone.values()`.
+- **Not done:** no crafting route to marble (only found in the world, like Create's natural stones); no marble-specific
+  recipes beyond the palette set; the textures are generated and may want a hand pass.
+- **Test:** new world; the creative tab shows 19 marble blocks between limestone and ochrum; place each (the base picks a
+  random variant, the pillar rotates, layered / pillar connect, polished slab and stairs look right); stonecut a marble
+  block into every other marble variant; explore caves y -30..70 for banded white blobs with calcite and limestone
+  bands; set `worldgen.disableWorldGen = true` and make a new world: no marble.
+
 ## Unreleased - foundation.lib: NBTHelper, Lang, CatnipServices, TransformStack (for M3 and later tasks)
 
 Code added, not used by any block yet (compiles; nothing to test in game until a ported feature calls it).
