@@ -49,6 +49,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.HYDRO_DAM_HOUSING.get());
 			output.accept(AllItems.MECHANICAL_PRESS.get());
 			output.accept(AllItems.DEPLOYER.get());
+			output.accept(AllItems.MECHANICAL_SAW.get()); // M2
 			output.accept(AllItems.MECHANICAL_MIXER.get());
 			output.accept(AllItems.SPOUT.get());
 			output.accept(AllItems.ITEM_DRAIN.get());

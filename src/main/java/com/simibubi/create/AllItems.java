@@ -78,6 +78,8 @@ public class AllItems {
 
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_MIXER = ITEMS.registerItem("mechanical_mixer",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.MECHANICAL_MIXER.get(), p), p -> p.useBlockDescriptionPrefix());
+	// M2
+	public static final DeferredItem<BlockItem> MECHANICAL_SAW = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_SAW);
 	public static final DeferredItem<AssemblyOperatorBlockItem> DEPLOYER = ITEMS.registerItem("deployer",
 		p -> new AssemblyOperatorBlockItem(AllBlocks.DEPLOYER.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<AssemblyOperatorBlockItem> MECHANICAL_PRESS = ITEMS.registerItem("mechanical_press",

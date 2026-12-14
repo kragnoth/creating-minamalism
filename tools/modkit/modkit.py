@@ -178,6 +178,8 @@ def cmd_imports(a):
         for i in range(len(parts) - 1, 0, -1):
             pre = '.'.join(parts[:i])
             if pre in idx.types: return False  # class found, member / nested missing
+            # known package + class-like segment that isn't indexed (``pkg.MissingClass.Nested``)
+            if pre in pkgs and parts[i][:1].isupper() and pre + '.' + parts[i] not in idx.types: return False
         pk = name if wild else name.rpartition('.')[0]
         return False if pk in pkgs else None
 

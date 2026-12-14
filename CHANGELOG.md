@@ -6,6 +6,47 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Mechanical saw (M2)
+
+Branch `handoff/M2`. Not compiled or tested in game.
+
+- **What landed:** Create's mechanical saw, stationary (block, block entity, renderer, filter slot, `create:cutting`
+  recipe type, tree cutter, block breaking). Facing up it cuts what belts, funnels, chutes or thrown items bring in and
+  hands the results to the next belt / depot / funnel in its direction, or drops them; facing sideways it breaks the
+  block in front and fells whole trees (drops are flung away from the saw). Hurts entities inside (`create:mechanical_saw`
+  damage type, bypasses armour, Create's death messages). 4 SU, axe or pickaxe. Creative tab after the deployer.
+- **Recipes:** `create:cutting` registered like milling, synced to the client (`Create.onDatapackSync`). The 32 staged
+  cutting recipes and the saw's crafting recipe / loot table installed from `handoff/M2`. Create builds its vanilla
+  wood cutting recipes at load time (`RuntimeDataGenerator.cuttingRecipes`); the port has no dynamic pack, so
+  `tools/gen_wood_cutting.py` writes the same recipes (same ids, under `cutting/runtime_generated/compat/minecraft/`)
+  as static JSON from the 26.1.2 item list (154 files). Stonecutting runs on the saw while `allowStonecuttingOnSaw` is
+  on (new config, default true, as Create); `bulkCutting` (default false) as Create.
+- **JEI:** "Sawing" category (`create:cutting`, saw as catalyst); the saw is a catalyst of the vanilla stonecutting
+  category (Create's separate "Block cutting" category is not ported).
+- **Shared code:** `BlockBreakingKineticBlockEntity`, `AbstractBlockBreakQueue` (for the drill later), Create's
+  `BlockHelper.destroyBlock` / `destroyBlockAs`; block tags `create:roots`, `create:solid_crops`,
+  `create:tree_attachments` (as Java `TagKey`s on `TreeCutter`, the port has no `AllTags`). Sounds
+  `saw_activate_wood` / `saw_activate_stone` (vanilla events, as Create's `playExisting`).
+- **Port changes (26.1.2):** transfer-API `ProcessingInventory` (inserts through a transaction), `ValueOutput` /
+  `ValueInput` NBT (same keys), new `entityInside` / `updateEntityMovementAfterFallOn` signatures, renderer on
+  extract -> state -> submit (blade, shaft, items, filter item; no Flywheel visual), Create's `RecipeConditions`
+  inlined in `SawBlockEntity` (26.1.2 recipes have no generic ingredient / result getters; stonecutting results via
+  `SingleItemRecipe.assemble`), block entity ticks on both sides (particles, sounds), `DrillBlock.getDamage` copied
+  into `SawBlock`, saw models carry `"render_type": "minecraft:cutout"` (Create: cutout-mipped layer).
+- **Not ported:** contraption movement (`SawMovementBehaviour`, visuals, `renderInContraption`), ponder, advancements,
+  package unboxing (no packages yet), dynamic trees compat (always off), modded wood cutting recipes.
+- **Tooling:** modkit now indexes fields NeoForge patches add to vanilla classes (`Level.restoringBlockSnapshots` was a
+  false NO_MEMBER), and flags imports of nested classes of a missing class (`com.simibubi.create.AllTags.AllBlockTags`
+  passed before).
+- **Test:** saw facing up between two belts: oak logs -> stripped oak logs; stripped logs -> 6 planks; stone with a
+  stone brick stairs filter -> stairs only, no filter -> it cycles through the stonecutting results; the result lands on
+  a depot at the far end. Reverse the speed: items travel the other way, reversed blade model. Saw facing sideways at a
+  tree: the whole tree drops (logs + leaves drops), and a pumpkin / cactus / sugar cane in front breaks. JEI: Sawing
+  category with the saw, and the saw listed on stonecutting. Walk into a running saw (damage, death message).
+- **Open questions:** the task file asks for belt / depot callbacks copied from the press / deployer, but Create's saw
+  has none: it is fed directly (belt end, funnel, chute, thrown) and outputs onto the next belt or depot, so nothing was
+  added. A saw processing items on a belt passing under or past it would be new behaviour; say if you want it.
+
 ## Unreleased - Stone worldgen (W1)
 
 Branch `worldgen`. Not compiled or tested in game. Create's own worldgen, for the natural stones the port already has.

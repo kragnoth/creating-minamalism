@@ -23,6 +23,7 @@ import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock
 import com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.AllFanProcessingTypes;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity;
+import com.simibubi.create.content.kinetics.saw.SawBlockEntity;
 import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.content.processing.basin.BasinBlockEntity;
@@ -78,6 +79,7 @@ public class Create {
 		AllPlacementModifiers.register(modEventBus);
 
 		modEventBus.addListener(MillstoneBlockEntity::registerCapabilities);
+		modEventBus.addListener(SawBlockEntity::registerCapabilities); // M2
 		modEventBus.addListener(CrushingWheelControllerBlockEntity::registerCapabilities);
 		modEventBus.addListener(CreateDataMaps::register);
 		modEventBus.addListener(DepotBlockEntity::registerCapabilities);
@@ -119,7 +121,7 @@ public class Create {
 			AllRecipeTypes.MILLING.getType(), AllRecipeTypes.SPLASHING.getType(), AllRecipeTypes.HAUNTING.getType(),
 			AllRecipeTypes.FILLING.getType(), AllRecipeTypes.EMPTYING.getType(), AllRecipeTypes.CRUSHING.getType(),
 			AllRecipeTypes.MIXING.getType(), AllRecipeTypes.COMPACTING.getType(),
-			AllRecipeTypes.SANDPAPER_POLISHING.getType());
+			AllRecipeTypes.SANDPAPER_POLISHING.getType(), AllRecipeTypes.CUTTING.getType());
 	}
 
 	// Create: foundation.events.CommonEvents

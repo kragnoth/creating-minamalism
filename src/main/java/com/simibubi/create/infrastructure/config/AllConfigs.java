@@ -38,6 +38,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_pump", 4d);
 		DEFAULT_IMPACTS.put("encased_fan", 2d);
 		DEFAULT_IMPACTS.put("deployer", 4d);
+		DEFAULT_IMPACTS.put("mechanical_saw", 4d); // M2
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
@@ -138,6 +139,13 @@ public class AllConfigs {
 	public static final ModConfigSpec.BooleanValue BULK_PRESSING = BUILDER
 		.comment("Allow the Mechanical Press to process entire stacks at a time.")
 		.define("bulkPressing", false);
+	// M2: mechanical saw
+	public static final ModConfigSpec.BooleanValue BULK_CUTTING = BUILDER
+		.comment("Allow the Mechanical Saw to process entire stacks at a time.")
+		.define("bulkCutting", false);
+	public static final ModConfigSpec.BooleanValue ALLOW_STONECUTTING_ON_SAW = BUILDER
+		.comment("Allow any stonecutting recipes to be processed by a Mechanical Saw.")
+		.define("allowStonecuttingOnSaw", true);
 
 	static {
 		BUILDER.pop();
@@ -335,6 +343,14 @@ public class AllConfigs {
 
 	public static boolean bulkPressing() {
 		return get(BULK_PRESSING);
+	}
+
+	public static boolean bulkCutting() {
+		return get(BULK_CUTTING);
+	}
+
+	public static boolean allowStonecuttingOnSaw() {
+		return get(ALLOW_STONECUTTING_ON_SAW);
 	}
 
 	public static double getStressImpact(Identifier blockId) {

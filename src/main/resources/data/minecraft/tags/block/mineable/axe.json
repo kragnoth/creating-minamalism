@@ -29,6 +29,7 @@
     "create:encased_chain_drive",
     "create:adjustable_chain_gearshift",
     "create:belt",
-    "create:deployer"
+    "create:deployer",
+    "create:mechanical_saw"
   ]
 }

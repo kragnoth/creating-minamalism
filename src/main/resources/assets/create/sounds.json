@@ -17,5 +17,7 @@
       { "type": "file", "name": "create:steam", "attenuation_distance": 32 }
     ],
     "subtitle": "create.subtitle.steam"
-  }
+  },
+  "saw_activate_wood": {"sounds": [{"type": "event", "name": "minecraft:entity.boat.paddle_land"}], "subtitle": "create.subtitle.saw_activate_wood"},
+  "saw_activate_stone": {"sounds": [{"type": "event", "name": "minecraft:ui.stonecutter.take_result"}], "subtitle": "create.subtitle.saw_activate_stone"}
 }

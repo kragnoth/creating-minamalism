@@ -12,6 +12,7 @@ import com.simibubi.create.content.kinetics.fan.processing.HauntingRecipe;
 import com.simibubi.create.content.kinetics.fan.processing.SplashingRecipe;
 import com.simibubi.create.content.kinetics.crusher.CrushingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
+import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.content.kinetics.mixer.CompactingRecipe;
 import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
@@ -49,6 +50,9 @@ public class AllRecipeTypes {
 		new Entry("crushing", () -> StandardProcessingRecipe.<CrushingRecipe>serializer(CrushingRecipe::new));
 	public static final Entry MILLING =
 		new Entry("milling", () -> StandardProcessingRecipe.<MillingRecipe>serializer(MillingRecipe::new));
+	// M2: mechanical saw
+	public static final Entry CUTTING =
+		new Entry("cutting", () -> StandardProcessingRecipe.<CuttingRecipe>serializer(CuttingRecipe::new));
 	public static final Entry SPLASHING =
 		new Entry("splashing", () -> StandardProcessingRecipe.<SplashingRecipe>serializer(SplashingRecipe::new));
 	public static final Entry HAUNTING =
