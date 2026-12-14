@@ -1,0 +1,30 @@
+# scope: 17 ref class(es) needed (from 15 target(s)); depth, lines, class, status
+  MISSING d0    32 com.simibubi.create.api.contraption.transformable.MovedBlockTransformerRegistries
+  MISSING d0    10 com.simibubi.create.api.contraption.transformable.TransformableBlock
+  MISSING d0     9 com.simibubi.create.api.contraption.transformable.TransformableBlockEntity
+  MISSING d0   167 com.simibubi.create.api.registry.SimpleRegistry
+  MISSING d0   281 com.simibubi.create.content.contraptions.StructureTransform
+  MISSING d0    16 com.simibubi.create.foundation.block.IHaveBigOutline
+  MISSING d0    64 com.simibubi.create.foundation.block.WrenchableDirectionalBlock
+  MISSING d0    41 com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.BulkScrollValueBehaviour
+  MISSING d0    86 com.simibubi.create.foundation.collision.CollisionList
+  MISSING d0   315 com.simibubi.create.foundation.collision.ContinuousOBBCollider
+  MISSING d0   108 com.simibubi.create.foundation.collision.Matrix3d
+  MISSING d0    88 com.simibubi.create.foundation.collision.OrientedBB
+  MISSING d0    78 com.simibubi.create.foundation.utility.ServerSpeedProvider
+  MISSING d0   181 com.simibubi.create.impl.registry.SimpleRegistryImpl
+  MISSING d0    53 com.simibubi.create.impl.registry.TagProviderImpl
+  MISSING d1    12 com.simibubi.create.foundation.mixin.accessor.StateHolderAccessor
+# missing lines to port: 1541
+# external (needs replacement) imports:
+  net.createmod.catnip.data.Iterate x1
+  net.createmod.catnip.net.base.ClientboundPacketPayload x1
+  net.createmod.catnip.platform.CatnipServices x1
+  net.createmod.catnip.animation.LerpedFloat x1
+  net.createmod.catnip.animation.LerpedFloat.Chaser x1
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders x1
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecs x1
+  net.createmod.catnip.math.VecHelper x1
+# registry/config members used but not in project:
+   AllPackets.SERVER_SPEED
+   config.tickrateSyncTimer.get

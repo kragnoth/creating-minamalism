@@ -576,6 +576,18 @@ def cmd_port_data(a):
                             miss.append(p)
                         miss = sorted(set(miss))
                         rel = os.path.relpath(fp, base)
+                        if miss and a.optional_missing and 'tag' in kind and isinstance(d.get('values'), list):
+                            # tags: unported entries become {"id", "required": false}; the tag loads now and fills
+                            # in as blocks get ported (a required entry naming an unknown id breaks the whole tag)
+                            mset = set(miss)
+                            def opt(v):
+                                vid = v if isinstance(v, str) else v.get('id', '')
+                                n, _, pp = vid.lstrip('#').partition(':')
+                                key = ('#' + pp) if vid.startswith('#') else pp
+                                return {'id': vid, 'required': False} if n == rns and key in mset else v
+                            d = dict(d, values=[opt(v) for v in d['values']])
+                            ok_files.append((kind, fp, base, rel, d))
+                            continue
                         if miss:
                             for m in miss: blockers[m] += 1
                             if len(miss) == 1: only_blocker[miss[0]] += 1
@@ -1756,7 +1768,9 @@ def main():
     p = sp.add_parser('check', parents=[com]); p.set_defaults(f=cmd_check)
     p = sp.add_parser('port-data', parents=[com]); p.add_argument('--kinds', default='recipe'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--glob'); p.add_argument('--copy', action='store_true')
     p.add_argument('--convert', action='store_true'); p.add_argument('--force', action='store_true'); p.add_argument('--top', type=int, default=25)
-    p.add_argument('--assume', nargs='*', help='ref item names to treat as available (regex ok)'); p.set_defaults(f=cmd_port_data)
+    p.add_argument('--assume', nargs='*', help='ref item names to treat as available (regex ok)')
+    p.add_argument('--optional-missing', action='store_true', help='tags: write unported entries as required:false instead of blocking the file')
+    p.set_defaults(f=cmd_port_data)
     p = sp.add_parser('port-assets', parents=[com]); p.add_argument('names', nargs='*'); p.add_argument('--sound', nargs='+', help='sound event ids (sounds.json entry, .ogg files, subtitle)'); p.add_argument('--particle', nargs='+', help='particle ids (particles/<id>.json + sprites)'); p.add_argument('--out', help='stage into this resource root instead of the project'); p.add_argument('--force', action='store_true'); p.add_argument('--loot', action='store_true'); p.set_defaults(f=cmd_port_assets)
     p = sp.add_parser('scope', parents=[com]); p.add_argument('targets', nargs='+'); p.add_argument('--all', action='store_true'); p.add_argument('--depth', type=int, default=2); p.add_argument('--ignore', help='regex of ref classes to skip (advancement|contraption...)'); p.set_defaults(f=cmd_scope)
     p = sp.add_parser('xform', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out'); p.add_argument('--inplace', action='store_true'); p.set_defaults(f=cmd_xform)
