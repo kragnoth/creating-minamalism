@@ -40,7 +40,11 @@ rewrite instead of a redesign.
 | `placement.*` | `foundation.placement.*` | Pre-existing |
 | Flywheel `PartialModel` | `AllPartialModels.Partial` / `DirectionalPartial` | NeoForge standalone models. Directional ones are rotated at bake time |
 | `net.*` packets | NeoForge payloads in `foundation.networking.AllPackets` | Records with `StreamCodec`s |
-| `outliner.Outliner`, `gui.*`, `nbt.NBTHelper`, `levelWrappers.*`, `platform.CatnipServices`, `codecs.*` | Not yet | Added when the first ported feature needs them |
+| `nbt.NBTHelper` | `foundation.lib.nbt.NBTHelper` | Adapted, Catnip names. Adds `ValueInput`/`ValueOutput` overloads (`readEnum`, `writeEnum`, `readBlockPos`, `putMarker`); `writeItemList`/`readItemList` on `ItemStack.OPTIONAL_CODEC` |
+| `lang.Lang` | `foundation.utility.Lang` | Adapted (`asId`, `nonPluralId`, `builder`) |
+| `platform.CatnipServices` | `foundation.lib.platform.CatnipServices` | White-room: `PLATFORM.getEnv().isClient()/isServer()`, `PLATFORM.isDevelopmentEnvironment()` on FMLEnvironment |
+| Flywheel `lib.transform.*` (`TransformStack`, `PoseTransformStack`, `Translate`, `Rotate`, `Scale`, `Affine`, `Transform`) | `foundation.lib.transform.*` | Adapted (Flywheel MIT, `licenses/Flywheel-LICENSE`). `TransformStack.of(poseStack)` wraps the stack; same fluent API (`center`, `rotateYDegrees`, `nudge`...) |
+| `outliner.Outliner`, `gui.*`, `levelWrappers.*`, `codecs.*` | Not yet | Added when the first ported feature needs them |
 
 ## SuperByteBuffer
 

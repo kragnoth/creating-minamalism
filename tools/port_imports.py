@@ -32,6 +32,10 @@ EXPLICIT = {
     "net.createmod.catnip.placement.PlacementOffset": f"{PKG}.foundation.placement.PlacementOffset",
     "net.createmod.catnip.item.ItemHelper": f"{PKG}.foundation.item.ItemHelper",
     "dev.engine_room.flywheel.lib.model.baked.PartialModel": f"{PKG}.AllPartialModels.Partial",
+    "net.createmod.catnip.lang.Lang": f"{PKG}.foundation.utility.Lang",
+    # Flywheel's PoseStack transform API (adapted into foundation.lib.transform; no Flywheel in the port)
+    **{f"dev.engine_room.flywheel.lib.transform.{c}": f"{PKG}.foundation.lib.transform.{c}"
+       for c in ("TransformStack", "PoseTransformStack", "Transform", "Affine", "Rotate", "Scale", "Translate")},
 }
 
 

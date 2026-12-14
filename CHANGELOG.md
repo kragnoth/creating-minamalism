@@ -6,6 +6,17 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - foundation.lib: NBTHelper, Lang, CatnipServices, TransformStack (for M3 and later tasks)
+
+Code added, not used by any block yet (compiles; nothing to test in game until a ported feature calls it).
+
+- `foundation.lib.nbt.NBTHelper` (Catnip API + ValueInput/ValueOutput overloads, item lists on 26.1 codecs),
+  `foundation.utility.Lang`, `foundation.lib.platform.CatnipServices`, `foundation.lib.transform.*` (Flywheel's
+  TransformStack family; `licenses/Flywheel-LICENSE` added). Create uses NBTHelper ~290x, Lang.asId 78x and
+  TransformStack chains in most renderers, so ported files now only need an import change.
+- `tools/port_imports.py` maps `net.createmod.catnip.lang.Lang` and `dev.engine_room.flywheel.lib.transform.*`;
+  `docs/catnip-replacements.md` updated.
+
 ## Unreleased - modkit fixes from an M3 (mechanical arm) trial
 
 Tooling only. Trial on M3 with the new tools (not a port): `needs` gives the arm's full vanilla/NeoForge change list
