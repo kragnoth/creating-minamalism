@@ -38,6 +38,7 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 | Mechanical Pump | Create's pump: pushes fluid out of its front and pulls it in at the back, up to `mechanicalPumpRange` (16) pipes each way, speed sets the flow rate; flips with the wrench; places itself to connect to pipes. 4 SU |
 | Andesite Funnel | Create's andesite funnel and belt funnel: collects into / extracts from the inventory behind it (wrench toggles), redstone pauses it, belt funnels take from / push onto belts and depots, depots and basins output into funnels, flaps animate. No filter (see Brass Funnel) |
 | Brass Funnel | Create's brass funnel and brass belt funnel: the andesite funnel with an item filter and an extraction amount (scroll on the filter slot). Crafted from an electron tube, brass ingot and dried kelp |
+| Filters | Create's list filter and attribute filter: right-click to open (ghost slots, allow / deny list, respect / ignore data; attribute filter: reference item, attribute picker incl. inverted, any / all / deny modes). Put into any filter slot (funnels, deployer, saw, basin ...) by right-clicking; the old one is refunded, broken blocks drop it. Crafting one alone clears it. All of Create's item attributes (tags, mod, creative tab, enchants, colour, fluid, fuel / washable / crushable / smeltable ..., shulker fill, book author / copy) |
 | Chute | Create's chute: items fall through, from the inventory above to the one below; window (wrench), encased (industrial iron), diagonal chutes; encased fans push items up or pull from a belt / the ground below. No smart chute, no air particles |
 | Item vault | Create's item vault: placed side by side they join (up to 3 wide, any length) into one shared inventory (20 stacks per block, config `vaultCapacity`) on every block; hoppers, funnels, chutes and belts work on any block; comparator output; connected textures. No contraption storage |
 | Mechanical arm | Create's mechanical arm: hold the arm item and right-click blocks to select them as inputs (blue) / outputs (yellow), right-click again to toggle, left-click to deselect (selection outlined, range config `mechanicalArmRange`); once placed it moves items from the inputs to the outputs, round robin / forced round robin / prefer first (value panel), redstone stops it after the current cycle, goggles go on its claw, right-click takes the held item. Targets: belts, depots, chutes, funnels, basins, blaze burners, deployers, crushing wheels, millstone, jukebox, composter, campfire, respawn anchor, any inventory. Not yet: crafter, saw, packager targets, advancements, contraption movement. |
@@ -96,9 +97,8 @@ asset, data and recipe IDs drop in unchanged, and each ported class can be diffe
 
 - **Stress extras:** the red/green overstress colour flash (26.1.2 block model submits take no colour; needs
   another approach).
-- **Behaviours:** the list / attribute
-  filter items and sided filtering (L2c-2; only the plain-item `FilteringBehaviour` exists),
-  the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
+- **Behaviours:** sided filtering, the package filter, copying filters by crafting
+  (`ItemCopyingRecipe`), the wrench gear spinning with value boxes, brackets, sound scapes, the goggles
   config screen and custom overlay colours.
 - **Connections:** chain drives, speed controller.
 - **Processing recipes:** fluid ingredients/results; Create's animated JEI machine drawings.

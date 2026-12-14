@@ -2,14 +2,15 @@ package com.simibubi.create;
 
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
-import net.neoforged.neoforge.registries.DeferredItem;
-import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class AllCreativeModeTabs {
@@ -25,6 +26,8 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.ANDESITE_ALLOY.get());
 			output.accept(AllItems.WRENCH.get());
 			output.accept(AllItems.GOGGLES.get());
+			output.accept(AllItems.FILTER.get());
+			output.accept(AllItems.ATTRIBUTE_FILTER.get());
 			output.accept(AllItems.SAND_PAPER.get());
 			output.accept(AllItems.RED_SAND_PAPER.get());
 			output.accept(AllItems.SHAFT.get());

@@ -45,6 +45,18 @@ public class TooltipHelper {
 			.toString();
 	}
 
+	/** Create's holdShift: the "Hold [Shift] for Summary" line. */
+	public static MutableComponent holdShift(Palette palette, boolean highlighted) {
+		return CreateLang.translateDirect("tooltip.holdForDescription", CreateLang.translateDirect("tooltip.keyShift")
+			.withStyle(ChatFormatting.GRAY))
+			.withStyle(ChatFormatting.DARK_GRAY);
+	}
+
+	/** Catnip's {@code cutTextComponent(Component, Palette)}. */
+	public static List<Component> cutTextComponent(Component c, Palette palette) {
+		return cutStringTextComponent(c.getString(), palette);
+	}
+
 	/** Create's Palette.GRAY_AND_WHITE: gray text, white highlights. */
 	public static List<Component> cutTextComponent(Component c) {
 		return cutTextComponent(c, ChatFormatting.GRAY, ChatFormatting.WHITE);

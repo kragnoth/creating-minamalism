@@ -1,5 +1,9 @@
 package com.simibubi.create;
 
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
@@ -8,20 +12,19 @@ import com.simibubi.create.content.kinetics.belt.item.BeltConnectorItem;
 import com.simibubi.create.content.kinetics.gearbox.VerticalGearboxItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlockItem;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlockItem;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmItem;
 import com.simibubi.create.content.kinetics.press.AssemblyOperatorBlockItem;
 import com.simibubi.create.content.kinetics.simpleRelays.CogwheelBlockItem;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockItem;
 import com.simibubi.create.content.logistics.chute.ChuteItem;
-import com.simibubi.create.content.logistics.vault.ItemVaultItem;
+import com.simibubi.create.content.logistics.filter.AttributeFilterItem;
+import com.simibubi.create.content.logistics.filter.FilterItem;
+import com.simibubi.create.content.logistics.filter.ListFilterItem;
 import com.simibubi.create.content.logistics.funnel.FunnelItem;
+import com.simibubi.create.content.logistics.vault.ItemVaultItem;
 import com.simibubi.create.content.materials.ExperienceNuggetItem;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmItem;
-
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
@@ -280,6 +283,11 @@ public class AllItems {
 		AllBlocks.DYED_VALVE_HANDLES.forEach((colour, block) ->
 			DYED_VALVE_HANDLES.put(colour, ITEMS.registerSimpleBlockItem(block)));
 	}
+
+	// Filters (list filter / attribute filter); the package filter is not ported
+	public static final DeferredItem<ListFilterItem> FILTER = ITEMS.registerItem("filter", FilterItem::regular);
+	public static final DeferredItem<AttributeFilterItem> ATTRIBUTE_FILTER =
+		ITEMS.registerItem("attribute_filter", FilterItem::attribute);
 
 	public static void register(IEventBus modEventBus) {
 		ITEMS.register(modEventBus);

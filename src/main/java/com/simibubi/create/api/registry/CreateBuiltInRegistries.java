@@ -1,6 +1,7 @@
 package com.simibubi.create.api.registry;
 
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
+import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttributeType;
 
 import net.minecraft.core.Registry;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
@@ -16,8 +17,12 @@ public class CreateBuiltInRegistries {
 	public static final Registry<FanProcessingType> FAN_PROCESSING_TYPE =
 		new RegistryBuilder<>(CreateRegistries.FAN_PROCESSING_TYPE).create();
 
+	public static final Registry<ItemAttributeType> ITEM_ATTRIBUTE_TYPE =
+		new RegistryBuilder<>(CreateRegistries.ITEM_ATTRIBUTE_TYPE).sync(true).create();
+
 	public static void register(NewRegistryEvent event) {
 		event.register(FAN_PROCESSING_TYPE);
+		event.register(ITEM_ATTRIBUTE_TYPE);
 	}
 
 }

@@ -12,7 +12,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -199,6 +201,32 @@ public class ItemHelper {
 		if (!simulate)
 			stack.setCount(max);
 		return remainder;
+	}
+
+
+	/** Create: fills a ghost inventory from a filter's stored contents. */
+	public static void fillItemStackHandler(ItemContainerContents contents, ItemStackHandler inv) {
+		List<ItemStack> itemStacks = contents.allItemsCopyStream().toList();
+		for (int i = 0; i < itemStacks.size() && i < inv.getSlots(); i++)
+			inv.setStackInSlot(i, itemStacks.get(i));
+	}
+
+	/** Create: the contents of a ghost inventory, for a filter's data component (no accessor mixin needed). */
+	public static ItemContainerContents containerContentsFromHandler(ItemStackHandler handler) {
+		List<ItemStack> stacks = new java.util.ArrayList<>(handler.getSlots());
+		for (int i = 0; i < handler.getSlots(); i++)
+			stacks.add(handler.getStackInSlot(i));
+		return ItemContainerContents.fromItems(stacks);
+	}
+
+	public static List<ItemStack> getNonEmptyStacks(ItemStackHandler handler) {
+		List<ItemStack> stacks = new java.util.ArrayList<>();
+		for (int i = 0; i < handler.getSlots(); i++) {
+			ItemStack stack = handler.getStackInSlot(i);
+			if (!stack.isEmpty())
+				stacks.add(stack);
+		}
+		return stacks;
 	}
 
 }

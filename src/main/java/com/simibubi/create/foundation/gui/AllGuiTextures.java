@@ -40,6 +40,11 @@ public enum AllGuiTextures {
 	SEQUENCER_END("sequencer", 0, 82, 162, 22),
 	SEQUENCER_EMPTY("sequencer", 0, 104, 162, 22),
 	SEQUENCER_AWAIT("sequencer", 0, 162, 162, 22),
+	// Filters
+	PLAYER_INVENTORY("player_inventory", 0, 0, 176, 108),
+	FILTER("filters", 0, 0, 214, 99),
+	ATTRIBUTE_FILTER("filters", 0, 99, 241, 85),
+
 	BUTTON("widgets", 0, 0, 18, 18),
 	BUTTON_HOVER("widgets", 18, 0, 18, 18),
 	BUTTON_DOWN("widgets", 36, 0, 18, 18),

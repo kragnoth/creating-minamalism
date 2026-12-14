@@ -4,7 +4,9 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
+import com.simibubi.create.content.logistics.filter.FilterItem;
 import com.simibubi.create.content.logistics.filter.FilterItemStack;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
@@ -48,10 +50,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * Saved as {@code Filter} / {@code FilterAmount} / {@code UpTo}, as in Create (the stack through
  * {@code ItemStack.OPTIONAL_CODEC} instead of {@code saveOptional}).
  * <p>
- * Not ported: the list / attribute filter items and their refund / drop / paste handling (the slot only holds plain
- * items, L2c-2), the schematic requirement ({@code getRequiredItems}), the clipboard (not ported), the
- * wrench-or-mechanical-arm check on short clicks only knows the wrench (no mechanical arm yet), and the deny sound
- * (Create's own sound event) is a vanilla note-block thud.
+ * List / attribute filter items: refunded when replaced, consumed when applied and dropped when the block goes (as in
+ * Create). Not ported: the package filter, the schematic requirement ({@code getRequiredItems}), the clipboard (not
+ * ported), and the deny sound (Create's own sound event) is a vanilla note-block thud.
  */
 public class FilteringBehaviour extends BlockEntityBehaviour implements ValueSettingsBehaviour {
 
@@ -290,11 +291,30 @@ public class FilteringBehaviour extends BlockEntityBehaviour implements ValueSet
 		if (level.isClientSide())
 			return;
 
+		// Create: a list / attribute filter in the slot goes back to the player (in creative, only if they lack one)
+		ItemStack current = getFilter(side);
+		if (current.getItem() instanceof FilterItem) {
+			if (!player.isCreative() || !player.getInventory()
+				.contains(stack -> ItemStack.isSameItemSameComponents(stack, current)))
+				player.getInventory()
+					.placeItemBackInInventory(current.copy());
+		}
+
+		if (toApply.getItem() instanceof FilterItem)
+			toApply.setCount(1);
+
 		if (!setFilter(side, toApply)) {
 			player.sendOverlayMessage(CreateLang.translateDirect("logistics.filter.invalid_item"));
 			level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, .5f,
 				.5f);
 			return;
+		}
+
+		if (!player.isCreative() && toApply.getItem() instanceof FilterItem) {
+			if (itemInHand.getCount() == 1)
+				player.setItemInHand(hand, ItemStack.EMPTY);
+			else
+				itemInHand.shrink(1);
 		}
 
 		level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, .25f, .1f);
@@ -303,7 +323,8 @@ public class FilteringBehaviour extends BlockEntityBehaviour implements ValueSet
 	public boolean canShortInteract(ItemStack toApply) {
 		if (toApply.getItem() instanceof WrenchItem || toApply.is(Tags.Items.TOOLS_WRENCH))
 			return false;
-		// Create: the mechanical arm (its own configuration item) is excluded too, once it is ported
+		if (toApply.is(AllItems.MECHANICAL_ARM.get()))
+			return false;
 		return true;
 	}
 

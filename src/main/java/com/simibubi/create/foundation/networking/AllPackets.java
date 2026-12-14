@@ -2,8 +2,11 @@ package com.simibubi.create.foundation.networking;
 
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket;
 import com.simibubi.create.content.kinetics.transmission.sequencer.ConfigureSequencedGearshiftPacket;
-import com.simibubi.create.foundation.utility.ServerSpeedProvider;
+import com.simibubi.create.content.logistics.filter.FilterScreenPacket;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
+import com.simibubi.create.foundation.gui.menu.ClearMenuPacket;
+import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
+import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -31,6 +34,10 @@ public class AllPackets {
 			BlockEntityConfigurationPacket::handle); // M4
 		registrar.playToClient(ServerSpeedProvider.Packet.TYPE, ServerSpeedProvider.Packet.STREAM_CODEC,
 			ServerSpeedProvider.Packet::handle); // C0
+		registrar.playToServer(FilterScreenPacket.TYPE, FilterScreenPacket.STREAM_CODEC, FilterScreenPacket::handle);
+		registrar.playToServer(GhostItemSubmitPacket.TYPE, GhostItemSubmitPacket.STREAM_CODEC,
+			GhostItemSubmitPacket::handle);
+		registrar.playToServer(ClearMenuPacket.TYPE, ClearMenuPacket.STREAM_CODEC, ClearMenuPacket::handle);
 	}
 
 }

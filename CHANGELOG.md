@@ -6,6 +6,32 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - List filter and attribute filter
+
+Compiled (`compileJava`, `modkit check`: no new findings), not tested in game.
+
+- **Items:** `create:filter` (List Filter) and `create:attribute_filter`, Create's recipes (nugget-wool-nugget: iron
+  for the list filter, brass for the attribute filter), the clear-by-crafting recipes, models, textures, creative tab, all of
+  Create's filter / item-attribute lang keys.
+- **Menus / screens:** Create's `MenuBase` / `GhostItemMenu` / `HeldItemGhostItemMenu` (`foundation/gui/menu`),
+  `FilterMenu` / `AttributeFilterMenu`, `AllMenuTypes` (ids `filter`, `attribute_filter`; NeoForge
+  `IMenuTypeExtension`), screens from Create-Fly's 26.1 code (`AbstractSimiContainerScreen`, `Label`,
+  `AbstractFilterScreen`, `FilterScreen`, `AttributeFilterScreen`) bound with `RegisterMenuScreensEvent`. The big item
+  beside the screen is drawn as a scaled GUI item (no Catnip `GuiGameElement`). No JEI ghost-item drag handler yet.
+- **Packets:** `FilterScreenPacket` (`configure_filter`), `GhostItemSubmitPacket` (`submit_ghost_item`),
+  `ClearMenuPacket` (`clear_container`), registered in `AllPackets`.
+- **Data:** `AllDataComponents` `filter_items`, `filter_items_respect_nbt`, `filter_items_blacklist`,
+  `attribute_filter_whitelist_mode`, `attribute_filter_matched_attributes` (Create's ids and codecs).
+- **Item attributes:** `create:item_attribute_type` registry (`CreateBuiltInRegistries`, synced) with all 25 of
+  Create's types (`AllItemAttributeTypes`, DeferredRegister). 26.1.2 changes: equipable from the `equippable`
+  component, fuel from `level.fuelValues()`, smeltable / smokable / blastable from the recipe property sets, crushable
+  through `CreateRecipeAccess` (works on the client), fluid contents through `Capabilities.Fluid.ITEM`, "added by"
+  through `getCreatorModId(registries, stack)`.
+- **FilterItemStack:** Create's list / attribute wrappers (`FilterItemStack.of` picks them); `isFilterItem()` is real
+  now. `FilteringBehaviour` refunds a replaced filter item and uses up the applied one (Create's rules), and short
+  clicks ignore the mechanical arm as in Create.
+- Not ported: the package (address) filter, `ItemCopyingRecipe` (copying a filter's contents by crafting).
+
 ## Unreleased - Honey and chocolate fluids, pump honey, lava stone generation
 
 Compiled (`compileJava`, `modkit check` clean), not tested in game.

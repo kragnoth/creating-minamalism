@@ -42,9 +42,10 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
   gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes + their worldgen (W1),
   deployer (block, renderer, belt / depot processing), item vault (V1), metal girders, mechanical drill (stationary, with the 6.0.10 cobblegen optimisation), honey + chocolate fluids (limestone / scoria generation), connected textures (T1: `CTBlockStateModel`, client table
   `AllCTBehaviours`; new CT blocks are one line there), shared UI / packets (M0), steam engine + boiler (M1).
-- Item vault (V1), chain drives (C1), M0, M1: landed. Open hand-off jobs: M2-M6 (`docs/handoff/README.md`).
+- Item vault (V1), chain drives (C1), M0, M1, list / attribute filters (menus: `foundation/gui/menu`,
+  `AllMenuTypes`, screens bound in `CreateClient`): landed. Open hand-off jobs: M2-M6 (`docs/handoff/README.md`).
 - Not yet (candidates): contraptions (the next epic), saw, tunnels, smart chute, vanilla-stone
-  palettes, list / attribute filters, mechanical crafter, Create's other decoration (ladders, bars, windows,
+  palettes, mechanical crafter, Create's other decoration (ladders, bars, windows,
   copper shingles / tiles; their CT now has a home), Create's `ConnectedPillarBlock` (pillar
   columns joining sideways). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.
 - Hand-off jobs for other windows: `docs/handoff/`.

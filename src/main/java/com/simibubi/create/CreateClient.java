@@ -1,12 +1,10 @@
 package com.simibubi.create;
 
-import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import java.util.ArrayList;
 import java.util.Map;
 
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
+import com.simibubi.create.content.decoration.girder.GirderWrenchBehavior;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
 import com.simibubi.create.content.fluids.drain.ItemDrainRenderer;
 import com.simibubi.create.content.fluids.pipes.FluidPipeRenderer;
@@ -19,32 +17,39 @@ import com.simibubi.create.content.kinetics.base.KineticRenderState;
 import com.simibubi.create.content.kinetics.base.RotationIndicatorParticle;
 import com.simibubi.create.content.kinetics.belt.BeltRenderer;
 import com.simibubi.create.content.kinetics.belt.item.BeltConnectorHandler;
+import com.simibubi.create.content.kinetics.crank.HandCrankRenderer;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
+import com.simibubi.create.content.kinetics.deployer.DeployerRenderer;
+import com.simibubi.create.content.kinetics.drill.DrillRenderer;
 import com.simibubi.create.content.kinetics.fan.AirFlowParticle;
-import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity;
-import com.simibubi.create.content.kinetics.steamEngine.SteamEngineRenderer;
-import com.simibubi.create.content.kinetics.steamEngine.SteamJetParticle;
 import com.simibubi.create.content.kinetics.fan.EncasedFanRenderer;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlockEntity;
 import com.simibubi.create.content.kinetics.gauge.GaugeRenderer;
 import com.simibubi.create.content.kinetics.gearbox.GearboxRenderer;
-import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingRenderer;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmRenderer;
 import com.simibubi.create.content.kinetics.millstone.MillstoneRenderer;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerRenderer;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorRenderer;
-import com.simibubi.create.content.kinetics.deployer.DeployerRenderer;
-import com.simibubi.create.content.kinetics.saw.SawRenderer;
 import com.simibubi.create.content.kinetics.press.MechanicalPressRenderer;
+import com.simibubi.create.content.kinetics.saw.SawRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogRenderer;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftRenderer;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlockEntity;
+import com.simibubi.create.content.kinetics.steamEngine.SteamEngineRenderer;
+import com.simibubi.create.content.kinetics.steamEngine.SteamJetParticle;
+import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.simibubi.create.content.logistics.chute.ChuteRenderer;
 import com.simibubi.create.content.logistics.depot.DepotRenderer;
+import com.simibubi.create.content.logistics.filter.AttributeFilterScreen;
+import com.simibubi.create.content.logistics.filter.FilterScreen;
 import com.simibubi.create.content.logistics.funnel.FunnelRenderer;
 import com.simibubi.create.content.processing.basin.BasinRenderer;
 import com.simibubi.create.content.processing.burner.BlazeBurnerRenderer;
@@ -55,20 +60,26 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsClient;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueRenderer;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.TooltipModifier;
 import com.simibubi.create.foundation.lib.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.lib.lang.FontHelper;
+import com.simibubi.create.foundation.lib.outliner.Outliner;
 import com.simibubi.create.foundation.lib.render.CachedBuffers;
 import com.simibubi.create.foundation.lib.render.SpriteShifter;
 import com.simibubi.create.foundation.model.TiledBlock;
 import com.simibubi.create.foundation.model.TiledBlockStateModel;
 import com.simibubi.create.foundation.placement.PlacementClient;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
+import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 import com.simibubi.create.infrastructure.config.CClient;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointHandler;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmRenderer;
-import com.simibubi.create.foundation.lib.outliner.Outliner;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
@@ -77,27 +88,19 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import com.simibubi.create.foundation.item.TooltipModifier;
-import com.simibubi.create.content.decoration.girder.GirderWrenchBehavior;
-import com.simibubi.create.foundation.lib.lang.FontHelper;
-import com.simibubi.create.foundation.item.ItemDescription;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.Item;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import com.simibubi.create.content.kinetics.drill.DrillRenderer;
-import com.simibubi.create.content.kinetics.crank.HandCrankRenderer;
-import com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer;
-import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -135,6 +138,13 @@ public class CreateClient {
 			event.register(new FluidModel.Unbaked(new Material(Create.asResource("fluid/" + fluid.name + "_still")),
 				new Material(Create.asResource("fluid/" + fluid.name + "_flow")), null, null), fluid.source,
 				fluid.flowing);
+	}
+
+	/** Create binds screens through Registrate's MenuEntry; here through RegisterMenuScreensEvent. */
+	@SubscribeEvent
+	static void registerMenuScreens(RegisterMenuScreensEvent event) {
+		event.register(AllMenuTypes.FILTER.get(), FilterScreen::new);
+		event.register(AllMenuTypes.ATTRIBUTE_FILTER.get(), AttributeFilterScreen::new);
 	}
 
 	@SubscribeEvent
