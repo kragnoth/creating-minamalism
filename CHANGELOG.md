@@ -20,6 +20,10 @@ Tooling and data only.
   InteractionResult and its constants, GuiGraphics -> GuiGraphicsExtractor + drawString/renderItem,
   LightTexture.FULL_BRIGHT). Add one whenever the same hand fix comes up twice.
 - `convert/usage.py`: the usage index builder, for any resolved mod.
+- **NBT templates** (`convert/templates.json`): `CompoundTag`/`ListTag` getters that now return Optional ->
+  `getIntOr(k, 0)` / `getBooleanOr(k, false)` / `getCompoundOrEmpty(k)` / `getListOrEmpty(k)`... (same defaults as
+  1.21.1), `contains(k, type)` -> `contains(k)`. On Create: 798 template edits; flagged lines 7,623 -> 5,588 with the
+  overrides.
 
 ## Unreleased - modkit: trial port of Workbench Wisdom; fixers, templates, resfix, shims
 
