@@ -10,16 +10,15 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 import java.util.Map;
 import java.util.function.Supplier;
 
-import org.jspecify.annotations.Nullable;
-
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.decoration.encasing.EncasedBlock;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.core.BlockPos;
@@ -39,8 +38,6 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -53,9 +50,10 @@ import net.minecraft.world.ticks.TickPriority;
  * wrench takes the casing off again.
  * <p>
  * 26.1.2: neighbour changes on open sides are picked up in {@code updateShape}; removal updates the network from the
- * block entity. Not ported: the schematic item requirement, the contraption transform.
+ * block entity. Not ported: the schematic item requirement.
  */
-public class EncasedPipeBlock extends Block implements IWrenchable, IBE<FluidPipeBlockEntity>, EncasedBlock {
+public class EncasedPipeBlock extends Block implements IWrenchable, IBE<FluidPipeBlockEntity>, EncasedBlock,
+	TransformableBlock {
 
 	public static final Map<Direction, BooleanProperty> FACING_TO_PROPERTY_MAP = PipeBlock.PROPERTY_BY_DIRECTION;
 
@@ -138,16 +136,6 @@ public class EncasedPipeBlock extends Block implements IWrenchable, IBE<FluidPip
 		return to;
 	}
 
-	/** Ticks on both sides: the client animates flows and spawns the fluid particles (Create ticks pipes everywhere). */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof SmartBlockEntity sbe)
-				sbe.tick();
-		};
-	}
-
 	@Override
 	public Class<FluidPipeBlockEntity> getBlockEntityClass() {
 		return FluidPipeBlockEntity.class;
@@ -179,6 +167,11 @@ public class EncasedPipeBlock extends Block implements IWrenchable, IBE<FluidPip
 	@Override
 	protected BlockState mirror(BlockState state, Mirror mirror) {
 		return FluidPipeBlockRotation.mirror(state, mirror);
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		return FluidPipeBlockRotation.transform(state, transform);
 	}
 
 }

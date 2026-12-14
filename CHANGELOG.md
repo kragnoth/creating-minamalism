@@ -109,6 +109,93 @@ Compiled (`compileJava`), not tested in game. Nothing in Create's own behaviour 
   `AllPartialModels.Partial.of(id)` (Flywheel's `PartialModel.of`). Create's `bracket_metal` / `bracket_plate_metal` textures.
 - **modkit:** rules `dirprop_create`, `bet_builder`, `deferred_props`, `lightblock_override`, `skylight_override`, `maxlight`;
   `structural.py` writes `net.minecraft.world.level.redstone.@Nullable Orientation` (was a javac error).
+## Unreleased - Contraption prep: collision, SimpleRegistry, structure transforms (C0)
+
+Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`). Branch `handoff/C0` (on
+`plan/contraption-prep`, which is on `handoff/M4`). Nothing new to place: plumbing for the contraption core.
+
+- **Landed (Create classes, same packages):** `foundation/collision/` (`Matrix3d`, `OrientedBB`,
+  `ContinuousOBBCollider`, `CollisionList`); `foundation/utility/ServerSpeedProvider`; `api/registry/SimpleRegistry`
+  + `impl/registry/SimpleRegistryImpl`, `TagProviderImpl`; `api/contraption/transformable/` (`TransformableBlock`,
+  `TransformableBlockEntity`, `MovedBlockTransformerRegistries`); `content/contraptions/StructureTransform`;
+  `foundation/block/WrenchableDirectionalBlock`, `IHaveBigOutline`; `BulkScrollValueBehaviour`; `AllTags` with
+  `AllBlockTags.BRITTLE`, `MOVABLE_EMPTY_COLLIDER`, `NON_MOVABLE` (Create's enum shape) and their tag files.
+- **ServerSpeedProvider wired:** clientbound `server_speed` payload in `AllPackets`; server tick from `Create`
+  (`ServerTickEvent.Post`), client tick from `CreateClient`; config `server.tickrateSyncTimer` (20, min 5, as Create);
+  `BeltInventory` scales client-side item movement by it again (Create's line). As in Create, the factor starts at 0,
+  so belt items stand still client-side for about two sync intervals after joining.
+- **Retrofit:** Create's contraption `transform` is back on `DirectionalAxisKineticBlock`, `EncasedCogwheelBlock`,
+  `ChainDriveBlock`, `BeltBlock` (+ `transformInner`), `FluidPipeBlock`, `EncasedPipeBlock` (+
+  `FluidPipeBlockRotation.transform`), `SequencedGearshiftBlock`, `ArmBlockEntity` (+ `ArmInteractionPoint.transformPos`,
+  on the port's codec-stored relative `Pos`). Javadoc "not ported" notes updated.
+- **Differences from Create:** `SimpleRegistryImpl` reads a state's owner with `getBlock()` / `getType()` (no mixins);
+  `ChainDriveBlock.transform` skips the mirror when the transform has none (Create passes the null mirror to `mirror`,
+  which would throw); `FluidPipeBlockEntity` gets no transform (it only moves brackets, not ported); `AllTags` holds
+  only the three contraption tags (the port's earlier tag keys stay where they are).
+- **Tools:** `port-data --optional-missing` (tags: unported entries written `required: false`) and `check` skips
+  such optional entries; learned call rewrites with a `Type.$n` argument (e.g. `Direction.$3`) now only fire on a
+  constant argument (`port` had turned `rotationAxis` into `Direction.rotationAxis`); `modkit add-import FILE FQN..`
+  (sorted insert, nothing else moves; for shared files).
+- **Open questions:** none.
+
+## Unreleased - Hand crank, valve handles, sequenced gearshift, rotation speed controller (M4)
+
+Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`), model UVs clean. Branch `handoff/M4` (on
+`fix/ibe-client-tick`; no per-block `getTicker` overrides).
+
+- **Landed:** `content/kinetics/crank/` (`HandCrankBlock(Entity)`, `ValveHandleBlock(Entity)`, `HandCrankRenderer` for
+  both), `content/kinetics/transmission/sequencer/` (block, BE, `Instruction`, `SequencerInstructions`,
+  `InstructionSpeedModifiers`, `OnIsPoweredResult`, `SequencedGearshiftScreen`, `ConfigureSequencedGearshiftPacket`),
+  `content/kinetics/speedController/` (block, BE, renderer), `content/kinetics/base/HorizontalAxisKineticBlock`.
+  Registered: blocks, items (creative tab after the chain gearshift / creative motor), BE types (valve handle type
+  covers copper + 16 dyed), renderers (sequencer uses `SplitShaftRenderer`), partials, `cranking` sound,
+  `crankHungerMultiplier` config, stress capacity 8 for crank / valve handles, payload, mineable tags, lang. Staged
+  `handoff/M4` assets / recipes / loot / tags installed; Create's dye recipes (`<colour>_valve_handle_from_other_valve_handle`, `copper_valve_handle_from_others`) copied with `port-data` (they were not staged).
+- **Create API restored:** `KineticBlockEntity.sequenceContext` (+ `copySequenceContextFrom`, `syncSequenceContext`,
+  save key `Sequence`), `RotationPropagator` large cog <-> speed controller link (and `isConnected`),
+  `CogWheelBlock` placement axis on a speed controller.
+- **Foundation (reusable):** `foundation.lib.gui.AbstractSimiScreen`, `TickableGuiEventListener`,
+  `widget.AbstractSimiWidget`, `element.ScreenElement` (Catnip, from Create Fly's 26.1 code); Create's
+  `foundation.gui.widget.ScrollInput`, `SelectionScrollInput`, `IconButton`; `AllGuiTextures` sequencer + button
+  regions (`sequencer.png`, `widgets.png` copied); `AllIcons` is a `ScreenElement`; `AllShapes.CRANK`,
+  `VALVE_HANDLE`, `SPEED_CONTROLLER`; `AllBlocks.softMetal` (gold block properties).
+- **Port changes (26.1.2):** crank "lost its support" check in `updateShape` (breaks with drops; `neighborChanged`
+  has no neighbour position), likewise the speed controller's bracket refresh; render shape `INVISIBLE` for crank /
+  valve (renderer draws the model); renderers on extract / render state / submit, no Flywheel visuals; cranking sound
+  from `tick()` on the client (port KBE has no `tickAudio`); valve recolouring keeps the BE through
+  `shouldChangedStateKeepBlockEntity`; valve right-click handler registered in `Create` (`EventPriority.LOW`);
+  `SequenceContext` and the instruction list stored through codecs with Create's keys; the sequencer screen draws the
+  5x item with `GuiGraphicsExtractor.item`; `ScrollInput` has no `writingTo(Label)` yet.
+- **Not ported:** ComputerCraft peripherals (sequencer, speed controller), advancements, extendo grip hunger
+  exemption, `brittle` tag / `TransformableBlock` (contraptions), generator-speed goggle hints.
+- **Tools:** `modkit tidy-imports` (dedupe / drop unused / group imports after hand edits); the asset scan now sees ids
+  registered in a `DyeColor` loop (`colour.getSerializedName() + "_x"`) and their block items; `register` output
+  `softMetal(p)` now resolves (helper added); rule `renderShape_animated` (`ENTITYBLOCK_ANIMATED` -> `INVISIBLE`).
+- Dyed valve handles are in creative search only (`SEARCH_TAB_ONLY`, as in Create); the tab shows copper.
+- **Open questions:** the valve handle sets a `sequenceContext` that nothing reads until contraptions exist.
+
+## Unreleased - Block entities tick on both sides (fix/ibe-client-tick)
+
+Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`, JDK 25). Branch `fix/ibe-client-tick`.
+
+- **Fix:** `IBE.getTicker` now ticks every `SmartBlockEntity` on both sides, like Create's `SmartBlockEntityTicker`
+  (sets the level if missing, then `tick()`). The arm's client-side angle code now runs, so it animates.
+- **Audit:** every `tick` / `lazyTick` / `initialize` in the port compared with Create 6.0.11. Two classes would have
+  done server work on the client and are fixed: millstone (Create's `if (level.isClientSide()) { spawnParticles();
+  return; }` restored; it would have run recipes client-side) and encased fan (`tickAirCurrent(!level.isClientSide())`).
+  The rest already guard as Create does.
+- **Removed `getTicker` overrides** that only re-added ticking: basin, chute, depot, funnel, pump, spout, fluid /
+  glass / encased pipes, fluid tank, item drain, crushing wheel controller, deployer, saw, belt, steam engine,
+  powered shaft, press, mixer, millstone, gauge, fan. Their client-half methods went with them: press /
+  millstone / fan `clientTick` (now inside `tick()`), the mixer's sound is now in `tick()` (client only), and the
+  gauge dial is in `GaugeBlockEntity.tick()` (both sides, as in Create).
+- **Kept:** `BlazeBurnerBlock.getTicker` (port addition: no ticker for an empty burner, `HEAT_LEVEL NONE`; otherwise
+  `IBE.super`).
+- **Tools:** `modkit check` (wiring) replaces `CLIENT_TICK` with `TICKER_OVERRIDE` (WRN: a `getTicker` override that
+  re-adds a tick) and `IBE_TICK_SIDE` (ERR: IBE made one-sided again). `errcount` picks a JDK 25 javac itself (Java 21
+  `javac` gives ~8.6k bogus errors on 26.1.2 jars). `docs/PORTING_NOTES.md`: "SmartBlockEntities tick on both sides".
+- **Behaviour change to watch:** kinetic blocks that never ticked on the client now do (shafts, cogs, gearboxes, motors,
+  water wheels, vault, chain drives, hydro dam housing). Their tick code is Create's or guarded; no visible change expected.
 
 ## Unreleased - Mechanical arm (M3)
 

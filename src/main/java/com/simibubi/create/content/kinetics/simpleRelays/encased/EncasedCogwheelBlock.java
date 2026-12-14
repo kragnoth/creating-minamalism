@@ -5,6 +5,8 @@ import java.util.function.Supplier;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.decoration.encasing.EncasedBlock;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -43,10 +45,10 @@ import net.minecraft.world.phys.BlockHitResult;
  * Port of Create's EncasedCogwheelBlock (small and large): one block per casing and size, as in Create
  * ({@code andesite_encased_cogwheel}, ...). Shaft ends ({@link #TOP_SHAFT} positive side, {@link #BOTTOM_SHAFT}
  * negative side) are picked up from adjacent shafts when encasing. Wrench as in Create: rotate, toggle a shaft end on an axis face, sneak to remove the casing.
- * Not ported: contraption transforms, schematic requirements, connected textures.
+ * Not ported: schematic requirements, connected textures.
  */
 public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
-	implements ICogWheel, IBE<SimpleKineticBlockEntity>, EncasedBlock {
+	implements ICogWheel, IBE<SimpleKineticBlockEntity>, TransformableBlock, EncasedBlock {
 
 	public static final BooleanProperty TOP_SHAFT = BooleanProperty.create("top_shaft");
 	public static final BooleanProperty BOTTOM_SHAFT = BooleanProperty.create("bottom_shaft");
@@ -261,6 +263,21 @@ public class EncasedCogwheelBlock extends RotatedPillarKineticBlock
 	@Override
 	public BlockEntityType<? extends SimpleKineticBlockEntity> getBlockEntityType() {
 		return isLarge ? AllBlockEntityTypes.ENCASED_LARGE_COGWHEEL.get() : AllBlockEntityTypes.ENCASED_COGWHEEL.get();
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		if (transform.mirror != null) {
+			state = mirror(state, transform.mirror);
+		}
+
+		if (transform.rotationAxis == Direction.Axis.Y) {
+			return rotate(state, transform.rotation);
+		}
+
+		state = swapShaftsForRotation(state, transform.rotation, transform.rotationAxis);
+		state = state.setValue(AXIS, transform.rotateAxis(state.getValue(AXIS)));
+		return state;
 	}
 
 }

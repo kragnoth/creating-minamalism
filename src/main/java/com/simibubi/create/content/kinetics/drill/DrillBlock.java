@@ -1,7 +1,5 @@
 package com.simibubi.create.content.kinetics.drill;
 
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.util.RandomSource;
@@ -55,7 +53,7 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
  * ({@link ProperWaterloggedBlock}).
  * <p>
  * 26.1.2 / port changes: {@code entityInside}, {@code neighborChanged} and {@code updateShape} take the 26.1 arguments;
- * the block entity ticks on both sides ({@link #getTicker}), as Create's and the port's saw.
+ * the block entity ticks on both sides through IBE's ticker, as in Create.
  */
 public class DrillBlock extends DirectionalKineticBlock implements IBE<DrillBlockEntity>, ProperWaterloggedBlock {
 	private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
@@ -153,15 +151,6 @@ public class DrillBlock extends DirectionalKineticBlock implements IBE<DrillBloc
 		return AllBlockEntityTypes.DRILL.get();
 	}
 
-	/** Create ticks block entities on both sides; the port's IBE ticker is server only. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof DrillBlockEntity drill)
-				drill.tick();
-		};
-	}
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {

@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.core.BlockPos;
@@ -16,9 +18,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * Port of Create's DirectionalAxisKineticBlock: a facing plus which of the two axes perpendicular to it the
- * shaft runs along. Contraption transforms (TransformableBlock) are not ported.
+ * shaft runs along. Contraption transform as in Create.
  */
-public abstract class DirectionalAxisKineticBlock extends DirectionalKineticBlock {
+public abstract class DirectionalAxisKineticBlock extends DirectionalKineticBlock implements TransformableBlock {
 
 	public static final BooleanProperty AXIS_ALONG_FIRST_COORDINATE = BooleanProperty.create("axis_along_first");
 
@@ -123,6 +125,23 @@ public abstract class DirectionalAxisKineticBlock extends DirectionalKineticBloc
 	@Override
 	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
 		return face.getAxis() == getRotationAxis(state);
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		if (transform.mirror != null) {
+			state = mirror(state, transform.mirror);
+		}
+
+		if (transform.rotationAxis == Direction.Axis.Y) {
+			return rotate(state, transform.rotation);
+		}
+
+		Direction newFacing = transform.rotateFacing(state.getValue(FACING));
+		if (transform.rotationAxis == newFacing.getAxis() && transform.rotation.ordinal() % 2 == 1) {
+			state = state.cycle(AXIS_ALONG_FIRST_COORDINATE);
+		}
+		return state.setValue(FACING, newFacing);
 	}
 
 }

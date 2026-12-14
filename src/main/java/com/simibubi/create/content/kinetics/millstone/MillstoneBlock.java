@@ -1,7 +1,5 @@
 package com.simibubi.create.content.kinetics.millstone;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -21,8 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -127,18 +123,6 @@ public class MillstoneBlock extends KineticBlock implements IBE<MillstoneBlockEn
 	@Override
 	public Axis getRotationAxis(BlockState state) {
 		return Axis.Y;
-	}
-
-	/** Grinding particles run on the client (IBE's ticker is server-only). */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		if (level.isClientSide())
-			return (l, p, s, be) -> {
-				if (be instanceof MillstoneBlockEntity millstone)
-					millstone.clientTick();
-			};
-		return IBE.super.getTicker(level, state, type);
 	}
 
 	@Override

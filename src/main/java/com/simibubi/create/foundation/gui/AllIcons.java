@@ -5,6 +5,7 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.Create;
+import com.simibubi.create.foundation.lib.gui.element.ScreenElement;
 import com.simibubi.create.foundation.lib.theme.Color;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link #render(PoseStack, MultiBufferSource, int)}). No {@code @OnlyIn}: the port does not use it; the client-only
  * methods are only called from client code.
  */
-public class AllIcons {
+public class AllIcons implements ScreenElement {
 
 	public static final Identifier ICON_ATLAS = Create.asResource("textures/gui/icons.png");
 	public static final int ICON_ATLAS_SIZE = 256;
@@ -192,6 +193,7 @@ public class AllIcons {
 		return new AllIcons(x = 0, ++y);
 	}
 
+	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
 	}

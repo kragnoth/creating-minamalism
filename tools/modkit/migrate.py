@@ -465,6 +465,11 @@ def migrate_files(cfg, new_idx, old_idx, files, learned, show_all=False):
                 br = best_rewrite(learned, name, len(args))
                 if not br: continue
                 tpl, n, share, free = br
+                # `Type.$n` was learned from constant arguments (e.g. Direction.UP): only apply it to a bare constant,
+                # never to a variable / expression (StructureTransform's `rotationAxis` became `Direction.rotationAxis`)
+                if any(not re.fullmatch(r'[A-Z][A-Z0-9_]*', args[int(k) - 1].strip())
+                       for k in re.findall(r'\b[A-Z]\w*\.\$(\d+)', tpl) if int(k) <= len(args)):
+                    continue
                 newcall = apply_template(tpl, args)
                 lines.append(f'{rel}:{ln} REWRITE .{name}({", ".join(args)}) -> {newcall} [learned x{n} {share:.0%}'
                              + ('' if free else '; uses a local: check the name') + ']')

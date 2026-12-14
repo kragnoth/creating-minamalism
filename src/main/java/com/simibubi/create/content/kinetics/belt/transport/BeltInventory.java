@@ -18,6 +18,7 @@ import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehavi
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.TransportedItemStackHandlerBehaviour.TransportedResult;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -118,6 +119,8 @@ public class BeltInventory {
 			}
 
 			float movement = beltSpeed;
+			if (onClient)
+				movement *= ServerSpeedProvider.get();
 
 			// Don't move if held by processing (client)
 			if (world.isClientSide() && currentItem.locked)

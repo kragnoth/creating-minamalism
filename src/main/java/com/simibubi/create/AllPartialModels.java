@@ -134,6 +134,10 @@ public class AllPartialModels {
 		ENGINE_CONNECTOR = block("steam_engine/shaft_connector"), BOILER_GAUGE = block("steam_engine/gauge"),
 		BOILER_GAUGE_DIAL = block("steam_engine/gauge_dial");
 
+	// M4
+	public static final Partial HAND_CRANK_HANDLE = block("hand_crank/handle"),
+		SPEED_CONTROLLER_BRACKET = block("rotation_speed_controller/bracket");
+
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));
 		ALL.add(partial);

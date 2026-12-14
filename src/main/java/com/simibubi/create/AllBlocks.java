@@ -1,5 +1,8 @@
 package com.simibubi.create;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock;
 import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
@@ -49,6 +52,7 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlock;
 
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -61,6 +65,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.simibubi.create.content.decoration.girder.GirderBlock;
 import com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock;
 import com.simibubi.create.content.kinetics.drill.DrillBlock;
+import com.simibubi.create.content.kinetics.crank.HandCrankBlock;
+import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock;
+import com.simibubi.create.content.kinetics.crank.ValveHandleBlock;
 
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
@@ -465,6 +473,32 @@ public class AllBlocks {
 	// drill: Create: SharedProperties::stone, mapColor(MapColor.PODZOL), axe or pickaxe
 	public static final DeferredBlock<DrillBlock> MECHANICAL_DRILL = BLOCKS.registerBlock("mechanical_drill", DrillBlock::new,
 		p -> stone(p).mapColor(MapColor.PODZOL));
+
+	// M4: Create: SharedProperties::copperMetal (BuilderTransformers.valveHandle), pickaxe
+	public static final DeferredBlock<ValveHandleBlock> COPPER_VALVE_HANDLE = BLOCKS.registerBlock("copper_valve_handle",
+		ValveHandleBlock::copper, AllBlocks::copperMetal);
+
+	// M4: Create's DyedBlockList: "<colour>_valve_handle", copperMetal + the dye's map colour, pickaxe
+	public static final Map<DyeColor, DeferredBlock<ValveHandleBlock>> DYED_VALVE_HANDLES = new EnumMap<>(DyeColor.class);
+
+	static {
+		for (DyeColor colour : DyeColor.values())
+			DYED_VALVE_HANDLES.put(colour, BLOCKS.registerBlock(colour.getSerializedName() + "_valve_handle",
+				p -> ValveHandleBlock.dyed(p, colour), p -> copperMetal(p).mapColor(colour.getMapColor())));
+	}
+
+	// M4: Create: SharedProperties::wooden, mapColor(MapColor.PODZOL), axe or pickaxe
+	public static final DeferredBlock<HandCrankBlock> HAND_CRANK = BLOCKS.registerBlock("hand_crank",
+		HandCrankBlock::new, p -> wooden(p).mapColor(MapColor.PODZOL));
+
+	// M4: Create: SharedProperties::softMetal, mapColor(MapColor.TERRACOTTA_YELLOW), axe or pickaxe
+	public static final DeferredBlock<SpeedControllerBlock> ROTATION_SPEED_CONTROLLER = BLOCKS.registerBlock(
+		"rotation_speed_controller", SpeedControllerBlock::new,
+		p -> softMetal(p).mapColor(MapColor.TERRACOTTA_YELLOW));
+
+	// M4: Create: SharedProperties::stone, mapColor(MapColor.TERRACOTTA_BROWN), axe or pickaxe
+	public static final DeferredBlock<SequencedGearshiftBlock> SEQUENCED_GEARSHIFT = BLOCKS.registerBlock(
+		"sequenced_gearshift", SequencedGearshiftBlock::new, p -> stone(p).mapColor(MapColor.TERRACOTTA_BROWN));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

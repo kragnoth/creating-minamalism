@@ -14,7 +14,9 @@ import com.simibubi.create.api.registry.SimpleRegistry;
 import com.simibubi.create.impl.registry.SimpleRegistryImpl.MultiImpl;
 import com.simibubi.create.impl.registry.SimpleRegistryImpl.SingleImpl;
 
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateHolder;
+import net.minecraft.world.level.material.FluidState;
 
 // methods are synchronized since registrations can happen during parallel mod loading
 public abstract sealed class SimpleRegistryImpl<K, V> implements SimpleRegistry<K, V> permits SingleImpl, MultiImpl {
@@ -54,15 +56,12 @@ public abstract sealed class SimpleRegistryImpl<K, V> implements SimpleRegistry<
 	@SuppressWarnings("unchecked")
 	public synchronized V get(StateHolder<K, ?> state) {
 		Objects.requireNonNull(state, "state");
-		// Port change: Create reads StateHolder.owner through a mixin accessor; the port has no mixins, and the
-		// owners that matter are reachable through public getters.
-		K owner;
-		if (state instanceof net.minecraft.world.level.block.state.BlockState blockState)
-			owner = (K) blockState.getBlock();
-		else if (state instanceof net.minecraft.world.level.material.FluidState fluidState)
-			owner = (K) fluidState.getType();
-		else
-			throw new UnsupportedOperationException("SimpleRegistry.get(StateHolder) supports block and fluid states");
+		// Create reads StateHolder.owner through a mixin accessor; the port has no mixins
+		K owner = (K) switch (state) {
+			case BlockState blockState -> blockState.getBlock();
+			case FluidState fluidState -> fluidState.getType();
+			default -> throw new IllegalArgumentException("Unsupported state holder: " + state.getClass());
+		};
 		return this.get(owner);
 	}
 

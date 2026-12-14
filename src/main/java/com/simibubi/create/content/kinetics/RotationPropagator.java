@@ -5,12 +5,16 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 import java.util.LinkedList;
 import java.util.List;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.kinetics.base.DirectionalShaftHalvesBlockEntity;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftBlockEntity;
 import com.simibubi.create.foundation.utility.Iterate;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -121,9 +125,32 @@ public class RotationPropagator {
 	}
 
 	private static float getConveyedSpeed(KineticBlockEntity from, KineticBlockEntity to) {
-		// Rotation Speed Controller <-> Large Gear - not ported yet
+		final BlockState stateFrom = from.getBlockState();
+		final BlockState stateTo = to.getBlockState();
+
+		// Rotation Speed Controller <-> Large Gear
+		if (isLargeCogToSpeedController(stateFrom, stateTo, to.getBlockPos()
+			.subtract(from.getBlockPos())))
+			return SpeedControllerBlockEntity.getConveyedSpeed(from, to, true);
+		if (isLargeCogToSpeedController(stateTo, stateFrom, from.getBlockPos()
+			.subtract(to.getBlockPos())))
+			return SpeedControllerBlockEntity.getConveyedSpeed(to, from, false);
+
 		float rotationSpeedModifier = getRotationSpeedModifier(from, to);
 		return from.getTheoreticalSpeed() * rotationSpeedModifier;
+	}
+
+	private static boolean isLargeCogToSpeedController(BlockState from, BlockState to, BlockPos diff) {
+		if (!ICogWheel.isLargeCog(from) || !to.is(AllBlocks.ROTATION_SPEED_CONTROLLER.get()))
+			return false;
+		if (!diff.equals(BlockPos.ZERO.below()))
+			return false;
+		Axis axis = from.getValue(CogWheelBlock.AXIS);
+		if (axis.isVertical())
+			return false;
+		if (to.getValue(SpeedControllerBlock.HORIZONTAL_AXIS) == axis)
+			return false;
+		return true;
 	}
 
 	private static boolean isLargeToLargeGear(BlockState from, BlockState to, BlockPos diff) {
@@ -380,7 +407,8 @@ public class RotationPropagator {
 	public static boolean isConnected(KineticBlockEntity from, KineticBlockEntity to) {
 		final BlockState stateFrom = from.getBlockState();
 		final BlockState stateTo = to.getBlockState();
-		return getRotationSpeedModifier(from, to) != 0
+		return isLargeCogToSpeedController(stateFrom, stateTo, to.getBlockPos()
+			.subtract(from.getBlockPos())) || getRotationSpeedModifier(from, to) != 0
 			|| from.isCustomConnection(to, stateFrom, stateTo);
 	}
 

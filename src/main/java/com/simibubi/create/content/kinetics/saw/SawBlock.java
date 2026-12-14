@@ -16,7 +16,6 @@ import com.simibubi.create.foundation.damageTypes.CreateDamageSources;
 import com.simibubi.create.foundation.placement.IPlacementHelper;
 import com.simibubi.create.foundation.placement.PlacementHelpers;
 import com.simibubi.create.foundation.placement.PlacementOffset;
-import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,8 +36,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -56,7 +53,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 26.1.2 / port changes: {@code entityInside} has the new signature and hurts through
  * {@link CreateDamageSources#hurt}; {@code updateEntityAfterFallOn} is {@code updateEntityMovementAfterFallOn};
  * the port's {@code IBE} has no {@code withBlockEntityDo} / {@code onBlockEntityUseItemOn}, so the block entity is
- * looked up with {@code getBlockEntity}; damage is Create's {@link DrillBlock#getDamage}, as in Create. The block entity ticks on both sides ({@link #getTicker}) as in
+ * looked up with {@code getBlockEntity}; damage is Create's {@link DrillBlock#getDamage}, as in Create. The block entity
+ * ticks on both sides (IBE's ticker) as in
  * Create (client: particles and sounds).
  */
 @ParametersAreNonnullByDefault
@@ -222,16 +220,6 @@ public class SawBlock extends DirectionalAxisKineticBlock implements IBE<SawBloc
 	@Override
 	public BlockEntityType<? extends SawBlockEntity> getBlockEntityType() {
 		return AllBlockEntityTypes.SAW.get();
-	}
-
-	/** Create ticks block entities on both sides; the port's IBE ticker is server only. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof SawBlockEntity saw)
-				saw.tick();
-		};
 	}
 
 	@Override

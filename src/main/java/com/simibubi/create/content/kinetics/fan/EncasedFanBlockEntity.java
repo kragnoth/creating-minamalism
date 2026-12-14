@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 
 /**
- * Port of Create's EncasedFanBlockEntity. Create ticks it on both sides; here the server tick comes from IBE and
- * the client tick from {@link EncasedFanBlock#getTicker} ({@link #clientTick}). Advancements are not
+ * Port of Create's EncasedFanBlockEntity. Ticks on both sides, as in Create (the air-flow rebuild timer and
+ * {@code sendData} are server-only). Advancements are not
  * ported.
  */
 public class EncasedFanBlockEntity extends KineticBlockEntity implements IAirCurrentSource {
@@ -114,11 +114,7 @@ public class EncasedFanBlockEntity extends KineticBlockEntity implements IAirCur
 	@Override
 	public void tick() {
 		super.tick();
-		tickAirCurrent(true);
-	}
-
-	public void clientTick() {
-		tickAirCurrent(false);
+		tickAirCurrent(!level.isClientSide());
 	}
 
 	protected void tickAirCurrent(boolean server) {

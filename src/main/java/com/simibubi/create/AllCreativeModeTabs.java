@@ -36,9 +36,16 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.CLUTCH.get());
 			output.accept(AllItems.ENCASED_CHAIN_DRIVE.get());
 			output.accept(AllItems.ADJUSTABLE_CHAIN_GEARSHIFT.get());
+			output.accept(AllItems.SEQUENCED_GEARSHIFT.get()); // M4
+			output.accept(AllItems.ROTATION_SPEED_CONTROLLER.get()); // M4
 			output.accept(AllItems.WATER_WHEEL.get());
 			output.accept(AllItems.LARGE_WATER_WHEEL.get());
 			output.accept(AllItems.CREATIVE_MOTOR.get());
+			output.accept(AllItems.HAND_CRANK.get()); // M4
+			output.accept(AllItems.COPPER_VALVE_HANDLE.get()); // M4
+			// M4: Create shows the dyed valve handles in creative search only
+			AllItems.DYED_VALVE_HANDLES.values()
+				.forEach(i -> output.accept(i.get(), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
 			output.accept(AllItems.ANDESITE_CASING.get());
 			output.accept(AllItems.COPPER_CASING.get());
 			output.accept(AllItems.BRASS_CASING.get());

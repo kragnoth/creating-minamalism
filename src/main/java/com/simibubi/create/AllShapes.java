@@ -53,6 +53,14 @@ public class AllShapes {
 		Block.box(2, 0, 2, 14, 2, 14));
 
 	/** Create: PUMP = shape(2, 0, 2, 14, 16, 14).forDirectional(UP). */
+	// M4. Create: CRANK / VALVE_HANDLE = shape(..).add(..).forDirectional() (UP); SPEED_CONTROLLER = shape(..).add(..).build().
+	public static final VoxelShaper CRANK = VoxelShaper.forDirectional(
+		Shapes.or(Block.box(5, 0, 5, 11, 6, 11), Block.box(1, 3, 1, 15, 8, 15)), Direction.UP);
+	public static final VoxelShaper VALVE_HANDLE = VoxelShaper.forDirectional(
+		Shapes.or(Block.box(5, 0, 5, 11, 4, 11), Block.box(1, 3, 1, 15, 8, 15)), Direction.UP);
+	public static final VoxelShape SPEED_CONTROLLER = Shapes.or(Block.box(0, 0, 0, 16, 4, 16),
+		Block.box(1, 1, 1, 15, 13, 15), Block.box(0, 8, 0, 16, 14, 16));
+
 	public static final VoxelShaper PUMP = VoxelShaper.forDirectional(Block.box(2, 0, 2, 14, 16, 14), Direction.UP);
 
 	/** Create: EIGHT_VOXEL_POLE (glass pipes). */

@@ -1,7 +1,5 @@
 package com.simibubi.create.content.fluids.spout;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -14,8 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -39,15 +35,6 @@ public class SpoutBlock extends Block implements IWrenchable, IBE<SpoutBlockEnti
 	@Override
 	protected MapCodec<? extends SpoutBlock> codec() {
 		return CODEC;
-	}
-
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof SpoutBlockEntity spout)
-				spout.tick();
-		};
 	}
 
 	@Override

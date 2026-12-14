@@ -33,7 +33,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
 | `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing, incl. nested classes of a missing class; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
 | `assets` | registry scan -> checks blockstate/item model/loot/lang for every registered block+item, model parents, textures, OBJ+MTL, recipes (ids, tags, types), tag entries, lang keys. |
-| `port-data --kinds recipe[,tags,loot_table,..] [--glob RE] [--assume NAME..] [--copy --convert --force]` | classifies ref-mod data files portable/blocked by items not in the project; prints blocker histogram "item: blocked / unlocked-if-added" = what to port next; `--copy` writes portable ones (`--convert` rewrites ingredient objects to 26.x strings, remaps namespace). |
+| `port-data --kinds recipe[,tags,loot_table,..] [--glob RE] [--assume NAME..] [--optional-missing] [--copy --convert --force]` | classifies ref-mod data files portable/blocked by items not in the project (`--optional-missing`: tags with unported entries are written with those entries `required: false` instead of being blocked); prints blocker histogram "item: blocked / unlocked-if-added" = what to port next; `--copy` writes portable ones (`--convert` rewrites ingredient objects to 26.x strings, remaps namespace). |
 | `port-assets NAME.. [--loot] [--force] [--sound ID..] [--particle ID..]` | copies blockstate/item def/models(+parents)/textures/OBJ+MTL/lang for blocks/items from the ref mod, remapping namespace. `--sound`: the `sounds.json` entries (appended, file formatting kept), their `.ogg` files and subtitle keys. `--particle`: `particles/<id>.json` and the `textures/particle` sprites it lists. |
 | `scope CLASS.. [--depth 2] [--ignore RE] [--all]` | import-closure of ref classes: which are PORTED/MISSING (+lines), external libs needing replacements, `AllX.MEMBER`/config refs the project lacks. Registry classes (`AllFoo`) are checked member-wise, not traversed. |
 | `xform FILE.. [--out DIR\|--inplace]` | mechanical 1.21.1->26.1 rewrites (see RULES in modkit.py; extend via modkit_rules.json `[{id,regex,repl,note}]`); prints REVIEW lines for things needing hands. |
@@ -41,7 +41,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `port CLASS.. [--into DIR] [--force]` | migrate + xform + import rewrite + portfix (typed receivers e.g. ProcessingInventory, strips contraption / ponder / JEI-animation methods, Catnip packets -> NeoForge payloads, auto imports, dead imports) + renderer conversion (`render_port.py`: renderSafe -> extract / state / submit) -> drafts at their package paths + one fix list (`~` lines = what was done automatically). |
 | `register [IDS..] [--apply] [--tag M3] [-v]` | registry wiring from Create's Registrate entries for every AllBlocks / AllItems / AllBlockEntityTypes / AllPartialModels / AllRecipeTypes / AllSoundEvents / AllConfigs member the project references but lacks (only for classes already ported): block + item + creative tab + mineable tags + stress + model render_type, block entity + renderer + capabilities, partials, recipe type + client sync, sounds (+ port-assets --sound), config value + accessor, payloads in AllPackets. Dry run unless --apply; untranslatable parts as TODO. |
 | `task ID [--dry] [--deps RE] [--skip RE] [--force]` | a hand-off job end to end: install `handoff/ID`, port the task's own classes (scope d0, live: already-ported ones skipped), register --apply, lang --copy, check; lists dependency classes to decide on (`--deps` adds them). |
-| `wiring` | (also in `check`) RECIPE_SYNC / RECIPE_JEI: recipe types Create shows in JEI must be synced and have a category; CLIENT_TICK: block entity with client work on the server-only IBE ticker. |
+| `wiring` | (also in `check`) RECIPE_SYNC / RECIPE_JEI: recipe types Create shows in JEI must be synced and have a category; TICKER_OVERRIDE: a `getTicker` override that re-adds a tick (IBE ticks both sides); IBE_TICK_SIDE: IBE itself made one-sided. |
 | `migrate FILE.. [--out DIR]` | for original-version files: lists every break against the NEW sources (class/import gone, member gone, override signature changed) with ranked replacement candidates `[score reason]`, old vs new signatures, and `learned xN` hits. `--out` writes copies with only high-confidence 1:1 renames applied (unique same-signature rename, learned x>=2, class moved package). Needs `old_lib_sources`. |
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
@@ -52,7 +52,9 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `draft Class.. [--out DIR] [--report]` | extract the stored `convert` draft of an unported class (`portdata/*-drafts.tar.gz`). |
 | `resfix RESOURCES [--dry]` | 26.1 resource fixes in place: recipe ingredient objects -> strings / `"#tag"`, item definitions (`assets/<ns>/items/*.json`) for item models that lack one. |
 | `oldcp PROJECT --out cp.txt [--java-home J]` | compile classpath of a Gradle/ModDevGradle project (runs `createMinecraftArtifacts` first) for `convert --cp` / `errcount --cp`. |
-| `errcount SRC --cp @cp.txt` | javac the tree against a classpath: total errors, kinds, missing symbols (measures a conversion). |
+| `add-import FILE FQN.. [--dry]` | inserts imports at their sorted place in the matching group (java / org / com / rest) and moves nothing else; for hand edits to shared files (registries, `Create`, `AllPackets`), where `tidy-imports` would churn. |
+| `tidy-imports FILE.. [--dry]` | after hand edits: drops duplicate and unused imports (javadoc `{@link}` counts as a use) and groups them static / java / org / com / rest, sorted. Doesn't add missing ones. Run it on the task's own files, not on shared registries (import churn there makes parallel merges conflict). |
+| `errcount SRC --cp @cp.txt` | javac the tree against a classpath: total errors, kinds, missing symbols (measures a conversion). Needs a JDK 25 javac: uses `javac` on PATH if it is 25+, else Gradle's `~/.gradle/jdks/*25*` (after `oldcp`), else `--javac`. |
 | `map Member.. [--top N] [--min C]` | what replaced a 1.21.1 member in 26.1.2, from the permanent mapdb: ranked candidates with confidence 0-1, evidence (`callsite n/m`, signature, body overlap) and a vanilla example caller. Try this before `api` or reading sources. |
 | `mapdb-build --old JARS --new JARS --label A->B` | rebuild the API map from compiled jars (~13 s, no tokens). |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
@@ -177,7 +179,9 @@ Typical: `learn` once, then `migrate path/Class.java --out /tmp/draft`, hand-fix
 
 ## Known limits / gotchas
 - Asset scan finds registrations by `DeferredRegister` variable + `.register*("name"`; Registrate/other systems or
-  registrations in loops are invisible (LANG_UNREGISTERED false positives, missing blocks not checked).
+  registrations in loops are invisible (LANG_UNREGISTERED false positives, missing blocks not checked), except
+  loops over `DyeColor` that build the id from `colour.getSerializedName()` (Create's DyedBlockList; block items from the
+  same map count too).
 - `assets` checks only the project namespace; vanilla/other-mod ids and textures are assumed to exist.
 - Item definition files (`assets/<ns>/items/`) are required only if that dir exists (1.21.4+ layout).
 - The index of Minecraft+NeoForge (~11k types) takes ~10 s the first time, <1 s cached.

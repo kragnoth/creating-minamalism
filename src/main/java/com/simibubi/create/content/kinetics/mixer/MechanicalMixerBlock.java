@@ -1,7 +1,5 @@
 package com.simibubi.create.content.kinetics.mixer;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -15,10 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -78,18 +73,6 @@ public class MechanicalMixerBlock extends KineticBlock implements IBE<Mechanical
 	@Override
 	public SpeedLevel getMinimumRequiredSpeedLevel() {
 		return SpeedLevel.MEDIUM;
-	}
-
-	/** Create ticks on both sides; the client runs the mixer's animation half (as the port's press does). */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		if (level.isClientSide())
-			return (l, p, s, be) -> {
-				if (be instanceof MechanicalMixerBlockEntity mixer)
-					mixer.clientTick();
-			};
-		return IBE.super.getTicker(level, state, type);
 	}
 
 	@Override

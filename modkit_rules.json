@@ -471,7 +471,7 @@
     "id": "tickaudio",
     "regex": "void tickAudio\\(\\)",
     "repl": null,
-    "note": "port: KineticBlockEntity has no tickAudio: make it private, call it from tick() when level.isClientSide(); the block then needs a client ticker (getTicker, see DeployerBlock)"
+    "note": "port: KineticBlockEntity has no tickAudio: make it private, call it from tick() when level.isClientSide() (IBE ticks both sides; no getTicker override)"
   },
   {
     "id": "blockdrops",
@@ -705,6 +705,10 @@
     "id": "ctmodel",
     "regex": "(?<![\\w.])CTModel\\b",
     "repl": "CTBlockStateModel",
-    "note": "see ctmodel_import"
+    "note": "see ctmodel_import",
+    "id": "renderShape_animated",
+    "regex": "RenderShape\\.ENTITYBLOCK_ANIMATED",
+    "repl": "RenderShape.INVISIBLE",
+    "note": "26.1.2: RenderShape is MODEL / INVISIBLE only; Create's ENTITYBLOCK_ANIMATED (model drawn by the renderer) is INVISIBLE"
   }
 ]

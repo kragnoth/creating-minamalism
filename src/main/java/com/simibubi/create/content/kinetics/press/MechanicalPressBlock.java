@@ -1,7 +1,5 @@
 package com.simibubi.create.content.kinetics.press;
 
-import org.jspecify.annotations.Nullable;
-
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllShapes;
@@ -15,10 +13,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -71,18 +66,6 @@ public class MechanicalPressBlock extends HorizontalKineticBlock implements IBE<
 	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
 		return face.getAxis() == state.getValue(HORIZONTAL_FACING)
 			.getAxis();
-	}
-
-	/** Create ticks block entities on both sides; IBE here only ticks the server, so add the client animation tick. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		if (level.isClientSide())
-			return (l, p, s, be) -> {
-				if (be instanceof MechanicalPressBlockEntity press)
-					press.clientTick();
-			};
-		return IBE.super.getTicker(level, state, type);
 	}
 
 	@Override

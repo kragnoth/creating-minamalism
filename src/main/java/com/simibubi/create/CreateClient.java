@@ -95,6 +95,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import com.simibubi.create.content.kinetics.drill.DrillRenderer;
+import com.simibubi.create.content.kinetics.crank.HandCrankRenderer;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer;
+import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -155,6 +158,7 @@ public class CreateClient {
 	static void onClientTick(ClientTickEvent.Post event) {
 		GirderWrenchBehavior.tick();
 		AnimationTickHolder.tick(Minecraft.getInstance());
+		ServerSpeedProvider.clientTick(); // C0
 		Outliner.getInstance().tickOutlines();
 		PlacementClient.tick();
 		ArmInteractionPointHandler.tick();
@@ -224,6 +228,11 @@ public class CreateClient {
 			AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), WaterWheelRenderer::large);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.STEAM_ENGINE.get(), SteamEngineRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DRILL.get(), DrillRenderer::new); // drill
+
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.HAND_CRANK.get(), HandCrankRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.ROTATION_SPEED_CONTROLLER.get(), SpeedControllerRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.SEQUENCED_GEARSHIFT.get(), SplitShaftRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.VALVE_HANDLE.get(), HandCrankRenderer::new); // M4
 		event.<PoweredShaftBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.POWERED_SHAFT.get(), KineticBlockEntityRenderer::new);
 	}

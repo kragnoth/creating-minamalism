@@ -39,9 +39,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * {@code IBE.onRemove -> destroy()} is driven by {@link #preRemoveSideEffects}; {@code remove()} / {@code invalidate()}
  * by {@link #setRemoved()} as in Create.
  * <p>
- * Port difference: the default {@code IBE} ticker is server-only (Create ticks both sides); blocks that need client
- * ticks (animation, item interpolation) override {@code getTicker}. Not ported: virtual (ponder) mode, advancement
- * behaviours, schematic item requirements, menus.
+ * Ticks on both sides through the default {@code IBE} ticker, as in Create: guard server-only work (inventory,
+ * recipes, {@code sendData} / {@code setChanged}, drops) with {@code level.isClientSide()}. Not ported: virtual
+ * (ponder) mode, advancement behaviours, schematic item requirements, menus.
  */
 public abstract class SmartBlockEntity extends BlockEntity {
 

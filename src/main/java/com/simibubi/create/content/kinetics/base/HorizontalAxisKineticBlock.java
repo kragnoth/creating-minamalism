@@ -1,5 +1,7 @@
 package com.simibubi.create.content.kinetics.base;
 
+import com.simibubi.create.foundation.utility.Iterate;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -38,7 +40,7 @@ public abstract class HorizontalAxisKineticBlock extends KineticBlock {
 
 	public static Axis getPreferredHorizontalAxis(BlockPlaceContext context) {
 		Direction prefferedSide = null;
-		for (Direction side : Direction.Plane.HORIZONTAL) {
+		for (Direction side : Iterate.horizontalDirections) {
 			BlockState blockState = context.getLevel().getBlockState(context.getClickedPos().relative(side));
 			if (blockState.getBlock() instanceof IRotate) {
 				if (((IRotate) blockState.getBlock()).hasShaftTowards(context.getLevel(), context.getClickedPos().relative(side),

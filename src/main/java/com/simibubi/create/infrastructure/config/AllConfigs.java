@@ -48,6 +48,8 @@ public class AllConfigs {
 		DEFAULT_CAPACITIES.put("steam_engine", 1024d);
 		// Not in Create: per flowing hydro dam, provided through its housings at 8 RPM (= 1024 SU, 2x a large wheel)
 		DEFAULT_CAPACITIES.put("hydro_dam", 128d);
+		DEFAULT_CAPACITIES.put("copper_valve_handle", 8.0d); // M4
+		DEFAULT_CAPACITIES.put("hand_crank", 8.0d); // M4
 	}
 
 	private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -115,6 +117,10 @@ public class AllConfigs {
 	public static final ModConfigSpec.EnumValue<DeployerAggroSetting> IGNORE_DEPLOYER_ATTACKS = BUILDER
 		.comment("Select what mobs should ignore Deployers when attacked by them.")
 		.defineEnum("ignoreDeployerAttacks", DeployerAggroSetting.CREEPERS);
+	// M4: Create: CKinetics.crankHungerMultiplier
+	public static final ModConfigSpec.DoubleValue CRANK_HUNGER_MULTIPLIER = BUILDER
+		.comment("multiplier used for calculating exhaustion from speed when a crank is turned.")
+		.defineInRange("crankHungerMultiplier", .01d, 0, 1);
 
 	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
 	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();
@@ -253,6 +259,20 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// C0. Create: CServer.tickrateSyncTimer
+	static {
+		BUILDER.push("server");
+	}
+
+	public static final ModConfigSpec.IntValue TICKRATE_SYNC_TIMER = BUILDER
+		.comment("[in Ticks] The amount of time a server waits before sending out tickrate synchronization packets.",
+			"These packets help animations to be more accurate when tps is below 20.")
+		.defineInRange("tickrateSyncTimer", 20, 5, Integer.MAX_VALUE);
+
+	static {
+		BUILDER.pop();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
@@ -261,6 +281,10 @@ public class AllConfigs {
 
 	public static boolean disableWorldGen() {
 		return get(DISABLE_WORLDGEN);
+	}
+
+	public static int tickrateSyncTimer() {
+		return get(TICKRATE_SYNC_TIMER);
 	}
 
 	public static int placementAssistRange() {
@@ -357,6 +381,10 @@ public class AllConfigs {
 
 	public static boolean allowStonecuttingOnSaw() {
 		return get(ALLOW_STONECUTTING_ON_SAW);
+	}
+
+	public static float crankHungerMultiplier() {
+		return get(CRANK_HUNGER_MULTIPLIER).floatValue();
 	}
 
 	public static double getStressImpact(Identifier blockId) {

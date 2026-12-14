@@ -1,6 +1,8 @@
 package com.simibubi.create.content.kinetics.chainDrive;
 
 import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
@@ -39,12 +41,11 @@ import net.minecraft.world.level.material.PushReaction;
  * <p>
  * 26.1.2 / port changes: 26.1.2's {@code updateShape} has a new signature; Create's connection logic is kept
  * unchanged in {@link #connectTo}, which placement and wrenching call as Create called its {@code updateShape}.
- * {@code Lang.asId} (Catnip) -> {@code toLowerCase(Locale.ROOT)}. Contraptions are not ported, so
- * {@code TransformableBlock.transform} is left out ({@link #rotate(BlockState, Rotation, Axis)} / {@link #mirror}
- * are kept). Not a gear mesh: the port's gear slipping never slips a chain link
+ * {@code Lang.asId} (Catnip) -> {@code toLowerCase(Locale.ROOT)}. {@code transform} skips the mirror step when
+ * the transform has none (Create passes the null mirror on). Not a gear mesh: the port's gear slipping never slips a chain link
  * ({@code RotationPropagator.isMeshConnection}).
  */
-public class ChainDriveBlock extends RotatedPillarKineticBlock implements IBE<KineticBlockEntity> {
+public class ChainDriveBlock extends RotatedPillarKineticBlock implements IBE<KineticBlockEntity>, TransformableBlock {
 
 	public static final MapCodec<ChainDriveBlock> CODEC = simpleCodec(ChainDriveBlock::new);
 
@@ -289,6 +290,13 @@ public class ChainDriveBlock extends RotatedPillarKineticBlock implements IBE<Ki
 		if (part == Part.END)
 			return pState.setValue(PART, Part.START);
 		return pState;
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		if (transform.mirror != null)
+			state = mirror(state, transform.mirror);
+		return rotate(state, transform.rotation, transform.rotationAxis);
 	}
 
 }

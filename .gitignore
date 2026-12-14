@@ -50,3 +50,4 @@ __pycache__/
 ### modkit mapdb ###
 tools/modkit/mapdb/.work/
 __pycache__/
+javac.*.args

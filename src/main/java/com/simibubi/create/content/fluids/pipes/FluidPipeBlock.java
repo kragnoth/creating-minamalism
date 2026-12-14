@@ -7,12 +7,13 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.decoration.encasing.EncasableBlock;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
 import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.utility.Iterate;
 
@@ -36,8 +37,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -57,10 +56,10 @@ import net.minecraft.world.ticks.TickPriority;
  * 26.1.2 / port changes: {@code updateShape} has the new signature (ticks through {@link ScheduledTickAccess});
  * removal updates the network from the block entity ({@link FluidPipeBlockEntity#preRemoveSideEffects});
  * {@code neighborChanged} no longer reports the neighbour, and six-way pipes did not need it (their connections
- * follow {@code updateShape}). Not ported: brackets, advancements, the contraption transform.
+ * follow {@code updateShape}). Not ported: brackets (so the block entity's bracket transform), advancements.
  */
 public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock, IWrenchable, IBE<FluidPipeBlockEntity>,
-	EncasableBlock {
+	EncasableBlock, TransformableBlock {
 
 	private static final VoxelShape OCCLUSION_BOX = Block.box(4, 4, 4, 12, 12, 12);
 
@@ -273,16 +272,6 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 		return false;
 	}
 
-	/** Ticks on both sides: the client animates flows and spawns the fluid particles (Create ticks pipes everywhere). */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		return (l, p, s, be) -> {
-			if (be instanceof SmartBlockEntity sbe)
-				sbe.tick();
-		};
-	}
-
 	@Override
 	public Class<FluidPipeBlockEntity> getBlockEntityClass() {
 		return FluidPipeBlockEntity.class;
@@ -311,6 +300,11 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 	@Override
 	protected BlockState mirror(BlockState state, Mirror mirror) {
 		return FluidPipeBlockRotation.mirror(state, mirror);
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		return FluidPipeBlockRotation.transform(state, transform);
 	}
 
 }

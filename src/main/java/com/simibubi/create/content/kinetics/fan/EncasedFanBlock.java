@@ -1,7 +1,5 @@
 package com.simibubi.create.content.kinetics.fan;
 
-
-
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
@@ -19,8 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
@@ -99,18 +95,6 @@ public class EncasedFanBlock extends DirectionalKineticBlock implements IBE<Enca
 	public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
 		return face == state.getValue(FACING)
 			.getOpposite();
-	}
-
-	/** Create ticks the fan on both sides (particles, client-side pushing); IBE only ticks the server. */
-	@Override
-	public <S extends BlockEntity> @Nullable BlockEntityTicker<S> getTicker(Level level, BlockState state,
-		BlockEntityType<S> type) {
-		if (level.isClientSide())
-			return (l, p, s, be) -> {
-				if (be instanceof EncasedFanBlockEntity fan)
-					fan.clientTick();
-			};
-		return IBE.super.getTicker(level, state, type);
 	}
 
 	@Override

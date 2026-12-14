@@ -9,6 +9,8 @@ import net.minecraft.world.Clearable;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.Create;
+import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.mechanicalArm.AllArmInteractionPointTypes.JukeboxPoint;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint.Mode;
@@ -37,6 +39,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -49,11 +52,10 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * 26.1.2 / port changes: NBT through {@code ValueInput} / {@code ValueOutput} (the interaction point list is a list
  * of {@code CompoundTag}s stored with {@code CompoundTag.CODEC}); no advancements ({@code ARM_*}, {@code MECHANICAL_ARM},
- * {@code MUSICAL_ARM}), no Flywheel visual, no contraption {@code transform} and no schematic {@code writeSafe}
- * (neither exists in the port); the render bounding box lives in {@link ArmRenderer}; the range is the common
+ * {@code MUSICAL_ARM}), no Flywheel visual and no schematic {@code writeSafe} (not in the port); the render bounding box lives in {@link ArmRenderer}; the range is the common
  * config {@code logistics.mechanicalArmRange}.
  */
-public class ArmBlockEntity extends KineticBlockEntity implements Clearable {
+public class ArmBlockEntity extends KineticBlockEntity implements TransformableBlockEntity, Clearable {
 
 	// Server
 	List<ArmInteractionPoint> inputs;
@@ -627,6 +629,18 @@ public class ArmBlockEntity extends KineticBlockEntity implements Clearable {
 	@Override
 	public void clearContent() {
 		heldItem = ItemStack.EMPTY;
+	}
+
+	@Override
+	public void transform(BlockEntity be, StructureTransform transform) {
+		if (interactionPointTag == null)
+			return;
+
+		for (CompoundTag tag : interactionPointTag) {
+			ArmInteractionPoint.transformPos(tag, transform);
+		}
+
+		notifyUpdate();
 	}
 
 }

@@ -19,10 +19,13 @@ import com.simibubi.create.content.processing.burner.BlazeBurnerBlockItem;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmItem;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
@@ -259,6 +262,24 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> METAL_GIRDER = ITEMS.registerSimpleBlockItem(AllBlocks.METAL_GIRDER);
 	// drill
 	public static final DeferredItem<BlockItem> MECHANICAL_DRILL = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_DRILL);
+
+	// M4
+	public static final DeferredItem<BlockItem> HAND_CRANK = ITEMS.registerSimpleBlockItem(AllBlocks.HAND_CRANK);
+	// M4
+	public static final DeferredItem<BlockItem> ROTATION_SPEED_CONTROLLER =
+		ITEMS.registerSimpleBlockItem(AllBlocks.ROTATION_SPEED_CONTROLLER);
+	// M4
+	public static final DeferredItem<BlockItem> SEQUENCED_GEARSHIFT =
+		ITEMS.registerSimpleBlockItem(AllBlocks.SEQUENCED_GEARSHIFT);
+	// M4: copper + 16 dyed valve handles (item tag create:valve_handles)
+	public static final DeferredItem<BlockItem> COPPER_VALVE_HANDLE =
+		ITEMS.registerSimpleBlockItem(AllBlocks.COPPER_VALVE_HANDLE);
+	public static final Map<DyeColor, DeferredItem<BlockItem>> DYED_VALVE_HANDLES = new EnumMap<>(DyeColor.class);
+
+	static {
+		AllBlocks.DYED_VALVE_HANDLES.forEach((colour, block) ->
+			DYED_VALVE_HANDLES.put(colour, ITEMS.registerSimpleBlockItem(block)));
+	}
 
 	public static void register(IEventBus modEventBus) {
 		ITEMS.register(modEventBus);

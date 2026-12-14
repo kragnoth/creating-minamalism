@@ -3,8 +3,10 @@ package com.simibubi.create.content.kinetics.simpleRelays;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock;
 import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.core.BlockPos;
@@ -93,6 +95,12 @@ public class CogWheelBlock extends AbstractShaftBlock implements ICogWheel {
 				.getAxis();
 
 		Level world = context.getLevel();
+		BlockState stateBelow = world.getBlockState(context.getClickedPos()
+			.below());
+
+		if (stateBelow.is(AllBlocks.ROTATION_SPEED_CONTROLLER.get()) && isLargeCog())
+			return stateBelow.getValue(SpeedControllerBlock.HORIZONTAL_AXIS) == Axis.X ? Axis.Z : Axis.X;
+
 		BlockPos placedOnPos = context.getClickedPos()
 			.relative(context.getClickedFace()
 				.getOpposite());

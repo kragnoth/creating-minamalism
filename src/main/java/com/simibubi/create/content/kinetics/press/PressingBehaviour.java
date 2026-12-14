@@ -149,7 +149,7 @@ public class PressingBehaviour extends BeltProcessingBehaviour {
 		return mode == Mode.BASIN;
 	}
 
-	/** Runs on both sides (the press block registers a client ticker for the animation). */
+	/** Runs on both sides (SmartBlockEntities tick on both sides; the client animates the head). */
 	@Override
 	public void tick() {
 		super.tick();

@@ -40,7 +40,8 @@ import net.minecraft.world.phys.Vec3;
  * carries on while the recipe still matches. Runs mixing recipes and, if {@code allowShapelessInMixer}, shapeless
  * crafting recipes with more than one ingredient that the press would not compact (2x2 / 3x3 of one item).
  * <p>
- * Port changes: the client runs only the animation half of the tick ({@link #clientTick}), as the port's press does;
+ * Port changes: ticks on both sides as in Create (server-only work is guarded in {@code tickMixing}; the client
+ * also plays the sound);
  * no potion brewing (potions not ported), no advancement, no fluid particles yet; Create's "mixing" sound is played
  * as its two vanilla parts.
  */
@@ -110,12 +111,8 @@ public class MechanicalMixerBlockEntity extends BasinOperatingBlockEntity {
 	public void tick() {
 		super.tick();
 		tickMixing();
-	}
-
-	/** Client half of Create's tick: the head animation, spill particles and sound. */
-	public void clientTick() {
-		tickMixing();
-		tickAudio();
+		if (level.isClientSide())
+			tickAudio();
 	}
 
 	private void tickMixing() {

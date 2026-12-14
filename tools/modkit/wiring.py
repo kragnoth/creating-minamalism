@@ -5,9 +5,9 @@
 - RECIPE_JEI (ERR): ... not referenced in compat/jei (owner rule: every recipe type gets a JEI category).
   Both only for types Create's own JEI plugin shows (Create has no category for BASIN, for example); types listed in
   modkit.json `wiring_ignore` are skipped.
-- CLIENT_TICK (WRN): a block entity does client work in its tick path (tickAudio / client particles / a positive
-  level.isClientSide() branch) but its block uses the port's server-only IBE ticker (no getTicker override in the block
-  or its project superclasses). Create ticks block entities on both sides.
+- TICKER_OVERRIDE (WRN): an IBE block overrides getTicker just to tick (both sides or a client half). IBE ticks
+  SmartBlockEntities on both sides, as Create does; drop the override and guard server work with isClientSide().
+- IBE_TICK_SIDE (ERR): IBE.getTicker itself got a side check again (client animation would stop, e.g. the arm).
 """
 import os
 import re
@@ -55,42 +55,28 @@ def recipe_wiring(c, ignore=()):
     return out
 
 
-CLIENT_WORK = re.compile(r'\b(?:void\s+tickAudio\s*\(|void\s+clientTick\s*\(|level\.addParticle\(|playLocalSound\()')
-
-
-def client_tick(c):
+def ticker_overrides(c):
+    """IBE ticks SmartBlockEntities on both sides (Create's SmartBlockEntityTicker). A getTicker override that only
+    re-adds a tick (both sides, or a client half) is redundant and splits Create's tick; one that ticks only one side
+    is a regression. Overrides that return null for some states and otherwise IBE.super are fine."""
     out = []
-    files = {}
     for p in _java(c):
-        files[os.path.basename(p)[:-5]] = p
-    texts = {}
-    def text(n):
-        if n not in texts: texts[n] = portfix.code_only(open(files[n], encoding='utf8', errors='replace').read())
-        return texts[n]
-
-    def overrides_ticker(cls, seen=()):
-        if cls not in files or cls in seen: return False
-        t = text(cls)
-        if re.search(r'\bgetTicker\s*\(', t): return True
-        m = re.search(r'class\s+' + cls + r'\b[^{]*?\bextends\s+(\w+)', t)
-        return bool(m) and overrides_ticker(m.group(1), seen + (cls,))
-
-    for name, p in files.items():
-        t = text(name)
-        m = re.search(r'class\s+(\w+)[^{]*\bimplements\b[^{]*\bIBE<(\w+)>', t)
+        t = portfix.code_only(open(p, encoding='utf8', errors='replace').read())
+        if p.endswith(os.sep + 'IBE.java') and re.search(r'interface\s+IBE\b', t):
+            m = re.search(r'getTicker\s*\([^)]*\)\s*\{(.*?)\n\t\}', t, re.S)
+            if m and 'isClientSide' in m.group(1):
+                out.append(f'ERR IBE_TICK_SIDE {c.rel(p)}: IBE.getTicker must tick SmartBlockEntities on both sides')
+            continue
+        if not re.search(r'\bIBE<', t): continue
+        m = re.search(r'getTicker\s*\([^)]*\)\s*\{(.*?)\n\t\}', t, re.S)
         if not m: continue
-        be = m.group(2)
-        if be not in files: continue
-        if re.search(r'[/\\](?:kinetics[/\\]base|foundation)[/\\]', files[be]): continue  # shared bases (tested)
-        bt = text(be)
-        if not CLIENT_WORK.search(bt): continue
-        if 'tick()' not in bt and 'tickAudio' not in bt: continue
-        if overrides_ticker(name): continue
-        out.append(f'WRN CLIENT_TICK {c.rel(p)}: {be} does client work (sounds / particles / client branch) but '
-                   f'{name} has no getTicker override; the port\'s IBE ticks on the server only (see DeployerBlock)')
+        b = m.group(1)
+        if re.search(r'\.(?:tick|clientTick)\s*\(\)|isClientSide', b):
+            out.append(f'WRN TICKER_OVERRIDE {c.rel(p)}: getTicker re-adds or splits the tick; IBE already ticks both '
+                       f'sides. Drop it and guard server-only work in tick() with level.isClientSide()')
     return out
 
 
 def run(c):
     ignore = set((c.d.get('wiring_ignore') or []))
-    return recipe_wiring(c, ignore) + client_tick(c)
+    return recipe_wiring(c, ignore) + ticker_overrides(c)

@@ -14,6 +14,7 @@ import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity.SequenceContext;
 import com.simibubi.create.content.kinetics.slip.GearSlipping;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -61,6 +62,8 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 	public int preventSpeedUpdate;
 
 	protected float speed;
+	/** Create: turn angle / distance context from a sequenced gearshift or valve handle (read by contraptions). */
+	public @Nullable SequenceContext sequenceContext;
 	protected float capacity;
 	protected float stress;
 	protected boolean overStressed;
@@ -246,6 +249,8 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 	@Override
 	protected void write(ValueOutput compound, boolean clientPacket) {
 		compound.putFloat("Speed", speed);
+		if (sequenceContext != null && (!clientPacket || syncSequenceContext()))
+			compound.store("Sequence", SequenceContext.CODEC, sequenceContext);
 
 		if (needsSpeedUpdate())
 			compound.putBoolean("NeedsSpeedUpdate", true);
@@ -285,6 +290,8 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		clearKineticInformation();
 
 		speed = compound.getFloatOr("Speed", 0);
+		sequenceContext = compound.read("Sequence", SequenceContext.CODEC)
+			.orElse(null);
 		source = compound.read("Source", BlockPos.CODEC)
 			.orElse(null);
 
@@ -374,6 +381,11 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		}
 
 		setNetwork(sourceBE.network);
+		copySequenceContextFrom(sourceBE);
+	}
+
+	protected void copySequenceContextFrom(KineticBlockEntity sourceBE) {
+		sequenceContext = sourceBE.sequenceContext;
 	}
 
 	public void removeSource() {
@@ -382,6 +394,7 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		speed = 0;
 		source = null;
 		setNetwork(null);
+		sequenceContext = null;
 
 		onSpeedChanged(prevSpeed);
 	}
@@ -628,6 +641,10 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 
 	public int getRotationAngleOffset(Axis axis) {
 		return 0;
+	}
+
+	protected boolean syncSequenceContext() {
+		return false;
 	}
 
 }
