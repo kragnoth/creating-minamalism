@@ -6,6 +6,26 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Honey and chocolate fluids, pump honey, lava stone generation
+
+Compiled (`compileJava`, `modkit check` clean), not tested in game.
+
+- **Fluids:** `AllFluids` with Create's honey and chocolate: source + flowing fluid, placeable liquid block, bucket
+  (dispensers place it and keep the empty bucket, as Create), Create's viscosity / density / flow settings, still /
+  flow textures (26.1 `FluidModel`, `CreateClient.registerFluidModels`; textures added to the block atlas), `c:honey` /
+  `c:chocolate` fluid tags, `c:buckets/*` item tags, lang, creative tab. Custom fog colour is not ported (vanilla fog).
+- **Stone generation (Create's lava interactions):** flowing honey meeting lava makes **limestone**, flowing
+  chocolate meeting lava makes **scoria**, source blocks make obsidian (`FluidInteractionRegistry`), so drills see
+  them as generators too (cobblegen optimisation). Same results where these fluids meet lava in pipes and at open pipe
+  ends (`FluidReactions`).
+- **Pumps / open pipe ends:** pull 250 mB of honey from a full beehive or bee nest and empty it (`VanillaFluidTargets`).
+- **Milk:** NeoForge's milk fluid is switched on, as Create does (chocolate mixing).
+- **Recipes:** mixing honey block -> 1000 mB honey and cocoa + sugar + milk -> chocolate (heated); compacting 1000 mB
+  honey -> honey block; emptying / filling honey bottles. Not ported (their items aren't): bar of chocolate, honeyed
+  apple, chocolate glazed berries.
+- **modkit check:** sees ids that one helper / constructor registers several times (`AllFluids.Placeable`: fluid,
+  block, bucket) and `noLootTable` inside helpers.
+
 ## Unreleased - Mechanical drill + cobblestone generator optimisation
 
 Compiled (`compileJava`, `modkit check` clean), not tested in game.

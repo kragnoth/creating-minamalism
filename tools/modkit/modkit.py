@@ -248,7 +248,7 @@ def scan_registry(c):
             consts[const] = name
             seg = full[m.start():m.start() + 600]
             if 'noLootTable' in seg.split(';')[0]: nolot.add(name)
-    _scan_helpers(texts, kind_of, reg)
+    _scan_helpers(texts, kind_of, reg, nolot)
     reg['nolot'] = nolot
     return reg, full
 
@@ -283,7 +283,7 @@ def _split_args(s, start):
 METHOD_HDR = re.compile(r'(\w+)\s*\(([^()]*)\)\s*(?:throws[^{;]*)?\{')
 
 
-def _scan_helpers(texts, kind_of, reg):
+def _scan_helpers(texts, kind_of, reg, nolot=None):
     """Registrations hidden in helper methods: `Foo cube(String id) { return BLOCKS.registerBlock(id, ...) }` called as
     `cube("cut_x")`. Finds helpers whose parameter is passed as the id to a DeferredRegister.register* call, then
     collects string literals passed at that position. Blocks found this way also count as items when the helper's file
@@ -300,7 +300,9 @@ def _scan_helpers(texts, kind_of, reg):
             params = [x.strip().split()[-1] for x in hdr.group(2).split(',') if x.strip()]
             if arg in params and hdr.group(1) not in ('if', 'for', 'while', 'switch', 'catch'):
                 items_too = bool(re.search(r'registerSimpleBlockItem\(\s*[a-z]\w*\s*\)', txt))
-                helpers[hdr.group(1)] = (params.index(arg), kind_of[var], items_too, pre_lit or '', suf_lit or '')
+                no_loot = 'noLootTable' in txt[m.start():m.start() + 600].split(';')[0]
+                helpers.setdefault(hdr.group(1), []).append(
+                    (params.index(arg), kind_of[var], items_too, pre_lit or '', suf_lit or '', no_loot))
     if not helpers: return
     pat = re.compile(r'\b(' + '|'.join(map(re.escape, helpers)) + r')\s*\(')
     for txt in texts:
@@ -308,12 +310,14 @@ def _scan_helpers(texts, kind_of, reg):
             pre = txt[max(0, m.start() - 40):m.start()]
             if re.search(r'(?:\w+\s+)$', pre) and re.search(r'\b(?:void|static|private|public|protected|[A-Z]\w*>?)\s+$', pre):
                 continue  # the declaration itself
-            pos, kind, items_too, pre_lit, suf_lit = helpers[m.group(1)]
             args, _ = _split_args(txt, m.end() - 1)
-            if pos < len(args) and re.fullmatch(r'"[a-z0-9_/.]+"', args[pos]):
-                name = pre_lit + args[pos].strip('"') + suf_lit
-                reg[kind].setdefault(name, name)
-                if kind == 'block' and items_too: reg['item'].setdefault(name, name)
+            # one helper (or constructor, e.g. AllFluids.Placeable) can register several things from one id
+            for pos, kind, items_too, pre_lit, suf_lit, no_loot in helpers[m.group(1)]:
+                if pos < len(args) and re.fullmatch(r'"[a-z0-9_/.]+"', args[pos]):
+                    name = pre_lit + args[pos].strip('"') + suf_lit
+                    reg[kind].setdefault(name, name)
+                    if no_loot and kind == 'block' and nolot is not None: nolot.add(name)
+                    if kind == 'block' and items_too: reg['item'].setdefault(name, name)
 
 
 def jfind(roots, sub, rel):

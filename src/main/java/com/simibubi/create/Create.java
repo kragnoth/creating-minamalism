@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import net.neoforged.neoforge.common.NeoForgeMod;
 import com.simibubi.create.content.kinetics.drill.CobbleGenOptimisation;
 import java.util.Random;
 
@@ -70,6 +71,9 @@ public class Create {
 	public Create(IEventBus modEventBus, ModContainer modContainer) {
 		AllBlocks.register(modEventBus);
 		AllItems.register(modEventBus);
+		AllFluids.register(modEventBus);
+		// Create: milk as a fluid (chocolate mixing, item drain / spout with milk buckets)
+		NeoForgeMod.enableMilkFluid();
 		AllPaletteBlocks.init();
 		AllBlockEntityTypes.register(modEventBus);
 		AllCreativeModeTabs.register(modEventBus);
@@ -101,6 +105,8 @@ public class Create {
 			BoilerHeaters.registerDefaults();
 			AllArmInteractionPointTypes.init();
 			AllBlockSpoutingBehaviours.registerDefaults();
+			AllFluids.registerFluidInteractions();
+			AllFluids.registerDispenseBehaviours();
 			AllOpenPipeEffectHandlers.registerDefaults();
 		}));
 

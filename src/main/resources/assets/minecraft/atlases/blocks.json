@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "create:fluid/chocolate_flow"
+    },
+    {
+      "type": "single",
+      "resource": "create:fluid/chocolate_still"
+    },
+    {
+      "type": "single",
+      "resource": "create:fluid/honey_flow"
+    },
+    {
+      "type": "single",
+      "resource": "create:fluid/honey_still"
+    }
+  ]
+}

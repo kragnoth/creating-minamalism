@@ -1,5 +1,7 @@
 package com.simibubi.create.content.fluids;
 
+import net.minecraft.world.level.block.state.BlockState;
+import com.simibubi.create.AllFluids;
 import com.simibubi.create.Create;
 import com.simibubi.create.api.event.PipeCollisionEvent;
 import com.simibubi.create.foundation.fluid.FluidHelper;
@@ -22,7 +24,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * cobblestone); pipe fluid meeting a world fluid leaves obsidian / cobblestone / stone. Both post Create's
  * {@link PipeCollisionEvent} so other mods can change the result.
  * <p>
- * Not ported: Create's own lava interactions ({@code AllFluids.getLavaInteraction}: honey, chocolate), the
+ * Create's own lava interactions ({@link AllFluids#getLavaInteraction}: honey, chocolate) are in. Not ported: the
  * "cross streams" advancement; the pipe is broken with vanilla's {@code destroyBlock}.
  */
 @EventBusSubscriber(modid = Create.ID)
@@ -45,8 +47,19 @@ public class FluidReactions {
 		Fluid f1 = event.getFirstFluid();
 		Fluid f2 = event.getSecondFluid();
 
-		if (f1 == Fluids.WATER && f2 == Fluids.LAVA || f2 == Fluids.WATER && f1 == Fluids.LAVA)
+		if (f1 == Fluids.WATER && f2 == Fluids.LAVA || f2 == Fluids.WATER && f1 == Fluids.LAVA) {
 			event.setState(Blocks.COBBLESTONE.defaultBlockState());
+		} else if (f1 == Fluids.LAVA && FluidHelper.hasBlockState(f2)) {
+			BlockState lavaInteraction = AllFluids.getLavaInteraction(FluidHelper.convertToFlowing(f2)
+				.defaultFluidState());
+			if (lavaInteraction != null)
+				event.setState(lavaInteraction);
+		} else if (f2 == Fluids.LAVA && FluidHelper.hasBlockState(f1)) {
+			BlockState lavaInteraction = AllFluids.getLavaInteraction(FluidHelper.convertToFlowing(f1)
+				.defaultFluidState());
+			if (lavaInteraction != null)
+				event.setState(lavaInteraction);
+		}
 	}
 
 	public static void handlePipeSpillCollision(Level level, BlockPos pos, Fluid pipeFluid, FluidState worldFluid) {
@@ -72,6 +85,18 @@ public class FluidReactions {
 			event.setState(Blocks.STONE.defaultBlockState());
 		else if (pf == Fluids.LAVA && wf == Fluids.FLOWING_WATER)
 			event.setState(Blocks.COBBLESTONE.defaultBlockState());
+
+		// Create's own fluids (honey -> limestone, chocolate -> scoria)
+		if (pf == Fluids.LAVA) {
+			BlockState lavaInteraction = AllFluids.getLavaInteraction(wf.defaultFluidState());
+			if (lavaInteraction != null)
+				event.setState(lavaInteraction);
+		} else if (wf == Fluids.FLOWING_LAVA && FluidHelper.hasBlockState(pf)) {
+			BlockState lavaInteraction = AllFluids.getLavaInteraction(FluidHelper.convertToFlowing(pf)
+				.defaultFluidState());
+			if (lavaInteraction != null)
+				event.setState(lavaInteraction);
+		}
 	}
 
 }

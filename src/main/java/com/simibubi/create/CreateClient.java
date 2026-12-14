@@ -1,5 +1,8 @@
 package com.simibubi.create;
 
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -120,6 +123,15 @@ public class CreateClient {
 						new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
 			}
 		});
+	}
+
+	/** 26.1.2: fluid textures are a FluidModel per fluid (Create's TintedFluidType still / flow textures). */
+	@SubscribeEvent
+	static void registerFluidModels(RegisterFluidModelsEvent event) {
+		for (AllFluids.Placeable fluid : new AllFluids.Placeable[] { AllFluids.HONEY, AllFluids.CHOCOLATE })
+			event.register(new FluidModel.Unbaked(new Material(Create.asResource("fluid/" + fluid.name + "_still")),
+				new Material(Create.asResource("fluid/" + fluid.name + "_flow")), null, null), fluid.source,
+				fluid.flowing);
 	}
 
 	@SubscribeEvent

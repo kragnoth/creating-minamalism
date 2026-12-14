@@ -65,5 +65,5 @@ Capabilities are NeoForge's transfer API (`ResourceHandler<ItemResource>` / `<Fl
 ## 5. Not ported yet (planned)
 
 Contraptions (movement behaviours, `BlockMovementChecks`, actors, mounted storage, trains), Display Link sources /
-targets, potion and tea fluids, `KineticStats` (stress / speed lines on kinetic item tooltips), Create's recipe datagen
+targets, potion and tea fluids (honey and chocolate are in, `AllFluids`), `KineticStats` (stress / speed lines on kinetic item tooltips), Create's recipe datagen
 (`api/data/recipe`), Extendo Grip, schematics. `docs/AGENT_GUIDE.md` section 3 has the current status.

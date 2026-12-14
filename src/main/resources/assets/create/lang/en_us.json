@@ -451,5 +451,11 @@
   "block.create.metal_girder_encased_shaft": "Metal Girder Encased Shaft",
   "block.create.mechanical_drill": "Mechanical Drill",
   "death.attack.create.mechanical_drill": "%1$s was impaled by a Mechanical Drill",
-  "death.attack.create.mechanical_drill.player": "%1$s was thrown in front of a Drill by %2$s"
+  "death.attack.create.mechanical_drill.player": "%1$s was thrown in front of a Drill by %2$s",
+  "fluid.create.honey": "Honey",
+  "fluid.create.chocolate": "Chocolate",
+  "block.create.honey": "Honey",
+  "block.create.chocolate": "Chocolate",
+  "item.create.honey_bucket": "Honey Bucket",
+  "item.create.chocolate_bucket": "Chocolate Bucket"
 }
