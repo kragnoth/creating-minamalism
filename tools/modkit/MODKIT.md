@@ -10,7 +10,7 @@ pip install -r tools/modkit/requirements.txt          # tree-sitter, tree-sitter
 cp tools/modkit/modkit.example.json modkit.json       # edit: namespace, base_package, lib_sources, target
 export MODKIT_MC=<decompiled/unpacked Minecraft source root: dir containing net/ and com/>
 export MODKIT_NEO=<NeoForge java source root(s) merged: dir containing net/neoforged/>   # src/main/java (+ src/client/java)
-export MODKIT_NEO_PATCHES=<NeoForge patches/ dir>      # optional; stops false "missing method" on patched MC classes
+export MODKIT_NEO_PATCHES=<NeoForge patches/ dir>      # optional; stops false "missing method / field" on patched MC classes
 python3 tools/modkit/modkit.py selftest                # must print PASS; if FAIL, lib_sources are wrong
 ```
 Or, with a ready env file (the hand-off kit's `env.sh`): `python3 tools/modkit/modkit.py env /path/env.sh` once. It
@@ -31,7 +31,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `lang [--copy]` | WRN LANG_MISSING: lang keys the Java code uses (`CreateLang.translate("x")`, `.translate("x")` -> `<namespace>.x`; `Component.translatable("full.key")`) that `en_us.json` lacks, marked when the reference has them; `--copy` appends those (file formatting kept). Literal keys only (`"boiler." + label` is not seen). |
 | `env [PATH]` | links an env file (writes `.modkit_env.sh`) / shows the `MODKIT_*` paths in use. |
 | `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
-| `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
+| `imports [files]` | UNRESOLVED_IMPORT (class/package indexed but class missing, incl. nested classes of a missing class; static members too), WRN UNUSED_IMPORT. Packages not indexed (mojang serialization, neoforged bus/fml) are skipped, not errors. |
 | `assets` | registry scan -> checks blockstate/item model/loot/lang for every registered block+item, model parents, textures, OBJ+MTL, recipes (ids, tags, types), tag entries, lang keys. |
 | `port-data --kinds recipe[,tags,loot_table,..] [--glob RE] [--assume NAME..] [--copy --convert --force]` | classifies ref-mod data files portable/blocked by items not in the project; prints blocker histogram "item: blocked / unlocked-if-added" = what to port next; `--copy` writes portable ones (`--convert` rewrites ingredient objects to 26.x strings, remaps namespace). |
 | `port-assets NAME.. [--loot] [--force] [--sound ID..] [--particle ID..]` | copies blockstate/item def/models(+parents)/textures/OBJ+MTL/lang for blocks/items from the ref mod, remapping namespace. `--sound`: the `sounds.json` entries (appended, file formatting kept), their `.ogg` files and subtitle keys. `--particle`: `particles/<id>.json` and the `textures/particle` sprites it lists. |

@@ -17,6 +17,7 @@ import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
 import com.simibubi.create.content.kinetics.mixer.CompactingRecipe;
 import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
+import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 
@@ -61,6 +62,7 @@ public class CreateJEI implements IModPlugin {
 	private IRecipeHolderType<FillingRecipe> filling;
 	private IRecipeHolderType<EmptyingRecipe> emptying;
 	private IRecipeHolderType<SandPaperPolishingRecipe> polishing;
+	private IRecipeHolderType<CuttingRecipe> sawing;
 
 	@Override
 	public Identifier getPluginUid() {
@@ -83,6 +85,7 @@ public class CreateJEI implements IModPlugin {
 		filling = IRecipeHolderType.create(AllRecipeTypes.FILLING.<FillingRecipe>type());
 		emptying = IRecipeHolderType.create(AllRecipeTypes.EMPTYING.<EmptyingRecipe>type());
 		polishing = IRecipeHolderType.create(AllRecipeTypes.SANDPAPER_POLISHING.<SandPaperPolishingRecipe>type());
+		sawing = IRecipeHolderType.create(AllRecipeTypes.CUTTING.<CuttingRecipe>type());
 	}
 
 	@Override
@@ -116,7 +119,10 @@ public class CreateJEI implements IModPlugin {
 			new ProcessingCategory<>(emptying, Component.translatable("create.recipe.draining"),
 				gui.createDrawableItemLike(AllItems.ITEM_DRAIN.get()), 1, 2),
 			new ProcessingCategory<>(polishing, Component.translatable("create.recipe.sandpaper_polishing"),
-				gui.createDrawableItemLike(AllItems.SAND_PAPER.get()), 1));
+				gui.createDrawableItemLike(AllItems.SAND_PAPER.get()), 1),
+			// M2: Create's "sawing" category (icon: saw + oak log there)
+			new ProcessingCategory<>(sawing, Component.translatable("create.recipe.sawing"),
+				gui.createDrawableItemLike(AllItems.MECHANICAL_SAW.get()), 1));
 	}
 
 	@Override
@@ -143,6 +149,7 @@ public class CreateJEI implements IModPlugin {
 		registration.addRecipes(emptying, recipes(AllRecipeTypes.EMPTYING.<EmptyingRecipe>type()));
 		registration.addRecipes(polishing,
 			recipes(AllRecipeTypes.SANDPAPER_POLISHING.<SandPaperPolishingRecipe>type()));
+		registration.addRecipes(sawing, recipes(AllRecipeTypes.CUTTING.<CuttingRecipe>type()));
 	}
 
 	@Override
@@ -156,6 +163,9 @@ public class CreateJEI implements IModPlugin {
 		registration.addCraftingStation(filling, AllItems.SPOUT.get());
 		registration.addCraftingStation(emptying, AllItems.ITEM_DRAIN.get());
 		registration.addCraftingStation(polishing, AllItems.SAND_PAPER.get(), AllItems.RED_SAND_PAPER.get());
+		// M2: Create's "block_cutting" category (stonecutting via saw) is the vanilla stonecutting category here
+		registration.addCraftingStation(sawing, AllItems.MECHANICAL_SAW.get());
+		registration.addCraftingStation(RecipeTypes.STONECUTTING, AllItems.MECHANICAL_SAW.get());
 		// Fan processing: Create has its own "Bulk Smoking / Blasting" categories; here the fan joins vanilla's
 		registration.addCraftingStation(fanWashing, AllItems.ENCASED_FAN.get());
 		registration.addCraftingStation(fanHaunting, AllItems.ENCASED_FAN.get());

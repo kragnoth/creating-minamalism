@@ -1,0 +1,12 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    "minecraft:oak_wood"
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "minecraft:stripped_oak_wood"
+    }
+  ]
+}

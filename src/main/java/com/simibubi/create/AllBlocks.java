@@ -27,6 +27,7 @@ import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
+import com.simibubi.create.content.kinetics.saw.SawBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
@@ -232,6 +233,10 @@ public class AllBlocks {
 			.mapColor(MapColor.PODZOL));
 
 	// Create: SharedProperties::stone, MapColor.PODZOL, axe or pickaxe (no noOcclusion, as in Create).
+	// M2: Create: SharedProperties::stone, MapColor.PODZOL, axe or pickaxe, cutout (model render_type).
+	public static final DeferredBlock<SawBlock> MECHANICAL_SAW = BLOCKS.registerBlock("mechanical_saw", SawBlock::new,
+		p -> stone(p).mapColor(MapColor.PODZOL));
+
 	public static final DeferredBlock<DeployerBlock> DEPLOYER = BLOCKS.registerBlock("deployer", DeployerBlock::new,
 		p -> stone(p).mapColor(MapColor.PODZOL));
 

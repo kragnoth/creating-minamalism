@@ -1,0 +1,12 @@
+{
+  "type": "create:cutting",
+  "ingredients": [
+    "minecraft:cherry_log"
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "minecraft:stripped_cherry_log"
+    }
+  ]
+}

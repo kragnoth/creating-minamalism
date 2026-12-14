@@ -16,6 +16,11 @@ public class CreateDamageSources {
 		return source(level, AllDamageTypes.CRUSH);
 	}
 
+	/** M2: what a running mechanical saw does to an entity inside it. */
+	public static DamageSource saw(Level level) {
+		return source(level, AllDamageTypes.SAW);
+	}
+
 	/**
 	 * Hurts an entity on the server. 26.1.2 has no {@code Entity.hurt(DamageSource, float)} (1.21.1's call): damage is
 	 * dealt with {@code hurtServer(ServerLevel, ...)}, so every Create damage call goes through here. Does nothing on

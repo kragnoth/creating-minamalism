@@ -75,6 +75,14 @@ public class AllPartialModels {
 		DEPLOYER_HAND_PUNCHING = block("deployer/hand_punching"),
 		DEPLOYER_HAND_HOLDING = block("deployer/hand_holding");
 
+	// M2: mechanical saw blades, as Create's.
+	public static final Partial SAW_BLADE_HORIZONTAL_ACTIVE = block("mechanical_saw/blade_horizontal_active"),
+		SAW_BLADE_HORIZONTAL_INACTIVE = block("mechanical_saw/blade_horizontal_inactive"),
+		SAW_BLADE_HORIZONTAL_REVERSED = block("mechanical_saw/blade_horizontal_reversed"),
+		SAW_BLADE_VERTICAL_ACTIVE = block("mechanical_saw/blade_vertical_active"),
+		SAW_BLADE_VERTICAL_INACTIVE = block("mechanical_saw/blade_vertical_inactive"),
+		SAW_BLADE_VERTICAL_REVERSED = block("mechanical_saw/blade_vertical_reversed");
+
 	/** Create: PIPE_ATTACHMENTS, the rim / connection / drain parts of pipe ends, one per side. */
 	public static final Map<FluidTransportBehaviour.AttachmentTypes.ComponentPartials, Map<Direction, Partial>> PIPE_ATTACHMENTS =
 		new EnumMap<>(FluidTransportBehaviour.AttachmentTypes.ComponentPartials.class);

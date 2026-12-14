@@ -297,6 +297,7 @@ class Index:
 
     def load_patches(self, patches_dir):
         decl = re.compile(r'^\+\s+(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|protected|private|static|final|default|abstract|synchronized)\s+)*(?:<[^>]+>\s+)?[\w.<>\[\],? ]+?\s+(\w+)\s*\(')
+        fdecl = re.compile(r'^\+ {4}(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|protected|private|static|final|volatile|transient)\s+)+[\w.<>\[\],? ]+?\s+(\w+)\s*(?:=[^;]*)?;')
         n = 0
         for dp, _, fs in os.walk(patches_dir):
             for f in fs:
@@ -324,6 +325,9 @@ class Index:
                     if not line.startswith('+'): continue
                     m = decl.match(line)
                     if m and m.group(1) not in KW: names.add(m.group(1))
+                    # Fields a patch adds (``+    public boolean restoringBlockSnapshots = false;``)
+                    fm = fdecl.match(line)
+                    if fm and fm.group(1) not in KW: names.add(fm.group(1))
                     if re.match(r'^\+\s+(?:public|protected|private)?\s*%s\s*\(' % re.escape(simple), line): self.patched_ctor.add(rel)
                 n += 1
         return n

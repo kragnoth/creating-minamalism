@@ -1,5 +1,9 @@
 package com.simibubi.create.foundation.utility;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
 
@@ -18,6 +22,20 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IceBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.material.FluidState;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /** The parts of Create's BlockHelper used by the port. */
 public class BlockHelper {
@@ -76,6 +94,77 @@ public class BlockHelper {
 		}
 
 		return InteractionResult.PASS;
+	}
+
+	// M2: Create's destroyBlock / destroyBlockAs (saw, tree cutter)
+
+	public static void destroyBlock(Level world, BlockPos pos, float effectChance) {
+		destroyBlock(world, pos, effectChance, stack -> Block.popResource(world, pos, stack));
+	}
+
+	public static void destroyBlock(Level world, BlockPos pos, float effectChance,
+		Consumer<ItemStack> droppedItemCallback) {
+		destroyBlockAs(world, pos, null, ItemStack.EMPTY, effectChance, droppedItemCallback);
+	}
+
+	/**
+	 * Create's BlockHelper.destroyBlockAs. 26.1.2: NeoForge's {@code BlockEvent.BreakEvent} is
+	 * {@code BreakBlockEvent}; game rules live on the {@code ServerLevel} ({@code GameRules.BLOCK_DROPS}); the ice
+	 * rule follows 26.1.2's {@code IceBlock.playerDestroy} (enchantment tag {@code PREVENTS_ICE_MELTING}, environment
+	 * attribute {@code WATER_EVAPORATES} instead of silk touch / ultra-warm).
+	 */
+	public static void destroyBlockAs(Level level, BlockPos pos, @Nullable Player player, ItemStack usedTool,
+		float effectChance, Consumer<ItemStack> droppedItemCallback) {
+		FluidState fluidState = level.getFluidState(pos);
+		BlockState state = level.getBlockState(pos);
+
+		if (level.getRandom().nextFloat() < effectChance)
+			level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+		BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+
+		if (player != null) {
+			BreakBlockEvent event = new BreakBlockEvent(level, pos, state, player);
+			NeoForge.EVENT_BUS.post(event);
+			if (event.isCanceled())
+				return;
+
+			usedTool.mineBlock(level, state, pos, player);
+			player.awardStat(Stats.BLOCK_MINED.get(state.getBlock()));
+		}
+
+		if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules()
+			.get(GameRules.BLOCK_DROPS) && !level.restoringBlockSnapshots && (player == null || !player.isCreative())) {
+			List<ItemStack> drops = Block.getDrops(state, serverLevel, pos, blockEntity, player, usedTool);
+
+			BlockDropsEvent event =
+				new BlockDropsEvent(serverLevel, pos, state, blockEntity, new ArrayList<>(), player, usedTool);
+			NeoForge.EVENT_BUS.post(event);
+			if (!event.isCanceled()) {
+				if (event.getDroppedExperience() > 0)
+					state.getBlock()
+						.popExperience(serverLevel, pos, event.getDroppedExperience());
+			}
+
+			for (ItemStack itemStack : drops)
+				droppedItemCallback.accept(itemStack);
+
+			// Simulating IceBlock#playerDestroy. Not calling method directly as it would drop item
+			// entities as a side-effect
+			if (state.getBlock() instanceof IceBlock
+				&& !EnchantmentHelper.hasTag(usedTool, EnchantmentTags.PREVENTS_ICE_MELTING)) {
+				if (!level.environmentAttributes()
+					.getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+					BlockState below = level.getBlockState(pos.below());
+					if (below.blocksMotion() || below.liquid())
+						fluidState = IceBlock.meltsInto()
+							.getFluidState();
+				}
+			}
+
+			state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, false);
+		}
+
+		level.setBlockAndUpdate(pos, fluidState.createLegacyBlock());
 	}
 
 	private BlockHelper() {}

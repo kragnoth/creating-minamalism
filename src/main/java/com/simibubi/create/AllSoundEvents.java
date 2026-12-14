@@ -22,6 +22,11 @@ public class AllSoundEvents {
 	/** Steam engine / boiler puffs (Create: category NEUTRAL, attenuation 32 in sounds.json). */
 	public static final DeferredHolder<SoundEvent, SoundEvent> STEAM = register("steam");
 
+	// M2: mechanical saw. Create plays these at volume x .75, pitch 1.5 (wood) and x .125, pitch 1.25 (stone)
+	// ("playExisting" entries); SawBlockEntity applies those factors.
+	public static final DeferredHolder<SoundEvent, SoundEvent> SAW_ACTIVATE_WOOD = register("saw_activate_wood");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SAW_ACTIVATE_STONE = register("saw_activate_stone");
+
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Create.asResource(name)));
 	}
