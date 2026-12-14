@@ -424,5 +424,9 @@
   "create.subtitle.saw_activate_wood": "Mechanical Saw activates",
   "create.subtitle.saw_activate_stone": "Mechanical Saw activates",
   "create.recipe.assembly.cutting": "Cut with Saw",
-  "create.recipe.sawing": "Sawing"
+  "create.recipe.sawing": "Sawing",
+  "create.tooltip.holdForControls": "Hold [%1$s] for Controls",
+  "create.tooltip.holdForDescription": "Hold [%1$s] for Summary",
+  "create.tooltip.keyCtrl": "Ctrl",
+  "create.tooltip.keyShift": "Shift"
 }

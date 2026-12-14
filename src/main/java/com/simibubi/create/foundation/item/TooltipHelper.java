@@ -3,11 +3,13 @@ package com.simibubi.create.foundation.item;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.simibubi.create.foundation.lib.lang.FontHelper.Palette;
 import com.simibubi.create.foundation.utility.CreateLang;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 /**
  * Port of the parts of Create's TooltipHelper the goggle tooltips use.
@@ -73,6 +75,49 @@ public class TooltipHelper {
 					line.append(Component.literal(part)
 						.withStyle(highlighted ? highlight : primary));
 				highlighted = !highlighted;
+			}
+			width += len;
+		}
+		if (width > 0)
+			lines.add(line);
+		return lines;
+	}
+
+	/** Catnip's {@code cutStringTextComponent(String, Palette)}: wraps a lang line, {@code _highlights_} in the palette. */
+	public static List<Component> cutStringTextComponent(String s, Palette palette) {
+		return cutStringTextComponent(s, palette.primary(), palette.highlight(), 0);
+	}
+
+	/**
+	 * Catnip's {@code cutStringTextComponent(String, Style, Style, int)}: wraps by {@link #MAX_CHARS_PER_LINE}, every
+	 * line indented by {@code indent} spaces. Port change: highlighting runs across words ({@code _two words_}).
+	 */
+	public static List<Component> cutStringTextComponent(String s, Style primary, Style highlight, int indent) {
+		String pad = " ".repeat(Math.max(0, indent));
+		List<Component> lines = new ArrayList<>();
+		MutableComponent line = Component.literal(pad);
+		int width = 0;
+		boolean highlighted = false;
+		for (String word : s.split(" ")) {
+			int len = word.replace("_", "")
+				.length();
+			if (width > 0 && width + 1 + len > MAX_CHARS_PER_LINE - indent) {
+				lines.add(line);
+				line = Component.literal(pad);
+				width = 0;
+			}
+			if (width > 0) {
+				line.append(Component.literal(" ")
+					.withStyle(highlighted ? highlight : primary));
+				width++;
+			}
+			String[] parts = word.split("_", -1);
+			for (int i = 0; i < parts.length; i++) {
+				if (i > 0)
+					highlighted = !highlighted;
+				if (!parts[i].isEmpty())
+					line.append(Component.literal(parts[i])
+						.withStyle(highlighted ? highlight : primary));
 			}
 			width += len;
 		}

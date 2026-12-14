@@ -38,6 +38,7 @@ rewrite instead of a redesign.
 | Create / Catnip `ItemHelper` (`canItemStackAmountsStack`, `addToList`) | `foundation.item.ItemHelper` | Adds `dropContents` for transfer-API handlers |
 | `lang.LangBuilder` | `foundation.utility.LangBuilder` / `CreateLang` | Pre-existing subset |
 | `placement.*` | `foundation.placement.*` | Pre-existing |
+| `lang.FontHelper.Palette` | `foundation.lib.lang.FontHelper.Palette` | White-room record (primary / highlight `Style`), same constants. Wrapping is `TooltipHelper.cutStringTextComponent` (by character count, highlights run across words) |
 | Flywheel `PartialModel` | `AllPartialModels.Partial` / `DirectionalPartial` | NeoForge standalone models. Directional ones are rotated at bake time |
 | `net.*` packets | NeoForge payloads in `foundation.networking.AllPackets` | Records with `StreamCodec`s |
 | `nbt.NBTHelper` | `foundation.lib.nbt.NBTHelper` | Adapted, Catnip names. Adds `ValueInput`/`ValueOutput` overloads (`readEnum`, `writeEnum`, `readBlockPos`, `putMarker`); `writeItemList`/`readItemList` on `ItemStack.OPTIONAL_CODEC` |

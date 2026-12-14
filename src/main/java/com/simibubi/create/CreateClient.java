@@ -84,6 +84,7 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import com.simibubi.create.foundation.item.TooltipModifier;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -196,6 +197,12 @@ public class CreateClient {
 
 	@SubscribeEvent
 	static void onTooltip(ItemTooltipEvent event) {
+		// as Create's ClientEvents.addToItemTooltip: registered item descriptions (addons' hold-Shift summaries)
+		TooltipModifier modifier = TooltipModifier.REGISTRY.get(event.getItemStack()
+			.getItem());
+		if (modifier != null && modifier != TooltipModifier.EMPTY)
+			modifier.modify(event);
+
 		SequencedAssembly assembly = event.getItemStack()
 			.get(AllDataComponents.SEQUENCED_ASSEMBLY.get());
 		if (assembly == null)

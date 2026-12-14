@@ -24,6 +24,12 @@
     "note": ""
   },
   {
+    "id": "dirprop_create",
+    "regex": "(?<![\\w.])DirectionProperty\\.create\\(\\s*(\"[^\"]*\")\\s*(,)?",
+    "repl": "EnumProperty.create(\\1, Direction.class\\2",
+    "note": "DirectionProperty.create(name[, values]) -> EnumProperty.create(name, Direction.class[, values]); must run before dirprop (Blightworks)"
+  },
+  {
     "id": "dirprop",
     "regex": "(?<![\\w.])DirectionProperty\\b",
     "repl": "EnumProperty<Direction>",

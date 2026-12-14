@@ -48,6 +48,10 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
   copper shingles / tiles; their CT now has a home), Create's `ConnectedPillarBlock` (pillar
   columns joining sideways). `modkit port-data --kinds recipe` ranks which missing item unlocks most recipes.
 - Hand-off jobs for other windows: `docs/handoff/`.
+- Addon API for Blightworks (branch `blightworks-support`): `SimpleRegistry` (+ `impl.registry`), `BlockStressValues.IMPACTS` /
+  `CAPACITIES` (registered value first, else the config, so Create's own blocks are unchanged), `TooltipModifier` +
+  `ItemDescription` (hold-Shift summaries from `.tooltip.*` lang keys, hooked in `CreateClient.onTooltip`),
+  `HorizontalAxisKineticBlock`. `SimpleRegistry.get(StateHolder)` handles block and fluid states only (no mixin accessor).
 
 ## 4. Repo map
 
