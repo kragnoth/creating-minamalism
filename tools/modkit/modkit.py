@@ -796,7 +796,7 @@ def cmd_scope(a):
 # ------------------------------------------------------------------ xform (1.21.1 -> 26.1 mechanical rewrites)
 RULES = [
     # (id, regex, replacement, note)   replacement None = flag only
-    ('has', r'\b(All(?:Blocks|BlockEntityTypes))\.(\w+)\.has\(([^()]+)\)', r'\3.is(\1.\2.get())', 'BlockEntry.has -> state.is(X.get())'),
+    ('has', r'\b(All(?:Blocks|BlockEntityTypes))\.(\w+)\.has\(((?:[^(),]|\((?:[^()]|\([^()]*\))*\))+)\)', r'\3.is(\1.\2.get())', 'BlockEntry.has -> state.is(X.get())'),
     ('defstate', r'\b(AllBlocks\.\w+)\.getDefaultState\(\)', r'\1.get().defaultBlockState()', ''),
     ('asstack', r'\b(All(?:Blocks|Items)\.\w+)\.asStack\(\)', r'new ItemStack(\1.get())', ''),
     ('isin', r'\b(AllItems\.\w+)\.isIn\(([^()]+)\)', r'\2.is(\1.get())', ''),
@@ -868,6 +868,9 @@ def cmd_port(a):
     old = c.old_index()
     learned = load_learned(c)
     rules = load_rules(c)
+    import portfix, render_port
+    pfcfg = portfix.load_portfix(c.root)
+    pkgs = {t.rpartition('.')[0] for t in new.types if not new.types[t]['outer']} | {fi['pkg'] for fi in new.files.values()}
     refs = tuple(os.path.realpath(r) for r in c.ref_java)
     files = []
     for t in a.files:
@@ -895,11 +898,19 @@ def cmd_port(a):
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         open(dest, 'w').write(txt)
         if os.path.exists(pi): subprocess.run([sys.executable, pi, dest], capture_output=True)
-        final = open(dest, encoding='utf8', errors='replace').read()
+        draft = open(dest, encoding='utf8', errors='replace').read()
+        pm = re.search(r'^package\s+([\w.]+);', draft, re.M)
+        draft, fixnotes = portfix.apply_all(draft, new, pkgs, pm.group(1) if pm else '', pfcfg, c.java)
+        if render_port.is_renderer(draft):
+            draft, rnotes = render_port.convert(draft, new, c.ref_java); fixnotes += rnotes
+            draft, n2 = portfix.auto_imports(draft, new, pm.group(1) if pm else ''); fixnotes += n2
+        open(dest, 'w').write(draft)
+        final = draft
         flags = xform_text(final, [r for r in rules if r[2] is None])[1]   # review flags on the final draft only
         fl = final.split('\n')
         print(f'== {pkg_rel} -> {c.rel(dest) if dest.startswith(c.root) else dest}  (auto: {done.get(base, 0)} migrate, '
               + (' '.join(f'{k}x{v}' for k, v in applied.items()) or '0 xform') + ')')
+        for n in fixnotes: print(f'  ~ {n}')
         out = []
         for ln, rid, note in flags: out.append((ln, f'REVIEW {rid}: {note}'))
         name = base[:-5]
@@ -924,6 +935,69 @@ def cmd_port(a):
 
 
 # ------------------------------------------------------------------ check (everything) / release
+def cmd_task(a):
+    """one hand-off job end to end: install its staging folder, port the task's own classes (+ chosen deps), register
+    the registry wiring, copy lang keys, check. Prints what is left (fix lines, dependency classes to decide on)."""
+    import glob
+    c = Cfg(a.cfg)
+    me = [sys.executable, os.path.abspath(__file__)]
+    tid = a.id
+    md = sorted(glob.glob(os.path.join(c.root, 'docs', 'handoff', tid + '-*.md')))
+    sc = os.path.join(c.root, 'docs', 'handoff', 'scope', tid + '.txt')
+    if not os.path.exists(sc):
+        print(f'no {c.rel(sc)}: run `modkit scope <Create classes>` first'); return 1
+    rows = re.findall(r'^\s+MISSING d(\d+)\s+(\d+)\s+([\w.]+)', open(sc).read(), re.M)
+    def in_project(fqn):
+        return any(os.path.exists(os.path.join(j, *fqn.split('.')) + '.java') for j in c.java)
+    skip = re.compile(a.skip) if a.skip else None
+    deps = re.compile(a.deps) if a.deps else None
+    own, undecided = [], []
+    for d, lines, fqn in rows:
+        if in_project(fqn) or int(lines) == 0: continue
+        if re.search(r'(?:Visual|MovementBehaviour|ActorVisual|Scenes?|PonderPlugin)$', fqn): continue
+        if skip and skip.search(fqn): continue
+        if d == '0' or (deps and deps.search(fqn)): own.append(fqn)
+        else: undecided.append(fqn)
+    rel = [f.replace('com.simibubi.create.', '').replace('.', '/') for f in own]
+    print(f'# task {tid}: {", ".join(c.rel(m) for m in md) or "(no task file)"}')
+    print(f'# port {len(rel)} class(es): ' + ' '.join(r.rpartition('/')[2] for r in rel))
+    if a.dry:
+        for u in undecided: print(f'  dependency (not ported; --deps to add): {u}')
+        return 0
+    stage = os.path.join(c.root, 'handoff', tid)
+    if os.path.isdir(stage):
+        subprocess.run(me + ['install', stage, '--rm'], cwd=c.root)
+    if rel:
+        subprocess.run(me + ['port', *rel] + (['--force'] if a.force else []), cwd=c.root)
+    subprocess.run(me + ['register', '--apply', '--tag', tid], cwd=c.root)
+    subprocess.run(me + ['lang', '--copy'], cwd=c.root, capture_output=True)
+    r = subprocess.run(me + ['check'], cwd=c.root, capture_output=True, text=True)
+    errs = [l for l in r.stdout.splitlines() if l.startswith('ERR')]
+    print('# check: ' + str(len(errs)) + ' error(s)')
+    for l in r.stdout.splitlines():
+        if l.startswith(('ERR', 'WRN CLIENT_TICK', '# ')): print('  ' + l)
+    for u in undecided: print(f'  dependency not ported (decide from the task file; --deps to add): {u}')
+    print('# next: fix the listed port lines + check errors with small edits, JEI category for new recipe types, '
+          'CHANGELOG + README, commit as Kragnoth, push handoff/' + tid)
+    return 1 if errs else 0
+
+
+def cmd_wiring(a):
+    """recipe types synced + in JEI, block entities with client work on a server-only ticker (wiring.py)."""
+    import wiring
+    return out_lines(wiring.run(Cfg(a.cfg)), a, 'wiring')
+
+
+def cmd_register(a):
+    """registry wiring for ported content from Create's Registrate entries (register.py)."""
+    import register
+    c = Cfg(a.cfg)
+    idx = c.index()
+    plan = register.run(c, idx, a)
+    if a.apply and plan.sounds:
+        subprocess.run([sys.executable, os.path.abspath(__file__), 'port-assets', '--sound', *plan.sounds], cwd=c.root)
+
+
 def cmd_holders(a):
     """HOLDER_ARG: a Holder-typed static field (26.x SoundEvents.ITEM_BREAK, MobEffects.*, ...) passed straight into a
     *Sound( call, where a plain SoundEvent is expected: add .value(). sig does not check argument types."""
@@ -1008,6 +1082,7 @@ def cmd_check(a):
                     try: json.load(open(os.path.join(dp, f), encoding='utf8'))
                     except Exception as e: bad.append(f'ERR BAD_JSON {c.rel(os.path.join(dp, f))} {e}')
     rc |= out_lines(bad, a, 'json') or 0
+    rc |= cmd_wiring(a) or 0
     # sprite-shift / texture references that point at missing files (tools/texcheck.py, standalone)
     import subprocess
     tc = os.path.join(c.root, 'tools', 'texcheck.py')
@@ -1400,6 +1475,15 @@ def main():
     p = sp.add_parser('brief', parents=[com], help='project snapshot for an LLM'); p.add_argument('--missing', action='store_true'); p.add_argument('--commits', type=int, default=8); p.add_argument('--entries', type=int, default=8); p.set_defaults(f=cmd_brief)
     p = sp.add_parser('refdiff', parents=[com], help='port vs reference diff, code only'); p.add_argument('files', nargs='+'); p.add_argument('--context', type=int, default=1); p.set_defaults(f=cmd_refdiff)
     p = sp.add_parser('fly', parents=[com], help='find / show / copy code from the pinned Create-Fly snapshot'); p.add_argument('pattern'); p.add_argument('--show', action='store_true'); p.add_argument('--copy'); p.set_defaults(f=cmd_fly)
+    p = sp.add_parser('register', parents=[com], help='registry wiring from Create\'s Registrate entries (missing refs + given blocks)')
+    p.add_argument('ids', nargs='*', help='block ids / AllBlocks field names to add even if unreferenced')
+    p.add_argument('--apply', action='store_true'); p.add_argument('--tag', help='comment tag, e.g. M3')
+    p.add_argument('--verbose', '-v', action='store_true'); p.set_defaults(f=cmd_register)
+    p = sp.add_parser('task', parents=[com], help='run a hand-off job: install, port, register, lang, check')
+    p.add_argument('id'); p.add_argument('--dry', action='store_true'); p.add_argument('--force', action='store_true')
+    p.add_argument('--skip', help='regex of classes not to port'); p.add_argument('--deps', help='regex of dependency (d1+) classes to port too')
+    p.set_defaults(f=cmd_task)
+    p = sp.add_parser('wiring', parents=[com], help='recipe sync / JEI coverage, client tickers'); p.set_defaults(f=cmd_wiring)
     p = sp.add_parser('selftest', parents=[com]); p.set_defaults(f=cmd_selftest)
     p = sp.add_parser('env', parents=[com], help='link the kit env.sh (writes .modkit_env.sh) / show MODKIT_* paths'); p.add_argument('path', nargs='?'); p.set_defaults(f=cmd_env)
     p = sp.add_parser('lang', parents=[com], help='lang keys used in code but missing from en_us.json'); p.add_argument('--copy', action='store_true', help='add the missing keys the reference has'); p.set_defaults(f=cmd_lang)

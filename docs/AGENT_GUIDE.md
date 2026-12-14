@@ -80,7 +80,9 @@ section 6. `modkit.json` has `env_defaults` for the usual layout, so with that l
 | Check everything before pushing | `$M check` (imports, signatures incl. override access / generic returns / unknown constants, assets, lang keys, json; ~5 s) plus `python3 tools/check_model_uvs.py` |
 | Lang keys the code uses but `en_us.json` lacks | `$M lang` (`--copy` takes them from Create) |
 | What a Create class needs | `$M scope Create/path/Foo.java --ignore 'advancement\|contraption'` |
-| First draft of ported classes | `$M port content/kinetics/foo/FooBlock content/kinetics/foo/FooBlockEntity` (drafts in place + one fix list; then small edits, `$M check`) |
+| A whole hand-off job | `$M task M3` (install, port the task's classes incl. renderers and packets, register the wiring, lang, check; `--dry` first) |
+| First draft of ported classes | `$M port content/kinetics/foo/FooBlock content/kinetics/foo/FooBlockEntity` (drafts in place + one fix list; renderers come out on extract / state / submit; then small edits, `$M check`) |
+| Registry wiring for ported classes | `$M register --tag M3` (dry run), `--apply` (blocks, items, BEs, renderers, partials, recipe types + sync, sounds, configs, packets, tags, stress) |
 | Many signatures at once | `$M api ServerPlayer.openMenu Inventory.save BucketItem.getContent` |
 | What the port changed in a class | `$M refdiff src/main/java/.../Foo.java` |
 | Copy a block's / item's assets from Create | `$M port-assets name1 name2 --loot` (`--out DIR` stages them; `--sound id..` / `--particle id..` for sounds.json entries + .ogg and particle definitions + sprites) |

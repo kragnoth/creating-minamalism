@@ -6,7 +6,9 @@ and tools apply here.
 ## Doing a task
 
 1. Clone, set up modkit (guide section 5), branch off `main`: `git checkout -b handoff/<id>`.
-2. If the task has a staging folder `handoff/<id>/`, install it first:
+2. `python3 tools/modkit/modkit.py task <id> --dry`, then without `--dry`: installs the staging folder, ports the
+   task's classes, registers the wiring, copies lang, runs check. Fix what it lists. (By hand instead:)
+   If the task has a staging folder `handoff/<id>/`, install it first:
    `python3 tools/modkit/modkit.py install handoff/<id> --rm` (copies new files, merges lang keys, never
    overwrites; conflicts are listed and the folder is kept).
 3. Do only what the task file says. Unclear? Note it under "Open questions" in your CHANGELOG entry instead of
