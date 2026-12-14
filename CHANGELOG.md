@@ -43,9 +43,8 @@ Branch `handoff/M2`. Not compiled or tested in game.
   a depot at the far end. Reverse the speed: items travel the other way, reversed blade model. Saw facing sideways at a
   tree: the whole tree drops (logs + leaves drops), and a pumpkin / cactus / sugar cane in front breaks. JEI: Sawing
   category with the saw, and the saw listed on stonecutting. Walk into a running saw (damage, death message).
-- **Open questions:** the task file asks for belt / depot callbacks copied from the press / deployer, but Create's saw
-  has none: it is fed directly (belt end, funnel, chute, thrown) and outputs onto the next belt or depot, so nothing was
-  added. A saw processing items on a belt passing under or past it would be new behaviour; say if you want it.
+- **Belt / depot:** as in Create, no belt / depot callbacks (the task file's suggestion): the saw is fed directly
+  (belt end, funnel, chute, thrown) and outputs onto the next belt or depot. Owner: same behaviour as Create only.
 
 ## Unreleased - Stone worldgen (W1)
 
