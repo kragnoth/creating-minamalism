@@ -11,8 +11,9 @@ says so.
 Tooling only.
 
 - **`tools/modkit/mapdb/`**: `Extract.java` (ASM) dumps classes, members and every method's references from the
-  compiled jars; `build.py` matches both versions and writes `1.21.1-26.1.2.jsonl.gz` (15.8k gone/narrowed members,
-  1.2k class rows; 5.6k with a >= 0.7 candidate). Evidence: vanilla/NeoForge call sites that switched to something
+  compiled jars; `build.py` classifies every used member: 12.2k removed, 1.9k resignatured, 417 inherited (now on a
+  supertype), 243 private, 64 newly deprecated, 42 still present but abandoned by vanilla's own callers, 41k
+  unchanged (`.same.tsv.gz`), plus 1.2k class rows with 58 detected renames (ResourceLocation -> Identifier...). Evidence: vanilla/NeoForge call sites that switched to something
   else, same name with a new signature, body overlap (renames), deprecation penalty, package moves. Rebuilding takes
   ~13 s.
 - **`modkit map <Member...>`**: look up what replaced a member. **`modkit mapdb-build`**: rebuild for a version pair.

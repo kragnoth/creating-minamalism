@@ -4,6 +4,12 @@ Rows (jsonl.gz, first line = header):
   {"kind":"class","old":"net/x/Foo","new":[{"to":"net/y/Foo","conf":0.9,"why":"..."}]}
   {"kind":"method"|"field","old":"Entity.hurt(DamageSource, float) -> boolean","key":"net/.../Entity.hurt:(...)Z",
    "evidence":30,"np":2,"new":[{"to":"...","key":"...","np":3,"conf":0.72,"why":"callsite 14/30","example":"Entity.baseTick"}]}
+status: removed | private (still there, no longer accessible) | deprecated (newly) | callers_moved (still there, but
+vanilla/NeoForge's own callers switched to the candidate) | inherited (now declared on a supertype: call sites
+usually compile as is) | resignatured (same name and arity, parameter/return types changed). used = how many
+vanilla/NeoForge methods referenced it in the old version (how "major" it is).
+Unchanged members that are used anywhere are listed in <label>.same.tsv.gz (key<TAB>used), so "not changed" is a
+positive answer, not a gap.
 conf is 0..1: 'same name, new signature' ~0.8, call-site evidence scales with how many of vanilla/NeoForge's own
 callers made the same switch, 'target deprecated' costs 0.25. An empty "new" means no replacement was found:
 the API was removed or redesigned (read the example callers / the new sources).
@@ -24,6 +30,14 @@ class MapDB:
         self.by_name = defaultdict(list)   # name -> rows
         self.classes = {}                  # old fq dotted -> row
         self.labels = []
+        self.same = {}                     # (owner dotted, name) -> [(desc, used)]
+        for p in sorted(glob.glob(os.path.join(HERE, '*.same.tsv.gz'))) if paths is None else []:
+            with gzip.open(p, 'rt', encoding='utf-8') as f:
+                for line in f:
+                    key, _, used = line.rstrip('\n').partition('\t')
+                    head, _, desc = key.partition(':')
+                    owner, _, name = head.rpartition('.')
+                    self.same.setdefault((dotted(owner), name), []).append((desc, int(used)))
         for p in paths or sorted(glob.glob(os.path.join(HERE, '*.jsonl.gz'))):
             with gzip.open(p, 'rt', encoding='utf-8') as f:
                 head = json.loads(f.readline())
@@ -56,6 +70,8 @@ class MapDB:
         if '.' in text:
             cls, _, name = text.rpartition('.')
             hits = [r for (o, n), rs in self.members.items() if n == name and (o == cls or o.endswith('.' + cls)) for r in rs]
+            hits += [{'kind': 'same', 'old': f'{o}.{n}', 'desc': d, 'used': u}
+                     for (o, n), ds in self.same.items() if n == name and (o == cls or o.endswith('.' + cls)) for d, u in ds]
             if hits:
                 return hits
             hits = [r for o, r in self.classes.items() if o == text or o.endswith('.' + text)]
@@ -66,11 +82,18 @@ class MapDB:
 
 
 def fmt(r, top=3, min_conf=0.0):
+    if r['kind'] == 'same':
+        from .build import jdesc
+        cls, _, name = r['old'].rpartition('.')
+        sig = ''
+        if r['desc'].startswith('('):
+            ps, ret = jdesc(r['desc']); sig = f"({', '.join(ps)}) -> {ret}"
+        return f"{cls.rsplit('.', 1)[-1]}.{name}{sig}   unchanged (used by {r['used']} vanilla/NeoForge callers)"
     if r['kind'] == 'class':
         c = r['new']
         return f"CLASS {r['old']} -> " + (' | '.join(f"{x['to']} [{x['conf']:.2f} {x['why']}]" for x in c) or '(removed)')
     cands = [x for x in r['new'] if x['conf'] >= min_conf][:top]
-    lines = [f"{r['old']}   (evidence: {r['evidence']} callers)"]
+    lines = [f"{r['old']}   [{r.get('status', 'removed')}; used by {r.get('used', 0)}; evidence {r['evidence']}]"]
     for x in cands:
         ex = f" e.g. {x['example']}" if x.get('example') else ''
         lines.append(f"    {x['conf']:.2f}  {x['to']}   [{x['why']}{ex}]")

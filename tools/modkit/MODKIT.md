@@ -87,9 +87,14 @@ definite assignment, resources not named in Java strings.
 - Fixing a wrong 26.x API call: `sig` prints the real candidates; open the MC/NeoForge source for the class named.
 
 ## mapdb: permanent old->new API map (check here before reading sources)
-`tools/modkit/mapdb/1.21.1-26.1.2.jsonl.gz` maps every Minecraft / NeoForge member that is gone (or went private)
-between 1.21.1 and 26.1.2 to its likely replacement, with a confidence 0-1 and the evidence. Built once from the
-compiled jars, so agents look things up instead of re-deriving them:
+`tools/modkit/mapdb/` classifies every Minecraft / NeoForge member that vanilla or NeoForge code uses, between 1.21.1
+and 26.1.2, with a confidence 0-1 and the evidence. Built once from the compiled jars, so agents look things up
+instead of re-deriving them. Status per member (`used by N` = how many vanilla/NeoForge methods referenced it):
+`removed`, `private`, `deprecated` (newly), `callers_moved` (still exists, but Mojang/NeoForge moved their own calls
+to the candidate: migrate too), `inherited` (now on a supertype, e.g. `TypedInstance.is`: usually compiles as is),
+`resignatured` (same name and arity, types changed), and `unchanged` (in `*.same.tsv.gz`, 41k used members) - so
+"unchanged" is a real answer. Class renames are detected by member overlap (`ResourceLocation` -> `Identifier`,
+`MobSpawnType` -> `EntitySpawnReason`, `ClickType` -> `ContainerInput`), and moves by name.
 
 ```
 python3 tools/modkit/modkit.py map Entity.hurt Inventory.items registryOrThrow

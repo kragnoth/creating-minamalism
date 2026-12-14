@@ -170,7 +170,7 @@ def build(old_path, new_path, label):
     print(f'old: {len(old.classes)} classes {len(old.methods)} methods; new: {len(new.classes)} classes {len(new.methods)} methods', file=sys.stderr)
 
     # ---- classes: moved (same simple name elsewhere) or removed
-    class_map, class_rows = {}, []
+    class_map, class_rows, unmatched = {}, [], []
     for c, (sup, ifs, acc) in old.classes.items():
         if c in new.classes:
             class_map[c] = c
@@ -191,7 +191,62 @@ def build(old_path, new_path, label):
             class_map[c] = best
             if acc & ACC_PUBLIC:
                 class_rows.append({'kind': 'class', 'old': c, 'new': [{'to': best, 'conf': round(best_s, 2), 'why': 'moved (same name, member overlap)'}]})
-        elif acc & ACC_PUBLIC:
+        else:
+            unmatched.append(c)
+
+    # renamed classes (ResourceLocation -> Identifier): a new-only class with nearly the same members
+    def members_of(v, c):
+        return v.names_of[c] | v.field_names[c]
+
+    def own_members(v, c):
+        """Members a class adds itself (not overrides of a supertype's names): what identifies it."""
+        inherited = set()
+        for a in v.ancestors(c) - {c}:
+            inherited |= v.names_of.get(a, set())
+        return members_of(v, c) - inherited - {'<init>', '<clinit>', 'toString', 'equals', 'hashCode', 'values', 'valueOf'}
+
+    for v in (old, new):
+        v.field_names = defaultdict(set)
+        for (o, n) in v.fields:
+            v.field_names[o].add(n)
+    new_only = [c for c in new.classes if c not in old.classes and c not in set(class_map.values())]
+    inv = defaultdict(set)
+    for c in new_only:
+        for m in members_of(new, c):
+            if m not in ('<init>', '<clinit>', 'toString', 'equals', 'hashCode', 'values', 'valueOf'):
+                inv[m].add(c)
+    taken = set(class_map.values())
+    still = []
+    for c in sorted(unmatched, key=lambda c: c.count('$')):
+        outer, _, inner = c.rpartition('$')
+        if inner and outer in class_map and class_map[outer] + '$' + inner in new.classes:
+            class_map[c] = class_map[outer] + '$' + inner  # nested class of a renamed/moved class
+            continue
+        om = own_members(old, c)
+        if len(om) < 4:
+            still.append(c); continue
+        cnt = Counter()
+        for m in om:
+            for nc in inv.get(m, ()):
+                cnt[nc] += 1
+        best = None
+        for nc, k in cnt.most_common(3):
+            if nc in taken or nc.count('$') != c.count('$'):
+                continue
+            osup, nsup = old.classes[c][0], new.classes[nc][0]
+            if class_map.get(osup, osup) != nsup and not (osup == 'java/lang/Object' or nsup == 'java/lang/Object'):
+                continue
+            j = len(om & own_members(new, nc)) / max(1, len(om | own_members(new, nc)))
+            if j >= 0.6:
+                best = (nc, j); break
+        if best:
+            class_map[c] = best[0]; taken.add(best[0])
+            if old.classes[c][2] & ACC_PUBLIC:
+                class_rows.append({'kind': 'class', 'old': c, 'new': [{'to': best[0], 'conf': round(0.5 + 0.5 * best[1], 2), 'why': f'renamed (member overlap {best[1]:.0%})'}]})
+        else:
+            still.append(c)
+    for c in still:
+        if old.classes[c][2] & ACC_PUBLIC:
             class_rows.append({'kind': 'class', 'old': c, 'new': []})
 
     moved = {a: b for a, b in class_map.items() if a != b}
@@ -210,21 +265,6 @@ def build(old_path, new_path, label):
             return False
         acc = new.fields[(d, name)][1] if kind == 'g' else new.methods[(d, name, desc)][0]
         return not acc & ACC_PRIVATE
-
-    # ---- members gone (or made private)
-    missing = []
-    for (o, n, d), (acc, *_rest) in old.methods.items():
-        if not accessible(acc) or n in ('<clinit>',) or LAMBDA.match(n) or not ours(o):
-            continue
-        if not present_in_new('i', o, n, d):
-            missing.append(('i', o, n, d))
-    for (o, n), (d, acc) in old.fields.items():
-        if not accessible(acc) or not ours(o):
-            continue
-        if not present_in_new('g', o, n, d):
-            missing.append(('g', o, n, ''))
-    # Package-private/private members still matter when they were the only way in (e.g. Inventory.items went private).
-    print(f'{len(missing)} members gone or narrowed', file=sys.stderr)
 
     # ---- call-site diff
     ob, nb = caller_bodies(old), caller_bodies(new)
@@ -261,6 +301,52 @@ def build(old_path, new_path, label):
             diffs[key] = (nk, removed, added)
             for r in added:
                 added_total[r] += 1
+
+    # ---- every used member: classify (removed / private / deprecated / callers moved away / unchanged)
+    usage = Counter({r: len(set(v)) for r, v in callers_of.items()})
+    matched_callers = {k for k in ob if match_caller(k)}
+
+    def status_of(kind, o, n, d):
+        if not present_in_new(kind, o, n, d):
+            no = class_map.get(o)
+            if no:
+                dd = new.declaring(kind, no, n, map_desc(d))
+                if dd:
+                    return 'private'
+            return 'removed'
+        no = class_map[o]
+        dd = new.declaring(kind, no, n, map_desc(d))
+        nacc = new.fields[(dd, n)][1] if kind == 'g' else new.methods[(dd, n, map_desc(d))][0]
+        oacc = old.fields[(o, n)][1] if kind == 'g' else old.methods[(o, n, d)][0]
+        if nacc & ACC_DEPRECATED and not oacc & ACC_DEPRECATED:
+            return 'deprecated'
+        mk = (kind, o, n, d)
+        callers = [k for k in set(callers_of.get(mk, [])) if k in matched_callers]
+        dropped = sum(1 for k in callers if k in diffs and mk in diffs[k][1])
+        if dropped >= 3 and dropped >= 0.5 * len(callers):
+            return 'callers_moved'
+        return 'same'
+
+    members, same_rows = [], []
+    for (o, n, d), (acc, *_rest) in old.methods.items():
+        if not accessible(acc) or n in ('<clinit>',) or LAMBDA.match(n) or not ours(o):
+            continue
+        members.append(('i', o, n, d))
+    for (o, n), (d, acc) in old.fields.items():
+        if accessible(acc) and ours(o):
+            members.append(('g', o, n, ''))
+    missing, statuses = [], {}
+    for m in members:
+        st = status_of(*m)
+        if st == 'same':
+            u = usage.get(m, 0)
+            if u:
+                same_rows.append((m, u))
+        else:
+            statuses[m] = st
+            missing.append(m)
+    from collections import Counter as _C
+    print('statuses:', dict(_C(statuses.values())), f'unchanged+used: {len(same_rows)}', file=sys.stderr)
 
     rows = []
     new_declared = set(new.methods) | {(o, n, '') for (o, n) in new.fields}
@@ -344,9 +430,27 @@ def build(old_path, new_path, label):
                 c['why'] += '; target deprecated'
             c['conf'] = round(c['conf'], 2)
         ranked = sorted(cands.items(), key=lambda kv: -kv[1]['conf'])[:4]
+        st = statuses[mk]
+        top = ranked[0] if ranked else None
+        if top and top[0][2] == n and top[0][0] == kind:
+            tr, tc = top
+            same_arity = kind == 'g' or (d.startswith('(') and tr[3].startswith('(') and len(jdesc(d)[0]) == len(jdesc(tr[3])[0]))
+            if tr[1] != no and tr[1] in new.ancestors(no) and same_arity:
+                st = 'inherited'   # now declared on a supertype (TypedInstance.is): call sites usually compile as is
+            elif same_arity and st in ('removed', 'callers_moved'):
+                st = 'resignatured'  # same name and arity, types changed (Mth.sin(float) -> sin(double))
+        if st == 'callers_moved' and not (top and top[1]['conf'] >= 0.75):
+            st = None  # callers were rewritten wholesale; nothing points at a replacement: treat as unchanged
+        if st is None or (st == 'callers_moved' and top[0][2] == n and top[0][3] == map_desc(d)):
+            u = usage.get(mk, 0)
+            if u:
+                same_rows.append((mk, u))
+            continue
+        statuses[mk] = st
         rows.append({
             'kind': 'field' if kind == 'g' else 'method',
             'old': pretty(kind, o, n, d, old), 'key': f'{o}.{n}{":" + d if d else ""}',
+            'status': statuses[mk], 'used': usage.get(mk, 0),
             'evidence': n_ev, **({'np': len(jdesc(d)[0])} if kind == 'i' and d.startswith('(') else {}),
             'new': [{'to': pretty(r[0], r[1], r[2], r[3], new), 'key': f'{r[1]}.{r[2]}{":" + r[3] if r[3] else ""}',
                      **({'np': len(jdesc(r[3])[0])} if r[0] == 'i' and r[3].startswith('(') else {}),
@@ -358,6 +462,10 @@ def build(old_path, new_path, label):
         f.write(json.dumps({'mapdb': label, 'classes': len(class_rows), 'members': len(rows)}) + '\n')
         for r in class_rows + rows:
             f.write(json.dumps(r, separators=(',', ':')) + '\n')
+    same_path = sys.argv[3].replace('.jsonl.gz', '.same.tsv.gz')
+    with gzip.open(same_path, 'wt', encoding='utf-8') as f:
+        for (kind, o, n, d), u in sorted(same_rows, key=lambda x: -x[1]):
+            f.write(f'{o}.{n}{":" + d if d else ""}\t{u}\n')
     hi = sum(1 for r in rows if r['new'] and r['new'][0]['conf'] >= 0.7)
     print(f'wrote {len(class_rows)} class rows, {len(rows)} member rows ({hi} with a >=0.7 candidate)', file=sys.stderr)
 
