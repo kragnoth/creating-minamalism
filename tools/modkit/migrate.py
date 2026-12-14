@@ -98,12 +98,18 @@ class Prober:
         for oc, om in olds[:2]:
             key = (ptuple(om), simple(om['ret']))
             hits = [(fq, n) for fq, n, m in self.sigmap().get(key, []) if n != name and fq in order]
+            # same name + signature on another class: the method moved (PacketDistributor.sendToServer ->
+            # ClientPacketDistributor.sendToServer), so a same-signature sibling is not a safe rename
+            moved = sorted({fq for fq, n, m in self.sigmap().get(key, []) if n == name and fq not in order})
+            for fq in moved[:2]:
+                out.append((95, f'{simple(fq)}.{name}', 'same name and signature in another class (moved)'))
             for fq, n in hits:
                 tn = tokens(n) - GENERIC
                 ov = bool(tn & ntok) and len(tn & ntok) / max(1, len(tn | ntok)) >= 0.34
                 uniq = len(hits) == 1
                 trivial = len(key[0]) == 0 and key[1] in ('boolean', 'int', 'void', 'float', 'double', 'long', 'String')
                 sc = 100 if uniq and (ov or not trivial) else (80 if ov else 30)
+                if moved: sc = min(sc, 60)
                 out.append((sc, f'{simple(fq)}.{n}', f'same signature ({", ".join(key[0])})->{key[1]}' + ('' if uniq else f', {len(hits)} candidates')))
             # instance method of the first parameter's class (static helper became a method)
             if om['p']:

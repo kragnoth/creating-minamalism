@@ -6,6 +6,21 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - modkit: 26.1 GUI rules, moved-method guard (from the Hallmarked port)
+
+Tooling only. Found while porting Hallmarked (a non-Create mod) with modkit.
+
+- **Rules** (`modkit_rules.json`): screens / GUI (`GuiGraphics` -> `GuiGraphicsExtractor`, `drawString` -> `text`,
+  `blit` gets `RenderPipelines.GUI_TEXTURED`, `render` / `renderBg` / `renderLabels` / `renderTooltip` -> the
+  `extract*` methods, `renderBg` becomes a public `extractBackground` calling super for the dimmed background,
+  `mouseClicked` review note), `EventBusSubscriber` `bus =` attribute removed, `Ingredient.CODEC_NONEMPTY`,
+  `getIngredientItems()`, `sidedSuccess` (nested arguments), `sendOverlayMessage(x, true/false)`, `MobSpawnType`,
+  `ResourceLocationArgument`.
+- **migrate:** a method that vanished from a class but exists with the same name and signature on another class is
+  now proposed as moved (95) and no longer auto-renamed to a same-signature sibling (it turned
+  `PacketDistributor.sendToServer` into `sendToAllPlayers`: client packets would have gone nowhere).
+- **render_port:** an `ItemRenderer` kept in a field (`this.items = context.getItemRenderer()`) is converted too.
+
 ## Unreleased - modkit: predictive porting tools
 
 Branch `tooling/predictive`. Not compiled. Measured by replaying ports from scratch and counting `modkit check` errors
