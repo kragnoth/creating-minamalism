@@ -448,5 +448,8 @@
   "item.create.wrench.tooltip.condition2": "When used on Contraptions",
   "item.create.wrench.tooltip.summary": "Multi-purpose tool for working with your kinetic contraptions.",
   "block.create.metal_girder": "Metal Girder",
-  "block.create.metal_girder_encased_shaft": "Metal Girder Encased Shaft"
+  "block.create.metal_girder_encased_shaft": "Metal Girder Encased Shaft",
+  "block.create.mechanical_drill": "Mechanical Drill",
+  "death.attack.create.mechanical_drill": "%1$s was impaled by a Mechanical Drill",
+  "death.attack.create.mechanical_drill.player": "%1$s was thrown in front of a Drill by %2$s"
 }

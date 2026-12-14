@@ -1,5 +1,6 @@
 package com.simibubi.create.content.kinetics.saw;
 
+import com.simibubi.create.content.kinetics.drill.DrillBlock;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -23,7 +24,6 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -56,8 +56,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 26.1.2 / port changes: {@code entityInside} has the new signature and hurts through
  * {@link CreateDamageSources#hurt}; {@code updateEntityAfterFallOn} is {@code updateEntityMovementAfterFallOn};
  * the port's {@code IBE} has no {@code withBlockEntityDo} / {@code onBlockEntityUseItemOn}, so the block entity is
- * looked up with {@code getBlockEntity}; Create's {@code DrillBlock.getDamage} is copied here
- * ({@link #getDamage}) until the drill is ported. The block entity ticks on both sides ({@link #getTicker}) as in
+ * looked up with {@code getBlockEntity}; damage is Create's {@link DrillBlock#getDamage}, as in Create. The block entity ticks on both sides ({@link #getTicker}) as in
  * Create (client: particles and sounds).
  */
 @ParametersAreNonnullByDefault
@@ -173,16 +172,7 @@ public class SawBlock extends DirectionalAxisKineticBlock implements IBE<SawBloc
 		SawBlockEntity be = getBlockEntity(worldIn, pos);
 		if (be == null || be.getSpeed() == 0)
 			return;
-		CreateDamageSources.hurt(entityIn, CreateDamageSources.saw(worldIn), (float) getDamage(be.getSpeed()));
-	}
-
-	/** Create's DrillBlock.getDamage (the drill isn't ported yet). */
-	public static double getDamage(float speed) {
-		float speedAbs = Math.abs(speed);
-		double sub1 = Math.min(speedAbs / 16, 2);
-		double sub2 = Math.min(speedAbs / 32, 4);
-		double sub3 = Math.min(speedAbs / 64, 4);
-		return Mth.clamp(sub1 + sub2 + sub3, 1, 10);
+		CreateDamageSources.hurt(entityIn, CreateDamageSources.saw(worldIn), (float) DrillBlock.getDamage(be.getSpeed()));
 	}
 
 	@Override

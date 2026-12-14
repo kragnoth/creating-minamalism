@@ -16,6 +16,11 @@ public class CreateDamageSources {
 		return source(level, AllDamageTypes.CRUSH);
 	}
 
+	/** What a running mechanical drill does to an entity inside it. */
+	public static DamageSource drill(Level level) {
+		return source(level, AllDamageTypes.DRILL);
+	}
+
 	/** M2: what a running mechanical saw does to an entity inside it. */
 	public static DamageSource saw(Level level) {
 		return source(level, AllDamageTypes.SAW);

@@ -68,6 +68,9 @@ public class AllPartialModels {
 	public static final Partial MECHANICAL_MIXER_POLE = block("mechanical_mixer/pole"),
 		MECHANICAL_MIXER_HEAD = block("mechanical_mixer/head");
 
+	/** Create: DRILL_HEAD (mechanical drill). */
+	public static final Partial DRILL_HEAD = block("mechanical_drill/head");
+
 	public static final Partial MECHANICAL_PUMP_COG = block("mechanical_pump/cog"),
 		FLUID_PIPE_CASING = block("fluid_pipe/casing");
 

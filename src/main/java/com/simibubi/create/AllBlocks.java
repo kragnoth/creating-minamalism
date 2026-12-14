@@ -60,6 +60,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import com.simibubi.create.content.decoration.girder.GirderBlock;
 import com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock;
+import com.simibubi.create.content.kinetics.drill.DrillBlock;
 
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
@@ -460,6 +461,10 @@ public class AllBlocks {
 	// girders: Create: SharedProperties::softMetal, mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK), pickaxe
 	public static final DeferredBlock<GirderEncasedShaftBlock> METAL_GIRDER_ENCASED_SHAFT = BLOCKS.registerBlock("metal_girder_encased_shaft", GirderEncasedShaftBlock::new,
 		p -> softMetal(p).mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK));
+
+	// drill: Create: SharedProperties::stone, mapColor(MapColor.PODZOL), axe or pickaxe
+	public static final DeferredBlock<DrillBlock> MECHANICAL_DRILL = BLOCKS.registerBlock("mechanical_drill", DrillBlock::new,
+		p -> stone(p).mapColor(MapColor.PODZOL));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

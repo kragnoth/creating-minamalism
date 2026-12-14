@@ -220,6 +220,7 @@
     "create:deployer",
     "create:mechanical_saw",
     "create:metal_girder",
-    "create:metal_girder_encased_shaft"
+    "create:metal_girder_encased_shaft",
+    "create:mechanical_drill"
   ]
 }

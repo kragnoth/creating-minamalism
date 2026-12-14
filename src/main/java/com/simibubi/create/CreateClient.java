@@ -91,6 +91,7 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import com.simibubi.create.content.kinetics.drill.DrillRenderer;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -210,6 +211,7 @@ public class CreateClient {
 		event.<LargeWaterWheelBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.LARGE_WATER_WHEEL.get(), WaterWheelRenderer::large);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.STEAM_ENGINE.get(), SteamEngineRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.DRILL.get(), DrillRenderer::new); // drill
 		event.<PoweredShaftBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.POWERED_SHAFT.get(), KineticBlockEntityRenderer::new);
 	}

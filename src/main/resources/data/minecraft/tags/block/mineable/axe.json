@@ -31,6 +31,7 @@
     "create:adjustable_chain_gearshift",
     "create:belt",
     "create:deployer",
-    "create:mechanical_saw"
+    "create:mechanical_saw",
+    "create:mechanical_drill"
   ]
 }

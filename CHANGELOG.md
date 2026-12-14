@@ -6,6 +6,24 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Mechanical drill + cobblestone generator optimisation
+
+Compiled (`compileJava`, `modkit check` clean), not tested in game.
+
+- **Landed:** `content/kinetics/drill/`: `DrillBlock` (stationary drill: breaks the block in front, hurts entities
+  inside (`create:mechanical_drill` damage, bypasses armour), line placement helper; **waterloggable**, as Create),
+  `DrillBlockEntity`, `DrillRenderer` (head turns; extract / submit), block, item, block entity type, stress impact
+  4, renderer, recipe, loot, models, textures, lang (name, death messages). Contraption drilling is not ported.
+- **Cobblegen optimisation (Create 6.0.10):** `CobbleGenOptimisation` + `CobbleGenLevel`. A drill facing a block that a
+  fluid interaction keeps regenerating, with a belt / depot / hopper under the target or an upward chute above it,
+  hands the drops straight to that inventory and never breaks the block: no block update, no fluid tick, no
+  regeneration. The result block is worked out by running NeoForge's registered fluid interactions against a level
+  wrapper that only records writes. Port change: NeoForge's private `FluidInteractionRegistry.INTERACTIONS` is read
+  by reflection (no mixins); if that ever fails the drill just breaks blocks normally. Cache cleared on world unload.
+- **Catnip:** `foundation/lib/levelWrappers/WrappedLevel` + `DummyLevelEntityGetter` (from Create-Fly's 26.1.2 Catnip,
+  MIT; NeoForge `dragonParts` signature; `addFreshEntity` does not re-home the entity).
+- **Saw:** uses `DrillBlock.getDamage` (its temporary copy removed), as in Create.
+
 ## Unreleased - Waterlogging pass
 
 Compiled (`compileJava`, `modkit check` clean), not tested in game. Every ported block that Create makes waterloggable

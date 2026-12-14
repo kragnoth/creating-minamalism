@@ -108,6 +108,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.BLAZE_CAKE.get());
 			output.accept(AllItems.CREATIVE_BLAZE_CAKE.get());
 			output.accept(AllItems.METAL_GIRDER.get()); // girders
+			output.accept(AllItems.MECHANICAL_DRILL.get()); // drill
 
 			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {
 				output.accept(item.get());

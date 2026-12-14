@@ -43,6 +43,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.simibubi.create.content.kinetics.drill.DrillBlockEntity;
 
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
@@ -259,6 +260,12 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("encased_fan", () -> new BlockEntityType<>(
 			(pos, state) -> new EncasedFanBlockEntity(AllBlockEntityTypes.ENCASED_FAN.get(), pos, state),
 			Set.of(AllBlocks.ENCASED_FAN.get())));
+
+	// drill
+	public static final Supplier<BlockEntityType<DrillBlockEntity>> DRILL =
+		BLOCK_ENTITY_TYPES.register("drill", () -> new BlockEntityType<>(
+			(pos, state) -> new DrillBlockEntity(AllBlockEntityTypes.DRILL.get(), pos, state),
+			Set.of(AllBlocks.MECHANICAL_DRILL.get())));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCK_ENTITY_TYPES.register(modEventBus);

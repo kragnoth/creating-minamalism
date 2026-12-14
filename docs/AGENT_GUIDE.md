@@ -40,7 +40,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 - Landed: kinetics, belts, depot, basin / mixer / press / compacting, heat (blaze burner), millstone, fan
   processing, crushing wheels, spout / item drain, fluid pipes / pump / tank, andesite + brass funnels, chutes,
   gearshift / clutch, zinc, brass + casings, sand paper, rose quartz, electron tube, natural stone palettes + their worldgen (W1),
-  deployer (block, renderer, belt / depot processing), item vault (V1), metal girders, connected textures (T1: `CTBlockStateModel`, client table
+  deployer (block, renderer, belt / depot processing), item vault (V1), metal girders, mechanical drill (stationary, with the 6.0.10 cobblegen optimisation), connected textures (T1: `CTBlockStateModel`, client table
   `AllCTBehaviours`; new CT blocks are one line there), shared UI / packets (M0), steam engine + boiler (M1).
 - Item vault (V1), chain drives (C1), M0, M1: landed. Open hand-off jobs: M2-M6 (`docs/handoff/README.md`).
 - Not yet (candidates): contraptions (the next epic), saw, tunnels, smart chute, vanilla-stone

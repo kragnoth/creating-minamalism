@@ -40,6 +40,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("deployer", 4d);
 		DEFAULT_IMPACTS.put("mechanical_arm", 2d);
 		DEFAULT_IMPACTS.put("mechanical_saw", 4d); // M2
+		DEFAULT_IMPACTS.put("mechanical_drill", 4.0d); // drill
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);

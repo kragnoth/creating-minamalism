@@ -1,5 +1,6 @@
 package com.simibubi.create;
 
+import com.simibubi.create.content.kinetics.drill.CobbleGenOptimisation;
 import java.util.Random;
 
 import org.slf4j.Logger;
@@ -137,6 +138,7 @@ public class Create {
 
 	private static void onUnloadWorld(LevelEvent.Unload event) {
 		TORQUE_PROPAGATOR.onUnloadWorld(event.getLevel());
+		CobbleGenOptimisation.invalidateWorld(event.getLevel());
 	}
 
 	public static Identifier asResource(String path) {
