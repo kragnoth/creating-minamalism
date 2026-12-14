@@ -6,6 +6,19 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Addon API for Blightworks
+
+Compiled (`compileJava`), not tested in game. Branch `blightworks-support`. Nothing in Create's own behaviour changes.
+
+- **Landed:** `api/registry/SimpleRegistry` + `impl/registry/SimpleRegistryImpl`, `TagProviderImpl` (as Create; `get(StateHolder)`
+  handles block and fluid states, no mixin accessor). `BlockStressValues.IMPACTS` / `CAPACITIES`: a registered value wins, else the
+  stress config as before. `foundation/item/TooltipModifier` + `ItemDescription` (hold-Shift summaries), run from
+  `CreateClient.onTooltip`; lang `tooltip.holdForDescription` / `holdForControls` / `keyShift` / `keyCtrl`.
+  `foundation/lib/lang/FontHelper.Palette`, `TooltipHelper.cutStringTextComponent`. `HorizontalAxisKineticBlock`.
+  `AllPartialModels.Partial.of(id)` (Flywheel's `PartialModel.of`). Create's `bracket_metal` / `bracket_plate_metal` textures.
+- **modkit:** rules `dirprop_create`, `bet_builder`, `deferred_props`, `lightblock_override`, `skylight_override`, `maxlight`;
+  `structural.py` writes `net.minecraft.world.level.redstone.@Nullable Orientation` (was a javac error).
+
 ## Unreleased - Mechanical arm (M3)
 
 Not compiled and not tested (no build in the hand-off sandbox): `modkit check` is clean, nothing more. Branch `handoff/M3`.
