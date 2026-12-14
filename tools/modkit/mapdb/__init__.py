@@ -1,0 +1,79 @@
+"""modkit mapdb: permanent old->new API mappings built from compiled jars (see build.py, Extract.java).
+
+Rows (jsonl.gz, first line = header):
+  {"kind":"class","old":"net/x/Foo","new":[{"to":"net/y/Foo","conf":0.9,"why":"..."}]}
+  {"kind":"method"|"field","old":"Entity.hurt(DamageSource, float) -> boolean","key":"net/.../Entity.hurt:(...)Z",
+   "evidence":30,"np":2,"new":[{"to":"...","key":"...","np":3,"conf":0.72,"why":"callsite 14/30","example":"Entity.baseTick"}]}
+conf is 0..1: 'same name, new signature' ~0.8, call-site evidence scales with how many of vanilla/NeoForge's own
+callers made the same switch, 'target deprecated' costs 0.25. An empty "new" means no replacement was found:
+the API was removed or redesigned (read the example callers / the new sources).
+"""
+import glob, gzip, json, os
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def dotted(internal):
+    return internal.replace('/', '.').replace('$', '.')
+
+
+class MapDB:
+    def __init__(self, paths=None):
+        self.members = defaultdict(list)   # (owner dotted, name) -> rows
+        self.by_name = defaultdict(list)   # name -> rows
+        self.classes = {}                  # old fq dotted -> row
+        self.labels = []
+        for p in paths or sorted(glob.glob(os.path.join(HERE, '*.jsonl.gz'))):
+            with gzip.open(p, 'rt', encoding='utf-8') as f:
+                head = json.loads(f.readline())
+                self.labels.append(head.get('mapdb', os.path.basename(p)))
+                for line in f:
+                    r = json.loads(line)
+                    if r['kind'] == 'class':
+                        self.classes[dotted(r['old'])] = r
+                        continue
+                    owner, _, rest = r['key'].partition(':')[0].rpartition('.')
+                    name = r['key'].partition(':')[0].rpartition('.')[2]
+                    self.members[(dotted(owner), name)].append(r)
+                    self.by_name[name].append(r)
+
+    def __bool__(self):
+        return bool(self.members or self.classes)
+
+    def lookup(self, owners, name, nargs=None):
+        """Rows for `name` declared on any of `owners` (fq, dotted), filtered by arity when given."""
+        out = []
+        for o in owners:
+            for r in self.members.get((o, name), []):
+                if nargs is None or r.get('np') in (None, nargs):
+                    out.append(r)
+        return out
+
+    def query(self, text):
+        """CLI search: 'Entity.hurt', 'hurt', 'net.minecraft.world.entity.Entity.hurt', or a class name."""
+        text = text.replace('#', '.').rstrip('()')
+        if '.' in text:
+            cls, _, name = text.rpartition('.')
+            hits = [r for (o, n), rs in self.members.items() if n == name and (o == cls or o.endswith('.' + cls)) for r in rs]
+            if hits:
+                return hits
+            hits = [r for o, r in self.classes.items() if o == text or o.endswith('.' + text)]
+            if hits:
+                return hits
+            return [r for (o, n), rs in self.members.items() if o == text or o.endswith('.' + text) for r in rs]
+        return self.by_name.get(text, []) + [r for o, r in self.classes.items() if o.endswith('.' + text)]
+
+
+def fmt(r, top=3, min_conf=0.0):
+    if r['kind'] == 'class':
+        c = r['new']
+        return f"CLASS {r['old']} -> " + (' | '.join(f"{x['to']} [{x['conf']:.2f} {x['why']}]" for x in c) or '(removed)')
+    cands = [x for x in r['new'] if x['conf'] >= min_conf][:top]
+    lines = [f"{r['old']}   (evidence: {r['evidence']} callers)"]
+    for x in cands:
+        ex = f" e.g. {x['example']}" if x.get('example') else ''
+        lines.append(f"    {x['conf']:.2f}  {x['to']}   [{x['why']}{ex}]")
+    if not cands:
+        lines.append('    (no replacement found: removed or redesigned)')
+    return '\n'.join(lines)

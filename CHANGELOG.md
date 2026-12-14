@@ -6,6 +6,25 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - modkit: mapdb, a permanent 1.21.1 -> 26.1.2 API map
+
+Tooling only.
+
+- **`tools/modkit/mapdb/`**: `Extract.java` (ASM) dumps classes, members and every method's references from the
+  compiled jars; `build.py` matches both versions and writes `1.21.1-26.1.2.jsonl.gz` (15.8k gone/narrowed members,
+  1.2k class rows; 5.6k with a >= 0.7 candidate). Evidence: vanilla/NeoForge call sites that switched to something
+  else, same name with a new signature, body overlap (renames), deprecation penalty, package moves. Rebuilding takes
+  ~13 s.
+- **`modkit map <Member...>`**: look up what replaced a member. **`modkit mapdb-build`**: rebuild for a version pair.
+- **migrate / port** use the map as evidence (classes, methods, fields); same-arity renames at >= 0.90 are applied.
+  On five Hallmarked 1.21.1 files: confident suggestions 14 -> 16 of 25 breaks, no break left without a candidate
+  (EntityType.create(Level) -> create(Level, EntitySpawnReason) at 0.99, getOwnerUUID -> getOwnerReference,
+  DataComponentPatch.get -> NeoForge's getPatch). Biggest gain is for mods modkit hasn't learned from yet.
+- Checked against tonight's hand fixes: hurt -> hurtServer, moveTo -> snapTo, registryOrThrow -> lookupOrThrow,
+  hasPermissions -> permissions().hasPermission, Inventory.items -> getNonEquipmentItems(), withPermission(int) ->
+  withPermission(PermissionSet), setProfession/setLevel -> withProfession/withLevel, ResourceKey.location ->
+  identifier: all ranked first.
+
 ## Unreleased - modkit: 26.1 GUI rules, moved-method guard (from the Hallmarked port)
 
 Tooling only. Found while porting Hallmarked (a non-Create mod) with modkit.

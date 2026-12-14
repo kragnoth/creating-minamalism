@@ -46,6 +46,8 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
 | `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with access (shown unless public), param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
+| `map Member.. [--top N] [--min C]` | what replaced a 1.21.1 member in 26.1.2, from the permanent mapdb: ranked candidates with confidence 0-1, evidence (`callsite n/m`, signature, body overlap) and a vanilla example caller. Try this before `api` or reading sources. |
+| `mapdb-build --old JARS --new JARS --label A->B` | rebuild the API map from compiled jars (~13 s, no tokens). |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
 | `refdiff FILE..` | diff of a ported file vs the reference file at the same package path, imports/comments/whitespace stripped: only what the port changed. |
 | `fly REGEX [--show \| --copy DIR]` | searches the pinned Create-Fly snapshot (`fly_root`, fetch with `tools/fly/fetch.sh`): Catnip, Ponder, Flywheel and Create already on MC 26.1.2 (Fabric). Lists matches under their original package names; `--show` prints the file with packages mapped back (`net.createmod.catnip/ponder`, `dev.engine_room.flywheel`, `com.simibubi.create`); `--copy DIR` writes it there and lists the Fabric imports to replace. |
@@ -84,7 +86,37 @@ definite assignment, resources not named in Java strings.
 - What to port next: `port-data --kinds recipe` and read the blocker histogram (top item unlocks most content).
 - Fixing a wrong 26.x API call: `sig` prints the real candidates; open the MC/NeoForge source for the class named.
 
+## mapdb: permanent old->new API map (check here before reading sources)
+`tools/modkit/mapdb/1.21.1-26.1.2.jsonl.gz` maps every Minecraft / NeoForge member that is gone (or went private)
+between 1.21.1 and 26.1.2 to its likely replacement, with a confidence 0-1 and the evidence. Built once from the
+compiled jars, so agents look things up instead of re-deriving them:
+
+```
+python3 tools/modkit/modkit.py map Entity.hurt Inventory.items registryOrThrow
+Entity.hurt(DamageSource, float) -> boolean   (evidence: 30 callers)
+    0.72  Entity.hurtServer(ServerLevel, DamageSource, float) -> boolean   [callsite 14/30 e.g. DamageCommand.damage]
+    0.60  Entity.hurt(DamageSource, float) -> void   [same name, new signature; callsite 10/30; target deprecated]
+```
+
+Evidence kinds (they add up when they agree):
+* **callsite n/m** - of the m vanilla/NeoForge methods that called the old member, n call the candidate instead in
+  26.1.2. The strongest signal: Mojang and NeoForge ported their own code.
+* **same name, new signature** - the class (or a supertype) kept the name with different parameters/return.
+* **body overlap x%** - a new member of the same class references the same things (renames: getHolder -> get).
+* **target deprecated** - candidate exists but is @Deprecated in 26.1.2 (-0.25).
+* class rows: a class that vanished, matched to a same-named class elsewhere by member overlap (package moves).
+
+No candidate = removed or redesigned (events turned into data, IItemHandler -> transfer API): look at the old
+callers' new code. `migrate` (and so `port`) uses the map automatically; with `same arity` and >= 0.90 it applies
+the rename. `MODKIT_NO_MAPDB=1` turns it off for comparison.
+
+Rebuild for another version pair (seconds, no tokens; needs java + an ASM jar, found in `~/.gradle` automatically):
+`modkit mapdb-build --old <old patched MC+Neo jars> --new <new jars> --label 1.21.1->26.1.2`. The patched jars come
+from `./gradlew createMinecraftArtifacts` in any project on that version (`build/moddev/artifacts/`); for 26.1 add
+NeoForge's `neoforge-<ver>-universal.jar` from the Gradle cache (the 1.21.1 patched jar already contains NeoForge).
+
 ## migrate scoring (0-100)
+mapdb candidates score conf x 100 (see the mapdb section).
 100 unique same-signature rename in the class hierarchy | 98/92 learned from your own ported files | 99 same override name, params changed
 (shows new signature) | 85 static helper became an instance method of its first parameter's class | 55-65 similar name / similar
 signature | 45 Codec on a related type. Score < 80 = suggestion only. Not solvable by it: paradigm changes (NBT -> ValueInput/Output,

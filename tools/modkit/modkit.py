@@ -1225,6 +1225,38 @@ def _find_types(idx, name):
     return sorted(hits, key=len)[:6]
 
 
+def cmd_map(a):
+    """Permanent old->new API map (tools/modkit/mapdb): what replaced a 1.21.1 member, with confidence + evidence."""
+    import mapdb
+    db = mapdb.MapDB()
+    if not db:
+        print('no mapdb data: run `modkit mapdb-build`'); return 1
+    for q in a.queries:
+        rows = db.query(q)
+        if not rows:
+            print(f'{q}: not in the map (unchanged, or not a Minecraft/NeoForge member)'); continue
+        for r in rows[:a.limit]:
+            print(mapdb.fmt(r, top=a.top, min_conf=a.min))
+        if len(rows) > a.limit: print(f'... {len(rows) - a.limit} more (--limit)')
+
+
+def cmd_mapdb_build(a):
+    """Rebuild a mapdb file from two sets of compiled jars (seconds; no tokens). Needs java + an ASM jar."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    asm = a.asm or next(iter(sorted(__import__('glob').glob(os.path.expanduser('~/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/*/*/asm-*.jar')))), None)
+    if not asm: print('no ASM jar found: pass --asm'); return 1
+    java = a.java or 'java'
+    tmp = os.path.join(here, 'mapdb', '.work'); os.makedirs(tmp, exist_ok=True)
+    dumps = []
+    for side, jars in (('old', a.old), ('new', a.new)):
+        out = os.path.join(tmp, side + '.tsv.gz')
+        subprocess.run([java, '-cp', asm, os.path.join(here, 'mapdb', 'Extract.java'), out] + jars, check=True)
+        dumps.append(out)
+    dest = os.path.join(here, 'mapdb', f'{a.label.replace("->", "-")}.jsonl.gz')
+    subprocess.run([sys.executable, os.path.join(here, 'mapdb', 'build.py'), dumps[0], dumps[1], dest, '--label', a.label], check=True)
+    print('wrote', dest)
+
+
 def cmd_api(a):
     """Compact member list of a Minecraft / NeoForge / project type (instead of opening a 3000-line source file)."""
     c = Cfg(a.cfg); idx = c.index()
@@ -1470,6 +1502,8 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('map', parents=[com], help='what replaced an old API member (permanent mapdb)'); p.add_argument('queries', nargs='+'); p.add_argument('--top', type=int, default=3); p.add_argument('--min', type=float, default=0.0); p.add_argument('--limit', type=int, default=6); p.set_defaults(f=cmd_map)
+    p = sp.add_parser('mapdb-build', parents=[com], help='rebuild the API map from old/new jars'); p.add_argument('--old', nargs='+', required=True); p.add_argument('--new', nargs='+', required=True); p.add_argument('--label', required=True, help='e.g. 1.21.1->26.1.2'); p.add_argument('--asm'); p.add_argument('--java'); p.set_defaults(f=cmd_mapdb_build)
     p = sp.add_parser('api', parents=[com], help='member signatures of a type'); p.add_argument('types', nargs='+'); p.add_argument('--grep'); p.add_argument('--inherited', action='store_true'); p.add_argument('--fields', action='store_true'); p.add_argument('--no-ctors', action='store_true'); p.set_defaults(f=cmd_api)
     p = sp.add_parser('install', parents=[com], help='merge a staged resource tree'); p.add_argument('dir'); p.add_argument('--rm', action='store_true'); p.set_defaults(f=cmd_install)
     p = sp.add_parser('brief', parents=[com], help='project snapshot for an LLM'); p.add_argument('--missing', action='store_true'); p.add_argument('--commits', type=int, default=8); p.add_argument('--entries', type=int, default=8); p.set_defaults(f=cmd_brief)
