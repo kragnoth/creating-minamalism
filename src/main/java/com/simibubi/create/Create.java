@@ -83,6 +83,7 @@ public class Create {
 		AllRecipeTypes.register(modEventBus);
 		AllDataComponents.register(modEventBus);
 		AllMenuTypes.register(modEventBus);
+		AllEntityTypes.register(modEventBus);
 		AllItemAttributeTypes.register(modEventBus);
 		AllParticleTypes.register(modEventBus);
 		AllSoundEvents.register(modEventBus);

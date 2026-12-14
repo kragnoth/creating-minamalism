@@ -569,7 +569,7 @@ def cmd_port_data(a):
                     for f in fs:
                         if not f.endswith('.json'): continue
                         fp = os.path.join(dp, f)
-                        if a.glob and not re.search(a.glob, os.path.relpath(fp, base)): continue
+                        if a.glob and not glob_match(a.glob, os.path.relpath(fp, base)): continue
                         try: d = json.load(open(fp))
                         except Exception: continue
                         ids = []
@@ -636,6 +636,15 @@ def cmd_port_data(a):
         print('# dry run; add --copy [--convert] to write portable files')
 
 
+def glob_match(pat, rel):
+    """--glob: comma-separated shell globs (*chassis*,*sail*) or, if it is not one, a regex searched in the path."""
+    import fnmatch
+    if any(ch in pat for ch in '*?[') and not pat.startswith('^'):
+        return any(fnmatch.fnmatch(rel, g.strip()) or fnmatch.fnmatch(os.path.basename(rel), g.strip())
+                   for g in pat.split(','))
+    return re.search(pat, rel) is not None
+
+
 def cmd_port_assets(a):
     c = Cfg(a.cfg)
     ns, rns = c.namespace, c.ref_ns
@@ -676,13 +685,15 @@ def cmd_port_assets(a):
                     if ln.startswith('mtllib'):
                         mt = ln.split(None, 1)[1].strip()
                         put(os.path.join(os.path.dirname(op), mt), os.path.join(base, mt))
-    def tex(p):
+    def tex(p, optional=False):
         if ('t', p) in seen: return
         seen.add(('t', p))
         for ext in ('.png', '.png.mcmeta'):
             f = ref('textures/' + p + ext)
             if f: put('textures/' + p + ext, f)
-            elif ext == '.png': print('  missing ref texture', p)
+            elif ext == '.png' and not optional: print('  missing ref texture', p)
+        # connected textures: a CT sprite shift on <name> reads the sheet <name>_connected (AllSpriteShifts)
+        if not p.endswith('_connected'): tex(p + '_connected', optional=True)
     def walk_models(x):
         if isinstance(x, dict):
             if isinstance(x.get('model'), str): model(x['model'])

@@ -5,6 +5,27 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Contraption parts (C1p): chassis, super glue, sails
+
+Compiled (`compileJava`, `modkit check` clean), not tested in game.
+
+- **Chassis:** linear, secondary linear and radial chassis (`AbstractChassisBlock`, `ChassisBlockEntity` with the
+  range scroll value, `ChassisRangeDisplay` outlines), sticky sides with slime balls / glue, Create's linear chassis
+  connected textures (`AllCTBehaviours`), `kinetics.maxChassisRange` config.
+- **Super glue:** item (99 uses), `SuperGlueEntity` (`AllEntityTypes`, Create's id / settings, never drawn),
+  area selection (`CreateClient.GLUE_HANDLER`: tick + use / attack input), placing blocks with glue in the off hand,
+  removal; packets `glue_in_area`, `glue_removed`, `glue_effect`; `slime_added` sound.
+- **Sails:** sail frame, white sail and the 15 dyed sails (`AllBlocks.DYED_SAILS` map), dyeing / placement helper,
+  `windmill_sails` tag, sail frame in `fan_transparent`.
+- **API:** Create's `BlockMovementChecks` + `BlockMovementChecksImpl` (cases for unported blocks left out and listed
+  in the class doc), `ContraptionMovementSetting`, `RaycastHelper`, Catnip `RayTraceLevel`,
+  `LangBuilder.sendStatus / sendChat`.
+- Recipes, loot tables (dyed sails drop a white sail), lang, models, textures.
+- Not here: the mechanical / windmill bearing (their block entities are the contraption controllers: C1a), sticker,
+  advancements, schematic requirements.
+- **modkit:** `port-assets` also copies a texture's `_connected` CT sheet; `port-data --glob` takes shell globs
+  (`*chassis*,*sail*`) as well as a regex.
+
 ## Unreleased - List filter and attribute filter
 
 Tested in game by the owner (2026-12-14).

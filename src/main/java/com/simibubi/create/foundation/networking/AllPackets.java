@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.networking;
 
+import com.simibubi.create.content.contraptions.glue.GlueEffectPacket;
+import com.simibubi.create.content.contraptions.glue.SuperGlueRemovalPacket;
+import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionPacket;
 import com.simibubi.create.content.kinetics.mechanicalArm.ArmPlacementPacket;
 import com.simibubi.create.content.kinetics.transmission.sequencer.ConfigureSequencedGearshiftPacket;
 import com.simibubi.create.content.logistics.filter.FilterScreenPacket;
@@ -8,6 +11,7 @@ import com.simibubi.create.foundation.gui.menu.ClearMenuPacket;
 import com.simibubi.create.foundation.gui.menu.GhostItemSubmitPacket;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
+import net.minecraft.network.protocol.Packet;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -38,6 +42,11 @@ public class AllPackets {
 		registrar.playToServer(GhostItemSubmitPacket.TYPE, GhostItemSubmitPacket.STREAM_CODEC,
 			GhostItemSubmitPacket::handle);
 		registrar.playToServer(ClearMenuPacket.TYPE, ClearMenuPacket.STREAM_CODEC, ClearMenuPacket::handle);
+		registrar.playToServer(SuperGlueSelectionPacket.TYPE, SuperGlueSelectionPacket.STREAM_CODEC,
+			SuperGlueSelectionPacket::handle);
+		registrar.playToServer(SuperGlueRemovalPacket.TYPE, SuperGlueRemovalPacket.STREAM_CODEC,
+			SuperGlueRemovalPacket::handle);
+		registrar.playToClient(GlueEffectPacket.TYPE, GlueEffectPacket.STREAM_CODEC, GlueEffectPacket::handle);
 	}
 
 }

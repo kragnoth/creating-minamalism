@@ -121,6 +121,10 @@ public class AllConfigs {
 	public static final ModConfigSpec.DoubleValue CRANK_HUNGER_MULTIPLIER = BUILDER
 		.comment("multiplier used for calculating exhaustion from speed when a crank is turned.")
 		.defineInRange("crankHungerMultiplier", .01d, 0, 1);
+	// C1p: Create: CKinetics.maxChassisRange
+	public static final ModConfigSpec.IntValue MAX_CHASSIS_RANGE = BUILDER
+		.comment("Maximum value of a chassis attachment range.")
+		.defineInRange("maxChassisRange", 16, 1, Integer.MAX_VALUE);
 
 	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
 	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();
@@ -385,6 +389,10 @@ public class AllConfigs {
 
 	public static float crankHungerMultiplier() {
 		return get(CRANK_HUNGER_MULTIPLIER).floatValue();
+	}
+
+	public static int maxChassisRange() {
+		return get(MAX_CHASSIS_RANGE);
 	}
 
 	public static double getStressImpact(Identifier blockId) {

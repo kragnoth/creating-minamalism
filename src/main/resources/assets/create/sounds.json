@@ -20,5 +20,6 @@
   },
   "saw_activate_wood": {"sounds": [{"type": "event", "name": "minecraft:entity.boat.paddle_land"}], "subtitle": "create.subtitle.saw_activate_wood"},
   "saw_activate_stone": {"sounds": [{"type": "event", "name": "minecraft:ui.stonecutter.take_result"}], "subtitle": "create.subtitle.saw_activate_stone"},
-  "cranking": {"sounds": [{"type": "event", "name": "minecraft:block.wood.place"}], "subtitle": "create.subtitle.cranking"}
+  "cranking": {"sounds": [{"type": "event", "name": "minecraft:block.wood.place"}], "subtitle": "create.subtitle.cranking"},
+  "slime_added": {"sounds": [{"type": "event", "name": "minecraft:block.slime_block.place"}], "subtitle": "create.subtitle.slime_added"}
 }

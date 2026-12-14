@@ -2,9 +2,9 @@ package com.simibubi.create;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -12,18 +12,19 @@ import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 
+import com.simibubi.create.content.contraptions.chassis.LinearChassisBlock;
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
-import com.simibubi.create.content.decoration.girder.ConnectedGirderModel;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+import com.simibubi.create.content.decoration.girder.ConnectedGirderModel;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks.Stone;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankModel;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
-import com.simibubi.create.content.logistics.vault.ItemVaultCTBehaviour;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+import com.simibubi.create.content.logistics.vault.ItemVaultCTBehaviour;
 import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
@@ -48,7 +49,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * behaviours, shifts and predicates. Read once per model bake ({@link #wrapModels}), when every block exists.
  * <p>
  * Listed: casings, encased shafts / cogwheels / large cogwheels, gearbox, encased fluid pipe, palette layered /
- * pillar, fluid tank, item vault, metal girders. Addon blocks: {@link #connectedTextures}, {@link #casingConnectivity},
+ * pillar, fluid tank, item vault, metal girders, linear chassis. Addon blocks: {@link #connectedTextures}, {@link #casingConnectivity},
  * {@link #blockModel}, {@link #casing}.
  */
 public final class AllCTBehaviours {
@@ -137,6 +138,10 @@ public final class AllCTBehaviours {
 			ct(models, AllPaletteBlocks.get(v + "_pillar")
 				.get(), new RotatedPillarCTBehaviour(palette(v, Palette.PILLAR), palette(v, Palette.CAP)));
 		}
+
+		// AllBlocks.LINEAR_CHASSIS / SECONDARY_LINEAR_CHASSIS: connectedTextures(ChassisCTBehaviour::new)
+		ct(models, AllBlocks.LINEAR_CHASSIS.get(), new LinearChassisBlock.ChassisCTBehaviour());
+		ct(models, AllBlocks.SECONDARY_LINEAR_CHASSIS.get(), new LinearChassisBlock.ChassisCTBehaviour());
 
 		// AllBlocks.ITEM_VAULT
 		ct(models, AllBlocks.ITEM_VAULT.get(), new ItemVaultCTBehaviour());

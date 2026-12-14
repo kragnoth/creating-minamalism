@@ -3,6 +3,9 @@ package com.simibubi.create;
 import java.util.ArrayList;
 import java.util.Map;
 
+import com.simibubi.create.content.contraptions.chassis.ChassisRangeDisplay;
+import com.simibubi.create.content.contraptions.glue.SuperGlueRenderer;
+import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionHandler;
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
 import com.simibubi.create.content.decoration.girder.GirderWrenchBehavior;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
@@ -74,6 +77,7 @@ import com.simibubi.create.foundation.recipe.CreateRecipeAccess;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 import com.simibubi.create.infrastructure.config.CClient;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -92,6 +96,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
@@ -105,6 +110,9 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
+
+	/** Create's CreateClient.GLUE_HANDLER: super glue area selection (C1p). */
+	public static final SuperGlueSelectionHandler GLUE_HANDLER = new SuperGlueSelectionHandler();
 
 	/** Create's casing connectivity table (filled by {@link AllCTBehaviours}). */
 	public static final CasingConnectivity CASING_CONNECTIVITY = new CasingConnectivity();
@@ -167,6 +175,8 @@ public class CreateClient {
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
 		GirderWrenchBehavior.tick();
+		GLUE_HANDLER.tick(); // C1p
+		ChassisRangeDisplay.tick(); // C1p
 		AnimationTickHolder.tick(Minecraft.getInstance());
 		ServerSpeedProvider.clientTick(); // C0
 		Outliner.getInstance().tickOutlines();
@@ -191,8 +201,22 @@ public class CreateClient {
 		FilteringRenderer.submit(event);
 	}
 
+	/** Create's InputEvents.onClickInput (the super glue part): use / attack while holding glue. */
+	@SubscribeEvent
+	static void onClickInput(InputEvent.InteractionKeyMappingTriggered event) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.screen != null)
+			return;
+		KeyMapping key = event.getKeyMapping();
+		if (key == mc.options.keyUse || key == mc.options.keyAttack) {
+			if (GLUE_HANDLER.onMouseInput(key == mc.options.keyAttack))
+				event.setCanceled(true);
+		}
+	}
+
 	@SubscribeEvent
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+		event.registerEntityRenderer(AllEntityTypes.SUPER_GLUE.get(), SuperGlueRenderer::new); // C1p
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_ARM.get(), ArmRenderer::new);

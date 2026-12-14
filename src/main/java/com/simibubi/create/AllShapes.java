@@ -61,6 +61,13 @@ public class AllShapes {
 	public static final VoxelShape SPEED_CONTROLLER = Shapes.or(Block.box(0, 0, 0, 16, 4, 16),
 		Block.box(1, 1, 1, 15, 13, 15), Block.box(0, 8, 0, 16, 14, 16));
 
+	// C1p. Create: SAIL_FRAME_COLLISION = shape(0, 5, 0, 16, 9, 16).erase(2, 0, 2, 14, 16, 14).forDirectional(),
+	// SAIL_FRAME = shape(0, 5, 0, 16, 9, 16).forDirectional(), SAIL = shape(0, 5, 0, 16, 10, 16).forDirectional() (UP)
+	public static final VoxelShaper SAIL_FRAME_COLLISION = VoxelShaper.forDirectional(
+		Shapes.join(Block.box(0, 5, 0, 16, 9, 16), Block.box(2, 0, 2, 14, 16, 14), BooleanOp.ONLY_FIRST), Direction.UP);
+	public static final VoxelShaper SAIL_FRAME = VoxelShaper.forDirectional(Block.box(0, 5, 0, 16, 9, 16), Direction.UP);
+	public static final VoxelShaper SAIL = VoxelShaper.forDirectional(Block.box(0, 5, 0, 16, 10, 16), Direction.UP);
+
 	public static final VoxelShaper PUMP = VoxelShaper.forDirectional(Block.box(2, 0, 2, 14, 16, 14), Direction.UP);
 
 	/** Create: EIGHT_VOXEL_POLE (glass pipes). */

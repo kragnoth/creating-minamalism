@@ -121,6 +121,13 @@ public class AllCreativeModeTabs {
 			output.accept(AllFluids.HONEY.bucket.get());
 			output.accept(AllFluids.CHOCOLATE.bucket.get());
 			output.accept(AllItems.MECHANICAL_DRILL.get()); // drill
+			// C1p: Create's order
+			output.accept(AllItems.LINEAR_CHASSIS.get());
+			output.accept(AllItems.SECONDARY_LINEAR_CHASSIS.get());
+			output.accept(AllItems.RADIAL_CHASSIS.get());
+			output.accept(AllItems.SUPER_GLUE.get());
+			output.accept(AllItems.SAIL_FRAME.get());
+			output.accept(AllItems.SAIL.get());
 
 			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {
 				output.accept(item.get());

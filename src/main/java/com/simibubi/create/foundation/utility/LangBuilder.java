@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Stand-in for Catnip's {@code net.createmod.catnip.lang.LangBuilder} (Catnip is not available for 26.1.2): the
@@ -98,6 +99,16 @@ public class LangBuilder {
 
 	public String string() {
 		return component().getString();
+	}
+
+	/** Catnip: shows the line above the hotbar. */
+	public void sendStatus(Player player) {
+		player.sendOverlayMessage(component());
+	}
+
+	/** Catnip: sends the line to the player's chat. */
+	public void sendChat(Player player) {
+		player.sendSystemMessage(component());
 	}
 
 	public void forGoggles(List<? super MutableComponent> tooltip) {

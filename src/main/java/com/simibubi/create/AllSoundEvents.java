@@ -28,6 +28,8 @@ public class AllSoundEvents {
 	public static final DeferredHolder<SoundEvent, SoundEvent> SAW_ACTIVATE_STONE = register("saw_activate_stone");
 	// M4: Create: playExisting(SoundEvents.WOOD_PLACE, .075f, .5f) (volume / pitch factors)
 	public static final DeferredHolder<SoundEvent, SoundEvent> CRANKING = register("cranking");
+	// Super glue: redirects to the vanilla slime block place sound (sounds.json), as in Create
+	public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_ADDED = register("slime_added");
 
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Create.asResource(name)));

@@ -241,6 +241,9 @@
     "create:brown_valve_handle",
     "create:green_valve_handle",
     "create:red_valve_handle",
-    "create:black_valve_handle"
+    "create:black_valve_handle",
+    "create:linear_chassis",
+    "create:radial_chassis",
+    "create:secondary_linear_chassis"
   ]
 }

@@ -4,6 +4,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import com.simibubi.create.content.contraptions.bearing.BlankSailBlockItem;
+import com.simibubi.create.content.contraptions.glue.SuperGlueItem;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.equipment.sandPaper.SandPaperItem;
 import com.simibubi.create.content.equipment.wrench.WrenchItem;
@@ -288,6 +290,21 @@ public class AllItems {
 	public static final DeferredItem<ListFilterItem> FILTER = ITEMS.registerItem("filter", FilterItem::regular);
 	public static final DeferredItem<AttributeFilterItem> ATTRIBUTE_FILTER =
 		ITEMS.registerItem("attribute_filter", FilterItem::attribute);
+	// C1p
+	public static final DeferredItem<BlockItem> LINEAR_CHASSIS = ITEMS.registerSimpleBlockItem(AllBlocks.LINEAR_CHASSIS);
+	// C1p
+	public static final DeferredItem<BlockItem> RADIAL_CHASSIS = ITEMS.registerSimpleBlockItem(AllBlocks.RADIAL_CHASSIS);
+	// C1p
+	public static final DeferredItem<BlankSailBlockItem> SAIL = ITEMS.registerItem("white_sail",
+		p -> new BlankSailBlockItem(AllBlocks.SAIL.get(), p), p -> p.useBlockDescriptionPrefix());
+	// C1p
+	public static final DeferredItem<BlockItem> SAIL_FRAME = ITEMS.registerSimpleBlockItem(AllBlocks.SAIL_FRAME);
+	// C1p
+	public static final DeferredItem<BlockItem> SECONDARY_LINEAR_CHASSIS = ITEMS.registerSimpleBlockItem(AllBlocks.SECONDARY_LINEAR_CHASSIS);
+
+	// C1p: Create: stacksTo(1), durability(99), tag minecraft:durability_enchantable
+	public static final DeferredItem<SuperGlueItem> SUPER_GLUE = ITEMS.registerItem("super_glue", SuperGlueItem::new,
+		p -> p.stacksTo(1).durability(99));
 
 	public static void register(IEventBus modEventBus) {
 		ITEMS.register(modEventBus);

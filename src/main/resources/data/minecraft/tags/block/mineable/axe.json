@@ -35,6 +35,11 @@
     "create:mechanical_drill",
     "create:hand_crank",
     "create:rotation_speed_controller",
-    "create:sequenced_gearshift"
+    "create:sequenced_gearshift",
+    "create:linear_chassis",
+    "create:radial_chassis",
+    "create:white_sail",
+    "create:sail_frame",
+    "create:secondary_linear_chassis"
   ]
 }

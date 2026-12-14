@@ -5,9 +5,9 @@ import java.util.Map;
 
 import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
-import com.simibubi.create.foundation.lib.data.Couple;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.block.connected.CTType;
+import com.simibubi.create.foundation.lib.data.Couple;
 import com.simibubi.create.foundation.lib.render.SpriteShiftEntry;
 import com.simibubi.create.foundation.lib.render.SpriteShifter;
 
@@ -39,6 +39,11 @@ public class AllSpriteShifts {
 
 	/** Create: GIRDER_POLE (vertical CT on plain girder poles). */
 	public static final CTSpriteShiftEntry GIRDER_POLE = vertical("girder_pole_side");
+
+	/** Create: linear chassis CT (C1p). */
+	public static final CTSpriteShiftEntry CHASSIS_SIDE = omni("linear_chassis_side"),
+		SECONDARY_CHASSIS_SIDE = omni("secondary_linear_chassis_side"), CHASSIS = omni("linear_chassis_end"),
+		CHASSIS_STICKY = omni("linear_chassis_end_sticky");
 
 	public static final CTSpriteShiftEntry ANDESITE_CASING = omni("andesite_casing"),
 		BRASS_CASING = omni("brass_casing"), COPPER_CASING = omni("copper_casing");

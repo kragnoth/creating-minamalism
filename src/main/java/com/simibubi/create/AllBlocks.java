@@ -3,10 +3,13 @@ package com.simibubi.create;
 import java.util.EnumMap;
 import java.util.Map;
 
-import com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock;
-import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
+import com.simibubi.create.content.contraptions.bearing.SailBlock;
+import com.simibubi.create.content.contraptions.chassis.LinearChassisBlock;
+import com.simibubi.create.content.contraptions.chassis.RadialChassisBlock;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+import com.simibubi.create.content.decoration.girder.GirderBlock;
+import com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlock;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlock;
@@ -15,42 +18,49 @@ import com.simibubi.create.content.fluids.pump.PumpBlock;
 import com.simibubi.create.content.fluids.spout.SpoutBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.kinetics.belt.BeltBlock;
+import com.simibubi.create.content.kinetics.chainDrive.ChainDriveBlock;
+import com.simibubi.create.content.kinetics.chainDrive.ChainGearshiftBlock;
+import com.simibubi.create.content.kinetics.crank.HandCrankBlock;
+import com.simibubi.create.content.kinetics.crank.ValveHandleBlock;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlock;
 import com.simibubi.create.content.kinetics.crusher.CrushingWheelControllerBlock;
+import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
+import com.simibubi.create.content.kinetics.drill.DrillBlock;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
 import com.simibubi.create.content.kinetics.gauge.GaugeBlock;
 import com.simibubi.create.content.kinetics.gearbox.GearboxBlock;
-import com.simibubi.create.content.kinetics.transmission.ClutchBlock;
-import com.simibubi.create.content.kinetics.transmission.GearshiftBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamHousingStructuralBlock;
 import com.simibubi.create.content.kinetics.hydrodam.HydroDamStructuralBlock;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlock;
 import com.simibubi.create.content.kinetics.millstone.MillstoneBlock;
 import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlock;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
-import com.simibubi.create.content.kinetics.deployer.DeployerBlock;
-import com.simibubi.create.content.kinetics.saw.SawBlock;
 import com.simibubi.create.content.kinetics.press.MechanicalPressBlock;
+import com.simibubi.create.content.kinetics.saw.SawBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock;
-import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlock;
-import com.simibubi.create.content.kinetics.steamEngine.SteamEngineBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlock;
+import com.simibubi.create.content.kinetics.steamEngine.SteamEngineBlock;
+import com.simibubi.create.content.kinetics.transmission.ClutchBlock;
+import com.simibubi.create.content.kinetics.transmission.GearshiftBlock;
+import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock;
 import com.simibubi.create.content.kinetics.waterwheel.LargeWaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlock;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelStructuralBlock;
 import com.simibubi.create.content.logistics.chute.ChuteBlock;
-import com.simibubi.create.content.logistics.vault.ItemVaultBlock;
 import com.simibubi.create.content.logistics.depot.DepotBlock;
 import com.simibubi.create.content.logistics.funnel.AndesiteFunnelBlock;
-import com.simibubi.create.content.logistics.funnel.BrassFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
+import com.simibubi.create.content.logistics.funnel.BrassFunnelBlock;
+import com.simibubi.create.content.logistics.vault.ItemVaultBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.content.processing.burner.LitBlazeBurnerBlock;
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmBlock;
 
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
@@ -62,13 +72,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import com.simibubi.create.content.decoration.girder.GirderBlock;
-import com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock;
-import com.simibubi.create.content.kinetics.drill.DrillBlock;
-import com.simibubi.create.content.kinetics.crank.HandCrankBlock;
-import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlock;
-import com.simibubi.create.content.kinetics.speedController.SpeedControllerBlock;
-import com.simibubi.create.content.kinetics.crank.ValveHandleBlock;
 
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
@@ -499,6 +502,37 @@ public class AllBlocks {
 	// M4: Create: SharedProperties::stone, mapColor(MapColor.TERRACOTTA_BROWN), axe or pickaxe
 	public static final DeferredBlock<SequencedGearshiftBlock> SEQUENCED_GEARSHIFT = BLOCKS.registerBlock(
 		"sequenced_gearshift", SequencedGearshiftBlock::new, p -> stone(p).mapColor(MapColor.TERRACOTTA_BROWN));
+
+	// C1p: Create: SharedProperties::wooden, mapColor(MapColor.TERRACOTTA_BROWN), axe or pickaxe
+	public static final DeferredBlock<LinearChassisBlock> LINEAR_CHASSIS = BLOCKS.registerBlock("linear_chassis", LinearChassisBlock::new,
+		p -> wooden(p).mapColor(MapColor.TERRACOTTA_BROWN));
+
+	// C1p: Create: SharedProperties::wooden, mapColor(MapColor.DIRT), axe or pickaxe
+	public static final DeferredBlock<RadialChassisBlock> RADIAL_CHASSIS = BLOCKS.registerBlock("radial_chassis", RadialChassisBlock::new,
+		p -> wooden(p).mapColor(MapColor.DIRT));
+
+	// C1p: Create: SharedProperties::wooden, mapColor(MapColor.SNOW).sound(SoundType.SCAFFOLDING).noOcclusion(), axe
+	public static final DeferredBlock<SailBlock> SAIL = BLOCKS.registerBlock("white_sail",
+		p -> SailBlock.withCanvas(p, DyeColor.WHITE),
+		p -> wooden(p).mapColor(MapColor.SNOW).sound(SoundType.SCAFFOLDING).noOcclusion());
+
+	// C1p: Create: SharedProperties::wooden, mapColor(MapColor.DIRT).sound(SoundType.SCAFFOLDING).noOcclusion(), axe
+	public static final DeferredBlock<SailBlock> SAIL_FRAME = BLOCKS.registerBlock("sail_frame", SailBlock::frame,
+		p -> wooden(p).mapColor(MapColor.DIRT).sound(SoundType.SCAFFOLDING).noOcclusion());
+
+	/** Create's DYED_SAILS (a DyedBlockList; here a map): white is {@link #SAIL}, the rest drop a white sail. */
+	public static final Map<DyeColor, DeferredBlock<SailBlock>> DYED_SAILS = new EnumMap<>(DyeColor.class);
+
+	static {
+		for (DyeColor colour : DyeColor.values())
+			DYED_SAILS.put(colour, colour == DyeColor.WHITE ? SAIL
+				: BLOCKS.registerBlock(colour.getSerializedName() + "_sail", p -> SailBlock.withCanvas(p, colour),
+					p -> wooden(p).mapColor(colour.getMapColor()).sound(SoundType.SCAFFOLDING).noOcclusion()));
+	}
+
+	// C1p: Create: SharedProperties::wooden, mapColor(MapColor.PODZOL), axe or pickaxe
+	public static final DeferredBlock<LinearChassisBlock> SECONDARY_LINEAR_CHASSIS = BLOCKS.registerBlock("secondary_linear_chassis", LinearChassisBlock::new,
+		p -> wooden(p).mapColor(MapColor.PODZOL));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);
