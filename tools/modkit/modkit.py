@@ -1294,6 +1294,12 @@ def cmd_resfix(a):
     print(f'{"would change" if a.dry else "changed"} {changed} recipe files, {"would add" if a.dry else "added"} {made} item definitions')
 
 
+def cmd_addon_gap(a):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import addongap
+    return addongap.main(a.src)
+
+
 def cmd_needs(a):
     """Stored per-class API-change data (tools/modkit/portdata): what a mod's class uses that changed in 26.1.2."""
     import glob, gzip
@@ -1680,6 +1686,7 @@ def main():
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
     p = sp.add_parser('draft', parents=[com], help='extract stored convert drafts of unported classes'); p.add_argument('classes', nargs='+'); p.add_argument('--out', default='/tmp/drafts'); p.add_argument('--grep', action='store_true'); p.add_argument('--report', action='store_true'); p.set_defaults(f=cmd_draft)
+    p = sp.add_parser('addon-gap', parents=[com], help='Create/Catnip/Flywheel/Ponder classes an addon imports that the port lacks'); p.add_argument('src'); p.set_defaults(f=cmd_addon_gap)
     p = sp.add_parser('needs', parents=[com], help='stored API-change list for a class of an indexed mod (Create...)'); p.add_argument('classes', nargs='+'); p.add_argument('--top', type=int, default=40); p.add_argument('--limit', type=int, default=5); p.add_argument('--grep', action='store_true'); p.set_defaults(f=cmd_needs)
     p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)

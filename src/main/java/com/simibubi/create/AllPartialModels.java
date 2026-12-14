@@ -221,6 +221,23 @@ public class AllPartialModels {
 				.getStandaloneModel(keys.get(facing));
 		}
 
+		/**
+		 * Addon partial baked once per facing with Create's directional blockstate rotations (UP = as authored).
+		 * Call before models register, like {@link Partial#of}.
+		 */
+		public static DirectionalPartial of(Identifier modelId) {
+			DirectionalPartial partial = new DirectionalPartial(modelId, AllPartialModels::rotationFor);
+			ALL_DIRECTIONAL.add(partial);
+			return partial;
+		}
+
+		/** Same, with Create's horizontal blockstate rotations (NORTH = as authored; UP / DOWN unrotated). */
+		public static DirectionalPartial horizontal(Identifier modelId) {
+			DirectionalPartial partial = new DirectionalPartial(modelId, AllPartialModels::horizontalRotationFor);
+			ALL_DIRECTIONAL.add(partial);
+			return partial;
+		}
+
 		/** Oriented along the positive direction of {@code axis} (as axis blockstates are). */
 		public @Nullable BlockStateModelPart get(Axis axis) {
 			return get(Direction.get(Direction.AxisDirection.POSITIVE, axis));

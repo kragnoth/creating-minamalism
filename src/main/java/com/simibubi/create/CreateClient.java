@@ -85,6 +85,11 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.simibubi.create.foundation.item.TooltipModifier;
+import com.simibubi.create.foundation.lib.lang.FontHelper;
+import com.simibubi.create.foundation.item.ItemDescription;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -96,6 +101,23 @@ public class CreateClient {
 	public CreateClient(ModContainer modContainer) {
 		modContainer.registerConfig(ModConfig.Type.CLIENT, CClient.SPEC);
 		ValueSettingsInputHandler.clientHooks = ValueSettingsClient.INSTANCE;
+	}
+
+	/**
+	 * Create's registrate tooltip factory ({@code Create.REGISTRATE.setTooltipModifierFactory}): every Create item gets
+	 * its hold-Shift description from the {@code .tooltip.*} lang keys. Port change: {@code KineticStats} (stress /
+	 * speed lines on kinetic block items) is not ported yet.
+	 */
+	@SubscribeEvent
+	static void onClientSetup(FMLClientSetupEvent event) {
+		event.enqueueWork(() -> {
+			for (Item item : BuiltInRegistries.ITEM) {
+				if (Create.ID.equals(BuiltInRegistries.ITEM.getKey(item)
+					.getNamespace()) && TooltipModifier.REGISTRY.get(item) == null)
+					TooltipModifier.REGISTRY.register(item,
+						new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
+			}
+		});
 	}
 
 	@SubscribeEvent

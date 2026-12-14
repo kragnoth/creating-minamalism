@@ -6,6 +6,24 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Addon API, round 2
+
+Compiled (`compileJava`), not tested in game. Create's own blocks behave as before except where marked "new in game".
+
+- **Addon hooks:** `AllCTBehaviours.connectedTextures` / `casingConnectivity` / `blockModel` / `casing` (Create's Registrate
+  CT hooks, for addon blocks); `AllPartialModels.DirectionalPartial.of` / `.horizontal`.
+- **Item descriptions (new in game):** every Create item gets its hold-Shift description (`CreateClient.onClientSetup`, as
+  Create's registrate tooltip factory); 18 `*.tooltip.*` lang keys for the 6 ported items that have one. `KineticStats`
+  not ported.
+- **Spouting (new in game):** `api/behaviour/spouting` (`BlockSpoutingBehaviour`, `StateChangingBehavior`,
+  `CauldronSpoutingBehavior`), `AllBlockSpoutingBehaviours`; the spout fills cauldrons, water cauldron levels, farmland
+  moisture and dirt to mud two blocks below, as Create. No Tinkers' casting compat.
+- **Open pipe effects (new in game):** `api/effect/OpenPipeEffectHandler`, `impl/effect` water (puts out fires and burning
+  entities), lava (sets entities alight), milk (clears effects; port change: all effects, NeoForge 26.1 has no
+  `EffectCures`), `AllOpenPipeEffectHandlers`; applied when the open end's fill commits. No potion / tea handlers (no
+  such fluids yet).
+- **Tooling / docs:** `modkit addon-gap SRC` (`tools/modkit/addongap.py`); `docs/ADDON_GUIDE.md`; AGENTS.md row.
+
 ## Unreleased - Addon API for Blightworks
 
 Compiled (`compileJava`), not tested in game. Nothing in Create's own behaviour changes.

@@ -6,7 +6,10 @@ import static com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessing
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import com.simibubi.create.AllBlockEntityTypes;
+import com.simibubi.create.api.behaviour.spouting.BlockSpoutingBehaviour;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.content.fluids.FluidFX;
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
@@ -46,7 +49,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * ported); the
  * spouting sound is the vanilla bottle fill (Create's spout sounds are not ported).
  * <p>
- * Not ported yet: {@code BlockSpoutingBehaviour} (filling cauldrons and other blocks below), advancements, the
+ * Not ported yet: advancements, the
  * contraption (virtual) paths.
  */
 public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
@@ -58,6 +61,8 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 
 	public int processingTicks;
 	public boolean sendSplash;
+	/** Create's block filling in progress (not saved, as in Create). */
+	public @Nullable BlockSpoutingBehaviour customProcess;
 
 	SmartFluidTankBehaviour tank;
 
@@ -176,8 +181,31 @@ public class SpoutBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	public void tick() {
 		super.tick();
 
-		if (processingTicks >= 0)
+		// Create's block filling below the spout (cauldrons, farmland, mud; addons via BlockSpoutingBehaviour)
+		FluidStack currentFluidInTank = getCurrentFluidInTank();
+		if (processingTicks == -1 && !level.isClientSide() && !currentFluidInTank.isEmpty()) {
+			BlockPos filling = worldPosition.below(2);
+			BlockSpoutingBehaviour behavior = BlockSpoutingBehaviour.get(level, filling);
+			if (behavior != null && behavior.fillBlock(level, filling, this, currentFluidInTank.copy(), true) > 0) {
+				processingTicks = FILLING_TIME;
+				customProcess = behavior;
+				notifyUpdate();
+			}
+		}
+
+		if (processingTicks >= 0) {
 			processingTicks--;
+			if (processingTicks == 5 && customProcess != null) {
+				int filled = customProcess.fillBlock(level, worldPosition.below(2), this, currentFluidInTank.copy(), false);
+				customProcess = null;
+				if (filled > 0) {
+					tank.getCapability()
+						.setFluid(0, currentFluidInTank.copyWithAmount(currentFluidInTank.getAmount() - filled));
+					sendSplash = true;
+					notifyUpdate();
+				}
+			}
+		}
 
 		if (processingTicks >= 8 && level.isClientSide())
 			spawnProcessingParticles(tank.getPrimaryTank()

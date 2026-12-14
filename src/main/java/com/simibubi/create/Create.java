@@ -99,6 +99,8 @@ public class Create {
 		modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
 			BoilerHeaters.registerDefaults();
 			AllArmInteractionPointTypes.init();
+			AllBlockSpoutingBehaviours.registerDefaults();
+			AllOpenPipeEffectHandlers.registerDefaults();
 		}));
 
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);

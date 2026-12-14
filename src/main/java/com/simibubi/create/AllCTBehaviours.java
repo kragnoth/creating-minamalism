@@ -4,7 +4,11 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
 
@@ -43,11 +47,45 @@ import net.minecraft.world.level.block.state.BlockState;
  * behaviours, shifts and predicates. Read once per model bake ({@link #wrapModels}), when every block exists.
  * <p>
  * Listed: casings, encased shafts / cogwheels / large cogwheels, gearbox, encased fluid pipe, palette layered /
- * pillar, fluid tank, item vault.
+ * pillar, fluid tank, item vault. Addon blocks: {@link #connectedTextures}, {@link #casingConnectivity},
+ * {@link #blockModel}, {@link #casing}.
  */
 public final class AllCTBehaviours {
 
 	private AllCTBehaviours() {}
+
+	// ---- Addon API: Create's Registrate hooks connectedTextures / casingConnectivity / blockModel, by block ----
+
+	private static final List<Consumer<Map<Block, Function<BlockStateModel, BlockStateModel>>>> ADDONS =
+		new ArrayList<>();
+
+	/**
+	 * Create's {@code CreateRegistrate.connectedTextures(behaviour)} for addon blocks. Client only; call from client
+	 * setup (or earlier). The suppliers are read on every model bake, when the block exists.
+	 */
+	public static synchronized void connectedTextures(Supplier<? extends Block> block,
+		Supplier<? extends ConnectedTextureBehaviour> behaviour) {
+		ADDONS.add(models -> ct(models, block.get(), behaviour.get()));
+	}
+
+	/** Create's {@code CreateRegistrate.casingConnectivity(consumer)}: casing connectivity for an addon block. */
+	public static synchronized void casingConnectivity(Supplier<? extends Block> block,
+		BiConsumer<Block, CasingConnectivity> consumer) {
+		ADDONS.add(models -> consumer.accept(block.get(), CreateClient.CASING_CONNECTIVITY));
+	}
+
+	/** Create's {@code CreateRegistrate.blockModel(func)}: wraps an addon block's baked state models. */
+	public static synchronized void blockModel(Supplier<? extends Block> block,
+		Function<BlockStateModel, BlockStateModel> wrapper) {
+		ADDONS.add(models -> models.put(block.get(), wrapper));
+	}
+
+	/** Create's {@code BuilderTransformers.casing}: a casing block (CT + casing connectivity) with {@code shift}. */
+	public static void casing(Supplier<? extends Block> block, Supplier<CTSpriteShiftEntry> shift) {
+		synchronized (AllCTBehaviours.class) {
+			ADDONS.add(models -> casing(models, CreateClient.CASING_CONNECTIVITY, block.get(), shift.get()));
+		}
+	}
 
 	/** Rebuilt on every bake, so a resource reload sees the same table. */
 	private static Map<Block, Function<BlockStateModel, BlockStateModel>> table() {
@@ -104,6 +142,11 @@ public final class AllCTBehaviours {
 
 		// AllBlocks.FLUID_TANK: blockModel(FluidTankModel::standard)
 		models.put(AllBlocks.FLUID_TANK.get(), FluidTankModel::standard);
+
+		synchronized (AllCTBehaviours.class) {
+			for (Consumer<Map<Block, Function<BlockStateModel, BlockStateModel>>> addon : ADDONS)
+				addon.accept(models);
+		}
 		return models;
 	}
 

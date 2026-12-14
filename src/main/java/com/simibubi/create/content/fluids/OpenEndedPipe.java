@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.fluids.pipes.VanillaFluidTargets;
 import com.simibubi.create.foundation.fluid.FluidHelper;
+import com.simibubi.create.api.effect.OpenPipeEffectHandler;
 import com.simibubi.create.foundation.lib.math.BlockFace;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
@@ -43,7 +44,8 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
  * outermost transaction commits; a transaction that is aborted changes nothing. Water evaporates where the
  * environment says so ({@code WATER_EVAPORATES}, was {@code ultraWarm}).
  * <p>
- * Not ported: Create's {@code OpenPipeEffectHandler}s (potions and water splashing entities), the honey / water supply
+ * Create's {@link OpenPipeEffectHandler}s run when a fill commits (port: water, lava, milk; no potion / tea fluids).
+ * Not ported: the honey / water supply
  * advancements, Create's mixin shortcut that skips setting a block that would flow back immediately.
  */
 public class OpenEndedPipe extends FlowSource {
@@ -228,7 +230,7 @@ public class OpenEndedPipe extends FlowSource {
 	}
 
 	/** What the handler holds and whether it owes the world a drained source block, for the journal. */
-	private record State(FluidStack buffer, boolean drainWorld) {
+	private record State(FluidStack buffer, boolean drainWorld, FluidStack effect) {
 	}
 
 	/**
@@ -241,6 +243,8 @@ public class OpenEndedPipe extends FlowSource {
 
 		FluidStack buffer = FluidStack.EMPTY;
 		boolean drainWorld;
+		/** Fluid poured out this transaction that has an {@link OpenPipeEffectHandler}; applied on commit. */
+		FluidStack effect = FluidStack.EMPTY;
 		private final Journal journal = new Journal();
 
 		@Override
@@ -273,6 +277,10 @@ public class OpenEndedPipe extends FlowSource {
 			// Never allow being filled when a source is attached
 			if (world == null || !world.isLoaded(outputPos) || resource.isEmpty() || amount <= 0)
 				return 0;
+			// As Create: a fluid with an effect handler and no block is poured 1 mB at a time
+			OpenPipeEffectHandler effectHandler = OpenPipeEffectHandler.REGISTRY.get(resource.getFluid());
+			if (effectHandler != null && !FluidHelper.hasBlockState(resource.getFluid()))
+				amount = Math.min(amount, 1);
 			FluidStack offered = resource.toStack(amount);
 			if (!provideFluidToSpace(offered, true))
 				return 0;
@@ -287,6 +295,9 @@ public class OpenEndedPipe extends FlowSource {
 			if (filled <= 0)
 				return 0;
 			buffer = resource.toStack(buffer.getAmount() + filled);
+			if (effectHandler != null)
+				effect = resource.matches(effect) ? effect.copyWithAmount(effect.getAmount() + filled)
+					: resource.toStack(filled);
 			return filled;
 		}
 
@@ -322,17 +333,25 @@ public class OpenEndedPipe extends FlowSource {
 
 			@Override
 			protected State createSnapshot() {
-				return new State(buffer.copy(), drainWorld);
+				return new State(buffer.copy(), drainWorld, effect.copy());
 			}
 
 			@Override
 			protected void revertToSnapshot(State snapshot) {
 				buffer = snapshot.buffer();
 				drainWorld = snapshot.drainWorld();
+				effect = snapshot.effect();
 			}
 
 			@Override
 			protected void onRootCommit(State originalState) {
+				if (!effect.isEmpty() && world != null) {
+					OpenPipeEffectHandler handler = OpenPipeEffectHandler.REGISTRY.get(effect.getFluid());
+					FluidStack exposed = effect;
+					effect = FluidStack.EMPTY;
+					if (handler != null)
+						handler.apply(world, aoe, exposed);
+				}
 				if (drainWorld) {
 					drainWorld = false;
 					removeFluidFromSpace(false);
