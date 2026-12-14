@@ -1400,7 +1400,8 @@ def cmd_oldcp(a):
     try:
         if not a.skip_artifacts:  # the patched Minecraft jar on the classpath only exists after this
             subprocess.run([gw, 'createMinecraftArtifacts', '--no-daemon', '-q'], cwd=proj, env=env, check=False)
-        r = subprocess.run([gw, '-I', init, 'modkitPrintCp', '--no-daemon', '-q'], cwd=proj, env=env, capture_output=True, text=True)
+        # --no-configuration-cache: the init-script task reads the classpath at execution time (projects with the cache on fail)
+        r = subprocess.run([gw, '-I', init, 'modkitPrintCp', '--no-daemon', '-q', '--no-configuration-cache'], cwd=proj, env=env, capture_output=True, text=True)
     finally:
         os.remove(init)
     cp = next((l[len('MODKIT_CP='):] for l in r.stdout.splitlines() if l.startswith('MODKIT_CP=')), None)

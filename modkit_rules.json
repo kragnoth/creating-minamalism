@@ -319,15 +319,15 @@
   },
   {
     "id": "awardables",
-    "regex": "\\n[ \\t]*registerAwardables\\([^;]*\\);",
-    "repl": "",
+    "regex": "\\n([ \\t]*)registerAwardables\\([^;]*\\);",
+    "repl": "\\n\\1; // registerAwardables(...) removed: no advancements in the port",
     "note": "port: no advancements"
   },
   {
     "id": "award",
-    "regex": "\\n[ \\t]*award\\(AllAdvancements\\.\\w+\\);",
-    "repl": "",
-    "note": "port: no advancements"
+    "regex": "\\n([ \\t]*)award\\(AllAdvancements\\.\\w+\\);",
+    "repl": "\\n\\1; // award(...) removed: no advancements in the port",
+    "note": "port: no advancements (leaves an empty statement: the call can be the whole body of a brace-less if)"
   },
   {
     "id": "advancement_import",

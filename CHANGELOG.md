@@ -6,6 +6,18 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - modkit fixes from an M3 (mechanical arm) trial
+
+Tooling only. Trial on M3 with the new tools (not a port): `needs` gives the arm's full vanilla/NeoForge change list
+without reading sources; compiled against the port, the stored `convert` drafts leave 259 errors, `modkit port` 151,
+`port` on top of the `convert` drafts 149. For Create classes `port` stays the starting point: what remains is
+Create infrastructure, not 26.1 (registrations, Flywheel visuals, Catnip helpers the port lacks).
+
+- **`oldcp`** passes `--no-configuration-cache` (this repo has the cache on; the classpath task failed).
+- **Rules `award` / `awardables`** leave `; // ... removed` instead of deleting the line: the call can be the whole
+  body of a brace-less `if` (ArmBlockEntity), which left invalid code.
+- Create drafts regenerated with the fixed rules.
+
 ## Unreleased - portdata: Create 1.21.1 indexed for agents; curated map overrides
 
 Tooling and data only.
