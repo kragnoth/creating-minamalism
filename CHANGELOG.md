@@ -18,7 +18,8 @@ Not compiled and not tested (no build in the hand-off sandbox): `modkit check` i
   (`mechanical_arm`), mineable by pickaxe / axe, renderer, payloads, lang. Staged `handoff/M3` assets installed.
 - **Targets ported:** belt, depot, chute, funnel, basin, blaze burner, deployer, crushing wheels, millstone, jukebox,
   composter, campfire, respawn anchor, saw (M2 is merged; spinning, facing up), any inventory. Not ported (their
-  blocks are not in the port): crafter, packager / repackager, weighted ejector / track station as depot targets.
+  blocks are not in the port): crafter, packager / repackager, weighted ejector / track station as depot targets, and the "not under a belt
+  tunnel" condition of the belt target (no tunnels in the port).
 - **Outliner:** main's same-API placeholder `foundation.lib.outliner.Outliner` now draws `showAABB` (12 vanilla edge
   lines on `SubmitCustomGeometryEvent`, `ttl` ticks, fixed 3 px; `lineWidth` kept but unused); `tickOutlines()` and
   `submit(event)` are called from `CreateClient`. Other outline kinds are still no-ops; not Create-Fly's (Flywheel-bound).

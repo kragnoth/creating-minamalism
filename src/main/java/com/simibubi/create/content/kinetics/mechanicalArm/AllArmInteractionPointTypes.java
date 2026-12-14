@@ -20,7 +20,6 @@ import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock;
 import com.simibubi.create.content.logistics.funnel.BeltFunnelBlock.Shape;
 import com.simibubi.create.content.logistics.funnel.FunnelBlock;
 import com.simibubi.create.content.logistics.funnel.FunnelBlockEntity;
-import com.simibubi.create.content.logistics.tunnel.BeltTunnelBlock;
 import com.simibubi.create.content.processing.basin.BasinBlock;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -60,7 +59,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
  * Port of Create's AllArmInteractionPointTypes. 26.1.2 / port changes: types go into
  * {@link ArmInteractionPointType}'s id map (same {@code create:*} ids); item access on the transfer API;
  * campfire / composter use 26.1.2's {@code placeFood} / {@code ComposterWrapper}. Not ported because the blocks are not
- * in the port yet: {@code crafter}, {@code packager}, and the weighted ejector / track station depot targets (add
+ * in the port yet: {@code crafter}, {@code packager}, the belt tunnel check of the belt type, and the weighted ejector / track station depot targets (add
  * them with those blocks).
  */
 public class AllArmInteractionPointTypes {
@@ -109,8 +108,8 @@ public class AllArmInteractionPointTypes {
 	public static class BeltType extends ArmInteractionPointType {
 		@Override
 		public boolean canCreatePoint(Level level, BlockPos pos, BlockState state) {
-			return state.is(AllBlocks.BELT.get()) && !(level.getBlockState(pos.above())
-				.getBlock() instanceof BeltTunnelBlock) && BeltBlock.canTransportObjects(state);
+			// Create also excludes belts under a belt tunnel (no tunnels in the port yet)
+			return state.is(AllBlocks.BELT.get()) && BeltBlock.canTransportObjects(state);
 		}
 
 		@Override
