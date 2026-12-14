@@ -9,6 +9,8 @@ import org.jspecify.annotations.Nullable;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.fluids.transfer.GenericItemEmptying;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -83,11 +85,12 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * empty particle model (the belt is drawn by its renderer).
  * <p>
  * Andesite casing (static block-state models, covers drawn by the renderer) and the wrench / connector slicer are
- * in; brass casing waits for brass. Not yet: contraption transforms, packages, tunnels.
+ * in; brass casing waits for brass. Not yet: packages, tunnels.
  * Washing dye off accepts any item that empties water (Create's GenericItemEmptying check). Ticks on both sides, as in
  * Create, so riding players are moved client-side and items move smoothly.
  */
-public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEntity>, SimpleWaterloggedBlock {
+public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEntity>, SimpleWaterloggedBlock,
+	TransformableBlock {
 
 	public static final EnumProperty<BeltSlope> SLOPE = EnumProperty.create("slope", BeltSlope.class);
 	public static final EnumProperty<BeltPart> PART = EnumProperty.create("part", BeltPart.class);
@@ -590,6 +593,101 @@ public class BeltBlock extends HorizontalKineticBlock implements IBE<BeltBlockEn
 	@Override
 	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 		return false;
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		if (transform.mirror != null) {
+			state = mirror(state, transform.mirror);
+		}
+
+		if (transform.rotationAxis == Direction.Axis.Y) {
+			return rotate(state, transform.rotation);
+		}
+		return transformInner(state, transform);
+	}
+
+	protected BlockState transformInner(BlockState state, StructureTransform transform) {
+		boolean halfTurn = transform.rotation == Rotation.CLOCKWISE_180;
+
+		Direction initialDirection = state.getValue(HORIZONTAL_FACING);
+		boolean diagonal =
+			state.getValue(SLOPE) == BeltSlope.DOWNWARD || state.getValue(SLOPE) == BeltSlope.UPWARD;
+
+		if (!diagonal) {
+			for (int i = 0; i < transform.rotation.ordinal(); i++) {
+				Direction direction = state.getValue(HORIZONTAL_FACING);
+				BeltSlope slope = state.getValue(SLOPE);
+				boolean vertical = slope == BeltSlope.VERTICAL;
+				boolean horizontal = slope == BeltSlope.HORIZONTAL;
+				boolean sideways = slope == BeltSlope.SIDEWAYS;
+
+				Direction newDirection = direction.getOpposite();
+				BeltSlope newSlope = BeltSlope.VERTICAL;
+
+				if (vertical) {
+					if (direction.getAxis() == transform.rotationAxis) {
+						newDirection = direction.getCounterClockWise();
+						newSlope = BeltSlope.SIDEWAYS;
+					} else {
+						newSlope = BeltSlope.HORIZONTAL;
+						newDirection = direction;
+						if (direction.getAxis() == Axis.Z)
+							newDirection = direction.getOpposite();
+					}
+				}
+
+				if (sideways) {
+					newDirection = direction;
+					if (direction.getAxis() == transform.rotationAxis)
+						newSlope = BeltSlope.HORIZONTAL;
+					else
+						newDirection = direction.getCounterClockWise();
+				}
+
+				if (horizontal) {
+					newDirection = direction;
+					if (direction.getAxis() == transform.rotationAxis)
+						newSlope = BeltSlope.SIDEWAYS;
+					else if (direction.getAxis() != Axis.Z)
+						newDirection = direction.getOpposite();
+				}
+
+				state = state.setValue(HORIZONTAL_FACING, newDirection);
+				state = state.setValue(SLOPE, newSlope);
+			}
+
+		} else if (initialDirection.getAxis() != transform.rotationAxis) {
+			for (int i = 0; i < transform.rotation.ordinal(); i++) {
+				Direction direction = state.getValue(HORIZONTAL_FACING);
+				Direction newDirection = direction.getOpposite();
+				BeltSlope slope = state.getValue(SLOPE);
+				boolean upward = slope == BeltSlope.UPWARD;
+				boolean downward = slope == BeltSlope.DOWNWARD;
+
+				// Rotate diagonal
+				if (direction.getAxisDirection() == AxisDirection.POSITIVE ^ downward ^ direction.getAxis() == Axis.Z) {
+					state = state.setValue(SLOPE, upward ? BeltSlope.DOWNWARD : BeltSlope.UPWARD);
+				} else {
+					state = state.setValue(HORIZONTAL_FACING, newDirection);
+				}
+			}
+
+		} else if (halfTurn) {
+			Direction direction = state.getValue(HORIZONTAL_FACING);
+			Direction newDirection = direction.getOpposite();
+			BeltSlope slope = state.getValue(SLOPE);
+			boolean vertical = slope == BeltSlope.VERTICAL;
+
+			if (diagonal) {
+				state = state.setValue(SLOPE, slope == BeltSlope.UPWARD ? BeltSlope.DOWNWARD
+					: slope == BeltSlope.DOWNWARD ? BeltSlope.UPWARD : slope);
+			} else if (vertical) {
+				state = state.setValue(HORIZONTAL_FACING, newDirection);
+			}
+		}
+
+		return state;
 	}
 
 }

@@ -2,6 +2,7 @@ package com.simibubi.create.content.kinetics.mechanicalArm;
 
 import org.jspecify.annotations.Nullable;
 
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.foundation.item.ItemHelper;
 import com.simibubi.create.foundation.lib.math.VecHelper;
 import net.minecraft.core.BlockPos;
@@ -227,6 +228,12 @@ public class ArmInteractionPoint {
 		public int getColor() {
 			return color;
 		}
+	}
+
+	/** Create: rotates / mirrors the saved position (relative to the arm) with the contraption. */
+	public static void transformPos(CompoundTag nbt, StructureTransform transform) {
+		nbt.read("Pos", BlockPos.CODEC)
+			.ifPresent(pos -> nbt.store("Pos", BlockPos.CODEC, transform.applyWithoutOffset(pos)));
 	}
 
 }

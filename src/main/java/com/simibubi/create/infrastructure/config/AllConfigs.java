@@ -258,6 +258,20 @@ public class AllConfigs {
 		BUILDER.pop();
 	}
 
+	// C0. Create: CServer.tickrateSyncTimer
+	static {
+		BUILDER.push("server");
+	}
+
+	public static final ModConfigSpec.IntValue TICKRATE_SYNC_TIMER = BUILDER
+		.comment("[in Ticks] The amount of time a server waits before sending out tickrate synchronization packets.",
+			"These packets help animations to be more accurate when tps is below 20.")
+		.defineInRange("tickrateSyncTimer", 20, 5, Integer.MAX_VALUE);
+
+	static {
+		BUILDER.pop();
+	}
+
 	public static final ModConfigSpec SPEC = BUILDER.build();
 
 	private static <T> T get(ModConfigSpec.ConfigValue<T> value) {
@@ -266,6 +280,10 @@ public class AllConfigs {
 
 	public static boolean disableWorldGen() {
 		return get(DISABLE_WORLDGEN);
+	}
+
+	public static int tickrateSyncTimer() {
+		return get(TICKRATE_SYNC_TIMER);
 	}
 
 	public static int placementAssistRange() {

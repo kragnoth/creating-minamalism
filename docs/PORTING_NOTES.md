@@ -126,3 +126,8 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
 Flywheel (port renderers without visuals), Catnip / Ponder (white-room `foundation/lib`, names kept, see
 `docs/catnip-replacements.md`; `tools/port_imports.py FILE` rewrites the imports), Registrate (plain
 `DeferredRegister`, JSON by hand or `modkit port-assets`), advancements, connected textures (not ported yet).
+
+Mixins: the port has none (no mixin config). Create's accessor mixins are replaced in plain Java where the value is
+public another way (C0: `StateHolderAccessor.getOwner()` -> `BlockState.getBlock()` / `FluidState.getType()` in
+`SimpleRegistryImpl`). When a field really is private, add an access transformer (`META-INF/accesstransformer.cfg`)
+instead of a mixin.

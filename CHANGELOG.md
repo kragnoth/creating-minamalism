@@ -6,6 +6,35 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Contraption prep: collision, SimpleRegistry, structure transforms (C0)
+
+Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`). Branch `handoff/C0` (on
+`plan/contraption-prep`, which is on `handoff/M4`). Nothing new to place: plumbing for the contraption core.
+
+- **Landed (Create classes, same packages):** `foundation/collision/` (`Matrix3d`, `OrientedBB`,
+  `ContinuousOBBCollider`, `CollisionList`); `foundation/utility/ServerSpeedProvider`; `api/registry/SimpleRegistry`
+  + `impl/registry/SimpleRegistryImpl`, `TagProviderImpl`; `api/contraption/transformable/` (`TransformableBlock`,
+  `TransformableBlockEntity`, `MovedBlockTransformerRegistries`); `content/contraptions/StructureTransform`;
+  `foundation/block/WrenchableDirectionalBlock`, `IHaveBigOutline`; `BulkScrollValueBehaviour`; `AllTags` with
+  `AllBlockTags.BRITTLE`, `MOVABLE_EMPTY_COLLIDER`, `NON_MOVABLE` (Create's enum shape) and their tag files.
+- **ServerSpeedProvider wired:** clientbound `server_speed` payload in `AllPackets`; server tick from `Create`
+  (`ServerTickEvent.Post`), client tick from `CreateClient`; config `server.tickrateSyncTimer` (20, min 5, as Create);
+  `BeltInventory` scales client-side item movement by it again (Create's line). As in Create, the factor starts at 0,
+  so belt items stand still client-side for about two sync intervals after joining.
+- **Retrofit:** Create's contraption `transform` is back on `DirectionalAxisKineticBlock`, `EncasedCogwheelBlock`,
+  `ChainDriveBlock`, `BeltBlock` (+ `transformInner`), `FluidPipeBlock`, `EncasedPipeBlock` (+
+  `FluidPipeBlockRotation.transform`), `SequencedGearshiftBlock`, `ArmBlockEntity` (+ `ArmInteractionPoint.transformPos`,
+  on the port's codec-stored relative `Pos`). Javadoc "not ported" notes updated.
+- **Differences from Create:** `SimpleRegistryImpl` reads a state's owner with `getBlock()` / `getType()` (no mixins);
+  `ChainDriveBlock.transform` skips the mirror when the transform has none (Create passes the null mirror to `mirror`,
+  which would throw); `FluidPipeBlockEntity` gets no transform (it only moves brackets, not ported); `AllTags` holds
+  only the three contraption tags (the port's earlier tag keys stay where they are).
+- **Tools:** `port-data --optional-missing` (tags: unported entries written `required: false`) and `check` skips
+  such optional entries; learned call rewrites with a `Type.$n` argument (e.g. `Direction.$3`) now only fire on a
+  constant argument (`port` had turned `rotationAxis` into `Direction.rotationAxis`); `modkit add-import FILE FQN..`
+  (sorted insert, nothing else moves; for shared files).
+- **Open questions:** none.
+
 ## Unreleased - Hand crank, valve handles, sequenced gearshift, rotation speed controller (M4)
 
 Not compiled in game: `modkit check` clean, javac 0 errors (`errcount`), model UVs clean. Branch `handoff/M4` (on

@@ -4,6 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.kinetics.base.HorizontalAxisKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
@@ -36,9 +38,10 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * Port of Create's SequencedGearshiftBlock. Port changes: 26.1.2 {@code neighborChanged} (an {@link Orientation},
  * no neighbour position; Create did not use it); the screen opens through {@link SequencedGearshiftScreen#open} on
- * the client; no {@code TransformableBlock} (contraptions not ported).
+ * the client.
  */
-public class SequencedGearshiftBlock extends HorizontalAxisKineticBlock implements IBE<SequencedGearshiftBlockEntity> {
+public class SequencedGearshiftBlock extends HorizontalAxisKineticBlock
+	implements IBE<SequencedGearshiftBlockEntity>, TransformableBlock {
 
 	public static final BooleanProperty VERTICAL = BooleanProperty.create("vertical");
 	public static final IntegerProperty STATE = IntegerProperty.create("state", 0, 5);
@@ -158,6 +161,26 @@ public class SequencedGearshiftBlock extends HorizontalAxisKineticBlock implemen
 	protected int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, Direction direction) {
 		return state.getValue(STATE)
 			.intValue();
+	}
+
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		if (transform.mirror != null) {
+			state = mirror(state, transform.mirror);
+		}
+
+		if (transform.rotationAxis == Direction.Axis.Y) {
+			return rotate(state, transform.rotation);
+		}
+
+		if (transform.rotation.ordinal() % 2 == 1) {
+			if (transform.rotationAxis != state.getValue(HORIZONTAL_AXIS)) {
+				return state.cycle(VERTICAL);
+			} else if (state.getValue(VERTICAL)) {
+				return state.cycle(VERTICAL).cycle(HORIZONTAL_AXIS);
+			}
+		}
+		return state;
 	}
 
 }

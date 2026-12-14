@@ -461,6 +461,8 @@ def cmd_assets(a):
                     kinds = []
                     def walk(x, key=None):
                         if isinstance(x, dict):
+                            if x.get('required') is False and sub == 'tags':
+                                return  # optional tag entry: may name an id / tag that isn't ported yet
                             for k, v in x.items(): walk(v, k)
                         elif isinstance(x, list):
                             for v in x: walk(v, key)
@@ -1487,6 +1489,48 @@ def tidy_imports_text(text):
     return new, ([f'dropped {", ".join(dropped)}'] if dropped else [])
 
 
+def add_imports_text(text, names):
+    """Insert imports at their sorted place inside the matching group (static | java/javax | org | com | rest), leaving
+    every other line as it is (no churn in shared files). Already-present imports are skipped."""
+    def grp(n):
+        if n.startswith(('java.', 'javax.')): return 1
+        if n.startswith('org.'): return 2
+        if n.startswith('com.'): return 3
+        return 4
+    lines = text.split('\n')
+    have = {l[7:-1] for l in lines if l.startswith('import ') and not l.startswith('import static')}
+    added = []
+    for name in names:
+        if name in have: continue
+        idx = last = None
+        for i, l in enumerate(lines):
+            if l.startswith('import ') and not l.startswith('import static'):
+                n = l[7:-1]
+                if grp(n) == grp(name):
+                    last = i
+                    if n > name and idx is None: idx = i
+        if idx is None and last is not None: idx = last + 1
+        if idx is not None:
+            lines.insert(idx, f'import {name};')
+        else:
+            later = [i for i, l in enumerate(lines) if l.startswith('import ') and not l.startswith('import static')
+                     and grp(l[7:-1]) > grp(name)]
+            if later: lines[later[0]:later[0]] = [f'import {name};', '']
+            else:
+                pk = next(i for i, l in enumerate(lines) if l.startswith('package '))
+                lines[pk + 1:pk + 1] = ['', f'import {name};']
+        have.add(name); added.append(name.rpartition('.')[2])
+    return '\n'.join(lines), added
+
+
+def cmd_add_import(a):
+    """add imports to one file without re-sorting the rest (see add_imports_text)."""
+    t = open(a.file, encoding='utf8').read()
+    n, added = add_imports_text(t, a.names)
+    if n != t and not a.dry: open(a.file, 'w', encoding='utf8').write(n)
+    print(f'{a.file}: ' + (f'added {", ".join(added)}' if added else 'nothing to add'))
+
+
 def cmd_tidy_imports(a):
     """tidy the imports of hand-edited files (see tidy_imports_text)."""
     for f in a.files:
@@ -1786,6 +1830,7 @@ def main():
     p = sp.add_parser('needs', parents=[com], help='stored API-change list for a class of an indexed mod (Create...)'); p.add_argument('classes', nargs='+'); p.add_argument('--top', type=int, default=40); p.add_argument('--limit', type=int, default=5); p.add_argument('--grep', action='store_true'); p.set_defaults(f=cmd_needs)
     p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)
+    p = sp.add_parser('add-import', parents=[com], help='insert imports at their sorted place, nothing else moves'); p.add_argument('file'); p.add_argument('names', nargs='+'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_add_import)
     p = sp.add_parser('tidy-imports', parents=[com], help='dedupe / drop unused / group imports of edited files'); p.add_argument('files', nargs='+'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_tidy_imports)
     p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.set_defaults(f=cmd_errcount)
     p = sp.add_parser('convert', parents=[com], help='old-version source tree -> converted temp tree + PORT_REPORT.md'); p.add_argument('src'); p.add_argument('--out', required=True); p.add_argument('--cp', required=True, help='old compile classpath (string or @file)'); p.add_argument('--min', type=float, default=0.75); p.add_argument('--no-xform', action='store_true'); p.add_argument('--java'); p.add_argument('--force', action='store_true'); p.set_defaults(f=cmd_convert)

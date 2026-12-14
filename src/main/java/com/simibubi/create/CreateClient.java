@@ -86,6 +86,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.simibubi.create.content.kinetics.crank.HandCrankRenderer;
 import com.simibubi.create.content.kinetics.speedController.SpeedControllerRenderer;
+import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
@@ -119,6 +120,7 @@ public class CreateClient {
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
 		AnimationTickHolder.tick(Minecraft.getInstance());
+		ServerSpeedProvider.clientTick(); // C0
 		Outliner.getInstance().tickOutlines();
 		PlacementClient.tick();
 		ArmInteractionPointHandler.tick();

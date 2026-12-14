@@ -35,6 +35,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHa
 import com.simibubi.create.foundation.networking.AllPackets;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
 import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 import com.simibubi.create.infrastructure.worldgen.AllFeatures;
 import com.simibubi.create.infrastructure.worldgen.AllPlacementModifiers;
 
@@ -50,6 +51,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Creating Minimalism - a minimal port of Create to Minecraft 26.1.2 / NeoForge.
@@ -105,6 +107,7 @@ public class Create {
 		modContainer.registerConfig(ModConfig.Type.COMMON, AllConfigs.SPEC);
 
 		NeoForge.EVENT_BUS.addListener(Create::onLoadWorld);
+		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> ServerSpeedProvider.serverTick()); // C0
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
