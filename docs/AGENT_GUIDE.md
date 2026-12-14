@@ -64,6 +64,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
 | `docs/` | This guide, `PORTING_NOTES.md` (26.1.2 API cheat sheet), `catnip-replacements.md`, `changelog-archive.md`, `handoff/` |
 | `tools/modkit/` | Static checker + porting kit (section 5); config `modkit.json`, rules `modkit_rules.json` at the repo root; `mapdb/` = permanent 1.21.1 -> 26.1.2 API map, `convert/` = whole-tree converter (`AGENTS.md`) |
 | `tools/material_dust_kit/` | Dust texture generator (`dustgen.py`, `materials.json`, template, prebuilt pack in `dist/`); see its README |
+| `tools/marble/` | `gen_marble.py` / `marble_textures.py`: marble (port addition) = asurine's JSON set cloned + shared tags / lang + generated textures + worldgen JSON + the Java registration; re-runnable |
 | `tools/worldgen/` | `gen_worldgen.py`: Create's layer patterns / placement / biome modifiers -> `data/create/worldgen` + `neoforge/biome_modifier` JSON (`--check` compares with Create's own generated JSON) |
 | `tools/hydrodam/` | Hydro dam / housing looks: `gen_models.py` (all cell + item models), `gen_textures.py RUST_AND_REBAR_CHECKOUT` (clean steel, grate, rail, pipe, gauge, read-out), `preview.py OUT.png` (offline render of a dam row + housing, ~2 min) |
 | `tools/` other | `port_imports.py` (Catnip import rewrite), `check_model_uvs.py`, `recolor_casing.py`, `dev/check_content.py` (loot / mineable tag checks), `dev/ed.py` (edit helpers) |

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "create:block/palettes/stone_types/polished/marble_cut_polished",
+    "side": "create:block/palettes/stone_types/slab/marble_cut_slab"
+  }
+}
