@@ -1294,6 +1294,36 @@ def cmd_resfix(a):
     print(f'{"would change" if a.dry else "changed"} {changed} recipe files, {"would add" if a.dry else "added"} {made} item definitions')
 
 
+def cmd_needs(a):
+    """Stored per-class API-change data (tools/modkit/portdata): what a mod's class uses that changed in 26.1.2."""
+    import glob, gzip
+    here = os.path.dirname(os.path.abspath(__file__))
+    files = sorted(glob.glob(os.path.join(here, 'portdata', '*.jsonl.gz')))
+    if not files: print('no portdata (see MODKIT.md: usage.py)'); return 1
+    for q in a.classes:
+        ql = q.replace('.', '/').removesuffix('/java')
+        hits = []
+        for p in files:
+            with gzip.open(p, 'rt', encoding='utf8') as f:
+                head = json.loads(f.readline())
+                for line in f:
+                    x = json.loads(line)
+                    stem = x['file'][:-5]
+                    if stem == ql or stem.endswith('/' + ql) or (a.grep and ql.lower() in stem.lower()):
+                        hits.append((head.get('usage', p), x))
+        if not hits: print(f'{q}: no changed APIs recorded (unchanged, or not in the indexed mods)'); continue
+        for label, x in hits[:a.limit]:
+            tag = 'ported' if x['ported'] else 'NOT ported'
+            print(f"{x['file']}  [{label}; {tag}; {len(x['changes'])} changed members, {len(x['classes'])} classes]")
+            for c in x['classes']:
+                print(f"  class {c['old']} -> {c['to'] or 'REDESIGN (no replacement)'}" + (f" ({c['conf']:.2f})" if c['to'] else ''))
+            for c in x['changes'][:a.top]:
+                to = f"{c['to']} ({c['conf']:.2f}; {c['why']})" if c.get('to') else 'REDESIGN (no replacement)'
+                ov = ' [override]' if c.get('override') else ''
+                print(f"  {c['uses']}x {c['old']}{ov} [{c['status']}] L{','.join(map(str, c['lines'][:6]))}\n      -> {to}")
+            if len(x['changes']) > a.top: print(f"  ... {len(x['changes']) - a.top} more (--top)")
+
+
 def cmd_convert(a):
     """Old-version source tree -> converted temp tree (+ PORT_REPORT.md) using exact javac resolution + the mapdb."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -1626,6 +1656,7 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('needs', parents=[com], help='stored API-change list for a class of an indexed mod (Create...)'); p.add_argument('classes', nargs='+'); p.add_argument('--top', type=int, default=40); p.add_argument('--limit', type=int, default=5); p.add_argument('--grep', action='store_true'); p.set_defaults(f=cmd_needs)
     p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)
     p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.set_defaults(f=cmd_errcount)
