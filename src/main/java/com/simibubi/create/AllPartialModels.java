@@ -5,6 +5,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import com.simibubi.create.foundation.utility.Iterate;
 import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
@@ -87,7 +89,12 @@ public class AllPartialModels {
 	public static final Map<FluidTransportBehaviour.AttachmentTypes.ComponentPartials, Map<Direction, Partial>> PIPE_ATTACHMENTS =
 		new EnumMap<>(FluidTransportBehaviour.AttachmentTypes.ComponentPartials.class);
 
+	/** Create: metal_girder/bracket_<side>, one per horizontal side (ConnectedGirderModel). */
+	public static final Map<Direction, Partial> METAL_GIRDER_BRACKETS = new EnumMap<>(Direction.class);
+
 	static {
+		for (Direction d : Iterate.horizontalDirections)
+			METAL_GIRDER_BRACKETS.put(d, block("metal_girder/bracket_" + d.getSerializedName()));
 		for (FluidTransportBehaviour.AttachmentTypes.ComponentPartials type : FluidTransportBehaviour.AttachmentTypes.ComponentPartials
 			.values()) {
 			Map<Direction, Partial> map = new EnumMap<>(Direction.class);

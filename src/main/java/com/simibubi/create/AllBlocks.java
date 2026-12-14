@@ -58,6 +58,8 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.simibubi.create.content.decoration.girder.GirderBlock;
+import com.simibubi.create.content.decoration.girder.GirderEncasedShaftBlock;
 
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
@@ -260,6 +262,14 @@ public class AllBlocks {
 			.mapColor(MapColor.COLOR_LIGHT_GRAY)
 			.lightLevel(LitBlazeBurnerBlock::getLight));
 
+	/** Create: SharedProperties::softMetal (the gold block's properties). */
+	private static BlockBehaviour.Properties softMetal(BlockBehaviour.Properties p) {
+		return p.mapColor(MapColor.GOLD)
+			.requiresCorrectToolForDrops()
+			.strength(3.0f, 6.0f)
+			.sound(SoundType.METAL);
+	}
+
 	// Spout and item drain. Create: SharedProperties::copperMetal (the copper block's properties).
 	private static BlockBehaviour.Properties copperMetal(BlockBehaviour.Properties p) {
 		return p.mapColor(MapColor.COLOR_ORANGE)
@@ -442,6 +452,14 @@ public class AllBlocks {
 			.pushReaction(PushReaction.BLOCK)
 			.requiresCorrectToolForDrops()
 			.noLootTable());
+
+	// girders: Create: SharedProperties::softMetal, mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK), pickaxe
+	public static final DeferredBlock<GirderBlock> METAL_GIRDER = BLOCKS.registerBlock("metal_girder", GirderBlock::new,
+		p -> softMetal(p).mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK));
+
+	// girders: Create: SharedProperties::softMetal, mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK), pickaxe
+	public static final DeferredBlock<GirderEncasedShaftBlock> METAL_GIRDER_ENCASED_SHAFT = BLOCKS.registerBlock("metal_girder_encased_shaft", GirderEncasedShaftBlock::new,
+		p -> softMetal(p).mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

@@ -446,5 +446,7 @@
   "item.create.wrench.tooltip.behaviour2": "_Relocates_ assembled minecart- and train-based contraptions.",
   "item.create.wrench.tooltip.condition1": "When used on Blocks",
   "item.create.wrench.tooltip.condition2": "When used on Contraptions",
-  "item.create.wrench.tooltip.summary": "Multi-purpose tool for working with your kinetic contraptions."
+  "item.create.wrench.tooltip.summary": "Multi-purpose tool for working with your kinetic contraptions.",
+  "block.create.metal_girder": "Metal Girder",
+  "block.create.metal_girder_encased_shaft": "Metal Girder Encased Shaft"
 }

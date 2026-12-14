@@ -6,6 +6,22 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - Metal girders
+
+Compiled (`compileJava`, `modkit check` clean), not tested in game.
+
+- **Landed:** `content/decoration/girder/`: `GirderBlock` (beams, poles, top / bottom caps, waterlogging, joins walls,
+  lanterns, chains, ceiling / floor attached blocks, chutes and full faces), `GirderEncasedShaftBlock` (use a shaft on a
+  girder; wrench gives it back), `GirderPlacementHelper` (line placement), `GirderWrenchBehavior` (wrench toggles the
+  vertical joins; preview outline is the port's Outliner placeholder), `GirderCTBehaviour` + `ConnectedGirderModel`
+  (pole CT and side brackets, as `collectParts`). Blocks `metal_girder`, `metal_girder_encased_shaft` (on the
+  `ENCASED_SHAFT` block entity type), item, creative tab, recipe (8 from 3 iron plates + 3 andesite alloy), loot,
+  models, textures, lang. `AllShapes.GIRDER_BEAM` / `GIRDER_BEAM_SHAFT` / `GIRDER_CROSS`, `AllSpriteShifts.GIRDER_POLE`,
+  `AllPartialModels.METAL_GIRDER_BRACKETS`, `Iterate.directionsInAxis`, `AllBlocks.softMetal`.
+- **Not joined yet** (their blocks are not ported): nixie tubes, placards, flap displays, brackets, girdable tracks.
+  No Extendo Grip range bonus, no schematic item requirement.
+- **modkit:** `resfix` no longer writes item definitions for sub-folder item models (it made `items/wrench/gear.json`).
+
 ## Unreleased - Addon API, round 2
 
 Compiled (`compileJava`), not tested in game. Create's own blocks behave as before except where marked "new in game".

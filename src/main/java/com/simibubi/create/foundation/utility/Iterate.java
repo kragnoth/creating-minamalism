@@ -19,4 +19,10 @@ public class Iterate {
 
 	private Iterate() {}
 
+
+	/** Catnip: the positive then the negative direction along {@code axis}. */
+	public static Direction[] directionsInAxis(Axis axis) {
+		return new Direction[] { Direction.get(Direction.AxisDirection.POSITIVE, axis),
+			Direction.get(Direction.AxisDirection.NEGATIVE, axis) };
+	}
 }

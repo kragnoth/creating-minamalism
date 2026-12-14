@@ -107,6 +107,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.BLAZE_CAKE_BASE.get());
 			output.accept(AllItems.BLAZE_CAKE.get());
 			output.accept(AllItems.CREATIVE_BLAZE_CAKE.get());
+			output.accept(AllItems.METAL_GIRDER.get()); // girders
 
 			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {
 				output.accept(item.get());

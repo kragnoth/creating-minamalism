@@ -13,6 +13,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
+import com.simibubi.create.content.decoration.girder.ConnectedGirderModel;
 import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks.Stone;
@@ -47,7 +48,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * behaviours, shifts and predicates. Read once per model bake ({@link #wrapModels}), when every block exists.
  * <p>
  * Listed: casings, encased shafts / cogwheels / large cogwheels, gearbox, encased fluid pipe, palette layered /
- * pillar, fluid tank, item vault. Addon blocks: {@link #connectedTextures}, {@link #casingConnectivity},
+ * pillar, fluid tank, item vault, metal girders. Addon blocks: {@link #connectedTextures}, {@link #casingConnectivity},
  * {@link #blockModel}, {@link #casing}.
  */
 public final class AllCTBehaviours {
@@ -139,6 +140,10 @@ public final class AllCTBehaviours {
 
 		// AllBlocks.ITEM_VAULT
 		ct(models, AllBlocks.ITEM_VAULT.get(), new ItemVaultCTBehaviour());
+
+		// AllBlocks.METAL_GIRDER / METAL_GIRDER_ENCASED_SHAFT: blockModel(ConnectedGirderModel::new)
+		models.put(AllBlocks.METAL_GIRDER.get(), ConnectedGirderModel::new);
+		models.put(AllBlocks.METAL_GIRDER_ENCASED_SHAFT.get(), ConnectedGirderModel::new);
 
 		// AllBlocks.FLUID_TANK: blockModel(FluidTankModel::standard)
 		models.put(AllBlocks.FLUID_TANK.get(), FluidTankModel::standard);

@@ -239,7 +239,7 @@ public class AllBlockEntityTypes {
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_SHAFT =
 		BLOCK_ENTITY_TYPES.register("encased_shaft", () -> new BlockEntityType<>(
 			(pos, state) -> new SimpleKineticBlockEntity(AllBlockEntityTypes.ENCASED_SHAFT.get(), pos, state),
-			Set.of(AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllBlocks.COPPER_ENCASED_SHAFT.get(),
+			Set.of(AllBlocks.METAL_GIRDER_ENCASED_SHAFT.get(), AllBlocks.ANDESITE_ENCASED_SHAFT.get(), AllBlocks.COPPER_ENCASED_SHAFT.get(),
 				AllBlocks.BRASS_ENCASED_SHAFT.get(), AllBlocks.ENCASED_CHAIN_DRIVE.get())));
 
 	public static final Supplier<BlockEntityType<SimpleKineticBlockEntity>> ENCASED_COGWHEEL =

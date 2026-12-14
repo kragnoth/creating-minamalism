@@ -255,6 +255,8 @@ public class AllItems {
 	public static final DeferredItem<Item> PRECISION_MECHANISM = ITEMS.registerSimpleItem("precision_mechanism");
 	public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_PRECISION_MECHANISM =
 		ITEMS.registerItem("incomplete_precision_mechanism", SequencedAssemblyItem::new);
+	// girders
+	public static final DeferredItem<BlockItem> METAL_GIRDER = ITEMS.registerSimpleBlockItem(AllBlocks.METAL_GIRDER);
 
 	public static void register(IEventBus modEventBus) {
 		ITEMS.register(modEventBus);

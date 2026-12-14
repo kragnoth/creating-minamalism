@@ -66,6 +66,20 @@ public class AllShapes {
 		Block.box(5, 0, 5, 11, 16, 11),
 		Block.box(5, 5, 0, 11, 11, 16));
 
+	/** Create: GIRDER_BEAM = shape(4, 2, 0, 12, 14, 16).forHorizontalAxis() (no Y entry). */
+	public static final Map<Axis, VoxelShape> GIRDER_BEAM = Map.of(
+		Axis.X, Block.box(0, 2, 4, 16, 14, 12),
+		Axis.Z, Block.box(4, 2, 0, 12, 14, 16));
+
+	/** Create: GIRDER_BEAM_SHAFT = beam across the shaft + SIX_VOXEL_POLE along it, keyed by the shaft axis. */
+	public static final Map<Axis, VoxelShape> GIRDER_BEAM_SHAFT = Map.of(
+		Axis.Z, Shapes.or(GIRDER_BEAM.get(Axis.X), SIX_VOXEL_POLE.get(Axis.Z)),
+		Axis.X, Shapes.or(GIRDER_BEAM.get(Axis.Z), SIX_VOXEL_POLE.get(Axis.X)));
+
+	/** Create: GIRDER_CROSS = TEN_VOXEL_POLE(Y) + both beams. */
+	public static final VoxelShape GIRDER_CROSS = Shapes.or(Block.box(3, 0, 3, 13, 16, 13), GIRDER_BEAM.get(Axis.X),
+		GIRDER_BEAM.get(Axis.Z));
+
 	public static final Map<Axis, VoxelShape> SMALL_GEAR = axisMap(
 		Shapes.or(Block.box(6, 2, 2, 10, 14, 14), SIX_VOXEL_POLE.get(Axis.X)),
 		Shapes.or(Block.box(2, 6, 2, 14, 10, 14), SIX_VOXEL_POLE.get(Axis.Y)),

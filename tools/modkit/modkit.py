@@ -1285,6 +1285,7 @@ def cmd_resfix(a):
             for fn in fs:
                 if not fn.endswith('.json'): continue
                 rel = os.path.relpath(os.path.join(dp, fn), mdir)[:-5].replace(os.sep, '/')
+                if '/' in rel: continue  # sub-folder models are parts (wrench/gear), never item ids
                 dest = os.path.join(assets, ns, 'items', rel + '.json')
                 if os.path.exists(dest): continue
                 made += 1

@@ -1,6 +1,5 @@
 package com.simibubi.create.foundation.item;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 
 import org.jspecify.annotations.Nullable;
 

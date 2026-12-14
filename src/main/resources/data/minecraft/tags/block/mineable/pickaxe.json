@@ -218,6 +218,8 @@
     "create:layered_veridium",
     "create:veridium_pillar",
     "create:deployer",
-    "create:mechanical_saw"
+    "create:mechanical_saw",
+    "create:metal_girder",
+    "create:metal_girder_encased_shaft"
   ]
 }

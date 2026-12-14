@@ -37,6 +37,9 @@ public class AllSpriteShifts {
 		COPPER_ENCASED_COGWHEEL_SIDE = vertical("copper_encased_cogwheel_side"),
 		COPPER_ENCASED_COGWHEEL_OTHERSIDE = horizontal("copper_encased_cogwheel_side");
 
+	/** Create: GIRDER_POLE (vertical CT on plain girder poles). */
+	public static final CTSpriteShiftEntry GIRDER_POLE = vertical("girder_pole_side");
+
 	public static final CTSpriteShiftEntry ANDESITE_CASING = omni("andesite_casing"),
 		BRASS_CASING = omni("brass_casing"), COPPER_CASING = omni("copper_casing");
 

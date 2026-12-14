@@ -85,6 +85,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.simibubi.create.foundation.item.TooltipModifier;
+import com.simibubi.create.content.decoration.girder.GirderWrenchBehavior;
 import com.simibubi.create.foundation.lib.lang.FontHelper;
 import com.simibubi.create.foundation.item.ItemDescription;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -139,6 +140,7 @@ public class CreateClient {
 
 	@SubscribeEvent
 	static void onClientTick(ClientTickEvent.Post event) {
+		GirderWrenchBehavior.tick();
 		AnimationTickHolder.tick(Minecraft.getInstance());
 		Outliner.getInstance().tickOutlines();
 		PlacementClient.tick();

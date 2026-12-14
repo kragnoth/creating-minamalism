@@ -48,7 +48,7 @@ Grip), which is exactly what its 26.1.2 branch switched off.
 | `AllSpecialTextures` | same | plain enum (no Catnip `BindableTexture`); the port's Outliner does not draw face textures yet |
 | Registrate `connectedTextures(...)` / `casingConnectivity(...)` / `blockModel(...)`, `BuilderTransformers.casing` | `AllCTBehaviours.connectedTextures` / `casingConnectivity` / `blockModel` / `casing` | client only, call from client setup; suppliers are read at every model bake. Sprite shifts: `CTSpriteShifter.getCT`, `SpriteShifter.get` |
 | Flywheel `PartialModel.of` | `AllPartialModels.Partial.of(id)`; `DirectionalPartial.of(id)` / `.horizontal(id)` | call before models register (static field initialised from the mod constructor) |
-| Kinetics, belts, depot, processing recipes (`ProcessingRecipe`, `StandardProcessingRecipe`), fan processing types, smart block entity behaviours (filtering, scroll values), fluids (pipes, tanks, spout, drain), funnels, chutes, vaults, steam engine / boiler, deployer, mechanical arm | in the port | check a class with `addon-gap` or `ls src/main/java/com/simibubi/create/...` |
+| Kinetics, belts, depot, processing recipes (`ProcessingRecipe`, `StandardProcessingRecipe`), fan processing types, smart block entity behaviours (filtering, scroll values), fluids (pipes, tanks, spout, drain), funnels, chutes, vaults, steam engine / boiler, deployer, mechanical arm, metal girders (`GirderBlock`, `GirderPlacementHelper`, `ConnectedGirderModel` to extend) | in the port | check a class with `addon-gap` or `ls src/main/java/com/simibubi/create/...` |
 
 Capabilities are NeoForge's transfer API (`ResourceHandler<ItemResource>` / `<FluidResource>`), not
 `IItemHandler` / `IFluidHandler`; `ItemHelper` takes `ResourceHandler<ItemResource>`.
