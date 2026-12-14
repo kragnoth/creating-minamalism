@@ -6,6 +6,66 @@ compiled and tested in game by the owner on 2026-12-13, and so are Connected tex
 boiler (M1), the pipe / pump / engine fixes and the hydro dam looks. Other entries after that are untested until he
 says so.
 
+## Unreleased - AGENTS.md, modkit oldcp / errcount
+
+Tooling and docs only.
+
+- **`AGENTS.md`** (repo root): the entry point for every agent: what lives where in `tools/modkit/` (API map,
+  converter, rules, learned data), and the recipe for porting any mod 1.21.1 -> 26.1.2. README, `docs/AGENT_GUIDE.md`
+  and `docs/handoff/README.md` point to it; the guide's tool table lists `map`, `convert`, `oldcp`, `errcount`.
+- **`modkit oldcp PROJECT --out cp.txt`**: compile classpath of a Gradle project (old or new branch of a mod) through
+  an init script (the project isn't edited); runs `createMinecraftArtifacts` first.
+- **`modkit errcount SRC --cp @cp.txt`**: javac error count + kinds + missing symbols for a tree.
+
+## Unreleased - modkit: convert (javac-exact resolver + mapdb rewriter)
+
+Tooling only.
+
+- **`modkit convert SRC --out DIR --cp @old_cp`**: `convert/Resolve.java` attributes the old source tree with javac
+  against the old classpath and emits every Minecraft/NeoForge reference exactly (owner, descriptor, spans, receiver
+  type, arguments, variables in scope, overrides, imports, type uses). `convert/convert.py` applies the mapdb by
+  confidence (renames, class renames + imports, field -> accessor, moved statics, added/dropped parameters,
+  override renames), only where the old code would not compile; the rest becomes `// PORT?` lines and a report.
+  Then the xform rules run.
+- mapdb: ships the new version's class hierarchy (`*.hier.tsv.gz`) so a method now declared on a new supertype
+  (Registry -> HolderGetter) is recognised; body-overlap candidates with a different return type lose 0.2.
+- Hallmarked 1.21.1 -> 26.1.2: 456 -> 196 javac errors in 8 s, 291 flagged lines, no wrong edits in the audit.
+
+## Unreleased - modkit: mapdb, a permanent 1.21.1 -> 26.1.2 API map
+
+Tooling only.
+
+- **`tools/modkit/mapdb/`**: `Extract.java` (ASM) dumps classes, members and every method's references from the
+  compiled jars; `build.py` classifies every used member: 12.2k removed, 1.9k resignatured, 417 inherited (now on a
+  supertype), 243 private, 64 newly deprecated, 42 still present but abandoned by vanilla's own callers, 41k
+  unchanged (`.same.tsv.gz`), plus 1.2k class rows with 58 detected renames (ResourceLocation -> Identifier...). Evidence: vanilla/NeoForge call sites that switched to something
+  else, same name with a new signature, body overlap (renames), deprecation penalty, package moves. Rebuilding takes
+  ~13 s.
+- **`modkit map <Member...>`**: look up what replaced a member. **`modkit mapdb-build`**: rebuild for a version pair.
+- **migrate / port** use the map as evidence (classes, methods, fields); same-arity renames at >= 0.90 are applied.
+  On five Hallmarked 1.21.1 files: confident suggestions 14 -> 16 of 25 breaks, no break left without a candidate
+  (EntityType.create(Level) -> create(Level, EntitySpawnReason) at 0.99, getOwnerUUID -> getOwnerReference,
+  DataComponentPatch.get -> NeoForge's getPatch). Biggest gain is for mods modkit hasn't learned from yet.
+- Checked against tonight's hand fixes: hurt -> hurtServer, moveTo -> snapTo, registryOrThrow -> lookupOrThrow,
+  hasPermissions -> permissions().hasPermission, Inventory.items -> getNonEquipmentItems(), withPermission(int) ->
+  withPermission(PermissionSet), setProfession/setLevel -> withProfession/withLevel, ResourceKey.location ->
+  identifier: all ranked first.
+
+## Unreleased - modkit: 26.1 GUI rules, moved-method guard (from the Hallmarked port)
+
+Tooling only. Found while porting Hallmarked (a non-Create mod) with modkit.
+
+- **Rules** (`modkit_rules.json`): screens / GUI (`GuiGraphics` -> `GuiGraphicsExtractor`, `drawString` -> `text`,
+  `blit` gets `RenderPipelines.GUI_TEXTURED`, `render` / `renderBg` / `renderLabels` / `renderTooltip` -> the
+  `extract*` methods, `renderBg` becomes a public `extractBackground` calling super for the dimmed background,
+  `mouseClicked` review note), `EventBusSubscriber` `bus =` attribute removed, `Ingredient.CODEC_NONEMPTY`,
+  `getIngredientItems()`, `sidedSuccess` (nested arguments), `sendOverlayMessage(x, true/false)`, `MobSpawnType`,
+  `ResourceLocationArgument`.
+- **migrate:** a method that vanished from a class but exists with the same name and signature on another class is
+  now proposed as moved (95) and no longer auto-renamed to a same-signature sibling (it turned
+  `PacketDistributor.sendToServer` into `sendToAllPlayers`: client packets would have gone nowhere).
+- **render_port:** an `ItemRenderer` kept in a field (`this.items = context.getItemRenderer()`) is converted too.
+
 ## Unreleased - modkit: predictive porting tools
 
 Branch `tooling/predictive`. Not compiled. Measured by replaying ports from scratch and counting `modkit check` errors

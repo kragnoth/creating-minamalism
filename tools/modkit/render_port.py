@@ -171,6 +171,12 @@ def convert(text, idx=None, ref_roots=()):
 
     # --- items
     items = False
+    # an ItemRenderer kept in a field (`this.items = context.getItemRenderer()`): drop it, its calls become submitItem
+    for fld in re.findall(r'^[ \t]*(?:private |protected |public )?(?:final )?ItemRenderer\s+(\w+)\s*;[ \t]*\n', text, re.M):
+        text = re.sub(r'^[ \t]*(?:private |protected |public )?(?:final )?ItemRenderer\s+' + fld + r'\s*;[ \t]*\n\n?', '', text, flags=re.M)
+        text = re.sub(r'^[ \t]*(?:this\.)?' + fld + r'\s*=\s*\w+\s*\.\s*getItemRenderer\(\)\s*;[ \t]*\n', '', text, flags=re.M)
+        text = re.sub(r'\b' + fld + r'\s*\.\s*renderStatic\(', 'submitItem(', text)
+        items = True
     if re.search(r'getItemRenderer\(\)', text):
         text = re.sub(r'^[ \t]*ItemRenderer\s+\w+\s*=\s*Minecraft\.getInstance\(\)\s*\.\s*getItemRenderer\(\);[ \t]*\n', '',
                       text, flags=re.M)
@@ -186,6 +192,7 @@ def convert(text, idx=None, ref_roots=()):
         text = re.sub(r'(?:Minecraft\.getInstance\(\)\s*\.\s*getItemRenderer\(\)|\b\w*[iI]temRenderer\b)\s*\.\s*renderStatic\(',
                       'submitItem(', text)
         items = True
+    if items:
         notes.append('items: ItemStackRenderState via resolveItem / submitItem (resolved at submit; move to extract to finish)')
     filt = 'FilteringRenderer.renderOnBlockEntity' in text or smart
     text = rewrite_calls(text, r'\bFilteringRenderer\.renderOnBlockEntity\(',

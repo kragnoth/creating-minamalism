@@ -31,6 +31,11 @@ def tokens(name):
 class Prober:
     def __init__(self, new, old, learned=None):
         self.new, self.old, self.learned = new, old, learned or {'members': {}, 'classes': {}}
+        try:
+            import mapdb
+            self.mapdb = None if os.environ.get('MODKIT_NO_MAPDB') else mapdb.MapDB()
+        except Exception:
+            self.mapdb = None
         self._sig = None
         self._members = None
 
@@ -62,6 +67,10 @@ class Prober:
         sname = simple(fq)
         for c in self.new.simple.get(sname, []):
             out.append((90, c, 'moved package'))
+        r = self.mapdb.classes.get(fq) if self.mapdb else None
+        if r and r['new']:
+            x = r['new'][0]
+            out.append((96 if x['conf'] >= 0.7 else 85, x['to'].replace('/', '.').replace('$', '.'), f"mapdb {x['why']}"))
         lc = self.learned['classes'].get(fq)
         if lc:
             for new, n in lc.items(): out.append((95, new, f'learned x{n}'))
@@ -98,12 +107,18 @@ class Prober:
         for oc, om in olds[:2]:
             key = (ptuple(om), simple(om['ret']))
             hits = [(fq, n) for fq, n, m in self.sigmap().get(key, []) if n != name and fq in order]
+            # same name + signature on another class: the method moved (PacketDistributor.sendToServer ->
+            # ClientPacketDistributor.sendToServer), so a same-signature sibling is not a safe rename
+            moved = sorted({fq for fq, n, m in self.sigmap().get(key, []) if n == name and fq not in order})
+            for fq in moved[:2]:
+                out.append((95, f'{simple(fq)}.{name}', 'same name and signature in another class (moved)'))
             for fq, n in hits:
                 tn = tokens(n) - GENERIC
                 ov = bool(tn & ntok) and len(tn & ntok) / max(1, len(tn | ntok)) >= 0.34
                 uniq = len(hits) == 1
                 trivial = len(key[0]) == 0 and key[1] in ('boolean', 'int', 'void', 'float', 'double', 'long', 'String')
                 sc = 100 if uniq and (ov or not trivial) else (80 if ov else 30)
+                if moved: sc = min(sc, 60)
                 out.append((sc, f'{simple(fq)}.{n}', f'same signature ({", ".join(key[0])})->{key[1]}' + ('' if uniq else f', {len(hits)} candidates')))
             # instance method of the first parameter's class (static helper became a method)
             if om['p']:
@@ -136,10 +151,30 @@ class Prober:
             if r >= (0.6 if c in order else 0.75): out.append((int(40 + 30 * r) if c in order else int(30 + 35 * r), f'{simple(c)}.{n}', f'similar name {r:.2f}'))
         for n, k in (self.learned['members'].get(name) or {}).items():
             out.append((98 if k >= 2 else 92, f'*.{n}', f'learned x{k}'))
+        out += self.mapdb_cands(cls, name, nargs)
         return self.rank(out)
 
-    def probe_field(self, cls, name):
+    def _owners(self, cls):
+        try:
+            return self.old.hierarchy(cls)[0] if cls in self.old.types else [cls]
+        except Exception:
+            return [cls]
+
+    def mapdb_cands(self, cls, name, nargs=None):
+        """Evidence from the permanent API map (vanilla/NeoForge's own call sites), as (score, label, why)."""
         out = []
+        if not self.mapdb:
+            return out
+        for r in self.mapdb.lookup(self._owners(cls), name, nargs):
+            for x in r['new']:
+                owner, _, nname = x['key'].partition(':')[0].rpartition('.')
+                same = nargs is not None and x.get('np') == nargs
+                out.append((int(round(x['conf'] * 100)), f"{simple(owner.replace('/', '.').replace('$', '.'))}.{nname}",
+                            f"mapdb {x['why']}" + (', same arity' if same else '')))
+        return out
+
+    def probe_field(self, cls, name):
+        out = self.mapdb_cands(cls, name)
         order, _ = self.new.hierarchy(cls)
         oldt = None
         if cls in self.old.types:
@@ -449,7 +484,8 @@ def migrate_files(cfg, new_idx, old_idx, files, learned, show_all=False):
             new = pr.new.methods(cls, ex['name'])[0]
             newtxt = ' new overloads: ' + '; '.join(f"({', '.join(m['p'])})" for _, m in new[:3]) if new else ''
             lines.append(f"{rel}:{ln} METHOD {simple(cls)}.{ex['name']}{oldtxt}{newtxt} -> " + (' | '.join(f'{x[1]} [{x[0]} {x[2]}]' for x in c) or '(no candidate)'))
-            if c and (('learned' in c[0][2] and c[0][0] >= 98) or (c[0][0] == 100 and (len(c) == 1 or c[1][0] < 100))):
+            mapdb_ok = c and 'mapdb' in c[0][2] and 'same arity' in c[0][2] and c[0][0] >= 90 and (len(c) == 1 or c[1][0] <= c[0][0] - 10)
+            if c and (mapdb_ok or ('learned' in c[0][2] and c[0][0] >= 98) or (c[0][0] == 100 and (len(c) == 1 or c[1][0] < 100))):
                 edits[p].append(('method', ex['name'], c[0][1].rpartition('.')[2], ln))
         elif kind == 'field':
             c = pr.probe_field(cls, ex['name'])

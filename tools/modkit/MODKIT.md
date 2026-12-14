@@ -46,6 +46,11 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `release [--bump patch\|minor\|major] [--zip out.zip]` | bump `mod_version` in gradle.properties; zip project minus build/.git/.gradle/run. |
 | `selftest` | verifies tool + sources wired correctly. |
 | `api TYPE\|Type.member.. [--grep RE] [--inherited] [--fields] [--no-ctors]` | compact member list (ctors, methods with access (shown unless public), param types and line, fields; NeoForge-patched names) of any indexed type, simple or FQN name. Replaces opening a 3000-line MC source to find one signature. |
+| `convert SRC --out DIR --cp @cp.txt [--min 0.75]` | whole old-version source tree -> converted temp tree + `PORT_REPORT.md`: javac-exact resolution of every reference + mapdb edits by confidence + xform rules; leftovers marked `// PORT?` for the LLM. Start a port here. |
+| `oldcp PROJECT --out cp.txt [--java-home J]` | compile classpath of a Gradle/ModDevGradle project (runs `createMinecraftArtifacts` first) for `convert --cp` / `errcount --cp`. |
+| `errcount SRC --cp @cp.txt` | javac the tree against a classpath: total errors, kinds, missing symbols (measures a conversion). |
+| `map Member.. [--top N] [--min C]` | what replaced a 1.21.1 member in 26.1.2, from the permanent mapdb: ranked candidates with confidence 0-1, evidence (`callsite n/m`, signature, body overlap) and a vanilla example caller. Try this before `api` or reading sources. |
+| `mapdb-build --old JARS --new JARS --label A->B` | rebuild the API map from compiled jars (~13 s, no tokens). |
 | `brief [--missing] [--commits N] [--entries N]` | project snapshot for a cold LLM: versions, registry counts, recipe types in data, reference blocks/items not registered (list with `--missing`), git log, CHANGELOG titles. |
 | `refdiff FILE..` | diff of a ported file vs the reference file at the same package path, imports/comments/whitespace stripped: only what the port changed. |
 | `fly REGEX [--show \| --copy DIR]` | searches the pinned Create-Fly snapshot (`fly_root`, fetch with `tools/fly/fetch.sh`): Catnip, Ponder, Flywheel and Create already on MC 26.1.2 (Fabric). Lists matches under their original package names; `--show` prints the file with packages mapped back (`net.createmod.catnip/ponder`, `dev.engine_room.flywheel`, `com.simibubi.create`); `--copy DIR` writes it there and lists the Fabric imports to replace. |
@@ -84,7 +89,68 @@ definite assignment, resources not named in Java strings.
 - What to port next: `port-data --kinds recipe` and read the blocker histogram (top item unlocks most content).
 - Fixing a wrong 26.x API call: `sig` prints the real candidates; open the MC/NeoForge source for the class named.
 
+## mapdb: permanent old->new API map (check here before reading sources)
+`tools/modkit/mapdb/` classifies every Minecraft / NeoForge member that vanilla or NeoForge code uses, between 1.21.1
+and 26.1.2, with a confidence 0-1 and the evidence. Built once from the compiled jars, so agents look things up
+instead of re-deriving them. Status per member (`used by N` = how many vanilla/NeoForge methods referenced it):
+`removed`, `private`, `deprecated` (newly), `callers_moved` (still exists, but Mojang/NeoForge moved their own calls
+to the candidate: migrate too), `inherited` (now on a supertype, e.g. `TypedInstance.is`: usually compiles as is),
+`resignatured` (same name and arity, types changed), and `unchanged` (in `*.same.tsv.gz`, 41k used members) - so
+"unchanged" is a real answer. Class renames are detected by member overlap (`ResourceLocation` -> `Identifier`,
+`MobSpawnType` -> `EntitySpawnReason`, `ClickType` -> `ContainerInput`), and moves by name.
+
+```
+python3 tools/modkit/modkit.py map Entity.hurt Inventory.items registryOrThrow
+Entity.hurt(DamageSource, float) -> boolean   (evidence: 30 callers)
+    0.72  Entity.hurtServer(ServerLevel, DamageSource, float) -> boolean   [callsite 14/30 e.g. DamageCommand.damage]
+    0.60  Entity.hurt(DamageSource, float) -> void   [same name, new signature; callsite 10/30; target deprecated]
+```
+
+Evidence kinds (they add up when they agree):
+* **callsite n/m** - of the m vanilla/NeoForge methods that called the old member, n call the candidate instead in
+  26.1.2. The strongest signal: Mojang and NeoForge ported their own code.
+* **same name, new signature** - the class (or a supertype) kept the name with different parameters/return.
+* **body overlap x%** - a new member of the same class references the same things (renames: getHolder -> get).
+* **target deprecated** - candidate exists but is @Deprecated in 26.1.2 (-0.25).
+* class rows: a class that vanished, matched to a same-named class elsewhere by member overlap (package moves).
+
+No candidate = removed or redesigned (events turned into data, IItemHandler -> transfer API): look at the old
+callers' new code. `migrate` (and so `port`) uses the map automatically; with `same arity` and >= 0.90 it applies
+the rename. `MODKIT_NO_MAPDB=1` turns it off for comparison.
+
+Rebuild for another version pair (seconds, no tokens; needs java + an ASM jar, found in `~/.gradle` automatically):
+`modkit mapdb-build --old <old patched MC+Neo jars> --new <new jars> --label 1.21.1->26.1.2`. The patched jars come
+from `./gradlew createMinecraftArtifacts` in any project on that version (`build/moddev/artifacts/`); for 26.1 add
+NeoForge's `neoforge-<ver>-universal.jar` from the Gradle cache (the 1.21.1 patched jar already contains NeoForge).
+
+## convert: old-version file tree -> converted temp tree for an LLM to finish
+```
+python3 tools/modkit/modkit.py convert <old src/main/java> --out /tmp/ported --cp @old_classpath.txt [--min 0.75]
+```
+1. `convert/Resolve.java` compiles the tree against the OLD classpath with javac (attribution only) and walks every
+   method: each Minecraft/NeoForge reference gets its exact declaring class + descriptor, spans, receiver type,
+   arguments and the variables in scope; overrides, imports and type uses too. Lambdas/generics are exact.
+2. `convert/convert.py` looks each one up in the mapdb by exact key and edits by confidence: renames, class renames
+   (types + imports), field -> accessor, statics moved to another class (+ import), added parameters filled from a
+   variable of that type in scope (or `(ServerLevel) level`), dropped parameters, override renames. It only rewrites
+   code that would not compile (removed / private / resignatured); members that still work but vanilla abandoned
+   (`callers_moved`, `deprecated`) are flagged, never rewritten.
+3. The `modkit_rules.json` / built-in xform rules run on the result (`--no-xform` to skip).
+
+Output: the converted tree + `PORT_REPORT.md` (flags by confidence, then every applied member edit). In the code,
+`// PORT? 0.72 old -> candidate [why]` = left for the LLM; `// PORT~ 0.81 applied rename: a -> b (check)` = applied
+below 0.90, glance at it. Grep `// PORT` and fix only those lines.
+
+Old classpath: in a Gradle project on the old version add
+`tasks.register('printCp') { doLast { println sourceSets.main.compileClasspath.asPath } }` and save the output
+(needs `./gradlew createMinecraftArtifacts` once for the patched MC jar).
+
+Hallmarked 1.21.1 -> 26.1.2 (84 files, 8 s): javac errors against 26.1.2 456 -> 196 (xform rules alone: 231;
+convert alone: 219), 291 flagged lines, 0 wrong edits found in the audit of the 101 member edits. What is left is
+redesign (TieredItem/ArmorItem -> components, VillagerTradesEvent, GuiGraphics, NBT -> ValueIO overrides).
+
 ## migrate scoring (0-100)
+mapdb candidates score conf x 100 (see the mapdb section).
 100 unique same-signature rename in the class hierarchy | 98/92 learned from your own ported files | 99 same override name, params changed
 (shows new signature) | 85 static helper became an instance method of its first parameter's class | 55-65 similar name / similar
 signature | 45 Codec on a related type. Score < 80 = suggestion only. Not solvable by it: paradigm changes (NBT -> ValueInput/Output,

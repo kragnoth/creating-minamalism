@@ -1225,6 +1225,114 @@ def _find_types(idx, name):
     return sorted(hits, key=len)[:6]
 
 
+def cmd_map(a):
+    """Permanent old->new API map (tools/modkit/mapdb): what replaced a 1.21.1 member, with confidence + evidence."""
+    import mapdb
+    db = mapdb.MapDB()
+    if not db:
+        print('no mapdb data: run `modkit mapdb-build`'); return 1
+    for q in a.queries:
+        rows = db.query(q)
+        if not rows:
+            print(f'{q}: not in the map (unchanged, or not a Minecraft/NeoForge member)'); continue
+        for r in rows[:a.limit]:
+            print(mapdb.fmt(r, top=a.top, min_conf=a.min))
+        if len(rows) > a.limit: print(f'... {len(rows) - a.limit} more (--limit)')
+
+
+def cmd_mapdb_build(a):
+    """Rebuild a mapdb file from two sets of compiled jars (seconds; no tokens). Needs java + an ASM jar."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    asm = a.asm or next(iter(sorted(__import__('glob').glob(os.path.expanduser('~/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/*/*/asm-*.jar')))), None)
+    if not asm: print('no ASM jar found: pass --asm'); return 1
+    java = a.java or 'java'
+    tmp = os.path.join(here, 'mapdb', '.work'); os.makedirs(tmp, exist_ok=True)
+    dumps = []
+    for side, jars in (('old', a.old), ('new', a.new)):
+        out = os.path.join(tmp, side + '.tsv.gz')
+        subprocess.run([java, '-cp', asm, os.path.join(here, 'mapdb', 'Extract.java'), out] + jars, check=True)
+        dumps.append(out)
+    dest = os.path.join(here, 'mapdb', f'{a.label.replace("->", "-")}.jsonl.gz')
+    subprocess.run([sys.executable, os.path.join(here, 'mapdb', 'build.py'), dumps[0], dumps[1], dest, '--label', a.label], check=True)
+    print('wrote', dest)
+
+
+def cmd_convert(a):
+    """Old-version source tree -> converted temp tree (+ PORT_REPORT.md) using exact javac resolution + the mapdb."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cp = a.cp
+    if cp.startswith('@'): cp = open(cp[1:]).read().strip()
+    java = a.java or 'java'
+    src = os.path.abspath(a.src); out = os.path.abspath(a.out)
+    if os.path.exists(out) and os.listdir(out) and not a.force:
+        print(f'{out} is not empty (--force to overwrite)'); return 1
+    if os.path.exists(out): shutil.rmtree(out)
+    refs = os.path.join(out + '.refs.jsonl')
+    subprocess.run([java, os.path.join(here, 'convert', 'Resolve.java'), refs, cp, src], check=True)
+    subprocess.run([sys.executable, os.path.join(here, 'convert', 'convert.py'), refs, src, out, '--min', str(a.min)], check=True)
+    if not a.no_xform:
+        rules = list(RULES)
+        rp = os.path.join(here, '..', '..', 'modkit_rules.json')
+        if os.path.exists(rp):
+            for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
+        n = 0
+        for dp, _, fs in os.walk(out):
+            for fn in fs:
+                if not fn.endswith('.java'): continue
+                p = os.path.join(dp, fn)
+                txt = open(p, encoding='utf8').read()
+                new, flags, applied = xform_text(txt, rules)
+                if new != txt: open(p, 'w', encoding='utf8').write(new); n += 1
+        print(f'xform rules changed {n} files')
+    os.remove(refs)
+    print(f'converted tree: {out}  (finish: grep -rn "// PORT" {out}; report {os.path.join(out, "PORT_REPORT.md")})')
+
+
+def cmd_oldcp(a):
+    """Compile classpath of a Gradle (ModDevGradle) project, e.g. the mod's old-version branch, for `convert --cp`."""
+    proj = os.path.abspath(a.project)
+    env = dict(os.environ)
+    if a.java_home: env['JAVA_HOME'] = a.java_home
+    gw = os.path.join(proj, 'gradlew')
+    init = os.path.join(proj, '.modkit_cp.gradle')
+    open(init, 'w').write("allprojects { afterEvaluate { p -> if (p.hasProperty('sourceSets')) p.tasks.register('modkitPrintCp') "
+                          "{ doLast { println 'MODKIT_CP=' + p.sourceSets.main.compileClasspath.asPath } } } }\n")
+    try:
+        if not a.skip_artifacts:  # the patched Minecraft jar on the classpath only exists after this
+            subprocess.run([gw, 'createMinecraftArtifacts', '--no-daemon', '-q'], cwd=proj, env=env, check=False)
+        r = subprocess.run([gw, '-I', init, 'modkitPrintCp', '--no-daemon', '-q'], cwd=proj, env=env, capture_output=True, text=True)
+    finally:
+        os.remove(init)
+    cp = next((l[len('MODKIT_CP='):] for l in r.stdout.splitlines() if l.startswith('MODKIT_CP=')), None)
+    if not cp:
+        print(r.stdout[-2000:], r.stderr[-2000:]); print('no classpath (wrong JAVA_HOME for this Gradle? pass --java-home)'); return 1
+    missing = [p for p in cp.split(os.pathsep) if not os.path.exists(p)]
+    open(a.out, 'w').write(cp)
+    print(f'wrote {a.out}: {len(cp.split(os.pathsep))} entries' + (f', {len(missing)} missing (run createMinecraftArtifacts)' if missing else ''))
+
+
+def cmd_errcount(a):
+    """javac a source tree against a classpath: total errors + what kinds (measures a conversion; nothing is kept)."""
+    import tempfile
+    cp = a.cp[1:] if a.cp.startswith('@') else None
+    cp = open(cp).read().strip() if cp else a.cp
+    files = [os.path.join(d, f) for d, _, fs in os.walk(a.src) for f in fs if f.endswith('.java')]
+    with tempfile.TemporaryDirectory() as tmp:
+        lst = os.path.join(tmp, 'files.txt'); open(lst, 'w').write('\n'.join(files))
+        r = subprocess.run([a.javac or 'javac', '-proc:none', '-nowarn', '-Xmaxerrs', '100000', '-d', os.path.join(tmp, 'out'),
+                            '-cp', cp, '@' + lst], capture_output=True, text=True)
+    log = r.stderr + r.stdout
+    errs = re.findall(r'^(.*?\.java):\d+: error: (.*)$', log, re.M)
+    print(f'{len(errs)} errors in {len({e[0] for e in errs})} of {len(files)} files')
+    kinds = Counter(re.sub(r' for .*|\(.*', '', m) for _, m in errs)
+    for k, n in kinds.most_common(a.top): print(f'  {n:5}  {k}')
+    syms = Counter(re.findall(r'symbol:\s+(.*)', log))
+    if syms:
+        print('  missing symbols:')
+        for k, n in syms.most_common(a.top): print(f'  {n:5}  {k}')
+    if a.log: open(a.log, 'w').write(log)
+
+
 def cmd_api(a):
     """Compact member list of a Minecraft / NeoForge / project type (instead of opening a 3000-line source file)."""
     c = Cfg(a.cfg); idx = c.index()
@@ -1470,6 +1578,11 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
+    p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)
+    p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.set_defaults(f=cmd_errcount)
+    p = sp.add_parser('convert', parents=[com], help='old-version source tree -> converted temp tree + PORT_REPORT.md'); p.add_argument('src'); p.add_argument('--out', required=True); p.add_argument('--cp', required=True, help='old compile classpath (string or @file)'); p.add_argument('--min', type=float, default=0.75); p.add_argument('--no-xform', action='store_true'); p.add_argument('--java'); p.add_argument('--force', action='store_true'); p.set_defaults(f=cmd_convert)
+    p = sp.add_parser('map', parents=[com], help='what replaced an old API member (permanent mapdb)'); p.add_argument('queries', nargs='+'); p.add_argument('--top', type=int, default=3); p.add_argument('--min', type=float, default=0.0); p.add_argument('--limit', type=int, default=6); p.set_defaults(f=cmd_map)
+    p = sp.add_parser('mapdb-build', parents=[com], help='rebuild the API map from old/new jars'); p.add_argument('--old', nargs='+', required=True); p.add_argument('--new', nargs='+', required=True); p.add_argument('--label', required=True, help='e.g. 1.21.1->26.1.2'); p.add_argument('--asm'); p.add_argument('--java'); p.set_defaults(f=cmd_mapdb_build)
     p = sp.add_parser('api', parents=[com], help='member signatures of a type'); p.add_argument('types', nargs='+'); p.add_argument('--grep'); p.add_argument('--inherited', action='store_true'); p.add_argument('--fields', action='store_true'); p.add_argument('--no-ctors', action='store_true'); p.set_defaults(f=cmd_api)
     p = sp.add_parser('install', parents=[com], help='merge a staged resource tree'); p.add_argument('dir'); p.add_argument('--rm', action='store_true'); p.set_defaults(f=cmd_install)
     p = sp.add_parser('brief', parents=[com], help='project snapshot for an LLM'); p.add_argument('--missing', action='store_true'); p.add_argument('--commits', type=int, default=8); p.add_argument('--entries', type=int, default=8); p.set_defaults(f=cmd_brief)

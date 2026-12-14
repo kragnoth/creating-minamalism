@@ -1,6 +1,7 @@
 # Creating Minimalism
 
-> Agents / LLMs picking up this work: start with [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md).
+> Agents / LLMs: start at [`AGENTS.md`](AGENTS.md) (tool map, API map, whole-tree converter, porting other mods),
+> then [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md) for this repo.
 
 A minimal working copy of [Create](https://github.com/Creators-of-Create/Create), ported from the
 `mc1.21.1/dev` source to **Minecraft 26.1.2 / NeoForge 26.1.2.130** (Java 25, ModDevGradle).
