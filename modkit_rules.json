@@ -652,5 +652,11 @@
     "regex": "\\.blitSprite\\((?!\\s*(?:net\\.minecraft\\.client\\.renderer\\.)?RenderPipelines)",
     "repl": ".blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ",
     "note": "26.1: blitSprite takes the render pipeline first"
+  },
+  {
+    "id": "catnip_packet_base_imports",
+    "regex": "(?m)^import net\\.createmod\\.catnip\\.net\\.base\\.\\w+;\\n",
+    "repl": "",
+    "note": "port packets are NeoForge CustomPacketPayload records with a static handle(packet, IPayloadContext), registered in AllPackets; Catnip's packet bases are not used"
   }
 ]

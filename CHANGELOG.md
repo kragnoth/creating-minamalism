@@ -14,6 +14,11 @@ Code added, not used by any block yet (compiles; nothing to test in game until a
   `foundation.utility.Lang`, `foundation.lib.platform.CatnipServices`, `foundation.lib.transform.*` (Flywheel's
   TransformStack family; `licenses/Flywheel-LICENSE` added). Create uses NBTHelper ~290x, Lang.asId 78x and
   TransformStack chains in most renderers, so ported files now only need an import change.
+- `foundation.lib.codecs.CatnipStreamCodecs`/`CatnipStreamCodecBuilders` (adapted; `VEC3`, `VEC3I`, `ROTATION` restored).
+- `foundation.lib.outliner.Outliner`: same-API placeholder that draws nothing (highlights invisible until the renderer is ported).
+- Rule `catnip_packet_base_imports` deletes Catnip packet-base imports (port packets are NeoForge payload records).
+- Mechanical arm trial (convert drafts + port_imports + xform, ArmVisual dropped): 149 -> 66 errors; what's left is
+  registrations, unported block types (crafter, tunnel, StructureTransform) and a few 26.1 leftovers.
 - `tools/port_imports.py` maps `net.createmod.catnip.lang.Lang` and `dev.engine_room.flywheel.lib.transform.*`;
   `docs/catnip-replacements.md` updated.
 

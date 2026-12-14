@@ -44,7 +44,10 @@ rewrite instead of a redesign.
 | `lang.Lang` | `foundation.utility.Lang` | Adapted (`asId`, `nonPluralId`, `builder`) |
 | `platform.CatnipServices` | `foundation.lib.platform.CatnipServices` | White-room: `PLATFORM.getEnv().isClient()/isServer()`, `PLATFORM.isDevelopmentEnvironment()` on FMLEnvironment |
 | Flywheel `lib.transform.*` (`TransformStack`, `PoseTransformStack`, `Translate`, `Rotate`, `Scale`, `Affine`, `Transform`) | `foundation.lib.transform.*` | Adapted (Flywheel MIT, `licenses/Flywheel-LICENSE`). `TransformStack.of(poseStack)` wraps the stack; same fluent API (`center`, `rotateYDegrees`, `nudge`...) |
-| `outliner.Outliner`, `gui.*`, `levelWrappers.*`, `codecs.*` | Not yet | Added when the first ported feature needs them |
+| `codecs.stream.CatnipStreamCodecs`, `CatnipStreamCodecBuilders` | `foundation.lib.codecs.*` | Adapted. Fly dropped `VEC3`, `VEC3I`, `ROTATION`; added back |
+| `outliner.Outliner` (+ `Outline.OutlineParams`) | `foundation.lib.outliner.Outliner` | **Placeholder: same API, draws nothing.** Selection/placement highlights are invisible until the real renderer is ported (Fly: ~1,900 lines + render types + a level-render hook). `showOutline(slot, Outline)` not provided |
+| `net.base.*PacketPayload` | none (imports deleted by rule `catnip_packet_base_imports`) | Port packets are NeoForge `CustomPacketPayload` records with a static `handle(packet, IPayloadContext)`, registered in `AllPackets` |
+| `gui.*`, `levelWrappers.*` | Not yet | Added when the first ported feature needs them |
 
 ## SuperByteBuffer
 

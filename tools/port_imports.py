@@ -33,6 +33,8 @@ EXPLICIT = {
     "net.createmod.catnip.item.ItemHelper": f"{PKG}.foundation.item.ItemHelper",
     "dev.engine_room.flywheel.lib.model.baked.PartialModel": f"{PKG}.AllPartialModels.Partial",
     "net.createmod.catnip.lang.Lang": f"{PKG}.foundation.utility.Lang",
+    # Catnip nests OutlineParams in Outline; the port's placeholder nests it in Outliner
+    "net.createmod.catnip.outliner.Outline.OutlineParams": f"{PKG}.foundation.lib.outliner.Outliner.OutlineParams",
     # Flywheel's PoseStack transform API (adapted into foundation.lib.transform; no Flywheel in the port)
     **{f"dev.engine_room.flywheel.lib.transform.{c}": f"{PKG}.foundation.lib.transform.{c}"
        for c in ("TransformStack", "PoseTransformStack", "Transform", "Affine", "Rotate", "Scale", "Translate")},
