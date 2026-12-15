@@ -1,0 +1,165 @@
+# scope: 88 ref class(es) needed (from 12 target(s)); depth, lines, class, status
+  MISSING d0   714 com.simibubi.create.content.contraptions.ContraptionCollider
+  MISSING d0    79 com.simibubi.create.content.contraptions.ContraptionHandler
+  MISSING d0   192 com.simibubi.create.content.contraptions.ContraptionHandlerClient
+  MISSING d0   261 com.simibubi.create.content.contraptions.ControlledContraptionEntity
+  MISSING d0   106 com.simibubi.create.content.contraptions.bearing.BearingContraption
+  MISSING d0    58 com.simibubi.create.content.contraptions.bearing.BearingRenderer
+  MISSING d0    54 com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlock
+  MISSING d0   359 com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity
+  MISSING d0    53 com.simibubi.create.content.contraptions.bearing.WindmillBearingBlock
+  MISSING d0    70 com.simibubi.create.content.kinetics.drill.DrillMovementBehaviour
+  MISSING d0   123 com.simibubi.create.content.kinetics.saw.SawMovementBehaviour
+  MISSING d1     0 com.simibubi.create.AllContraptionTypes
+  MISSING d1    54 com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour
+  MISSING d1   125 com.simibubi.create.api.behaviour.movement.MovementBehaviour
+  MISSING d1    42 com.simibubi.create.api.contraption.ContraptionType
+  MISSING d1   946 com.simibubi.create.content.contraptions.AbstractContraptionEntity
+  MISSING d1    88 com.simibubi.create.content.contraptions.AssemblyException
+  MISSING d1  1594 com.simibubi.create.content.contraptions.Contraption
+  MISSING d1    53 com.simibubi.create.content.contraptions.ContraptionColliderLockPacket
+  MISSING d1    37 com.simibubi.create.content.contraptions.IDisplayAssemblyExceptions
+  MISSING d1   241 com.simibubi.create.content.contraptions.actors.harvester.HarvesterMovementBehaviour
+  MISSING d1   117 com.simibubi.create.content.contraptions.behaviour.MovementContext
+  MISSING d1    49 com.simibubi.create.content.contraptions.render.ActorVisual
+  MISSING d1    96 com.simibubi.create.content.contraptions.render.ContraptionMatrices
+  MISSING d1    41 com.simibubi.create.content.contraptions.sync.ClientMotionPacket
+  MISSING d1    56 com.simibubi.create.content.contraptions.sync.ContraptionInteractionPacket
+  MISSING d1   215 com.simibubi.create.content.decoration.copycat.CopycatBlockEntity
+  MISSING d1   253 com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour
+  MISSING d1   777 com.simibubi.create.content.trains.entity.CarriageContraptionEntity
+  MISSING d1   391 com.simibubi.create.content.trains.entity.TrainRelocator
+  MISSING d1     0 com.simibubi.create.foundation.advancement.AllAdvancements
+  MISSING d1   527 com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld
+  MISSING d2     0 com.simibubi.create.AllEntityDataSerializers
+  MISSING d2    42 com.simibubi.create.api.contraption.storage.fluid.MountedFluidStorage
+  MISSING d2   140 com.simibubi.create.api.contraption.storage.item.MountedItemStorage
+  MISSING d2    11 com.simibubi.create.api.schematic.nbt.PartialSafeNBT
+  MISSING d2     9 com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement
+  MISSING d2   110 com.simibubi.create.compat.Mods
+  MISSING d2    14 com.simibubi.create.compat.farmersdelight.FarmersDelightCompat
+  MISSING d2    34 com.simibubi.create.content.contraptions.ContraptionBlockChangedPacket
+  MISSING d2   605 com.simibubi.create.content.contraptions.OrientedContraptionEntity
+  MISSING d2   158 com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsMovement
+  MISSING d2   221 com.simibubi.create.content.contraptions.actors.psi.PortableStorageInterfaceMovement
+  MISSING d2   213 com.simibubi.create.content.contraptions.actors.seat.SeatBlock
+  MISSING d2   169 com.simibubi.create.content.contraptions.actors.seat.SeatEntity
+  MISSING d2    85 com.simibubi.create.content.contraptions.actors.trainControls.ControlsBlock
+  MISSING d2    27 com.simibubi.create.content.contraptions.actors.trainControls.ControlsStopControllingPacket
+  MISSING d2    67 com.simibubi.create.content.contraptions.bearing.StabilizedContraption
+  MISSING d2   156 com.simibubi.create.content.contraptions.chassis.StickerBlock
+  MISSING d2    48 com.simibubi.create.content.contraptions.data.ContraptionSyncLimiting
+  MISSING d2   200 com.simibubi.create.content.contraptions.elevator.ElevatorContraption
+  MISSING d2   142 com.simibubi.create.content.contraptions.gantry.GantryCarriageBlock
+  MISSING d2   163 com.simibubi.create.content.contraptions.mounted.MountedContraption
+  MISSING d2   230 com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock
+  MISSING d2   120 com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock
+  MISSING d2   182 com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock
+  MISSING d2   180 com.simibubi.create.content.contraptions.pulley.PulleyBlock
+  MISSING d2   422 com.simibubi.create.content.contraptions.pulley.PulleyBlockEntity
+  MISSING d2   201 com.simibubi.create.content.contraptions.render.ClientContraption
+  MISSING d2    60 com.simibubi.create.content.contraptions.sync.ContraptionSeatMappingPacket
+  MISSING d2   288 com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock
+  MISSING d2   812 com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity
+  MISSING d2   322 com.simibubi.create.content.kinetics.gantry.GantryShaftBlock
+  MISSING d2    77 com.simibubi.create.content.logistics.crate.CreativeCrateBlockEntity
+  MISSING d2   217 com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity
+  MISSING d2   177 com.simibubi.create.content.redstone.RoseQuartzLampBlock
+  MISSING d2   142 com.simibubi.create.content.redstone.contact.RedstoneContactBlock
+  MISSING d2   240 com.simibubi.create.content.schematics.requirement.ItemRequirement
+  MISSING d2    82 com.simibubi.create.content.trains.CubeParticleData
+  MISSING d2   114 com.simibubi.create.content.trains.TrainHUDUpdatePacket
+  MISSING d2   348 com.simibubi.create.content.trains.bogey.AbstractBogeyBlock
+  MISSING d2   941 com.simibubi.create.content.trains.entity.Carriage
+  MISSING d2   378 com.simibubi.create.content.trains.entity.CarriageContraption
+  MISSING d2  1310 com.simibubi.create.content.trains.entity.Train
+  MISSING d2   446 com.simibubi.create.content.trains.entity.TravellingPoint
+  MISSING d2   253 com.simibubi.create.content.trains.graph.TrackEdge
+  MISSING d2   599 com.simibubi.create.content.trains.graph.TrackGraph
+  MISSING d2   194 com.simibubi.create.content.trains.graph.TrackGraphHelper
+  MISSING d2    11 com.simibubi.create.content.trains.graph.TrackGraphLocation
+  MISSING d2    29 com.simibubi.create.content.trains.graph.TrackNode
+  MISSING d2   261 com.simibubi.create.content.trains.station.GlobalStation
+  MISSING d2    24 com.simibubi.create.content.trains.track.BezierTrackPointLocation
+  MISSING d2   195 com.simibubi.create.content.trains.track.ITrackBlock
+  MISSING d2   294 com.simibubi.create.content.trains.track.TrackBlockOutline
+  MISSING d2    15 com.simibubi.create.foundation.mixin.accessor.CropBlockAccessor
+  MISSING d2    13 com.simibubi.create.foundation.mixin.accessor.ServerLevelAccessor
+# missing lines to port: 19562
+# external (needs replacement) imports:
+  net.createmod.catnip.math.VecHelper x22
+  net.createmod.catnip.data.Iterate x15
+  net.createmod.catnip.nbt.NBTHelper x14
+  net.createmod.catnip.data.Couple x13
+  net.createmod.catnip.platform.CatnipServices x10
+  net.createmod.catnip.math.AngleHelper x7
+  dev.engine_room.flywheel.api.visualization.VisualizationManager x6
+  dev.engine_room.flywheel.api.visualization.VisualizationContext x6
+  net.createmod.catnip.data.Pair x6
+  net.createmod.catnip.net.base.ClientboundPacketPayload x5
+  net.createmod.catnip.lang.Lang x4
+  dev.engine_room.flywheel.lib.transform.TransformStack x4
+  net.createmod.catnip.net.base.ServerboundPacketPayload x4
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders x4
+  net.createmod.catnip.codecs.stream.CatnipStreamCodecs x3
+# registry/config members used but not in project:
+   AllAdvancements.CONTRAPTION_ACTORS
+   AllAdvancements.FACTORY_GAUGE
+   AllAdvancements.LONG_TRAVEL
+   AllAdvancements.PULLEY_MAXED
+   AllAdvancements.RED_SIGNAL
+   AllAdvancements.TRAIN_CRASH
+   AllAdvancements.TRAIN_CRASH_BACKWARDS
+   AllAdvancements.TRAIN_PORTAL
+   AllAdvancements.TRAIN_ROADKILL
+   AllAdvancements.WINDMILL
+   AllAdvancements.WINDMILL_MAXED
+   AllAttachmentTypes.MINECART_CONTROLLER
+   AllBlockEntityTypes.BRACKETED_KINETIC
+   AllBlockEntityTypes.CREATIVE_CRATE
+   AllBlockEntityTypes.GANTRY_PINION
+   AllBlockEntityTypes.GANTRY_SHAFT
+   AllBlockEntityTypes.MECHANICAL_BEARING
+   AllBlockEntityTypes.MECHANICAL_PISTON
+   AllBlockEntityTypes.ROPE_PULLEY
+   AllBlockEntityTypes.SLIDING_DOOR
+   AllBlockEntityTypes.STICKER
+   AllBlockEntityTypes.WINDMILL_BEARING
+   AllBlockTags.NON_HARVESTABLE
+   AllBlockTags.SEATS
+   AllBlockTags.SUGAR_CANE_VARIANTS
+   AllBlockTags.TRACKS
+   AllBlockTags.WINDMILL_SAILS
+   AllBlocks.CART_ASSEMBLER
+   AllBlocks.COPYCAT_BASE
+   AllBlocks.COPYCAT_PANEL
+   AllBlocks.ELEVATOR_CONTACT
+   AllBlocks.FACTORY_GAUGE
+   AllBlocks.GANTRY_CARRIAGE
+   AllBlocks.GANTRY_SHAFT
+   AllBlocks.MECHANICAL_BEARING
+   AllBlocks.MECHANICAL_PISTON
+   AllBlocks.MECHANICAL_PISTON_HEAD
+   AllBlocks.MINECART_ANCHOR
+   AllBlocks.PACKAGER
+   AllBlocks.PISTON_EXTENSION_POLE
+   AllBlocks.PULLEY_MAGNET
+   AllBlocks.RAILWAY_CASING
+   AllBlocks.REDSTONE_CONTACT
+   AllBlocks.ROPE
+   AllBlocks.ROPE_PULLEY
+   AllBlocks.SEATS
+   AllBlocks.STICKER
+   AllBlocks.STICKY_MECHANICAL_PISTON
+   AllBlocks.TRAIN_CONTROLS
+   AllBlocks.WINDMILL_BEARING
+   AllBogeyStyles.BOGEY_STYLES
+   AllContraptionTypeTags.OPENS_CONTROLS
+   AllContraptionTypes.BEARING
+   AllContraptionTypes.BY_LEGACY_NAME
+   AllContraptionTypes.CARRIAGE
+   AllContraptionTypes.ELEVATOR
+   AllContraptionTypes.MOUNTED
+   AllContraptionTypes.STABILIZED
+   AllEntityDataSerializers.CARRIAGE_DATA
+   AllEntityTags.IGNORE_SEAT

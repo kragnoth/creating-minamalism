@@ -6,7 +6,7 @@ the contraption core.
 
 **Depends on:** C0 (done) and C1, the contraption core (`Contraption`, `AbstractContraptionEntity`, `MovementContext`,
 `MovementBehaviour` + `MovingInteractionBehaviour` APIs, mounted storage API + `AllMountedStorageTypes`,
-`BlockMovementChecks`, contraption rendering). **Do not start before C1 is merged.** C1 is not written yet; it is the
+`BlockMovementChecks`, contraption rendering). **Do not start before C1 is merged.** C1 is split into C1a (core, bearings) and C1b (collision, interaction); C2 needs both; it is the
 next planning step. Don't port any of its classes here.
 
 Port (snapshot). Each Create class sits next to its ported block. Register the behaviours the way C1 does
