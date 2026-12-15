@@ -638,5 +638,11 @@
   "create.super_glue.cannot_reach": "Selected blocks must be connected",
   "create.super_glue.click_to_confirm": "Click again to confirm",
   "create.super_glue.click_to_discard": "Sneak-click to discard selection",
-  "create.super_glue.not_enough": "Not enough glue in inventory"
+  "create.super_glue.not_enough": "Not enough glue in inventory",
+  "create.subtitle.contraption_assemble": "Contraption moves",
+  "create.subtitle.contraption_disassemble": "Contraption stops",
+  "block.create.mechanical_bearing": "Mechanical Bearing",
+  "block.create.windmill_bearing": "Windmill Bearing",
+  "create.contraptions.movement_mode": "Movement Mode",
+  "create.gui.assembly.exception": "This Contraption was unable to assemble:"
 }

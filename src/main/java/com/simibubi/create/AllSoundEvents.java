@@ -30,6 +30,10 @@ public class AllSoundEvents {
 	public static final DeferredHolder<SoundEvent, SoundEvent> CRANKING = register("cranking");
 	// Super glue: redirects to the vanilla slime block place sound (sounds.json), as in Create
 	public static final DeferredHolder<SoundEvent, SoundEvent> SLIME_ADDED = register("slime_added");
+	// C1a: Create: playExisting(SoundEvents.WOODEN_TRAPDOOR_OPEN, .5f, .5f) (volume / pitch factors)
+	public static final DeferredHolder<SoundEvent, SoundEvent> CONTRAPTION_ASSEMBLE = register("contraption_assemble");
+	// C1a: Create: playExisting(SoundEvents.IRON_TRAPDOOR_CLOSE, .35f, .75f) (volume / pitch factors)
+	public static final DeferredHolder<SoundEvent, SoundEvent> CONTRAPTION_DISASSEMBLE = register("contraption_disassemble");
 
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Create.asResource(name)));

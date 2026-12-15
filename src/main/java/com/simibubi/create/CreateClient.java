@@ -3,9 +3,12 @@ package com.simibubi.create;
 import java.util.ArrayList;
 import java.util.Map;
 
+import com.simibubi.create.content.contraptions.ContraptionHandler;
+import com.simibubi.create.content.contraptions.bearing.BearingRenderer;
 import com.simibubi.create.content.contraptions.chassis.ChassisRangeDisplay;
 import com.simibubi.create.content.contraptions.glue.SuperGlueRenderer;
 import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionHandler;
+import com.simibubi.create.content.contraptions.render.ContraptionEntityRenderer;
 import com.simibubi.create.content.decoration.encasing.CasingConnectivity;
 import com.simibubi.create.content.decoration.girder.GirderWrenchBehavior;
 import com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer;
@@ -178,6 +181,8 @@ public class CreateClient {
 		// C1p: Create runs these only in a world (ClientEvents checks isGameActive): no player on the title screen
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level != null && mc.player != null) {
+			if (!mc.isPaused())
+				ContraptionHandler.tick(mc.level); // C1a: Create's ClientEvents
 			GLUE_HANDLER.tick();
 			ChassisRangeDisplay.tick();
 		}
@@ -221,6 +226,7 @@ public class CreateClient {
 	@SubscribeEvent
 	static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
 		event.registerEntityRenderer(AllEntityTypes.SUPER_GLUE.get(), SuperGlueRenderer::new); // C1p
+		event.registerEntityRenderer(AllEntityTypes.CONTROLLED_CONTRAPTION.get(), ContraptionEntityRenderer::new); // C1a
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_ARM.get(), ArmRenderer::new);
@@ -271,6 +277,8 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ROTATION_SPEED_CONTROLLER.get(), SpeedControllerRenderer::new); // M4
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SEQUENCED_GEARSHIFT.get(), SplitShaftRenderer::new); // M4
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.VALVE_HANDLE.get(), HandCrankRenderer::new); // M4
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_BEARING.get(), BearingRenderer::new); // C1a
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.WINDMILL_BEARING.get(), BearingRenderer::new); // C1a
 		event.<PoweredShaftBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.POWERED_SHAFT.get(), KineticBlockEntityRenderer::new);
 	}

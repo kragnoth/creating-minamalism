@@ -244,6 +244,8 @@
     "create:black_valve_handle",
     "create:linear_chassis",
     "create:radial_chassis",
-    "create:secondary_linear_chassis"
+    "create:secondary_linear_chassis",
+    "create:mechanical_bearing",
+    "create:windmill_bearing"
   ]
 }

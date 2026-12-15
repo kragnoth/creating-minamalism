@@ -1,5 +1,6 @@
 package com.simibubi.create.api.registry;
 
+import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.content.kinetics.fan.processing.FanProcessingType;
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttributeType;
 
@@ -20,9 +21,13 @@ public class CreateBuiltInRegistries {
 	public static final Registry<ItemAttributeType> ITEM_ATTRIBUTE_TYPE =
 		new RegistryBuilder<>(CreateRegistries.ITEM_ATTRIBUTE_TYPE).sync(true).create();
 
+	public static final Registry<ContraptionType> CONTRAPTION_TYPE =
+		new RegistryBuilder<>(CreateRegistries.CONTRAPTION_TYPE).sync(true).create();
+
 	public static void register(NewRegistryEvent event) {
 		event.register(FAN_PROCESSING_TYPE);
 		event.register(ITEM_ATTRIBUTE_TYPE);
+		event.register(CONTRAPTION_TYPE);
 	}
 
 }

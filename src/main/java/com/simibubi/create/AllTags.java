@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Create's AllTags, in Create's shape so ported code ({@code AllTags.AllBlockTags.BRITTLE.matches(state)}) compiles
- * unchanged. C0 adds only the block tags the contraption code reads; tag keys the port declared earlier in their own
+ * unchanged. C0 / C1a add only the block tags the contraption code reads; tag keys the port declared earlier in their own
  * classes stay where they are. Add entries (and their {@code data/create/tags} files) as features need them.
  */
 public class AllTags {
@@ -41,7 +41,8 @@ public class AllTags {
 	public enum AllBlockTags {
 		BRITTLE,
 		MOVABLE_EMPTY_COLLIDER,
-		NON_MOVABLE;
+		NON_MOVABLE,
+		WINDMILL_SAILS;
 
 		public final TagKey<Block> tag;
 

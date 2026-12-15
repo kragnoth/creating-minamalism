@@ -1,5 +1,8 @@
 package com.simibubi.create.foundation.networking;
 
+import com.simibubi.create.content.contraptions.ContraptionBlockChangedPacket;
+import com.simibubi.create.content.contraptions.ContraptionDisassemblyPacket;
+import com.simibubi.create.content.contraptions.ContraptionStallPacket;
 import com.simibubi.create.content.contraptions.glue.GlueEffectPacket;
 import com.simibubi.create.content.contraptions.glue.SuperGlueRemovalPacket;
 import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionPacket;
@@ -47,6 +50,13 @@ public class AllPackets {
 		registrar.playToServer(SuperGlueRemovalPacket.TYPE, SuperGlueRemovalPacket.STREAM_CODEC,
 			SuperGlueRemovalPacket::handle);
 		registrar.playToClient(GlueEffectPacket.TYPE, GlueEffectPacket.STREAM_CODEC, GlueEffectPacket::handle);
+		// C1a: contraptions
+		registrar.playToClient(ContraptionStallPacket.TYPE, ContraptionStallPacket.STREAM_CODEC,
+			ContraptionStallPacket::handle);
+		registrar.playToClient(ContraptionDisassemblyPacket.TYPE, ContraptionDisassemblyPacket.STREAM_CODEC,
+			ContraptionDisassemblyPacket::handle);
+		registrar.playToClient(ContraptionBlockChangedPacket.TYPE, ContraptionBlockChangedPacket.STREAM_CODEC,
+			ContraptionBlockChangedPacket::handle);
 	}
 
 }

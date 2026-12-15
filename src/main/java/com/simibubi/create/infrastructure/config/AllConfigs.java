@@ -41,6 +41,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_arm", 2d);
 		DEFAULT_IMPACTS.put("mechanical_saw", 4d); // M2
 		DEFAULT_IMPACTS.put("mechanical_drill", 4.0d); // drill
+		DEFAULT_IMPACTS.put("mechanical_bearing", 4.0d); // C1a
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
@@ -50,6 +51,7 @@ public class AllConfigs {
 		DEFAULT_CAPACITIES.put("hydro_dam", 128d);
 		DEFAULT_CAPACITIES.put("copper_valve_handle", 8.0d); // M4
 		DEFAULT_CAPACITIES.put("hand_crank", 8.0d); // M4
+		DEFAULT_CAPACITIES.put("windmill_bearing", 512.0d); // C1a
 	}
 
 	private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
@@ -125,6 +127,26 @@ public class AllConfigs {
 	public static final ModConfigSpec.IntValue MAX_CHASSIS_RANGE = BUILDER
 		.comment("Maximum value of a chassis attachment range.")
 		.defineInRange("maxChassisRange", 16, 1, Integer.MAX_VALUE);
+	// C1a: Create: CKinetics.maxBlocksMoved
+	public static final ModConfigSpec.IntValue MAX_BLOCKS_MOVED = BUILDER
+		.comment("Maximum amount of blocks in a structure movable by Pistons, Bearings or other means.")
+		.defineInRange("maxBlocksMoved", 2048, 1, Integer.MAX_VALUE);
+	// C1a: Create: CKinetics.maxPistonPoles
+	public static final ModConfigSpec.IntValue MAX_PISTON_POLES = BUILDER
+		.comment("Maximum amount of extension poles behind a Mechanical Piston.")
+		.defineInRange("maxPistonPoles", 64, 1, Integer.MAX_VALUE);
+	// C1a: Create: CKinetics.minimumWindmillSails
+	public static final ModConfigSpec.IntValue MINIMUM_WINDMILL_SAILS = BUILDER
+		.comment("Amount of sail-type blocks required for a windmill to assemble successfully.")
+		.defineInRange("minimumWindmillSails", 8, 0, Integer.MAX_VALUE);
+	// C1a: Create: CKinetics.noDropWhenContraptionReplaceBlocks
+	public static final ModConfigSpec.BooleanValue NO_DROP_WHEN_CONTRAPTION_REPLACE_BLOCKS = BUILDER
+		.comment("Whether to prevent block dropping when contraption is placed inside in-world blocks.")
+		.define("noDropWhenContraptionReplaceBlocks", false);
+	// C1a: Create: CKinetics.windmillSailsPerRPM
+	public static final ModConfigSpec.IntValue WINDMILL_SAILS_PER_RPM = BUILDER
+		.comment("Number of sail-type blocks required to increase windmill speed by 1RPM.")
+		.defineInRange("windmillSailsPerRPM", 8, 1, Integer.MAX_VALUE);
 
 	private static final Map<String, ModConfigSpec.DoubleValue> IMPACTS = new LinkedHashMap<>();
 	private static final Map<String, ModConfigSpec.DoubleValue> CAPACITIES = new LinkedHashMap<>();
@@ -393,6 +415,26 @@ public class AllConfigs {
 
 	public static int maxChassisRange() {
 		return get(MAX_CHASSIS_RANGE);
+	}
+
+	public static int maxBlocksMoved() {
+		return get(MAX_BLOCKS_MOVED);
+	}
+
+	public static int maxPistonPoles() {
+		return get(MAX_PISTON_POLES);
+	}
+
+	public static int minimumWindmillSails() {
+		return get(MINIMUM_WINDMILL_SAILS);
+	}
+
+	public static boolean noDropWhenContraptionReplaceBlocks() {
+		return get(NO_DROP_WHEN_CONTRAPTION_REPLACE_BLOCKS);
+	}
+
+	public static int windmillSailsPerRPM() {
+		return get(WINDMILL_SAILS_PER_RPM);
 	}
 
 	public static double getStressImpact(Identifier blockId) {

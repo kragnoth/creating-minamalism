@@ -23,9 +23,10 @@ PORTFIX_DEFAULTS = {
          'map': {'getStackInSlot': 'getStack', 'setStackInSlot': 'setStack', 'getSlots': 'size'},
          'note': "port ProcessingInventory (transfer API)"},
     ],
-    'strip_param_types': r'\b(?:MovementContext|VirtualRenderWorld|ContraptionMatrices|PonderLevel|PonderSceneBuilder|'
-                         r'SceneBuilder|SceneBuildingUtil|VisualizationContext|AbstractContraptionEntity|'
-                         r'ContraptionWorld)\b',
+    # contraption-render / ponder / Flywheel parameters only: MovementContext, AbstractContraptionEntity and
+    # ContraptionWorld are ported since C1a, so methods taking them are kept
+    'strip_param_types': r'\b(?:VirtualRenderWorld|ContraptionMatrices|PonderLevel|PonderSceneBuilder|'
+                         r'SceneBuilder|SceneBuildingUtil|VisualizationContext)\b',
     'strip_names': ['getJEISubCategory', 'addRequiredMachines', 'renderInContraption', 'createVisual',
                     'createRenderBoundingBox'],
 }

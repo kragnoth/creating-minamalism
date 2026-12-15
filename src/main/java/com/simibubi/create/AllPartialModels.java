@@ -5,15 +5,13 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-
-import com.simibubi.create.foundation.utility.Iterate;
 import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.math.Quadrant;
-
 import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+import com.simibubi.create.foundation.utility.Iterate;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
@@ -137,6 +135,10 @@ public class AllPartialModels {
 	// M4
 	public static final Partial HAND_CRANK_HANDLE = block("hand_crank/handle"),
 		SPEED_CONTROLLER_BRACKET = block("rotation_speed_controller/bracket");
+
+	// C1a
+	public static final Partial BEARING_TOP = block("bearing/top"),
+		BEARING_TOP_WOODEN = block("bearing/top_wooden");
 
 	private static Partial block(String path) {
 		Partial partial = new Partial(Create.asResource("block/" + path));

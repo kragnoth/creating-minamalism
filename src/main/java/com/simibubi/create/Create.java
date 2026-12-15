@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.api.registry.CreateBuiltInRegistries;
 import com.simibubi.create.api.registry.CreateDataMaps;
+import com.simibubi.create.content.contraptions.ContraptionHandler;
 import com.simibubi.create.content.decoration.encasing.CasingInteractions;
 import com.simibubi.create.content.decoration.palettes.AllPaletteBlocks;
 import com.simibubi.create.content.equipment.wrench.WrenchEventHandler;
@@ -52,7 +53,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -84,6 +87,7 @@ public class Create {
 		AllDataComponents.register(modEventBus);
 		AllMenuTypes.register(modEventBus);
 		AllEntityTypes.register(modEventBus);
+		AllContraptionTypes.register(modEventBus);
 		AllItemAttributeTypes.register(modEventBus);
 		AllParticleTypes.register(modEventBus);
 		AllSoundEvents.register(modEventBus);
@@ -111,6 +115,7 @@ public class Create {
 			BoilerHeaters.registerDefaults();
 			AllArmInteractionPointTypes.init();
 			AllBlockSpoutingBehaviours.registerDefaults();
+			AllMovementBehaviours.registerDefaults(); // C1a
 			AllFluids.registerFluidInteractions();
 			AllFluids.registerDispenseBehaviours();
 			AllOpenPipeEffectHandlers.registerDefaults();
@@ -121,6 +126,13 @@ public class Create {
 		NeoForge.EVENT_BUS.addListener(Create::onLoadWorld);
 		NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> ServerSpeedProvider.serverTick()); // C0
 		NeoForge.EVENT_BUS.addListener(Create::onUnloadWorld);
+		// C1a: Create's CommonEvents (contraption bookkeeping; the client side ticks from CreateClient)
+		NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
+			if (!event.getLevel().isClientSide())
+				ContraptionHandler.tick(event.getLevel());
+		});
+		NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> ContraptionHandler
+			.addSpawnedContraptionsToCollisionList(event.getEntity(), event.getLevel()));
 		NeoForge.EVENT_BUS.addListener(KineticDebugReadout::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(CasingInteractions::onRightClickBlock);
 		NeoForge.EVENT_BUS.addListener(ValueSettingsInputHandler::onBlockActivated);

@@ -2,6 +2,7 @@ package com.simibubi.create;
 
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 
 import net.minecraft.world.entity.EntityType;
@@ -23,6 +24,15 @@ public class AllEntityTypes {
 			.updateInterval(Integer.MAX_VALUE)
 			.setShouldReceiveVelocityUpdates(false)
 			.fireImmune());
+
+	/** Create: "stationary_contraption" (range 20, update interval 40, no velocity updates, fire immune, 1x1). */
+	public static final Supplier<EntityType<ControlledContraptionEntity>> CONTROLLED_CONTRAPTION =
+		ENTITY_TYPES.registerEntityType("stationary_contraption", ControlledContraptionEntity::new, MobCategory.MISC,
+			b -> b.clientTrackingRange(20)
+				.updateInterval(40)
+				.setShouldReceiveVelocityUpdates(false)
+				.fireImmune()
+				.sized(1, 1));
 
 	public static void register(IEventBus modEventBus) {
 		ENTITY_TYPES.register(modEventBus);

@@ -52,7 +52,7 @@ merge cleanly.
 | M5 | [Weighted ejector](M5-weighted-ejector.md) | ~1.5k | (M0 optional) | open |
 | M6 | [Andesite + brass tunnels](M6-belt-tunnels.md) | ~2.1k | M0 (merged) | open |
 | C0 | [Contraption prep: collision, SimpleRegistry, structure transforms + retrofit](C0-contraption-prep.md) | ~1.5k | `fix/ibe-client-tick`, M4 | merged to main (tested in game 2026-12-14) |
-| C1a | [Bearing contraptions: contraption core (bearings only), saw / drill actors, static rendering](C1a-bearing-contraptions.md) | ~4k | C0, C1p (merged) | open |
+| C1a | [Bearing contraptions: contraption core (bearings only), saw / drill actors, static rendering](C1a-bearing-contraptions.md) | ~4k | C0, C1p (merged) | merged to main (compiles, untested) |
 | C1b | Collision (players / mobs on contraptions), right-click interaction, mounted storage | ~1.5k | C1a | to plan |
 | C2 | [Contraption hooks for ported blocks (saw, deployer, funnel, basin, burner, tank, vault, depot)](C2-contraption-hooks.md) | ~1.6k | C0, C1 (core, not written) | blocked |
 

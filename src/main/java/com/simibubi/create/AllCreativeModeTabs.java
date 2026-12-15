@@ -121,7 +121,9 @@ public class AllCreativeModeTabs {
 			output.accept(AllFluids.HONEY.bucket.get());
 			output.accept(AllFluids.CHOCOLATE.bucket.get());
 			output.accept(AllItems.MECHANICAL_DRILL.get()); // drill
-			// C1p: Create's order
+			// C1p / C1a: Create's order
+			output.accept(AllItems.WINDMILL_BEARING.get());
+			output.accept(AllItems.MECHANICAL_BEARING.get());
 			output.accept(AllItems.LINEAR_CHASSIS.get());
 			output.accept(AllItems.SECONDARY_LINEAR_CHASSIS.get());
 			output.accept(AllItems.RADIAL_CHASSIS.get());

@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
 
+import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
+import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
 import com.simibubi.create.content.contraptions.chassis.ChassisBlockEntity;
 import com.simibubi.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
@@ -303,6 +305,18 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("chassis", () -> new BlockEntityType<>(
 			(pos, state) -> new ChassisBlockEntity(AllBlockEntityTypes.CHASSIS.get(), pos, state),
 			Set.of(AllBlocks.RADIAL_CHASSIS.get(), AllBlocks.LINEAR_CHASSIS.get(), AllBlocks.SECONDARY_LINEAR_CHASSIS.get())));
+
+	// C1a
+	public static final Supplier<BlockEntityType<MechanicalBearingBlockEntity>> MECHANICAL_BEARING =
+		BLOCK_ENTITY_TYPES.register("mechanical_bearing", () -> new BlockEntityType<>(
+			(pos, state) -> new MechanicalBearingBlockEntity(AllBlockEntityTypes.MECHANICAL_BEARING.get(), pos, state),
+			Set.of(AllBlocks.MECHANICAL_BEARING.get())));
+
+	// C1a
+	public static final Supplier<BlockEntityType<WindmillBearingBlockEntity>> WINDMILL_BEARING =
+		BLOCK_ENTITY_TYPES.register("windmill_bearing", () -> new BlockEntityType<>(
+			(pos, state) -> new WindmillBearingBlockEntity(AllBlockEntityTypes.WINDMILL_BEARING.get(), pos, state),
+			Set.of(AllBlocks.WINDMILL_BEARING.get())));
 
 	private static Set<Block> validValveHandles() {
 		Set<Block> blocks = new HashSet<>();

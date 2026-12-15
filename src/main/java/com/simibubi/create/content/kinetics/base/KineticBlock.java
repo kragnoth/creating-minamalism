@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -62,6 +63,26 @@ public abstract class KineticBlock extends Block implements IRotate {
 		if (oldState.getBlock() != newState.getBlock())
 			return false;
 		return getRotationAxis(newState) == getRotationAxis(oldState);
+	}
+
+	/** Create: a block put back by a contraption resets its kinetic data (C1a). */
+	@Override
+	protected void updateIndirectNeighbourShapes(BlockState stateIn, LevelAccessor worldIn, BlockPos pos, int flags,
+		int count) {
+		if (worldIn.isClientSide())
+			return;
+
+		BlockEntity blockEntity = worldIn.getBlockEntity(pos);
+		if (!(blockEntity instanceof KineticBlockEntity kbe))
+			return;
+
+		if (kbe.preventSpeedUpdate > 0)
+			return;
+
+		// Remove previous information when block is added
+		kbe.warnOfMovement();
+		kbe.clearKineticInformation();
+		kbe.updateSpeed = true;
 	}
 
 	@Override

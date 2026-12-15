@@ -189,7 +189,7 @@
     "id": "wrappedlevel",
     "regex": "\\bWrappedLevel\\b",
     "repl": null,
-    "note": "no WrappedLevel in the port; to limit an item's own raycast use a transient BLOCK_INTERACTION_RANGE modifier (DeployerHandler)"
+    "note": "WrappedLevel is ported (foundation/lib/levelWrappers, from Catnip via Fly); to limit only an item's own raycast a transient BLOCK_INTERACTION_RANGE modifier also works (DeployerHandler)"
   },
   {
     "id": "entityinteract",
@@ -489,7 +489,7 @@
     "id": "alltags",
     "regex": "\\bAllTags\\b|\\bAll(?:Block|Item|Fluid|Entity)Tags\\b",
     "repl": null,
-    "note": "port has no AllTags: declare a TagKey constant (see TreeCutter.SOLID_CROPS)"
+    "note": "AllTags.AllBlockTags exists with only the tags ported code reads (BRITTLE, NON_MOVABLE, MOVABLE_EMPTY_COLLIDER, WINDMILL_SAILS): add the entry there (and its data/create/tags file) rather than a local TagKey"
   },
   {
     "id": "recipe_result",

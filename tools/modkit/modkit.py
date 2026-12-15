@@ -1608,6 +1608,9 @@ def cmd_errcount(a):
     log = r.stderr + r.stdout
     errs = re.findall(r'^(.*?\.java):\d+: error: (.*)$', log, re.M)
     print(f'{len(errs)} errors in {len({e[0] for e in errs})} of {len(files)} files')
+    if getattr(a, 'by_file', False):
+        for f, n in Counter(e[0] for e in errs).most_common():
+            print(f'  {n:5}  {os.path.relpath(f, a.src) if f.startswith(a.src) else f}')
     kinds = Counter(re.sub(r' for .*|\(.*', '', m) for _, m in errs)
     for k, n in kinds.most_common(a.top): print(f'  {n:5}  {k}')
     syms = Counter(re.findall(r'symbol:\s+(.*)', log))
@@ -1871,7 +1874,7 @@ def main():
     p = sp.add_parser('oldcp', parents=[com], help='compile classpath of a Gradle project (for convert --cp)'); p.add_argument('project'); p.add_argument('--out', required=True); p.add_argument('--java-home'); p.add_argument('--skip-artifacts', action='store_true'); p.set_defaults(f=cmd_oldcp)
     p = sp.add_parser('add-import', parents=[com], help='insert imports at their sorted place, nothing else moves'); p.add_argument('file'); p.add_argument('names', nargs='+'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_add_import)
     p = sp.add_parser('tidy-imports', parents=[com], help='dedupe / drop unused / group imports of edited files'); p.add_argument('files', nargs='+'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_tidy_imports)
-    p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.set_defaults(f=cmd_errcount)
+    p = sp.add_parser('errcount', parents=[com], help='javac a tree against a classpath: error count + kinds'); p.add_argument('src'); p.add_argument('--cp', required=True); p.add_argument('--top', type=int, default=15); p.add_argument('--javac'); p.add_argument('--log'); p.add_argument('--by-file', action='store_true', help='error count per file'); p.set_defaults(f=cmd_errcount)
     p = sp.add_parser('convert', parents=[com], help='old-version source tree -> converted temp tree + PORT_REPORT.md'); p.add_argument('src'); p.add_argument('--out', required=True); p.add_argument('--cp', required=True, help='old compile classpath (string or @file)'); p.add_argument('--min', type=float, default=0.75); p.add_argument('--no-xform', action='store_true'); p.add_argument('--java'); p.add_argument('--force', action='store_true'); p.set_defaults(f=cmd_convert)
     p = sp.add_parser('map', parents=[com], help='what replaced an old API member (permanent mapdb)'); p.add_argument('queries', nargs='+'); p.add_argument('--top', type=int, default=3); p.add_argument('--min', type=float, default=0.0); p.add_argument('--limit', type=int, default=6); p.set_defaults(f=cmd_map)
     p = sp.add_parser('mapdb-build', parents=[com], help='rebuild the API map from old/new jars'); p.add_argument('--old', nargs='+', required=True); p.add_argument('--new', nargs='+', required=True); p.add_argument('--label', required=True, help='e.g. 1.21.1->26.1.2'); p.add_argument('--asm'); p.add_argument('--java'); p.set_defaults(f=cmd_mapdb_build)

@@ -3,7 +3,9 @@ package com.simibubi.create;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlock;
 import com.simibubi.create.content.contraptions.bearing.SailBlock;
+import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlock;
 import com.simibubi.create.content.contraptions.chassis.LinearChassisBlock;
 import com.simibubi.create.content.contraptions.chassis.RadialChassisBlock;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
@@ -533,6 +535,14 @@ public class AllBlocks {
 	// C1p: Create: SharedProperties::wooden, mapColor(MapColor.PODZOL), axe or pickaxe
 	public static final DeferredBlock<LinearChassisBlock> SECONDARY_LINEAR_CHASSIS = BLOCKS.registerBlock("secondary_linear_chassis", LinearChassisBlock::new,
 		p -> wooden(p).mapColor(MapColor.PODZOL));
+
+	// C1a: Create: mapColor(MapColor.PODZOL), axe or pickaxe, BuilderTransformers.bearing
+	public static final DeferredBlock<MechanicalBearingBlock> MECHANICAL_BEARING = BLOCKS.registerBlock("mechanical_bearing", MechanicalBearingBlock::new,
+		p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion()); // BuilderTransformers.bearing: stone + noOcclusion
+
+	// C1a: Create: mapColor(MapColor.PODZOL), axe or pickaxe, BuilderTransformers.bearing
+	public static final DeferredBlock<WindmillBearingBlock> WINDMILL_BEARING = BLOCKS.registerBlock("windmill_bearing", WindmillBearingBlock::new,
+		p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion()); // BuilderTransformers.bearing: stone + noOcclusion
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

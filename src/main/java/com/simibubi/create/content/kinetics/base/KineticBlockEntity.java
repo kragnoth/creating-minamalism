@@ -14,8 +14,8 @@ import com.simibubi.create.content.kinetics.RotationPropagator;
 import com.simibubi.create.content.kinetics.base.IRotate.SpeedLevel;
 import com.simibubi.create.content.kinetics.base.IRotate.StressImpact;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
-import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity.SequenceContext;
 import com.simibubi.create.content.kinetics.slip.GearSlipping;
+import com.simibubi.create.content.kinetics.transmission.sequencer.SequencedGearshiftBlockEntity.SequenceContext;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.item.TooltipHelper;
@@ -60,6 +60,8 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 	public final KineticEffectHandler effects;
 	public boolean updateSpeed;
 	public int preventSpeedUpdate;
+	/** Create: set when a contraption puts this block back ({@link #warnOfMovement}); read() then keeps moved state. */
+	protected boolean wasMoved;
 
 	protected float speed;
 	/** Create: turn angle / distance context from a sequenced gearshift or valve handle (read by contraptions). */
@@ -289,6 +291,12 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 		boolean overStressedBefore = overStressed;
 		clearKineticInformation();
 
+		// Create: DO NOT READ kinetic information when placed after movement (C1a)
+		if (wasMoved) {
+			super.read(compound, clientPacket);
+			return;
+		}
+
 		speed = compound.getFloatOr("Speed", 0);
 		sequenceContext = compound.read("Sequence", SequenceContext.CODEC)
 			.orElse(null);
@@ -483,6 +491,11 @@ public class KineticBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 			generatingBlockEntity.reActivateSource = true;
 
 		world.setBlock(pos, state, Block.UPDATE_ALL);
+	}
+
+	/** Create: called when a contraption (or schematic) places this block entity's block again. */
+	public void warnOfMovement() {
+		wasMoved = true;
 	}
 
 	public void clearKineticInformation() {

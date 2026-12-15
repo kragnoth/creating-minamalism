@@ -302,6 +302,10 @@ public class AllItems {
 	// C1p
 	public static final DeferredItem<BlockItem> SECONDARY_LINEAR_CHASSIS = ITEMS.registerSimpleBlockItem(AllBlocks.SECONDARY_LINEAR_CHASSIS);
 
+	// C1a: bearings (Create: BuilderTransformers.bearing item)
+	public static final DeferredItem<BlockItem> MECHANICAL_BEARING = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_BEARING);
+	public static final DeferredItem<BlockItem> WINDMILL_BEARING = ITEMS.registerSimpleBlockItem(AllBlocks.WINDMILL_BEARING);
+
 	// C1p: Create: stacksTo(1), durability(99), tag minecraft:durability_enchantable
 	public static final DeferredItem<SuperGlueItem> SUPER_GLUE = ITEMS.registerItem("super_glue", SuperGlueItem::new,
 		p -> p.stacksTo(1).durability(99));

@@ -5,6 +5,38 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Bearing contraptions: contraption core, mechanical + windmill bearing, saw / drill actors (C1a)
+
+Compiled (`compileJava`, `modkit check` clean), not tested in game.
+
+- **Bearings:** mechanical bearing and windmill bearing (blocks, items, block entities, `BearingRenderer` with the
+  turning top plate and back shaft half, recipes, loot, lang, creative tab). The mechanical bearing turns what is
+  glued / chassis-built / sticky in front of it and puts it back (snapped to 90 degrees) when the rotation stops; the
+  windmill bearing assembles on right-click and generates stress from its sails (`minimumWindmillSails`,
+  `windmillSailsPerRPM`, capacity 512 as Create).
+- **Contraption core:** `Contraption` (structure search, capture, save / load in Create's format, removal from and
+  placement back into the world, glue / chassis / slime / double chests, actors), `AbstractContraptionEntity`,
+  `ControlledContraptionEntity` (`create:stationary_contraption`), `BearingContraption`, `ContraptionType` registry +
+  `AllContraptionTypes.BEARING`, `ContraptionHandler` (server / client tick, entity join), `AssemblyException`
+  (shown on goggles), `ContraptionWorld`, packets `contraption_stall`, `contraption_disassembly`,
+  `contraption_block_changed`. Configs `maxBlocksMoved`, `noDropWhenContraptionReplaceBlocks`,
+  `minimumWindmillSails`, `windmillSailsPerRPM` (and `maxPistonPoles`, unused until pistons).
+- **Actors:** `MovementBehaviour` API (registry), `MovementContext`, `BlockBreakingMovementBehaviour`; saws on a
+  contraption fell whole trees (`TreeCutter`), drills mine (`AllMovementBehaviours`, registered at common setup).
+- **Rendering (no Flywheel):** `ContraptionEntityRenderer` draws every moved block from its block-state model under
+  the bearing's rotation, lit from the world where each block is now; the per-block models are cached per structure in
+  `ClientContraption`. Not drawn yet: block entities on contraptions (chest lids, signs, the blade of a saw / the head
+  of a drill riding it, shafts' spinning parts), and faces between moved blocks are not culled.
+- **Kinetics:** Create's `KineticBlock.updateIndirectNeighbourShapes` / `KineticBlockEntity.warnOfMovement` and the
+  "don't read kinetic data after movement" branch in `read` are restored, so kinetic blocks put back by a contraption
+  rejoin the network cleanly. This hook runs on every kinetic block state change, as in Create.
+- **Cut (each marked in the code):** seats / passengers, moving interactions and collision (players standing on it:
+  C1b), mounted storage (`MountedStorageManager` is a pass-through: inventories ride along inside the block data,
+  actors drop into the world), stabilized sub-contraptions, contraption controls, pistons / pulleys / gantries /
+  minecart / train / elevator cases, `ContraptionSyncLimiting`, copycat sails, advancements.
+- **modkit:** portfix no longer strips methods taking `MovementContext` / `AbstractContraptionEntity` /
+  `ContraptionWorld` (ported now); the `alltags` / `wrappedlevel` REVIEW notes say what exists; `errcount --by-file`.
+
 ## Unreleased - Contraption parts (C1p): chassis, super glue, sails
 
 Compiled (`compileJava`, `modkit check` clean), not tested in game.
