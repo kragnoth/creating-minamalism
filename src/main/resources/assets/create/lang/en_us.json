@@ -646,5 +646,6 @@
   "create.contraptions.movement_mode": "Movement Mode",
   "create.gui.assembly.exception": "This Contraption was unable to assemble:",
   "entity.create.stationary_contraption": "Stationary Contraption",
-  "entity.create.super_glue": "Super Glue"
+  "entity.create.super_glue": "Super Glue",
+  "create.contraptions.moving_container": "Moving %1$s"
 }

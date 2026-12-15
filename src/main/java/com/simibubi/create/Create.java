@@ -88,6 +88,7 @@ public class Create {
 		AllMenuTypes.register(modEventBus);
 		AllEntityTypes.register(modEventBus);
 		AllContraptionTypes.register(modEventBus);
+		AllMountedStorageTypes.register(modEventBus); // C1s1
 		AllItemAttributeTypes.register(modEventBus);
 		AllParticleTypes.register(modEventBus);
 		AllSoundEvents.register(modEventBus);
@@ -116,6 +117,7 @@ public class Create {
 			AllArmInteractionPointTypes.init();
 			AllBlockSpoutingBehaviours.registerDefaults();
 			AllMovementBehaviours.registerDefaults(); // C1a
+			AllMountedStorageTypes.registerDefaults(); // C1s1
 			AllFluids.registerFluidInteractions();
 			AllFluids.registerDispenseBehaviours();
 			AllOpenPipeEffectHandlers.registerDefaults();

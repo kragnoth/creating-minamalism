@@ -12,6 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.simibubi.create.api.contraption.storage.item.MountedItemStorage;
+import com.simibubi.create.api.contraption.storage.item.MountedItemStorageType;
+import com.simibubi.create.api.registry.CreateRegistries;
 /**
  * Create's AllTags, in Create's shape so ported code ({@code AllTags.AllBlockTags.BRITTLE.matches(state)}) compiles
  * unchanged. C0 / C1a add only the block tags the contraption code reads; tag keys the port declared earlier in their own
@@ -38,10 +41,40 @@ public class AllTags {
 		}
 	}
 
+	public enum AllMountedItemStorageTypeTags { // C1s1
+		INTERNAL,
+		FUEL_BLACKLIST;
+
+		public final TagKey<MountedItemStorageType<?>> tag;
+
+		AllMountedItemStorageTypeTags() {
+			this(NameSpace.MOD);
+		}
+
+		AllMountedItemStorageTypeTags(NameSpace namespace) {
+			this(namespace, null);
+		}
+
+		AllMountedItemStorageTypeTags(NameSpace namespace, @Nullable String pathOverride) {
+			this.tag = TagKey.create(CreateRegistries.MOUNTED_ITEM_STORAGE_TYPE, namespace.id(this, pathOverride));
+		}
+
+		public boolean matches(MountedItemStorage storage) {
+			return this.matches(storage.type);
+		}
+
+		public boolean matches(MountedItemStorageType<?> type) {
+			return type.is(this.tag);
+		}
+	}
+
 	public enum AllBlockTags {
 		BRITTLE,
 		MOVABLE_EMPTY_COLLIDER,
 		NON_MOVABLE,
+		CHEST_MOUNTED_STORAGE, // C1s1
+		SIMPLE_MOUNTED_STORAGE, // C1s1
+		FALLBACK_MOUNTED_STORAGE_BLACKLIST, // C1s1
 		WINDMILL_SAILS;
 
 		public final TagKey<Block> tag;
