@@ -99,6 +99,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
 /**
  * Port of Create's Contraption (C1a): structure search, capture, save / load, removal from and placement back into
  * the world, actors.
@@ -128,6 +129,7 @@ public abstract class Contraption {
 	public Object2BooleanMap<BlockPos> isLegacy;
 	protected List<MutablePair<StructureBlockInfo, MovementContext>> actors;
 	protected List<ItemStack> disabledActors;
+	protected Map<BlockPos, MovingInteractionBehaviour> interactors; // C1s3
 
 	protected List<AABB> superglue;
 	protected List<BlockPos> seats;
@@ -164,6 +166,7 @@ public abstract class Contraption {
 		seats = new ArrayList<>();
 		actors = new ArrayList<>();
 		disabledActors = new ArrayList<>();
+		interactors = new HashMap<>(); // C1s3
 		superglue = new ArrayList<>();
 		seatMapping = new HashMap<>();
 		glueToRemove = new HashSet<>();
@@ -429,7 +432,11 @@ public abstract class Contraption {
 		if (MovementBehaviour.REGISTRY.get(state) != null)
 			actors.add(MutablePair.of(structureBlockInfo, null));
 
-		// Port: moving interactions (C1b) and the creative crate are not ported
+		MovingInteractionBehaviour interactionBehaviour = MovingInteractionBehaviour.REGISTRY.get(state); // C1s3
+		if (interactionBehaviour != null)
+			interactors.put(localPos, interactionBehaviour);
+
+		// Port: the creative crate is not ported
 	}
 
 	protected void captureMultiblock(BlockPos localPos, StructureBlockInfo structureBlockInfo, BlockEntity be) {
@@ -517,6 +524,16 @@ public abstract class Contraption {
 			});
 
 		disabledActors = NBTHelper.readItemList(nbt.getListOrEmpty("DisabledActors"), world.registryAccess());
+		interactors.clear(); // C1s3
+		nbt.getListOrEmpty("Interactors").forEach(t -> {
+			BlockPos pos = ((CompoundTag) t).read("Pos", BlockPos.CODEC).orElse(null);
+			StructureBlockInfo info = pos == null ? null : getBlocks().get(pos);
+			if (info == null)
+				return;
+			MovingInteractionBehaviour behaviour = MovingInteractionBehaviour.REGISTRY.get(info.state());
+			if (behaviour != null)
+				interactors.put(pos, behaviour);
+		});
 		for (ItemStack stack : disabledActors)
 			setActorsActive(stack, false);
 
@@ -606,6 +623,13 @@ public abstract class Contraption {
 		nbt.put("Blocks", blocksNBT);
 		nbt.put("Actors", actorsNBT);
 		nbt.put("CapturedMultiblocks", multiblocksNBT);
+		ListTag interactorNBT = new ListTag(); // C1s3
+		for (BlockPos pos : interactors.keySet()) {
+			CompoundTag c = new CompoundTag();
+			c.store("Pos", BlockPos.CODEC, pos);
+			interactorNBT.add(c);
+		}
+		nbt.put("Interactors", interactorNBT);
 		nbt.put("DisabledActors", disabledActorsNBT);
 		nbt.put("Superglue", superglueNBT);
 		nbt.store("Anchor", BlockPos.CODEC, anchor);
@@ -1010,6 +1034,9 @@ public abstract class Contraption {
 		}
 	}
 
+	public Map<BlockPos, MovingInteractionBehaviour> getInteractors() { // C1s3
+		return interactors;
+	}
 	public List<ItemStack> getDisabledActors() {
 		return disabledActors;
 	}

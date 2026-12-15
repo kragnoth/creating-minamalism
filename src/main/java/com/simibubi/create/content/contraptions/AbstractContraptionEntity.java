@@ -158,7 +158,10 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	public boolean handlePlayerInteraction(Player player, BlockPos localPos, Direction side,
 										   InteractionHand interactionHand) {
-		// Port: Create sits the player on a seat or runs a moving interaction here (both C1b)
+		// Port: Create sits the player on a seat here (C1b)
+		if (contraption.getInteractors().containsKey(localPos)) // C1s3
+			return contraption.getInteractors().get(localPos)
+				.handlePlayerInteraction(player, interactionHand, localPos, this);
 		return contraption.storage.handlePlayerStorageInteraction(contraption, player, localPos);
 	}
 

@@ -117,6 +117,7 @@ public class Create {
 			AllArmInteractionPointTypes.init();
 			AllBlockSpoutingBehaviours.registerDefaults();
 			AllMovementBehaviours.registerDefaults(); // C1a
+			AllInteractionBehaviours.registerDefaults(); // C1s3
 			AllMountedStorageTypes.registerDefaults(); // C1s1
 			AllFluids.registerFluidInteractions();
 			AllFluids.registerDispenseBehaviours();
