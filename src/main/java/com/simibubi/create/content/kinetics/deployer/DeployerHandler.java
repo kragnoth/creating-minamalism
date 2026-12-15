@@ -78,6 +78,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock;
 
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 /**
  * Port of Create's DeployerHandler: what the deployer's fake player does with its held item (use / punch on
  * entities and blocks, block breaking progress, harvesting).
@@ -93,8 +94,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClick
  * <li>{@code Entity.interact} takes the hit location (the entity's centre here); {@code Item.use} returns
  * {@code InteractionResult} (held item from {@code Success.heldItemTransformedTo}, as ServerPlayerGameMode);
  * food comes from the {@code FOOD} component; {@code onDestroyedByPlayer} takes the tool stack.</li>
- * <li>Contraption entities, minecart contraption assemblers and train tracks are not ported (their checks are
- * gone; rails still set {@code placedTracks}).</li>
+ * <li>Minecart contraption assemblers and train tracks are not ported (their checks are gone; rails still set
+ * {@code placedTracks}). Contraption entities are never targeted, as in Create (C2d).</li>
  * <li>Create's {@code AllItemTags.DEPLOYABLE_DRINK} is {@link #DEPLOYABLE_DRINK} (no item tag registry in the
  * port).</li>
  * </ul>
@@ -173,7 +174,10 @@ public class DeployerHandler {
 
 		// Check for entities
 		final ServerLevel level = player.level();
-		List<Entity> entities = level.getEntitiesOfClass(Entity.class, new AABB(clickedPos));
+		List<Entity> entities = level.getEntitiesOfClass(Entity.class, new AABB(clickedPos))
+			.stream()
+			.filter(e -> !(e instanceof AbstractContraptionEntity)) // C2d
+			.toList();
 		InteractionHand hand = InteractionHand.MAIN_HAND;
 		if (!entities.isEmpty()) {
 			Entity entity = entities.get(level.getRandom()

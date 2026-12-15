@@ -62,7 +62,7 @@ merge cleanly.
 | C1s1 | Mounted storage API, registries, simple / chest / fallback types (staged; folder removed after merge) | ~0.9k | C1a | merged (`134670c`) |
 | C1s2 | Mounted storage manager: storage moves, actors fill it (staged; folder removed after merge) | ~0.55k | C1s1 | merged, tested in game |
 | C1s3 | Right-click interaction on moving contraptions (staged; folder removed after merge) | ~0.6k | C1s1, C1s2 | merged (`146ae19`), tested in game |
-| C2d | [Deployers on contraptions](../../handoff/C2d/README.md) (staged) | ~0.35k | C1s2 (R1b for visuals) | open |
+| C2d | Deployers on contraptions (staged; folder removed after merge) | ~0.35k | C1s2 (R1b for visuals) | merged, tested in game |
 | C2v | [Item vault as contraption storage](../../handoff/C2v/README.md) (staged) | ~0.2k | C1s1, C1s2 | open |
 | C1b | Collision (players / mobs standing on and riding contraptions); the storage / interaction half is now C1s1-C1s3 | ~1k | C1a | to plan |
 | C2 | [Contraption hooks for ported blocks (saw, deployer, funnel, basin, burner, tank, vault, depot)](C2-contraption-hooks.md) | ~1.6k | C0, C1 (core, not written) | blocked |
