@@ -22,7 +22,10 @@ s = Stage(__file__)
 s.copy_tree('port')
 
 # --- edits to existing files, in step order: one small op per change (see README "Edits apply.py makes")
-# s.add_import(J + 'CreateClient.java', 'com.simibubi.create.content.contraptions.render.actor.AllMovementRenders')
-# s.insert_after(J + 'Create.java', 'AllMovementBehaviours.registerDefaults(); // C1a', '\t\t\tFoo.registerDefaults(); // R1b')
+# step 2: the client registry of actor renders (R1a), after the drill's line
+RENDERS = J + 'content/contraptions/render/actor/AllMovementRenders.java'
+s.add_import(RENDERS, 'com.simibubi.create.content.kinetics.deployer.DeployerMovementRenderBehaviour')
+s.insert_after(RENDERS, 'register(AllBlocks.MECHANICAL_DRILL.get(), new DrillMovementRenderBehaviour());',
+               '\t\tregister(AllBlocks.DEPLOYER.get(), new DeployerMovementRenderBehaviour()); // R1b')
 
 s.done()
