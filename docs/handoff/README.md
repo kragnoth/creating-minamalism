@@ -63,7 +63,8 @@ merge cleanly.
 | C1s2 | Mounted storage manager: storage moves, actors fill it (staged; folder removed after merge) | ~0.55k | C1s1 | merged, tested in game |
 | C1s3 | Right-click interaction on moving contraptions (staged; folder removed after merge) | ~0.6k | C1s1, C1s2 | merged (`146ae19`), tested in game |
 | C2d | Deployers on contraptions (staged; folder removed after merge) | ~0.35k | C1s2 (R1b for visuals) | merged, tested in game |
-| C2v | [Item vault as contraption storage](../../handoff/C2v/README.md) (staged) | ~0.2k | C1s1, C1s2 | open |
+| C2v | Item vault as contraption storage (staged; folder removed after merge) | ~0.2k | C1s1, C1s2 | merged |
+| C2a | Any mod's storage as contraption storage, port addition behind `mountAnyStorage` (staged; folder removed after merge; notes in `impl/contraption/storage/SnapshotMountedStorageType`) | ~0.3k | C1s2 | merged |
 | C1c | Entity collision with contraptions (staged; folder removed after merge) | ~0.6k | C1a | merged, tested in game |
 | C1b | Riding and seats (passengers, SeatEntity, mount / dismount); storage / interaction is C1s1-C1s3, collision C1c | ~0.5k | C1c | to plan |
 | C2 | [Contraption hooks for ported blocks (saw, deployer, funnel, basin, burner, tank, vault, depot)](C2-contraption-hooks.md) | ~1.6k | C0, C1 (core, not written) | blocked |

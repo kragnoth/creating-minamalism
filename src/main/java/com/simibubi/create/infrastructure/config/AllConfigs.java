@@ -135,6 +135,12 @@ public class AllConfigs {
 	public static final ModConfigSpec.BooleanValue MOVE_ITEMS_TO_STORAGE = BUILDER
 		.comment("Whether items mined or harvested by contraptions should be placed in their mounted storage.")
 		.define("moveItemsToStorage", true);
+	// C2a port addition (not in Create)
+	public static final ModConfigSpec.BooleanValue MOUNT_ANY_STORAGE = BUILDER
+		.comment("[Port addition] Let other mods' storage blocks (any block entity with an item inventory) work as",
+			"contraption storage, keeping their own slot sizes and settings. Vanilla and Create blocks are unaffected.",
+			"A mod's own Create compat always takes priority. Restart to apply.")
+		.define("mountAnyStorage", true);
 	// C1a: Create: CKinetics.maxPistonPoles
 	public static final ModConfigSpec.IntValue MAX_PISTON_POLES = BUILDER
 		.comment("Maximum amount of extension poles behind a Mechanical Piston.")
@@ -425,6 +431,9 @@ public class AllConfigs {
 		return get(MAX_BLOCKS_MOVED);
 	}
 
+	public static boolean mountAnyStorage() { // C2a
+		return get(MOUNT_ANY_STORAGE);
+	}
 	public static boolean moveItemsToStorage() {
 		return get(MOVE_ITEMS_TO_STORAGE);
 	}

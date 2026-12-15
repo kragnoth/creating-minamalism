@@ -1,8 +1,8 @@
 package com.simibubi.create.content.logistics.vault;
 
-import com.simibubi.create.api.contraption.storage.item.MountedItemStorageType;
+import org.jspecify.annotations.Nullable;
 
-import org.jetbrains.annotations.Nullable;
+import com.simibubi.create.api.contraption.storage.item.MountedItemStorageType;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

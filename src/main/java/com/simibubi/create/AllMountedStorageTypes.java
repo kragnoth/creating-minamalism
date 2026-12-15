@@ -16,6 +16,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.simibubi.create.content.logistics.vault.ItemVaultMountedStorageType;
+import com.simibubi.create.impl.contraption.storage.SnapshotMountedStorageType;
 /**
  * Port of Create's AllMountedStorageTypes: the mounted storage types ported so far (C1s1: simple, chest, fallback).
  * Create registers these through Registrate ({@code REGISTRATE.mountedItemStorage(...)}); here they are plain
@@ -42,6 +44,11 @@ public class AllMountedStorageTypes {
 	public static final DeferredHolder<MountedItemStorageType<?>, ChestMountedStorageType> CHEST =
 		simpleItem("chest", ChestMountedStorageType::new);
 
+	public static final DeferredHolder<MountedItemStorageType<?>, ItemVaultMountedStorageType> VAULT = // C2v
+		simpleItem("vault", ItemVaultMountedStorageType::new);
+	// C2a port addition (not in Create): other mods' storage blocks, see SnapshotMountedStorageType
+	public static final DeferredHolder<MountedItemStorageType<?>, SnapshotMountedStorageType> SNAPSHOT =
+		simpleItem("snapshot", SnapshotMountedStorageType::new);
 	private static <T extends MountedItemStorageType<?>> DeferredHolder<MountedItemStorageType<?>, T> simpleItem(
 		String name, Supplier<T> supplier) {
 		return ITEM_REGISTER.register(name, supplier);
@@ -61,7 +68,10 @@ public class AllMountedStorageTypes {
 	/** Associate blocks with their storage types. Call at common setup, after the registries are filled. */
 	public static void registerDefaults() {
 		SimpleRegistry<Block, MountedItemStorageType<?>> items = MountedItemStorageType.REGISTRY;
+		// C2a: registered first so Create's tag providers (newer, asked first) keep priority over it
+		items.registerProvider(SnapshotMountedStorageType.provider());
 		items.registerProvider(SimpleRegistry.Provider.forBlockTag(AllBlockTags.SIMPLE_MOUNTED_STORAGE.tag, SIMPLE.get()));
 		items.registerProvider(SimpleRegistry.Provider.forBlockTag(AllBlockTags.CHEST_MOUNTED_STORAGE.tag, CHEST.get()));
+		items.register(AllBlocks.ITEM_VAULT.get(), VAULT.get()); // C2v (Create: AllBlocks mountedItemStorage)
 	}
 }
