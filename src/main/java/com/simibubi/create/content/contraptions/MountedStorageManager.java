@@ -2,6 +2,8 @@ package com.simibubi.create.content.contraptions;
 
 import org.jspecify.annotations.Nullable;
 
+import com.google.common.collect.ImmutableMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -34,6 +36,15 @@ public class MountedStorageManager {
 	public void unmount(Level level, StructureBlockInfo info, BlockPos globalPos, @Nullable BlockEntity be) {}
 
 	public void tick(AbstractContraptionEntity entity) {}
+
+	/**
+	 * Create: every mounted item storage by local position. Kept with Create's erased signature (returns
+	 * {@code ImmutableMap}) because addons mixin into contraption removal and call it (Sophisticated Core does).
+	 * Nothing is mounted, so it is always empty.
+	 */
+	public ImmutableMap<BlockPos, Object> getAllItemStorages() {
+		return ImmutableMap.of();
+	}
 
 	/** Create: opens the mounted inventory at {@code localPos}. Nothing is mounted, so it never handles the click. */
 	public boolean handlePlayerStorageInteraction(Contraption contraption, Player player, BlockPos localPos) {

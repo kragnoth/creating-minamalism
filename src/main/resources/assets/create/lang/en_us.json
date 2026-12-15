@@ -644,5 +644,7 @@
   "block.create.mechanical_bearing": "Mechanical Bearing",
   "block.create.windmill_bearing": "Windmill Bearing",
   "create.contraptions.movement_mode": "Movement Mode",
-  "create.gui.assembly.exception": "This Contraption was unable to assemble:"
+  "create.gui.assembly.exception": "This Contraption was unable to assemble:",
+  "entity.create.stationary_contraption": "Stationary Contraption",
+  "entity.create.super_glue": "Super Glue"
 }

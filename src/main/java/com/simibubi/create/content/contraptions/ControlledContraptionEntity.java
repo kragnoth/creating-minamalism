@@ -77,8 +77,7 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 	@Override
 	protected void readAdditional(CompoundTag compound, boolean spawnPacket) {
 		super.readAdditional(compound, spawnPacket);
-		if (compound.contains("ControllerRelative"))
-			controllerPos = compound.read("ControllerRelative", BlockPos.CODEC).orElse(null).offset(blockPosition());
+		compound.read("ControllerRelative", BlockPos.CODEC).ifPresent(rel -> controllerPos = rel.offset(blockPosition()));
 		if (compound.contains("Axis"))
 			rotationAxis = NBTHelper.readEnum(compound, "Axis", Axis.class);
 		angle = compound.getFloatOr("Angle", 0);
@@ -87,7 +86,8 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 	@Override
 	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
 		super.writeAdditional(compound, registries, spawnPacket);
-		compound.store("ControllerRelative", BlockPos.CODEC, controllerPos.subtract(blockPosition()));
+		if (controllerPos != null)
+			compound.store("ControllerRelative", BlockPos.CODEC, controllerPos.subtract(blockPosition()));
 		if (rotationAxis != null)
 			NBTHelper.writeEnum(compound, "Axis", rotationAxis);
 		compound.putFloat("Angle", angle);
