@@ -58,7 +58,7 @@ merge cleanly.
 | C0 | [Contraption prep: collision, SimpleRegistry, structure transforms + retrofit](C0-contraption-prep.md) | ~1.5k | `fix/ibe-client-tick`, M4 | merged to main (tested in game 2026-12-14) |
 | C1a | [Bearing contraptions: contraption core (bearings only), saw / drill actors, static rendering](C1a-bearing-contraptions.md) | ~4k | C0, C1p (merged) | merged to main (compiles, untested) |
 | R1a | Moving-part rendering hook + saw / drill parts (staged job R1a, folder removed after merge) | ~0.4k | C1a | merged to main (tested in game) |
-| R1b | [Deployer arm on contraptions (render)](../../handoff/R1b/README.md) (staged) | ~0.15k | R1a | open |
+| R1b | Deployer arm on contraptions (render) (staged; folder removed after merge) | ~0.15k | R1a | merged (`f6f6d06`) |
 | C1s1 | Mounted storage API, registries, simple / chest / fallback types (staged; folder removed after merge) | ~0.9k | C1a | merged (`134670c`) |
 | C1s2 | [Mounted storage manager: storage moves, actors fill it](../../handoff/C1s2/README.md) (staged) | ~0.55k | C1s1 | open |
 | C1s3 | [Right-click interaction on moving contraptions](../../handoff/C1s3/README.md) (staged) | ~0.6k | C1s1, C1s2 | open |
