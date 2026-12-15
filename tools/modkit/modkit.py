@@ -492,8 +492,13 @@ def cmd_assets(a):
                             if not re.search(r'"%s"' % re.escape(p), full): E('UNKNOWN_TYPE', c.rel(fp), x)
                         elif x.startswith('#'):
                             if not tag_exists(x): E('MISSING_TAG', c.rel(fp), x)
+                        elif sub == 'tags' and not re.search(r'/tags/(blocks?|items?)(/|$)', dp.replace(os.sep, '/')):
+                            # tags of other registries (entity types, Create's mounted storage types, ...): the id
+                            # isn't a block / item, so look for its registered name in the source, like UNKNOWN_TYPE
+                            if '/tags/entity_type' not in dp.replace(os.sep, '/') and not re.search(r'"%s"' % re.escape(p), full):
+                                E('UNKNOWN_ID', c.rel(fp), x)
                         elif sub == 'tags' or key in ('item', 'id', 'result', 'ingredient', 'ingredients', 'values', 'name', 'items') or key is None:
-                            if p not in known_items and not (sub == 'tags' and '/entity_type' in dp.replace(os.sep, '/')):
+                            if p not in known_items:
                                 if key in ('item', 'id', 'result', 'ingredient', 'ingredients', 'values', 'name', 'items') or sub == 'tags':
                                     E('UNKNOWN_ID', c.rel(fp), x)
     return out_lines(L, a, f'assets ns={ns} blocks={len(reg["block"])} items={len(reg["item"])}')
