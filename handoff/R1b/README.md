@@ -1,6 +1,6 @@
 # R1b - Deployer arm on contraptions (rendering)
 
-Protocol: `docs/handoff/STAGED.md`. Depends on: **R1a** (apply it to your worktree first). Size: ~130 lines, 1 edit.
+Protocol: `docs/handoff/STAGED.md`. Depends on: **R1a** (merged to main in `1afe91e`, so a worktree from `origin/main` already has it). Size: ~130 lines, 1 edit.
 
 **Goal:** a deployer on a moving contraption draws its pole and hand (hand pose from its mode), and extends /
 retracts when the deployer acts. Until C2d (deployer behaviour on contraptions) merges, the deployer never acts, so
@@ -19,8 +19,9 @@ keys and fall back to retracted when they're absent). Use the same key names as 
 
 1. `content/kinetics/deployer/DeployerMovementRenderBehaviour.java` (client) in `port/`, using R1a's
    `MovementRenderBehaviour` / `MovementRenderState`, `AllPartialModels.DEPLOYER_POLE` / `DEPLOYER_HAND_*`.
-2. apply.py: register it in `AllMovementRenders.registerDefaults()` (`insert_after` the drill registration line
-   R1a added; anchor on that exact line). Plus the `getHandPose` insert if needed.
+2. apply.py: register it in `content/contraptions/render/actor/AllMovementRenders.java` `registerDefaults()`:
+   `add_import` + `insert_after` the line
+   `register(AllBlocks.MECHANICAL_DRILL.get(), new DrillMovementRenderBehaviour());` (exact text on main). Plus the `getHandPose` insert if needed.
 
 ## Owner test
 
