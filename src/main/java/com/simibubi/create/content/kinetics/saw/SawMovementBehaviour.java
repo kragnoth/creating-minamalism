@@ -91,7 +91,7 @@ public class SawMovementBehaviour extends BlockBreakingMovementBehaviour {
 	}
 
 
-	// port: renderInContraption / createVisual: no moving-part drawing yet (the contraption draws block models only)
+	// port: the blade is drawn client-side by SawMovementRenderBehaviour (registered in AllMovementRenders)
 
 	@Override
 	protected boolean shouldDestroyStartBlock(BlockState stateToBreak) {

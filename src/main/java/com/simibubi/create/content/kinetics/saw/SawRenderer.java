@@ -43,7 +43,7 @@ import net.minecraft.world.phys.Vec3;
  * sheet; Create: cutout-mipped blade, solid shaft); items are {@code ItemStackRenderState}s (Create's
  * {@code isGui3d} is {@code usesBlockLight}); the filter item is drawn by {@link FilteringRenderer.Slots}; the block
  * entity's {@code createRenderBoundingBox} is {@link #getRenderBoundingBox}. Not ported: package items (shown as
- * normal items), {@code renderInContraption} (contraptions).
+ * normal items). Drawing on contraptions is {@link SawMovementRenderBehaviour}.
  */
 public class SawRenderer implements BlockEntityRenderer<SawBlockEntity, SawRenderer.State> {
 

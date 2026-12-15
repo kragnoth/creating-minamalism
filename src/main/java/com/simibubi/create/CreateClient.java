@@ -110,6 +110,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
+import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
@@ -133,6 +134,7 @@ public class CreateClient {
 	@SubscribeEvent
 	static void onClientSetup(FMLClientSetupEvent event) {
 		event.enqueueWork(() -> {
+			AllMovementRenders.registerDefaults(); // R1a: saw / drill moving parts on contraptions
 			for (Item item : BuiltInRegistries.ITEM) {
 				if (Create.ID.equals(BuiltInRegistries.ITEM.getKey(item)
 					.getNamespace()) && TooltipModifier.REGISTRY.get(item) == null)

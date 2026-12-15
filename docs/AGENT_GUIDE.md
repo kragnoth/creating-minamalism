@@ -44,7 +44,7 @@ Create's JSON drops in. Java 25, ModDevGradle. Stays on 26.1.2 (don't write code
   `AllCTBehaviours`; new CT blocks are one line there), shared UI / packets (M0), steam engine + boiler (M1).
 - Item vault (V1), chain drives (C1), M0, M1, list / attribute filters (menus: `foundation/gui/menu`,
   `AllMenuTypes`, screens bound in `CreateClient`): landed. Open hand-off jobs: M2-M6 (`docs/handoff/README.md`).
-- Contraptions: C1a (core, bearings, saw / drill actors, block-model rendering) landed; C1b (collision, interaction, mounted storage) next.
+- Contraptions: C1a (core, bearings, saw / drill actors, block-model rendering) landed; R1a (saw blade / drill head drawn on contraptions, no Flywheel) merged; C1b (collision, interaction, mounted storage) next.
 - Not yet (candidates): saw, tunnels, smart chute, vanilla-stone
   palettes, mechanical crafter, Create's other decoration (ladders, bars, windows,
   copper shingles / tiles; their CT now has a home), Create's `ConnectedPillarBlock` (pillar

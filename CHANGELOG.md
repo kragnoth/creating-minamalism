@@ -5,6 +5,25 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Moving parts of saws and drills on contraptions (R1a)
+
+Compiled and tested in game by the owner (saw blades, drill heads, FPS with a wall of drills). Staged job R1a, merged
+with `handoff/R1a/apply.py`.
+
+- **Actor rendering hook:** `ContraptionEntityRenderer` now asks a `MovementRenderBehaviour` per actor block (registry
+  `AllMovementRenders`, client only, filled in `CreateClient`'s client setup) for a `MovementRenderState` and submits
+  it after the moved blocks. Create's `MovementBehaviour` API is unchanged (Create-Fly's `attachRender` is not used).
+- **Saw:** the blade shows its active / inactive model by Create's rule (stalled and horizontal, or moving forward),
+  all six facings, vertical saws turned by `axis_along_first`; the shaft half is drawn too (static).
+- **Drill:** the head turns with `MovementContext.getAnimationSpeed()` and render time, and stands still when the drill
+  trails the motion. As in Create, a drill exactly on the bearing's axis has no motion and does not turn.
+- **Differences from Create:** light is read once per actor at its block (not per vertex); render states hold plain
+  data and build their cached buffers inside `submit` (the port's `SuperByteBuffer`s are shared and reset on submit).
+- **Comments:** the "no moving-part drawing yet" notes on `MovementBehaviour`, `SawMovementBehaviour`,
+  `DrillMovementBehaviour`, the `ContraptionEntityRenderer` / `SawRenderer` / `DrillRenderer` javadocs, the C1a row's
+  follow-up in `docs/handoff/README.md` and the status line in `docs/AGENT_GUIDE.md` now point at the new classes.
+- Still not drawn on contraptions: block entities (chests, signs), other kinetic parts, the deployer arm (R1b).
+
 ## Unreleased - Bearing contraptions: contraption core, mechanical + windmill bearing, saw / drill actors (C1a)
 
 Compiled (`compileJava`, `modkit check` clean), not tested in game.

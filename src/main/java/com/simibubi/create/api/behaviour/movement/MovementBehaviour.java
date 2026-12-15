@@ -99,6 +99,7 @@ public interface MovementBehaviour {
 		return false;
 	}
 
-	// port: renderInContraption / createVisual: no moving-part drawing yet (the contraption draws block models only)
+	// port: renderInContraption / createVisual live client-side in content.contraptions.render.actor.AllMovementRenders
+	// (a MovementRenderBehaviour per block; saw and drill so far), not on this API.
 
 }

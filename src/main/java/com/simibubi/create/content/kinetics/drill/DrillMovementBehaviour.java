@@ -31,7 +31,7 @@ public class DrillMovementBehaviour extends BlockBreakingMovementBehaviour {
 		return true;
 	}
 
-	// port: renderInContraption / createVisual: no moving-part drawing yet (the contraption draws block models only)
+	// port: the head is drawn client-side by DrillMovementRenderBehaviour (registered in AllMovementRenders)
 
 
 	@Override

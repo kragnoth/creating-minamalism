@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 /**
  * Port of Create's DrillRenderer: the drill head turns with the drill. 26.1.2: extract -> submit through
  * {@link KineticBlockEntityRenderer} with the head as a facing partial (Create's {@code partialFacing}).
- * Contraption rendering is not ported.
+ * On contraptions the head is drawn by {@link DrillMovementRenderBehaviour}.
  */
 public class DrillRenderer extends KineticBlockEntityRenderer<DrillBlockEntity> {
 

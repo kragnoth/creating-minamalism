@@ -30,6 +30,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import org.apache.commons.lang3.tuple.MutablePair;
+import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
+import com.simibubi.create.content.contraptions.render.actor.MovementRenderBehaviour;
+import com.simibubi.create.content.contraptions.render.actor.MovementRenderState;
 /**
  * Port of Create's ContraptionEntityRenderer (C1a), without Flywheel.
  * <p>
@@ -39,8 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * structure and cached in the {@link ClientContraption}; a block change ({@code ContraptionBlockChangedPacket}) marks
  * the cache dirty.
  * <p>
- * Not drawn yet (Create draws them through Flywheel visuals / the virtual render world): block entities on the
- * contraption (chests, signs, the moving parts of kinetic blocks and actors such as a saw's blade), and faces between
+ * The moving parts of actors (saw blade, drill head) are drawn after the blocks, through {@link AllMovementRenders}
+ * (R1a). Not drawn yet (Create draws them through Flywheel visuals / the virtual render world): block entities on
+ * the contraption (chests, signs, the moving parts of other kinetic blocks and actors), and faces between
  * neighbouring moved blocks are not culled.
  */
 public class ContraptionEntityRenderer<C extends AbstractContraptionEntity>
@@ -66,6 +72,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity>
 
 	public static class State extends EntityRenderState {
 		public @Nullable List<BlockEntry> blocks;
+		public @Nullable List<MovementRenderState> actors; // R1a: moving parts of saws, drills, ...
 		public final Matrix4f localTransform = new Matrix4f();
 	}
 
@@ -95,6 +102,7 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity>
 	public void extractRenderState(C entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.blocks = null;
+		state.actors = null;
 		Contraption contraption = entity.getContraption();
 		if (contraption == null)
 			return;
@@ -117,6 +125,38 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity>
 			entry.light = level.hasChunkAt(global) ? LevelRenderer.getLightCoords(level, global) : 0;
 		}
 		state.blocks = blocks;
+		state.actors = extractActors(entity, contraption, local.last(), state.localTransform, partialTicks);
+	}
+
+	/**
+	 * R1a: asks the {@link AllMovementRenders} behaviour of each actor (saw, drill, ...) for what it draws this frame.
+	 * Light is read at the actor's current global position, as for the blocks.
+	 */
+	private @Nullable List<MovementRenderState> extractActors(C entity, Contraption contraption,
+		PoseStack.Pose transform, Matrix4f worldMatrix, float partialTicks) {
+		List<MovementRenderState> actors = null;
+		Level level = entity.level();
+		BlockPos.MutableBlockPos global = new BlockPos.MutableBlockPos();
+		for (MutablePair<StructureBlockInfo, MovementContext> actor : contraption.getActors()) {
+			MovementContext context = actor.getRight();
+			if (context == null)
+				continue;
+			if (context.world == null)
+				context.world = level;
+			MovementRenderBehaviour render = AllMovementRenders.get(context.state);
+			if (render == null)
+				continue;
+			Vec3 at = entity.toGlobalVector(Vec3.atCenterOf(context.localPos), partialTicks);
+			global.set(at.x, at.y, at.z);
+			int light = level.hasChunkAt(global) ? LevelRenderer.getLightCoords(level, global) : 0;
+			MovementRenderState renderState = render.getRenderState(context, transform, worldMatrix, light);
+			if (renderState == null)
+				continue;
+			if (actors == null)
+				actors = new ArrayList<>();
+			actors.add(renderState);
+		}
+		return actors;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -156,6 +196,9 @@ public class ContraptionEntityRenderer<C extends AbstractContraptionEntity>
 			poseStack.popPose();
 		}
 		poseStack.popPose();
+		if (state.actors != null)
+			for (MovementRenderState actor : state.actors)
+				actor.submit(poseStack, collector); // R1a
 		super.submit(state, poseStack, collector, camera);
 	}
 
