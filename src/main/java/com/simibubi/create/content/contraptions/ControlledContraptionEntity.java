@@ -81,6 +81,15 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 		if (compound.contains("Axis"))
 			rotationAxis = NBTHelper.readEnum(compound, "Axis", Axis.class);
 		angle = compound.getFloatOr("Angle", 0);
+
+		// Saves from before the save fix (2026-12-15) lost the three keys above; a bearing contraption can rebuild
+		// them: its bearing sits right behind its anchor (BearingContraption.isAnchoringBlockAt).
+		if (contraption instanceof BearingContraption bc && bc.getFacing() != null) {
+			if (controllerPos == null && contraption.anchor != null)
+				controllerPos = contraption.anchor.relative(bc.getFacing().getOpposite());
+			if (rotationAxis == null)
+				rotationAxis = bc.getFacing().getAxis();
+		}
 	}
 
 	@Override

@@ -19,6 +19,8 @@ import com.simibubi.create.foundation.lib.math.AngleHelper;
 import com.simibubi.create.foundation.lib.math.VecHelper;
 
 import io.netty.handler.codec.DecoderException;
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -407,15 +409,17 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 		registryFriendlyByteBuf.writeNbt(compound);
 	}
 
+	/**
+	 * Every key {@link #writeAdditional} writes, stored at the top level of the entity's data exactly as in Create (its
+	 * subclasses add their own keys: the controlled contraption's "ControllerRelative", "Axis", "Angle").
+	 */
+	private static final MapCodec<CompoundTag> ALL_KEYS = MapCodec.assumeMapUnsafe(CompoundTag.CODEC);
+
 	@Override
 	protected final void addAdditionalSaveData(ValueOutput output) {
-		// Port: same keys as Create ("Contraption", "Stalled", "Initialized"); the contraption stays one compound
 		CompoundTag compound = new CompoundTag();
 		writeAdditional(compound, registryAccess(), false);
-		if (compound.contains("Contraption"))
-			output.store("Contraption", CompoundTag.CODEC, compound.getCompoundOrEmpty("Contraption"));
-		output.putBoolean("Stalled", compound.getBooleanOr("Stalled", false));
-		output.putBoolean("Initialized", compound.getBooleanOr("Initialized", false));
+		output.store(ALL_KEYS, compound);
 	}
 
 	protected void writeAdditional(CompoundTag compound, HolderLookup.Provider registries, boolean spawnPacket) {
@@ -435,14 +439,9 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	@Override
 	protected final void readAdditionalSaveData(ValueInput input) {
-		CompoundTag compound = new CompoundTag();
-		input.read("Contraption", CompoundTag.CODEC)
-			.ifPresent(c -> compound.put("Contraption", c));
-		compound.putBoolean("Stalled", input.getBooleanOr("Stalled", false));
-		compound.putBoolean("Initialized", input.getBooleanOr("Initialized", false));
-		if (!compound.contains("Contraption"))
-			return;
-		readAdditional(compound, false);
+		input.read(ALL_KEYS)
+			.filter(compound -> compound.contains("Contraption"))
+			.ifPresent(compound -> readAdditional(compound, false));
 	}
 
 	@Nullable
