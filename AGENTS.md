@@ -7,6 +7,7 @@ Everything you need is committed under `tools/modkit/`; nothing is assumed to li
 |---|---|
 | Work on creating-minamalism (the Create port) | [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md): owner rules, status, workflow |
 | A hand-off job (M-tasks) | [`docs/handoff/README.md`](docs/handoff/README.md) |
+| A staged job (`handoff/<id>/` with `PROGRESS.md`) | [`docs/handoff/STAGED.md`](docs/handoff/STAGED.md), then the job's `README.md` + `PROGRESS.md` |
 | Porting a Create addon to run on this port | [`docs/ADDON_GUIDE.md`](docs/ADDON_GUIDE.md) (`$M addon-gap` first), then the recipe below |
 | Porting another mod (Create or not) | the recipe below |
 | Every modkit command in detail | [`tools/modkit/MODKIT.md`](tools/modkit/MODKIT.md) |
