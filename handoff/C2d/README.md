@@ -18,8 +18,11 @@ what it picks up goes back into storage.
 
 ## Edits apply.py makes
 
-1. `AllMovementBehaviours.registerDefaults()`: register the deployer behaviour (`insert_after` the
-   `MECHANICAL_DRILL` registration line) + import.
+1. `AllMovementBehaviours.registerDefaults()`: main already registers a do-nothing placeholder for the deployer
+   (so R1b's arm renders). `replace` the line
+   `MovementBehaviour.REGISTRY.register(AllBlocks.DEPLOYER.get(), new MovementBehaviour() {});` with the
+   `new DeployerMovementBehaviour()` registration (and the two `// R1b placeholder` comment lines above it with one
+   `// C2d` comment) + import.
 2. `DeployerFakePlayer` / `DeployerHandler`: the contraption branches, one op each.
 
 ## Steps
