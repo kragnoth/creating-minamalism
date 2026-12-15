@@ -64,7 +64,8 @@ merge cleanly.
 | C1s3 | Right-click interaction on moving contraptions (staged; folder removed after merge) | ~0.6k | C1s1, C1s2 | merged (`146ae19`), tested in game |
 | C2d | Deployers on contraptions (staged; folder removed after merge) | ~0.35k | C1s2 (R1b for visuals) | merged, tested in game |
 | C2v | [Item vault as contraption storage](../../handoff/C2v/README.md) (staged) | ~0.2k | C1s1, C1s2 | open |
-| C1b | Collision (players / mobs standing on and riding contraptions); the storage / interaction half is now C1s1-C1s3 | ~1k | C1a | to plan |
+| C1c | Entity collision with contraptions (staged; folder removed after merge) | ~0.6k | C1a | merged, tested in game |
+| C1b | Riding and seats (passengers, SeatEntity, mount / dismount); storage / interaction is C1s1-C1s3, collision C1c | ~0.5k | C1c | to plan |
 | C2 | [Contraption hooks for ported blocks (saw, deployer, funnel, basin, burner, tank, vault, depot)](C2-contraption-hooks.md) | ~1.6k | C0, C1 (core, not written) | blocked |
 
 Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer, T1 connected textures, V1 item vault, C1 chain drives, M0 shared UI / packets, M1 steam engine + boiler (see the changelogs).

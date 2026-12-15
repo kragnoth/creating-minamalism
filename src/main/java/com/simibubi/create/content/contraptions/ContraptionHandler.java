@@ -47,7 +47,7 @@ public class ContraptionHandler {
 				continue;
 			}
 
-			// Create: ContraptionCollider.collideEntities(contraptionEntity) (C1b)
+			ContraptionCollider.collideEntities(contraptionEntity); // C1c
 		}
 	}
 

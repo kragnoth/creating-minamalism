@@ -1,0 +1,425 @@
+package com.simibubi.create.content.contraptions;
+
+import static net.minecraft.world.entity.Entity.collideBoundingBox;
+
+import java.util.List;
+
+import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity.ContraptionRotationState;
+import com.simibubi.create.content.contraptions.sync.ClientMotionPacket;
+import com.simibubi.create.foundation.collision.CollisionList;
+import com.simibubi.create.foundation.collision.CollisionList.Populate;
+import com.simibubi.create.foundation.collision.ContinuousOBBCollider;
+import com.simibubi.create.foundation.collision.Matrix3d;
+import com.simibubi.create.foundation.collision.OrientedBB;
+import com.simibubi.create.foundation.lib.math.VecHelper;
+
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlimeBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes.DoubleLineConsumer;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+
+public class ContraptionCollider {
+
+	enum PlayerType {
+		NONE, CLIENT, REMOTE, SERVER
+	}
+
+	// Port: Create's clipping safety lock (safetyLock / remoteSafetyLocks, ContraptionColliderLockPacket) only runs for
+	// translating contraptions (pistons, pulleys, gantries): not ported, so it's left out.
+
+	static void collideEntities(AbstractContraptionEntity contraptionEntity) {
+		Level world = contraptionEntity.level();
+		Contraption contraption = contraptionEntity.getContraption();
+		AABB bounds = contraptionEntity.getBoundingBox();
+
+		if (contraption == null)
+			return;
+		if (bounds == null)
+			return;
+
+		Vec3 contraptionPosition = contraptionEntity.position();
+		Vec3 contraptionMotion = contraptionPosition.subtract(contraptionEntity.getPrevPositionVec());
+		Vec3 anchorVec = contraptionEntity.getAnchorVec();
+		ContraptionRotationState rotation = null;
+
+		// After death, multiple refs to the client player may show up in the area
+		boolean skipClientPlayer = false;
+
+		CollisionList denseViableColliders = new CollisionList();
+
+		List<Entity> entitiesWithinAABB = world.getEntitiesOfClass(Entity.class, bounds.inflate(2)
+			.expandTowards(0, 32, 0), contraptionEntity::canCollideWith);
+		for (Entity entity : entitiesWithinAABB) {
+			if (!entity.isAlive() || world.tickRateManager().isEntityFrozen(entity))
+				continue;
+
+			PlayerType playerType = getPlayerType(entity);
+			if (playerType == PlayerType.REMOTE)
+				continue; // Create: remote players are only nudged by translating contraptions (not ported)
+
+			entity.getSelfAndPassengers()
+				.forEach(e -> {
+					if (e instanceof ServerPlayer)
+						((ServerPlayer) e).connection.resetFlyingTicks();
+				});
+
+			if (playerType == PlayerType.SERVER)
+				continue;
+
+			if (playerType == PlayerType.CLIENT) {
+				if (skipClientPlayer)
+					continue;
+				else
+					skipClientPlayer = true;
+			}
+
+			// Init matrix
+			if (rotation == null)
+				rotation = contraptionEntity.getRotationState();
+			Matrix3d rotationMatrix = rotation.asMatrix();
+
+			// Transform entity position and motion to local space
+			Vec3 entityPosition = entity.position();
+			AABB entityBounds = entity.getBoundingBox();
+			Vec3 motion = entity.getDeltaMovement();
+			float yawOffset = rotation.getYawOffset();
+			Vec3 position = getWorldToLocalTranslation(entity, anchorVec, rotationMatrix, yawOffset);
+
+			// Make player 'shorter' to make it less likely to become stuck
+			if (playerType == PlayerType.CLIENT && entityBounds.getYsize() > 1)
+				entityBounds = entityBounds.contract(0, 2 / 16f, 0);
+
+			motion = motion.subtract(contraptionMotion);
+			motion = rotationMatrix.transform(motion);
+
+			// Prepare entity bounds
+			AABB localBB = entityBounds.move(position)
+				.inflate(1.0E-7D);
+
+			OrientedBB obb = new OrientedBB(localBB);
+			obb.setRotation(rotationMatrix);
+
+			// Use simplified bbs when present
+			CollisionList collidableBBs = contraption.getSimplifiedEntityColliders();
+
+			if (collidableBBs == null) {
+				// Else find 'nearby' individual block shapes to collide with
+				collidableBBs = new CollisionList();
+
+				getPotentiallyCollidedShapes(world, contraption, localBB.expandTowards(motion), new Populate(collidableBBs));
+			}
+
+			var collisionResult = ContinuousOBBCollider.collideMany(collidableBBs, denseViableColliders, obb, motion, entity.maxUpStep(), !rotation.hasVerticalRotation());
+
+			// Resolve collision
+			Vec3 entityMotion = entity.getDeltaMovement();
+			Vec3 entityMotionNoTemporal = entityMotion;
+			Vec3 collisionNormal = collisionResult.normal;
+			Vec3 collisionLocation = collisionResult.location;
+			Vec3 totalResponse = collisionResult.collisionResponse;
+			boolean surfaceCollision = collisionResult.surfaceCollision;
+			boolean hardCollision = !totalResponse.equals(Vec3.ZERO);
+			boolean temporalCollision = collisionResult.temporalResponse != 1;
+			Vec3 motionResponse = !temporalCollision ? motion
+				: motion.normalize()
+					.scale(motion.length() * collisionResult.temporalResponse);
+
+			motionResponse = rotationMatrix.transformTransposed(motionResponse)
+				.add(contraptionMotion);
+			totalResponse = rotationMatrix.transformTransposed(totalResponse);
+			totalResponse = VecHelper.rotate(totalResponse, yawOffset, Axis.Y);
+			collisionNormal = rotationMatrix.transformTransposed(collisionNormal);
+			collisionNormal = VecHelper.rotate(collisionNormal, yawOffset, Axis.Y);
+			collisionNormal = collisionNormal.normalize();
+			collisionLocation = rotationMatrix.transformTransposed(collisionLocation);
+			collisionLocation = VecHelper.rotate(collisionLocation, yawOffset, Axis.Y);
+
+			double bounce = 0;
+			double slide = 0;
+
+			if (!collisionLocation.equals(Vec3.ZERO)) {
+				collisionLocation = collisionLocation.add(entity.position()
+					.add(entity.getBoundingBox()
+						.getCenter())
+					.scale(.5f));
+				if (temporalCollision)
+					collisionLocation = collisionLocation.add(0, motionResponse.y, 0);
+
+				BlockPos pos = BlockPos.containing(contraptionEntity.toLocalVector(entity.position(), 0));
+				if (contraption.getBlocks()
+					.containsKey(pos)) {
+					BlockState blockState = contraption.getBlocks()
+						.get(pos).state();
+					if (blockState.is(BlockTags.CLIMBABLE)) {
+						surfaceCollision = true;
+						totalResponse = totalResponse.add(0, .1f, 0);
+					}
+				}
+
+				pos = BlockPos.containing(contraptionEntity.toLocalVector(collisionLocation, 0));
+				if (contraption.getBlocks()
+					.containsKey(pos)) {
+					BlockState blockState = contraption.getBlocks()
+						.get(pos).state();
+
+					MovingInteractionBehaviour movingInteractionBehaviour = contraption.interactors.get(pos);
+					if (movingInteractionBehaviour != null)
+						movingInteractionBehaviour.handleEntityCollision(entity, pos, contraptionEntity);
+
+					bounce = getBounceMultiplier(blockState.getBlock());
+					slide = Math.max(0, blockState.getFriction(contraption.collisionLevel, pos, entity) - .6f);
+				}
+			}
+
+			boolean hasNormal = !collisionNormal.equals(Vec3.ZERO);
+			boolean anyCollision = hardCollision || temporalCollision;
+
+			if (bounce > 0 && hasNormal && anyCollision
+				&& bounceEntity(entity, collisionNormal, contraptionEntity, bounce)) {
+				entity.level().playSound(playerType == PlayerType.CLIENT ? (Player) entity : null, entity.getX(),
+					entity.getY(), entity.getZ(), SoundEvents.SLIME_BLOCK_FALL, SoundSource.BLOCKS, .5f, 1);
+				continue;
+			}
+
+			if (temporalCollision) {
+				double idealVerticalMotion = motionResponse.y;
+				if (idealVerticalMotion != entityMotion.y) {
+					entity.setDeltaMovement(entityMotion.multiply(1, 0, 1)
+						.add(0, idealVerticalMotion, 0));
+					entityMotion = entity.getDeltaMovement();
+				}
+			}
+
+			if (hardCollision) {
+				double motionX = entityMotion.x();
+				double motionY = entityMotion.y();
+				double motionZ = entityMotion.z();
+				double intersectX = totalResponse.x();
+				double intersectY = totalResponse.y();
+				double intersectZ = totalResponse.z();
+
+				double horizonalEpsilon = 1 / 128f;
+				if (motionX != 0 && Math.abs(intersectX) > horizonalEpsilon && motionX > 0 == intersectX < 0)
+					entityMotion = entityMotion.multiply(0, 1, 1);
+				if (motionY != 0 && intersectY != 0 && motionY > 0 == intersectY < 0)
+					entityMotion = entityMotion.multiply(1, 0, 1)
+						.add(0, contraptionMotion.y, 0);
+				if (motionZ != 0 && Math.abs(intersectZ) > horizonalEpsilon && motionZ > 0 == intersectZ < 0)
+					entityMotion = entityMotion.multiply(1, 1, 0);
+
+			}
+
+			if (bounce == 0 && slide > 0 && hasNormal && anyCollision && rotation.hasVerticalRotation()) {
+				double slideFactor = collisionNormal.multiply(1, 0, 1)
+					.length() * 1.25f;
+				Vec3 motionIn = entityMotionNoTemporal.multiply(0, .9, 0)
+					.add(0, -.01f, 0);
+				Vec3 slideNormal = collisionNormal.cross(motionIn.cross(collisionNormal))
+					.normalize();
+				Vec3 newMotion = entityMotion.multiply(.85, 0, .85)
+					.add(slideNormal.scale((.2f + slide) * motionIn.length() * slideFactor)
+						.add(0, -.1f - collisionNormal.y * .125f, 0));
+				entity.setDeltaMovement(newMotion);
+				entityMotion = entity.getDeltaMovement();
+			}
+
+			if (!hardCollision && !surfaceCollision)
+				continue;
+
+			Vec3 allowedMovement = collide(totalResponse, entity);
+			entity.setPos(entityPosition.x + allowedMovement.x, entityPosition.y + allowedMovement.y,
+				entityPosition.z + allowedMovement.z);
+			entityPosition = entity.position();
+
+			// Create: handleDamageFromTrain (train carriages, not ported)
+
+			entity.hurtMarked = true;
+			Vec3 contactPointMotion = Vec3.ZERO;
+
+			if (surfaceCollision) {
+				contraptionEntity.registerColliding(entity);
+				entity.fallDistance = 0;
+				for (Entity rider : entity.getIndirectPassengers())
+					if (getPlayerType(rider) == PlayerType.CLIENT)
+						ClientPacketDistributor.sendToServer(new ClientMotionPacket(rider.getDeltaMovement(), true, 0));
+				boolean canWalk = bounce != 0 || slide == 0;
+				if (canWalk || !rotation.hasVerticalRotation()) {
+					if (canWalk)
+						entity.setOnGround(true);
+					if (entity instanceof ItemEntity)
+						entityMotion = entityMotion.multiply(.5f, 1, .5f);
+				}
+				contactPointMotion = contraptionEntity.getContactPointMotion(entityPosition);
+				allowedMovement = collide(contactPointMotion, entity);
+				entity.setPos(entityPosition.x + allowedMovement.x, entityPosition.y,
+					entityPosition.z + allowedMovement.z);
+			}
+
+			entity.setDeltaMovement(entityMotion);
+
+			if (playerType != PlayerType.CLIENT)
+				continue;
+
+			double d0 = entity.getX() - entity.xo - contactPointMotion.x;
+			double d1 = entity.getZ() - entity.zo - contactPointMotion.z;
+			float limbSwing = Mth.sqrt((float) (d0 * d0 + d1 * d1)) * 4.0F;
+			if (limbSwing > 1.0F)
+				limbSwing = 1.0F;
+			ClientPacketDistributor.sendToServer(new ClientMotionPacket(entityMotion, true, limbSwing));
+		}
+
+	}
+
+	private static int packetCooldown = 0;
+
+	/** Create's BlockHelper.getBounceMultiplier (the port's BlockHelper doesn't have it). */
+	private static double getBounceMultiplier(Block block) {
+		if (block instanceof SlimeBlock)
+			return 0.8D;
+		if (block instanceof BedBlock)
+			return 0.66 * 0.8D;
+		return 0;
+	}
+
+	static boolean bounceEntity(Entity entity, Vec3 normal, AbstractContraptionEntity contraption, double factor) {
+		if (factor == 0)
+			return false;
+		if (entity.isSuppressingBounce())
+			return false;
+
+		Vec3 contactPointMotion = contraption.getContactPointMotion(entity.position());
+		Vec3 motion = entity.getDeltaMovement()
+			.subtract(contactPointMotion);
+		Vec3 deltav = normal.scale(factor * 2 * motion.dot(normal));
+		if (deltav.dot(deltav) < 0.1f)
+			return false;
+		entity.setDeltaMovement(entity.getDeltaMovement()
+			.subtract(deltav));
+		return true;
+	}
+
+	public static Vec3 getWorldToLocalTranslation(Entity entity, Vec3 anchorVec, Matrix3d rotationMatrix,
+		float yawOffset) {
+		Vec3 entityPosition = entity.position();
+		Vec3 centerY = new Vec3(0, entity.getBoundingBox()
+			.getYsize() / 2, 0);
+		Vec3 position = entityPosition;
+		position = position.add(centerY);
+		position = worldToLocalPos(position, anchorVec, rotationMatrix, yawOffset);
+		position = position.subtract(centerY);
+		position = position.subtract(entityPosition);
+		return position;
+	}
+
+	public static Vec3 worldToLocalPos(Vec3 worldPos, AbstractContraptionEntity contraptionEntity) {
+		return worldToLocalPos(worldPos, contraptionEntity.getAnchorVec(),
+			contraptionEntity.getRotationState());
+	}
+
+	public static Vec3 worldToLocalPos(Vec3 worldPos, Vec3 anchorVec, ContraptionRotationState rotation) {
+		return worldToLocalPos(worldPos, anchorVec, rotation.asMatrix(), rotation.getYawOffset());
+	}
+
+	public static Vec3 worldToLocalPos(Vec3 worldPos, Vec3 anchorVec, Matrix3d rotationMatrix, float yawOffset) {
+		Vec3 localPos = worldPos;
+		localPos = localPos.subtract(anchorVec);
+		localPos = localPos.subtract(VecHelper.CENTER_OF_ORIGIN);
+		localPos = VecHelper.rotate(localPos, -yawOffset, Axis.Y);
+		localPos = rotationMatrix.transform(localPos);
+		localPos = localPos.add(VecHelper.CENTER_OF_ORIGIN);
+		return localPos;
+	}
+
+	/** From Entity#collide **/
+	static Vec3 collide(Vec3 p_20273_, Entity e) {
+		AABB aabb = e.getBoundingBox();
+		List<VoxelShape> list = e.level().getEntityCollisions(e, aabb.expandTowards(p_20273_));
+		Vec3 vec3 = p_20273_.lengthSqr() == 0.0D ? p_20273_ : collideBoundingBox(e, p_20273_, aabb, e.level(), list);
+		boolean flag = p_20273_.x != vec3.x;
+		boolean flag1 = p_20273_.y != vec3.y;
+		boolean flag2 = p_20273_.z != vec3.z;
+		boolean flag3 = flag1 && p_20273_.y < 0.0D;
+		if (e.maxUpStep() > 0.0F && flag3 && (flag || flag2)) {
+			Vec3 vec31 = collideBoundingBox(e, new Vec3(p_20273_.x, (double) e.maxUpStep(), p_20273_.z), aabb,
+				e.level(), list);
+			Vec3 vec32 = collideBoundingBox(e, new Vec3(0.0D, (double) e.maxUpStep(), 0.0D),
+				aabb.expandTowards(p_20273_.x, 0.0D, p_20273_.z), e.level(), list);
+			if (vec32.y < (double) e.maxUpStep()) {
+				Vec3 vec33 =
+					collideBoundingBox(e, new Vec3(p_20273_.x, 0.0D, p_20273_.z), aabb.move(vec32), e.level(), list)
+						.add(vec32);
+				if (vec33.horizontalDistanceSqr() > vec31.horizontalDistanceSqr()) {
+					vec31 = vec33;
+				}
+			}
+
+			if (vec31.horizontalDistanceSqr() > vec3.horizontalDistanceSqr()) {
+				return vec31.add(collideBoundingBox(e, new Vec3(0.0D, -vec31.y + p_20273_.y, 0.0D), aabb.move(vec31),
+					e.level(), list));
+			}
+		}
+
+		return vec3;
+	}
+
+	private static PlayerType getPlayerType(Entity entity) {
+		if (!(entity instanceof Player))
+			return PlayerType.NONE;
+		if (!entity.level().isClientSide())
+			return PlayerType.SERVER;
+		// only reached on the client, so the LocalPlayer check never runs on a server
+		return isClientPlayerEntity(entity) ? PlayerType.CLIENT : PlayerType.REMOTE;
+	}
+
+	private static boolean isClientPlayerEntity(Entity entity) {
+		return entity instanceof LocalPlayer;
+	}
+
+	private static void getPotentiallyCollidedShapes(Level world, Contraption contraption, AABB localBB, DoubleLineConsumer out) {
+		double height = localBB.getYsize();
+		double width = localBB.getXsize();
+		double horizontalFactor = (height > width && width != 0) ? height / width : 1;
+		double verticalFactor = (width > height && height != 0) ? width / height : 1;
+		AABB blockScanBB = localBB.inflate(0.5f);
+		blockScanBB = blockScanBB.inflate(horizontalFactor, verticalFactor, horizontalFactor);
+
+		BlockPos min = BlockPos.containing(blockScanBB.minX, blockScanBB.minY, blockScanBB.minZ);
+		BlockPos max = BlockPos.containing(blockScanBB.maxX, blockScanBB.maxY, blockScanBB.maxZ);
+
+		for (BlockPos p : BlockPos.betweenClosed(min, max)) {
+			if (contraption.blocks.containsKey(p) && !contraption.isHiddenInPortal(p)) {
+				StructureBlockInfo info = contraption.getBlocks().get(p);
+
+				BlockState blockState = info.state();
+				BlockPos pos = info.pos();
+
+				VoxelShape collisionShape = blockState.getCollisionShape(world, p)
+						.move(pos.getX(), pos.getY(), pos.getZ());
+
+				if (!collisionShape.isEmpty()) {
+					collisionShape.forAllBoxes(out);
+				}
+			}
+		}
+	}
+
+}

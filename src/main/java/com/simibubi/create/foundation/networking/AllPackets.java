@@ -20,6 +20,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 import com.simibubi.create.content.contraptions.MountedStorageSyncPacket;
 import com.simibubi.create.content.contraptions.sync.ContraptionInteractionPacket;
+import com.simibubi.create.content.contraptions.sync.ClientMotionPacket;
+import com.simibubi.create.content.contraptions.sync.LimbSwingUpdatePacket;
 /**
  * Stand-in for Create's AllPackets (Catnip's networking layer is not available for 26.1.2): registers the port's
  * payloads with NeoForge. Handlers run on the main thread (NeoForge default).
@@ -59,6 +61,10 @@ public class AllPackets {
 			MountedStorageSyncPacket::handle); // C1s2
 		registrar.playToServer(ContraptionInteractionPacket.TYPE, ContraptionInteractionPacket.STREAM_CODEC,
 			ContraptionInteractionPacket::handle); // C1s3
+		registrar.playToServer(ClientMotionPacket.TYPE, ClientMotionPacket.STREAM_CODEC,
+			ClientMotionPacket::handle); // C1c
+		registrar.playToClient(LimbSwingUpdatePacket.TYPE, LimbSwingUpdatePacket.STREAM_CODEC,
+			LimbSwingUpdatePacket::handle); // C1c
 		registrar.playToClient(ContraptionDisassemblyPacket.TYPE, ContraptionDisassemblyPacket.STREAM_CODEC,
 			ContraptionDisassemblyPacket::handle);
 		registrar.playToClient(ContraptionBlockChangedPacket.TYPE, ContraptionBlockChangedPacket.STREAM_CODEC,
