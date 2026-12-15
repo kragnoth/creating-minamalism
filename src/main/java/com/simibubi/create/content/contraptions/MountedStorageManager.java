@@ -3,6 +3,7 @@ package com.simibubi.create.content.contraptions;
 import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.ImmutableMap;
+import com.simibubi.create.api.contraption.storage.item.MountedItemStorage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -42,7 +43,7 @@ public class MountedStorageManager {
 	 * {@code ImmutableMap}) because addons mixin into contraption removal and call it (Sophisticated Core does).
 	 * Nothing is mounted, so it is always empty.
 	 */
-	public ImmutableMap<BlockPos, Object> getAllItemStorages() {
+	public ImmutableMap<BlockPos, MountedItemStorage> getAllItemStorages() {
 		return ImmutableMap.of();
 	}
 
