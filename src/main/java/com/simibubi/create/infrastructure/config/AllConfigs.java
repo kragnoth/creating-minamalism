@@ -131,6 +131,10 @@ public class AllConfigs {
 	public static final ModConfigSpec.IntValue MAX_BLOCKS_MOVED = BUILDER
 		.comment("Maximum amount of blocks in a structure movable by Pistons, Bearings or other means.")
 		.defineInRange("maxBlocksMoved", 2048, 1, Integer.MAX_VALUE);
+	// C1s2: Create: CKinetics.moveItemsToStorage
+	public static final ModConfigSpec.BooleanValue MOVE_ITEMS_TO_STORAGE = BUILDER
+		.comment("Whether items mined or harvested by contraptions should be placed in their mounted storage.")
+		.define("moveItemsToStorage", true);
 	// C1a: Create: CKinetics.maxPistonPoles
 	public static final ModConfigSpec.IntValue MAX_PISTON_POLES = BUILDER
 		.comment("Maximum amount of extension poles behind a Mechanical Piston.")
@@ -419,6 +423,10 @@ public class AllConfigs {
 
 	public static int maxBlocksMoved() {
 		return get(MAX_BLOCKS_MOVED);
+	}
+
+	public static boolean moveItemsToStorage() {
+		return get(MOVE_ITEMS_TO_STORAGE);
 	}
 
 	public static int maxPistonPoles() {

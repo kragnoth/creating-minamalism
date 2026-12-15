@@ -106,7 +106,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Port changes, each marked where Create's code was: no stabilized sub-contraptions, seats / passengers, moving
  * interactions (C1b), contraption controls, creative crate, or the gantry / sticker / chain conveyor / bogey / pulley /
  * piston / cart assembler / redstone contact / train controls / sliding door / factory panel cases (those blocks are not
- * ported). Mounted storage is a pass-through (see {@link MountedStorageManager}). The block palette is written without
+ * ported). Mounted storage: {@link MountedStorageManager} (C1s2). The block palette is written without
  * a vanilla {@code HashMapPalette} (same {@code Palette} / {@code State} format). NBT through 26.1.2's
  * {@code CompoundTag} getters ({@code getListOrEmpty}, {@code store} / {@code read} with codecs; BlockPos and UUID
  * in the same int-array format as before).

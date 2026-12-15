@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.Packet;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+import com.simibubi.create.content.contraptions.MountedStorageSyncPacket;
 /**
  * Stand-in for Create's AllPackets (Catnip's networking layer is not available for 26.1.2): registers the port's
  * payloads with NeoForge. Handlers run on the main thread (NeoForge default).
@@ -53,6 +54,8 @@ public class AllPackets {
 		// C1a: contraptions
 		registrar.playToClient(ContraptionStallPacket.TYPE, ContraptionStallPacket.STREAM_CODEC,
 			ContraptionStallPacket::handle);
+		registrar.playToClient(MountedStorageSyncPacket.TYPE, MountedStorageSyncPacket.STREAM_CODEC,
+			MountedStorageSyncPacket::handle); // C1s2
 		registrar.playToClient(ContraptionDisassemblyPacket.TYPE, ContraptionDisassemblyPacket.STREAM_CODEC,
 			ContraptionDisassemblyPacket::handle);
 		registrar.playToClient(ContraptionBlockChangedPacket.TYPE, ContraptionBlockChangedPacket.STREAM_CODEC,

@@ -60,7 +60,7 @@ merge cleanly.
 | R1a | Moving-part rendering hook + saw / drill parts (staged job R1a, folder removed after merge) | ~0.4k | C1a | merged to main (tested in game) |
 | R1b | Deployer arm on contraptions (render) (staged; folder removed after merge) | ~0.15k | R1a | merged (`f6f6d06`) |
 | C1s1 | Mounted storage API, registries, simple / chest / fallback types (staged; folder removed after merge) | ~0.9k | C1a | merged (`134670c`) |
-| C1s2 | [Mounted storage manager: storage moves, actors fill it](../../handoff/C1s2/README.md) (staged) | ~0.55k | C1s1 | open |
+| C1s2 | Mounted storage manager: storage moves, actors fill it (staged; folder removed after merge) | ~0.55k | C1s1 | merged, untested in game |
 | C1s3 | [Right-click interaction on moving contraptions](../../handoff/C1s3/README.md) (staged) | ~0.6k | C1s1, C1s2 | open |
 | C2d | [Deployers on contraptions](../../handoff/C2d/README.md) (staged) | ~0.35k | C1s2 (R1b for visuals) | open |
 | C2v | [Item vault as contraption storage](../../handoff/C2v/README.md) (staged) | ~0.2k | C1s1, C1s2 | open |

@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
+import com.simibubi.create.infrastructure.config.AllConfigs;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 /**
  * MovementBehaviors, also known as Actors, provide behavior to blocks mounted on contraptions.
  * Blocks may be associated with a behavior through {@link #REGISTRY}.
@@ -68,9 +70,12 @@ public interface MovementBehaviour {
 	}
 
 	default void collectOrDropItem(MovementContext context, ItemStack stack) {
-		// Port: no mounted storage yet (Create inserts into the contraption's inventories first when
-		// kinetics.moveItemsToStorage is on); everything is dropped
-		ItemStack remainder = stack;
+		ItemStack remainder;
+		if (AllConfigs.moveItemsToStorage())
+			remainder = ItemHandlerHelper.insertItem(context.contraption.getStorage()
+				.getAllItems(), stack, false);
+		else
+			remainder = stack;
 		if (remainder.isEmpty())
 			return;
 
