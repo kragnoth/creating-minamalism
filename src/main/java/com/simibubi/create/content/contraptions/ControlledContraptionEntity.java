@@ -168,6 +168,9 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 			return;
 		IControlContraption controller = getController();
 		if (controller == null) {
+			com.simibubi.create.Create.LOGGER.warn("Contraption entity {} at {} ({}): no controller at {} (found {}): discarded",
+				getUUID(), blockPosition(), level().isClientSide() ? "client" : "server", controllerPos,
+				level().getBlockEntity(controllerPos));
 			discard();
 			return;
 		}
