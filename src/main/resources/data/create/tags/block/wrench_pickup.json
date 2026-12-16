@@ -18,6 +18,10 @@
     "#minecraft:buttons",
     "#minecraft:pressure_plates",
     "#minecraft:rails",
-    "create:industrial_iron_block"
+    "create:industrial_iron_block",
+    "create:andesite_bars",
+    "create:brass_bars",
+    "create:copper_bars",
+    "create:weathered_iron_block"
   ]
 }

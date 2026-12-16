@@ -5,10 +5,26 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Metal bars, ladders, scaffolding, brackets (D7)
+
+Staged job D7, merged with its `apply.py` (0 conflicts, idempotent on a second run; folder removed after merge).
+`compileJava` 0 errors; tested in game by the owner (2026-12-16).
+
+- **Ladders** (andesite, brass, copper): hang from the ladder above; right-click a ladder with a metal ladder to extend
+  the column up or down (placement assist; no extendo grip bonus, as elsewhere in the port).
+- **Bars** (andesite, brass, copper) as vanilla `IronBarsBlock`s; **weathered iron block**.
+- **Scaffolding** (andesite, brass, copper): vanilla-style placement, climbable, no collapse, half-slab shape when not
+  standing on anything, connected textures on the sides (`MetalScaffoldingCTBehaviour`).
+- **Brackets** (wooden, metal) on shafts, cogwheels and pipes (`BracketedBlockEntityBehaviour`): wrench removes them,
+  breaking the block drops them, bracketed pipes keep their shape, girders join brackets, brackets turn with
+  contraptions. Rendered through the shaft / pipe block entity renderers (`BracketRenderer`) instead of Create's model
+  wrappers. No schematic item requirements (not ported).
+- All blocks in the holder `MetalDecorationBlocks`; tags from Create's generated data (none had been staged).
+
 ## Unreleased - Cogwheel and shaft placement gaps
 
 Found while comparing shaft / cogwheel placement with Create 6.0.10 (owner report: attaching things to shafts feels
-harder than in Create; more exact cases to follow). Compiled, not tested in game yet.
+harder than in Create; more exact cases to follow). Tested in game by the owner (2026-12-16).
 
 - **Integrated cog helpers:** clicking a machine with a built-in cog (mixer, millstone, pump, mechanical arm, encased
   cogwheel) with a cogwheel places it around the machine meshing with that cog, with the ghost preview (Create's

@@ -49,6 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 /**
  * Port of Create's FluidPipeBlock: a six-way pipe that connects to other pipes, fluid handlers and cauldrons; the
  * wrench turns a straight pipe into a glass pipe; copper casing encases it.
@@ -79,6 +80,8 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		if (BracketedBlockEntityBehaviour.tryRemoveBracket(context)) // D7
+			return InteractionResult.SUCCESS;
 		Level world = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		Direction clickedFace = context.getClickedFace();
@@ -158,8 +161,13 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 			return true;
 		if (VanillaFluidTargets.canProvideFluidWithoutCapability(neighbour))
 			return true;
-		if (isPipe(neighbour))
-			return true;
+		if (isPipe(neighbour)) {
+			// D7: Create: a bracketed pipe only connects along its own axis
+			BracketedBlockEntityBehaviour bracket =
+				BlockEntityBehaviour.get(world, neighbourPos, BracketedBlockEntityBehaviour.TYPE);
+			return bracket == null || !bracket.isBracketPresent()
+				|| FluidPropagator.getStraightPipeAxis(neighbour) == direction.getAxis();
+		}
 		FluidTransportBehaviour transport = BlockEntityBehaviour.get(world, neighbourPos, FluidTransportBehaviour.TYPE);
 		if (transport == null)
 			return false;
@@ -225,6 +233,9 @@ public class FluidPipeBlock extends PipeBlock implements SimpleWaterloggedBlock,
 
 	public BlockState updateBlockState(BlockState state, Direction preferredDirection, @Nullable Direction ignore,
 		BlockGetter world, BlockPos pos) {
+		BracketedBlockEntityBehaviour bracket = BlockEntityBehaviour.get(world, pos, BracketedBlockEntityBehaviour.TYPE);
+		if (bracket != null && bracket.isBracketPresent()) // D7: Create keeps a bracketed pipe as it is
+			return state;
 		BlockState prevState = state;
 		int prevStateSides = (int) Arrays.stream(Iterate.directions)
 			.map(PROPERTY_BY_DIRECTION::get)

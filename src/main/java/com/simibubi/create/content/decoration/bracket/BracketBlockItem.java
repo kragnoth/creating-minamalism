@@ -16,63 +16,58 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Port of Create's {@code BracketBlockItem}: right-click a shaft, cogwheel or straight pipe to attach (or swap) a
+ * bracket on the clicked side; the replaced bracket comes back to the player.
+ */
 public class BracketBlockItem extends BlockItem {
 
-	public BracketBlockItem(Block p_i48527_1_, Properties p_i48527_2_) {
-		super(p_i48527_1_, p_i48527_2_);
+	public BracketBlockItem(Block block, Properties properties) {
+		super(block, properties);
 	}
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
-		Level world = context.getLevel();
+		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
-		BlockState state = world.getBlockState(pos);
-		BracketBlock bracketBlock = getBracketBlock();
+		BlockState state = level.getBlockState(pos);
+		BracketBlock bracketBlock = (BracketBlock) getBlock();
 		Player player = context.getPlayer();
 
-		BracketedBlockEntityBehaviour behaviour = BlockEntityBehaviour.get(world, pos, BracketedBlockEntityBehaviour.TYPE);
-
-		if (behaviour == null)
+		BracketedBlockEntityBehaviour behaviour =
+			BlockEntityBehaviour.get(level, pos, BracketedBlockEntityBehaviour.TYPE);
+		if (behaviour == null || !behaviour.canHaveBracket())
 			return InteractionResult.FAIL;
-		if (!behaviour.canHaveBracket())
-			return InteractionResult.FAIL;
-		if (world.isClientSide)
+		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 
-		Optional<BlockState> suitableBracket = bracketBlock.getSuitableBracket(state, context.getClickedFace());
-		if (!suitableBracket.isPresent() && player != null)
-			suitableBracket =
-				bracketBlock.getSuitableBracket(state, Direction.orderedByNearest(player)[0].getOpposite());
-		if (!suitableBracket.isPresent())
+		Optional<BlockState> suitable = bracketBlock.getSuitableBracket(state, context.getClickedFace());
+		if (suitable.isEmpty() && player != null)
+			suitable = bracketBlock.getSuitableBracket(state, Direction.orderedByNearest(player)[0].getOpposite());
+		if (suitable.isEmpty())
 			return InteractionResult.SUCCESS;
 
 		BlockState bracket = behaviour.getBracket();
-		BlockState newBracket = suitableBracket.get();
-		
+		BlockState newBracket = suitable.get();
 		if (bracket == newBracket)
 			return InteractionResult.SUCCESS;
-		
-		world.playSound(null, pos, newBracket
-			.getSoundType()
+
+		level.playSound(null, pos, newBracket.getSoundType()
 			.getPlaceSound(), SoundSource.BLOCKS, 0.75f, 1);
 		behaviour.applyBracket(newBracket);
-		
+
 		if (player == null || !player.isCreative()) {
 			context.getItemInHand()
 				.shrink(1);
 			if (bracket != null) {
-				ItemStack returnedStack = new ItemStack(bracket.getBlock());
+				ItemStack returned = new ItemStack(bracket.getBlock());
 				if (player == null)
-					Block.popResource(world, pos, returnedStack);
+					Block.popResource(level, pos, returned);
 				else
-					player.getInventory().placeItemBackInInventory(returnedStack);
+					player.getInventory()
+						.placeItemBackInInventory(returned);
 			}
 		}
 		return InteractionResult.SUCCESS;
 	}
-
-	private BracketBlock getBracketBlock() {
-		return (BracketBlock) getBlock();
-	}
-
 }

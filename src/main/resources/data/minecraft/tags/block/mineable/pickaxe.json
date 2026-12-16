@@ -422,6 +422,18 @@
     "create:waxed_weathered_copper_tile_stairs",
     "create:waxed_oxidized_copper_tiles",
     "create:waxed_oxidized_copper_tile_slab",
-    "create:waxed_oxidized_copper_tile_stairs"
+    "create:waxed_oxidized_copper_tile_stairs",
+    "create:andesite_ladder",
+    "create:brass_ladder",
+    "create:copper_ladder",
+    "create:andesite_bars",
+    "create:brass_bars",
+    "create:copper_bars",
+    "create:weathered_iron_block",
+    "create:andesite_scaffolding",
+    "create:brass_scaffolding",
+    "create:copper_scaffolding",
+    "create:wooden_bracket",
+    "create:metal_bracket"
   ]
 }

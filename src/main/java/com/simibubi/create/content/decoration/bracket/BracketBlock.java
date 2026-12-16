@@ -1,15 +1,17 @@
 package com.simibubi.create.content.decoration.bracket;
 
+import java.util.Locale;
 import java.util.Optional;
+
+import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.content.fluids.FluidPropagator;
 import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
-import com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock;
+import com.simibubi.create.content.kinetics.simpleRelays.AbstractShaftBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
 import com.simibubi.create.foundation.block.WrenchableDirectionalBlock;
 
-import net.createmod.catnip.lang.Lang;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.StringRepresentable;
@@ -20,20 +22,28 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
+/**
+ * Port of Create's {@code BracketBlock} (metal and wooden brackets). Never placed in the world on its own: the
+ * {@link BracketBlockItem} stores one of these states in a shaft's or pipe's {@link BracketedBlockEntityBehaviour}.
+ * (Create's {@code AbstractSimpleShaftBlock} is the port's {@link AbstractShaftBlock}: shafts and cogwheels.)
+ */
 public class BracketBlock extends WrenchableDirectionalBlock {
 
 	public static final BooleanProperty AXIS_ALONG_FIRST_COORDINATE =
 		DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE;
 	public static final EnumProperty<BracketType> TYPE = EnumProperty.create("type", BracketType.class);
 
-	public static enum BracketType implements StringRepresentable {
+	public enum BracketType implements StringRepresentable {
 		PIPE, COG, SHAFT;
 
 		@Override
 		public String getSerializedName() {
-			return Lang.asId(name());
+			return name().toLowerCase(Locale.ROOT);
 		}
+	}
 
+	public BracketBlock(Properties properties) {
+		super(properties);
 	}
 
 	@Override
@@ -42,18 +52,15 @@ public class BracketBlock extends WrenchableDirectionalBlock {
 			.add(TYPE));
 	}
 
-	public BracketBlock(Properties properties) {
-		super(properties);
-	}
-
 	public Optional<BlockState> getSuitableBracket(BlockState blockState, Direction direction) {
-		if (blockState.getBlock() instanceof AbstractSimpleShaftBlock)
+		if (blockState.getBlock() instanceof AbstractShaftBlock)
 			return getSuitableBracket(blockState.getValue(RotatedPillarKineticBlock.AXIS), direction,
 				blockState.getBlock() instanceof CogWheelBlock ? BracketType.COG : BracketType.SHAFT);
 		return getSuitableBracket(FluidPropagator.getStraightPipeAxis(blockState), direction, BracketType.PIPE);
 	}
 
-	private Optional<BlockState> getSuitableBracket(Axis targetBlockAxis, Direction direction, BracketType type) {
+	private Optional<BlockState> getSuitableBracket(@Nullable Axis targetBlockAxis, Direction direction,
+		BracketType type) {
 		Axis axis = direction.getAxis();
 		if (targetBlockAxis == null || targetBlockAxis == axis)
 			return Optional.empty();
@@ -70,5 +77,4 @@ public class BracketBlock extends WrenchableDirectionalBlock {
 			state = state.cycle(AXIS_ALONG_FIRST_COORDINATE);
 		return super.rotate(state, rot);
 	}
-
 }

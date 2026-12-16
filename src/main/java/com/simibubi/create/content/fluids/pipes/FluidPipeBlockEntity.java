@@ -13,6 +13,10 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
+import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
+import com.simibubi.create.content.contraptions.StructureTransform;
+import net.minecraft.world.level.block.entity.BlockEntity;
 /**
  * Port of Create's FluidPipeBlockEntity (pipe and encased pipe): the {@link FluidTransportBehaviour} of a six-way
  * pipe, plus the rim attachments its renderer draws.
@@ -21,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@code onRemove}, which 26.1.2 calls after the block entity is gone). Not ported: brackets, advancements, the
  * contraption transform.
  */
-public class FluidPipeBlockEntity extends SmartBlockEntity {
+public class FluidPipeBlockEntity extends SmartBlockEntity implements TransformableBlockEntity {
 
 	public FluidPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -30,6 +34,7 @@ public class FluidPipeBlockEntity extends SmartBlockEntity {
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		behaviours.add(new StandardPipeFluidTransportBehaviour(this));
+		behaviours.add(new BracketedBlockEntityBehaviour(this)); // D7
 	}
 
 	@Override
@@ -39,6 +44,13 @@ public class FluidPipeBlockEntity extends SmartBlockEntity {
 			FluidPropagator.propagateChangedPipe(level, pos, state);
 	}
 
+	// D7: brackets turn with the contraption
+	@Override
+	public void transform(BlockEntity be, StructureTransform transform) {
+		BracketedBlockEntityBehaviour bracket = getBehaviour(BracketedBlockEntityBehaviour.TYPE);
+		if (bracket != null)
+			bracket.transformBracket(transform);
+	}
 	class StandardPipeFluidTransportBehaviour extends FluidTransportBehaviour {
 
 		public StandardPipeFluidTransportBehaviour(SmartBlockEntity be) {

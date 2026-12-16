@@ -51,6 +51,8 @@ import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.WindowSpriteShifts;
 import com.simibubi.create.content.decoration.palettes.WeatheredIronWindowCTBehaviour;
 import com.simibubi.create.content.decoration.palettes.WeatheredIronWindowPaneCTBehaviour;
+import com.simibubi.create.content.decoration.MetalDecorationBlocks;
+import com.simibubi.create.content.decoration.MetalScaffoldingCTBehaviour;
 /**
  * Port layer (client only): which block gets which connected-texture behaviour / model, and the casing connectivity.
  * <p>
@@ -167,6 +169,13 @@ public final class AllCTBehaviours {
 					ct(models, CopperPaletteBlocks.COPPER_TILES.get(v, state, waxed)
 						.get(), new RoofBlockCTBehaviour(AllSpriteShifts.COPPER_TILES.get(state)));
 				}
+		// Metal scaffolding (D7): Create BuilderTransformers.scaffold -> MetalScaffoldingCTBehaviour
+		ct(models, MetalDecorationBlocks.ANDESITE_SCAFFOLD.get(),
+			MetalScaffoldingCTBehaviour.of("andesite", AllSpriteShifts.ANDESITE_CASING));
+		ct(models, MetalDecorationBlocks.BRASS_SCAFFOLD.get(),
+			MetalScaffoldingCTBehaviour.of("brass", AllSpriteShifts.BRASS_CASING));
+		ct(models, MetalDecorationBlocks.COPPER_SCAFFOLD.get(),
+			MetalScaffoldingCTBehaviour.of("copper", AllSpriteShifts.COPPER_CASING));
 		// Windows and framed glass (D5)
 		ct(models, WindowPaletteBlocks.get("framed_glass").get(), new SimpleCTBehaviour(WindowSpriteShifts.FRAMED_GLASS));
 		ct(models, WindowPaletteBlocks.get("horizontal_framed_glass").get(), new HorizontalCTBehaviour(WindowSpriteShifts.HORIZONTAL_FRAMED_GLASS, WindowSpriteShifts.FRAMED_GLASS));

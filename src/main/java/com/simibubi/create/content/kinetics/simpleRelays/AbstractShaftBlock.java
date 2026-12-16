@@ -27,6 +27,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
+import net.minecraft.world.item.context.UseOnContext;
 /**
  * Port of Create's AbstractShaftBlock + AbstractSimpleShaftBlock.
  * <p>
@@ -37,6 +39,14 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
  */
 public abstract class AbstractShaftBlock extends RotatedPillarKineticBlock
 	implements IBE<SimpleKineticBlockEntity>, EncasableBlock, ProperWaterloggedBlock {
+
+	// D7: Create's IWrenchableWithBracket
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		if (BracketedBlockEntityBehaviour.tryRemoveBracket(context))
+			return InteractionResult.SUCCESS;
+		return super.onWrenched(state, context);
+	}
 
 	public AbstractShaftBlock(Properties properties) {
 		super(properties);

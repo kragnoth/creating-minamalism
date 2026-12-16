@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.core.Direction;
 
+import com.simibubi.create.content.decoration.bracket.BracketRenderer;
 /**
  * Port replacement for Create's PipeAttachmentModel: instead of adding the rim / connection / drain parts (and the
  * casing of pipe junctions) to the baked block model through model data, the pipe, glass pipe and pump renderers
@@ -40,6 +41,7 @@ public class PipeAttachmentRenderer {
 					parts.add(part);
 			}
 		}
+		BracketRenderer.addParts(be, parts); // D7: Create's PipeAttachmentModel bracket
 		if (FluidPipeBlock.shouldDrawCasing(be.getLevel(), be.getBlockPos(), be.getBlockState())) {
 			BlockStateModelPart casing = AllPartialModels.FLUID_PIPE_CASING.get();
 			if (casing != null)

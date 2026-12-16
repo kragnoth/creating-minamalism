@@ -42,6 +42,7 @@
     "create:sail_frame",
     "create:secondary_linear_chassis",
     "create:mechanical_bearing",
-    "create:windmill_bearing"
+    "create:windmill_bearing",
+    "create:wooden_bracket"
   ]
 }

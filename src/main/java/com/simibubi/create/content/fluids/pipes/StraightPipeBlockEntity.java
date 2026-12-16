@@ -14,6 +14,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
 /**
  * Port of Create's StraightPipeBlockEntity (glass pipe): the {@link FluidTransportBehaviour} of an axis pipe. The
  * network is updated from {@link #preRemoveSideEffects} when the block goes. Not ported: brackets, advancements,
@@ -28,6 +29,7 @@ public class StraightPipeBlockEntity extends SmartBlockEntity {
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		behaviours.add(new StraightPipeFluidTransportBehaviour(this));
+		behaviours.add(new BracketedBlockEntityBehaviour(this)); // D7
 	}
 
 	@Override

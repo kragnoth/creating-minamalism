@@ -31,6 +31,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.TickPriority;
 
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
+import net.minecraft.world.item.context.UseOnContext;
 /**
  * Port of Create's AxisPipeBlock: the base of pipes that only run along one axis (the glass pipe). Copper casing
  * encases it.
@@ -40,6 +42,14 @@ import net.minecraft.world.ticks.TickPriority;
  * brackets, advancements.
  */
 public class AxisPipeBlock extends RotatedPillarBlock implements IWrenchable, IAxisPipe {
+
+	// D7: Create's IWrenchableWithBracket
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		if (BracketedBlockEntityBehaviour.tryRemoveBracket(context))
+			return InteractionResult.SUCCESS;
+		return IWrenchable.super.onWrenched(state, context);
+	}
 
 	public AxisPipeBlock(Properties properties) {
 		super(properties);

@@ -54,6 +54,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.simibubi.create.content.decoration.bracket.BracketBlock;
+import com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 /**
  * Port of Create's metal girder. Port changes for 26.1.2: {@code updateShape} takes the 26.1 arguments; the state
  * helpers take a {@link BlockGetter}. Not ported yet, so girders do not join them: nixie tubes, placards, flap
@@ -215,9 +218,12 @@ public class GirderBlock extends Block implements SimpleWaterloggedBlock, IWrenc
 		return state;
 	}
 
-	/** Create: a bracket on the neighbour facing this girder. No brackets in the port yet. */
+	/** Create: a bracket on the neighbour facing this girder (D7). */
 	public static boolean isFacingBracket(BlockGetter level, BlockPos pos, Direction d) {
-		return false;
+		BracketedBlockEntityBehaviour behaviour =
+			BlockEntityBehaviour.get(level, pos.relative(d), BracketedBlockEntityBehaviour.TYPE);
+		BlockState bracket = behaviour == null ? null : behaviour.getBracket();
+		return bracket != null && bracket.hasProperty(BracketBlock.FACING) && bracket.getValue(BracketBlock.FACING) == d;
 	}
 
 	public static BlockState updateVerticalProperty(BlockGetter level, BlockPos pos, BlockState state,

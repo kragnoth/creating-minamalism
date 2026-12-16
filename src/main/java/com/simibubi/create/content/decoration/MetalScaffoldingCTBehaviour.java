@@ -1,17 +1,24 @@
 package com.simibubi.create.content.decoration;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
+import com.simibubi.create.Create;
+import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
 import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
 
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Port of Create's {@code MetalScaffoldingCTBehaviour}: the scaffold sides connect horizontally (outside and inside
+ * sheets), the top uses its own sheet; only bottom-half scaffolds connect to each other.
+ */
 public class MetalScaffoldingCTBehaviour extends HorizontalCTBehaviour {
 
 	protected CTSpriteShiftEntry insideShift;
@@ -20,6 +27,20 @@ public class MetalScaffoldingCTBehaviour extends HorizontalCTBehaviour {
 		CTSpriteShiftEntry topShift) {
 		super(outsideShift, topShift);
 		this.insideShift = insideShift;
+	}
+
+	/**
+	 * Create's scaffold CT for one metal ({@code AllSpriteShifts.<METAL>_SCAFFOLD}, {@code _SCAFFOLD_INSIDE}: HORIZONTAL
+	 * sheets {@code block/scaffold/<metal>_scaffold[_inside]}), with the metal's casing sheet on top.
+	 */
+	public static MetalScaffoldingCTBehaviour of(String metal, CTSpriteShiftEntry casing) {
+		return new MetalScaffoldingCTBehaviour(horizontal("scaffold/" + metal + "_scaffold"),
+			horizontal("scaffold/" + metal + "_scaffold_inside"), casing);
+	}
+
+	private static CTSpriteShiftEntry horizontal(String name) {
+		return CTSpriteShifter.getCT(AllCTTypes.HORIZONTAL, Create.asResource("block/" + name),
+			Create.asResource("block/" + name + "_connected"));
 	}
 
 	@Override
@@ -46,5 +67,4 @@ public class MetalScaffoldingCTBehaviour extends HorizontalCTBehaviour {
 		return super.connectsTo(state, other, reader, pos, otherPos, face)
 			&& state.getValue(MetalScaffoldingBlock.BOTTOM) && other.getValue(MetalScaffoldingBlock.BOTTOM);
 	}
-
 }

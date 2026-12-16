@@ -16,6 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
+import com.simibubi.create.content.decoration.MetalDecorationBlocks;
 public class AllCreativeModeTabs {
 
 	public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Create.ID);
@@ -102,6 +103,9 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.GOLDEN_SHEET.get());
 			output.accept(AllItems.PRECISION_MECHANISM.get());
 			output.accept(AllItems.INDUSTRIAL_IRON_BLOCK.get());
+			for (DeferredItem<? extends BlockItem> item : MetalDecorationBlocks.ITEMS) { // D7
+				output.accept(item.get());
+			}
 			output.accept(AllItems.ZINC_ORE.get());
 			output.accept(AllItems.DEEPSLATE_ZINC_ORE.get());
 			output.accept(AllItems.RAW_ZINC_BLOCK.get());

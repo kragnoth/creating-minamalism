@@ -8,6 +8,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 
+import com.simibubi.create.content.decoration.bracket.BracketRenderer;
+import java.util.ArrayList;
+import java.util.List;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 /**
  * Port of Create's BracketedKineticBlockEntityRenderer (minus brackets).
  * <p>
@@ -21,8 +28,31 @@ public class SimpleKineticBlockEntityRenderer extends KineticBlockEntityRenderer
 		super(context);
 	}
 
+	/** D7: the shaft's render state also carries its bracket's model parts. */
+	public static class BracketedRenderState extends KineticRenderState {
+		public final List<BlockStateModelPart> brackets = new ArrayList<>();
+	}
+
+	@Override
+	public KineticRenderState createRenderState() {
+		return new BracketedRenderState();
+	}
+
+	@Override
+	public void submit(KineticRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
+		CameraRenderState camera) {
+		super.submit(state, poseStack, collector, camera);
+		if (state instanceof BracketedRenderState b)
+			for (BlockStateModelPart part : b.brackets)
+				submitPart(poseStack, collector, part, state.lightCoords);
+	}
+
 	@Override
 	protected void extractModel(SimpleKineticBlockEntity be, KineticRenderState state) {
+		if (state instanceof BracketedRenderState b) {
+			b.brackets.clear();
+			BracketRenderer.addParts(be, b.brackets);
+		}
 		if (!ICogWheel.isLargeCog(be.getBlockState())) {
 			super.extractModel(be, state);
 			return;
