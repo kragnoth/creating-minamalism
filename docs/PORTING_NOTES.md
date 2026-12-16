@@ -96,6 +96,13 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
 - `IEntityExtension.captureDrops` still exists (`modkit api Entity --inherited` doesn't list it: grep the NeoForge
   extension when a member seems missing).
 
+## Client timing
+
+- After a cold game start the client can get an entity **before** the block entities of its chunk: a client-side
+  `level.getBlockEntity(pos)` may be `null` for a few ticks. Client code must never remove or reset something because a
+  block entity is missing; only the server decides (contraptions vanished after a restart because the client discarded
+  a controlled contraption whose controller hadn't arrived; `ControlledContraptionEntity.tickContraption`).
+
 ## Rendering
 
 - BERs are extract -> render state -> submit: `BlockEntityRenderer<BE, State>` with `createRenderState`,
