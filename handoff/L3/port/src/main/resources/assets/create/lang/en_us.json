@@ -1,4 +1,6 @@
 {
   "block.create.redstone_link": "Redstone Link",
-  "item.create.transmitter": "Transmitter"
+  "item.create.transmitter": "Transmitter",
+  "create.logistics.firstFrequency": "Frequency #1",
+  "create.logistics.secondFrequency": "Frequency #2"
 }

@@ -32,6 +32,11 @@ job edits (an existing registration of a related block, never the last line of a
 `@EventBusSubscriber` over editing `CreateClient` / `Create` (see `content/equipment/armor/BacktankArmorLayer` in E1).
 List each edit here as you add it to `apply.py`.
 
+L3 edits: `AllBlocks.REDSTONE_LINK` (before CHUTE), `AllItems.REDSTONE_LINK` (before CHUTE) and `TRANSMITTER` (after
+ELECTRON_TUBE), both in the creative tab, `AllBlockEntityTypes.REDSTONE_LINK` (before CHUTE), `AllShapes.REDSTONE_BRIDGE`,
+`AllConfigs.LINK_RANGE` + `linkRange()`, `Create.REDSTONE_LINK_NETWORK_HANDLER` + its level load / unload calls,
+`CreateClient` block entity renderer, `FilteringRenderer.customZOffset` public, mineable axe + pickaxe tags.
+
 ## Steps
 
 1. Link block + BE + frequency slots.
