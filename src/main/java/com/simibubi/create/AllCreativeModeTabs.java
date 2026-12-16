@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
+import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
 public class AllCreativeModeTabs {
 
 	public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Create.ID);
@@ -143,6 +144,9 @@ public class AllCreativeModeTabs {
 			}
 
 			for (DeferredItem<BlockItem> item : VanillaPaletteBlocks.ITEMS) { // D4
+				output.accept(item.get());
+			}
+			for (DeferredItem<BlockItem> item : CopperPaletteBlocks.ITEMS) { // D6
 				output.accept(item.get());
 			}
 			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {

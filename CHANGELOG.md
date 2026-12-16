@@ -5,6 +5,17 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Copper shingles and tiles (D6)
+
+Staged job D6, merged with its `apply.py` (0 conflicts, idempotent on a second run; folder removed after merge).
+`compileJava` 0 errors; built and marked complete by the owner.
+
+- **D6:** copper shingles and tiles (`CopperBlockSet` without Registrate, holder `CopperPaletteBlocks`): block, slab and
+  stairs in all four weather states, plain and waxed (48 blocks). Weathering, honeycomb waxing and axe scraping use
+  vanilla `WeatheringCopper*` blocks plus NeoForge `oxidizables` / `waxables` data maps. Tags (pickaxe, stone tool,
+  stairs, slabs), creative tab entries before Create's stones. Roof connected textures not ported (no textures staged).
+  `modkit check` reports the 48 ids as unknown because they are built in a loop (its scanner reads literals only).
+
 ## Unreleased - Contraption hooks (C2f, C2b, C2t, C2m) and decoration palettes (D4, D5)
 
 Staged jobs merged with their `apply.py` scripts (0 conflicts, idempotent on a second run; folders removed after merge).

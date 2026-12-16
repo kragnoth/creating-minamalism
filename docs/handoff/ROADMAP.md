@@ -19,7 +19,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 |---|---|---|---|---|
 | D4 | Vanilla-stone palettes (staged; folder removed after merge) | ~0.5k | - | merged, compileJava + in-game test pending |
 | D5 | Windows and connected glass (staged; folder removed after merge) | ~0.3k | - | merged, compileJava + in-game test pending |
-| D6 | [Copper shingles and tiles](../../handoff/D6/README.md) | ~0.5k | - | open |
+| D6 | Copper shingles and tiles (staged; folder removed after merge) | ~0.5k | - | merged, owner marked complete 2026-12-16 |
 | D7 | [Metal bars, ladders, scaffolding, brackets](../../handoff/D7/README.md) | ~0.7k | - | open |
 | D8 | [Sliding doors and train trapdoors](../../handoff/D8/README.md) | ~1.0k | - | open |
 | D9 | [Misc decoration: placard, rose quartz lamp, cardboard, experience, casings](../../handoff/D9/README.md) | ~0.7k | - | open |
