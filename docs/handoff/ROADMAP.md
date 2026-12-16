@@ -132,6 +132,21 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 | X3 | [Advancements](../../handoff/X3/README.md) | ~1.3k | - | open |
 | X4 | [Curios compat (goggles)](../../handoff/X4/README.md) | ~0.2k | - | open |
 
+## Open bugs (fix in this order, before the next job)
+
+- [ ] **1. Contraptions vanish after a cold game start (in progress).** Owner report (2026-12-16): a running rope
+  pulley's moving structure has no render and no hitbox after closing and restarting the game; a relog in the same
+  session is fine, and a freshly assembled one renders. Code reading found no difference from Create (save, spawn
+  sync, bounds, controller, renderer). Diagnostics on branch `fix/contraption-reload-diag`: warnings on the silent
+  paths that drop a contraption (no data on load, no contraption, no controller) and on a running actuator whose
+  contraption never attaches. Next: owner's cold-start log says which one fires. Likely affects every contraption.
+- [ ] **2. Fluid recipes fail to load on a cold start.** Same owner log: Create recipes with fluid ingredients fail
+  with "Fluid ... does not have components yet" (`mixing/lava_from_cobble`, `mixing/chocolate`, `mixing/honey`,
+  `emptying/honey_bottle`), on the first data load of a game session only; `compacting/honey` and
+  `filling/honey_bottle` fail on every load ("No key ingredient": old ingredient format). A dedicated server always
+  starts cold, so there they would always be missing. Also seen in the same log: `crafting/appliances/chain_from_zinc`
+  (unknown registry key).
+
 ## After the last job: final checks
 
 Run once every job above is merged and the port compiles for the last time.
