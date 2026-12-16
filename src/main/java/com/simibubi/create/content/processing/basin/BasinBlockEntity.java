@@ -86,6 +86,14 @@ public class BasinBlockEntity extends SmartBlockEntity implements IHaveGoggleInf
 	public BasinInventory inputInventory;
 	public SmartFluidTankBehaviour inputTank;
 	protected BasinInventory outputInventory;
+
+	/** C2b (Create: readOnlyItems): load only the two item inventories, for a moving basin's client copy. */
+	public void readOnlyItems(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+		ValueInput input = net.minecraft.world.level.storage.TagValueInput
+			.create(net.minecraft.util.ProblemReporter.DISCARDING, registries, tag);
+		inputInventory.deserialize(input.childOrEmpty("InputItems"));
+		outputInventory.deserialize(input.childOrEmpty("OutputItems"));
+	}
 	protected SmartFluidTankBehaviour outputTank;
 	private boolean contentsChanged;
 

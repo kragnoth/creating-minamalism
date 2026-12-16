@@ -40,6 +40,13 @@ import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
+import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
+import com.simibubi.create.foundation.block.connected.GlassPaneCTBehaviour;
+import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
+import com.simibubi.create.content.decoration.palettes.WindowSpriteShifts;
+import com.simibubi.create.content.decoration.palettes.WeatheredIronWindowCTBehaviour;
+import com.simibubi.create.content.decoration.palettes.WeatheredIronWindowPaneCTBehaviour;
 /**
  * Port layer (client only): which block gets which connected-texture behaviour / model, and the casing connectivity.
  * <p>
@@ -139,6 +146,49 @@ public final class AllCTBehaviours {
 				.get(), new RotatedPillarCTBehaviour(palette(v, Palette.PILLAR), palette(v, Palette.CAP)));
 		}
 
+		// PaletteBlockPattern LAYERED / PILLAR for the vanilla stones (D4)
+		for (VanillaPaletteBlocks.Stone stone : VanillaPaletteBlocks.Stone.values()) {
+			String v = stone.id;
+			ct(models, VanillaPaletteBlocks.get("layered_" + v)
+				.get(), new HorizontalCTBehaviour(palette(v, Palette.LAYERED), palette(v, Palette.CAP)));
+			ct(models, VanillaPaletteBlocks.get(v + "_pillar")
+				.get(), new RotatedPillarCTBehaviour(palette(v, Palette.PILLAR), palette(v, Palette.CAP)));
+		}
+		// Windows and framed glass (D5)
+		ct(models, WindowPaletteBlocks.get("framed_glass").get(), new SimpleCTBehaviour(WindowSpriteShifts.FRAMED_GLASS));
+		ct(models, WindowPaletteBlocks.get("horizontal_framed_glass").get(), new HorizontalCTBehaviour(WindowSpriteShifts.HORIZONTAL_FRAMED_GLASS, WindowSpriteShifts.FRAMED_GLASS));
+		ct(models, WindowPaletteBlocks.get("vertical_framed_glass").get(), new HorizontalCTBehaviour(WindowSpriteShifts.VERTICAL_FRAMED_GLASS));
+		ct(models, WindowPaletteBlocks.get("framed_glass_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.FRAMED_GLASS));
+		ct(models, WindowPaletteBlocks.get("horizontal_framed_glass_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.HORIZONTAL_FRAMED_GLASS));
+		ct(models, WindowPaletteBlocks.get("vertical_framed_glass_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.VERTICAL_FRAMED_GLASS));
+		ct(models, WindowPaletteBlocks.get("oak_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("oak")));
+		ct(models, WindowPaletteBlocks.get("oak_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("oak")));
+		ct(models, WindowPaletteBlocks.get("spruce_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("spruce")));
+		ct(models, WindowPaletteBlocks.get("spruce_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("spruce")));
+		ct(models, WindowPaletteBlocks.get("birch_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("birch")));
+		ct(models, WindowPaletteBlocks.get("birch_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("birch")));
+		ct(models, WindowPaletteBlocks.get("jungle_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("jungle")));
+		ct(models, WindowPaletteBlocks.get("jungle_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("jungle")));
+		ct(models, WindowPaletteBlocks.get("acacia_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("acacia")));
+		ct(models, WindowPaletteBlocks.get("acacia_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("acacia")));
+		ct(models, WindowPaletteBlocks.get("dark_oak_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("dark_oak")));
+		ct(models, WindowPaletteBlocks.get("dark_oak_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("dark_oak")));
+		ct(models, WindowPaletteBlocks.get("mangrove_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("mangrove")));
+		ct(models, WindowPaletteBlocks.get("mangrove_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("mangrove")));
+		ct(models, WindowPaletteBlocks.get("crimson_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("crimson")));
+		ct(models, WindowPaletteBlocks.get("crimson_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("crimson")));
+		ct(models, WindowPaletteBlocks.get("warped_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("warped")));
+		ct(models, WindowPaletteBlocks.get("warped_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("warped")));
+		ct(models, WindowPaletteBlocks.get("cherry_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("cherry")));
+		ct(models, WindowPaletteBlocks.get("cherry_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("cherry")));
+		ct(models, WindowPaletteBlocks.get("bamboo_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.getWoodenWindow("bamboo")));
+		ct(models, WindowPaletteBlocks.get("bamboo_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.getWoodenWindow("bamboo")));
+		ct(models, WindowPaletteBlocks.get("ornate_iron_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.ORNATE_IRON_WINDOW));
+		ct(models, WindowPaletteBlocks.get("ornate_iron_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.ORNATE_IRON_WINDOW));
+		ct(models, WindowPaletteBlocks.get("industrial_iron_window").get(), new HorizontalCTBehaviour(WindowSpriteShifts.INDUSTRIAL_IRON_WINDOW));
+		ct(models, WindowPaletteBlocks.get("industrial_iron_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.INDUSTRIAL_IRON_WINDOW));
+		ct(models, WindowPaletteBlocks.get("weathered_iron_window").get(), new WeatheredIronWindowCTBehaviour());
+		ct(models, WindowPaletteBlocks.get("weathered_iron_window_pane").get(), new WeatheredIronWindowPaneCTBehaviour());
 		// AllBlocks.LINEAR_CHASSIS / SECONDARY_LINEAR_CHASSIS: connectedTextures(ChassisCTBehaviour::new)
 		ct(models, AllBlocks.LINEAR_CHASSIS.get(), new LinearChassisBlock.ChassisCTBehaviour());
 		ct(models, AllBlocks.SECONDARY_LINEAR_CHASSIS.get(), new LinearChassisBlock.ChassisCTBehaviour());

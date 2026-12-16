@@ -13,6 +13,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
+import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 public class AllCreativeModeTabs {
 
 	public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Create.ID);
@@ -136,7 +138,13 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.SUPER_GLUE.get());
 			output.accept(AllItems.SAIL_FRAME.get());
 			output.accept(AllItems.SAIL.get());
+			for (DeferredItem<BlockItem> item : WindowPaletteBlocks.ITEMS) { // D5
+				output.accept(item.get());
+			}
 
+			for (DeferredItem<BlockItem> item : VanillaPaletteBlocks.ITEMS) { // D4
+				output.accept(item.get());
+			}
 			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {
 				output.accept(item.get());
 }

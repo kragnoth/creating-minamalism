@@ -5,6 +5,21 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Contraption hooks (C2f, C2b, C2t, C2m) and decoration palettes (D4, D5)
+
+Staged jobs merged with their `apply.py` scripts (0 conflicts, idempotent on a second run; folders removed after merge).
+`modkit check`: 0 holder / lang / json findings, 0 missing textures. Not compiled with `compileJava`, not tested in game.
+
+- **C2f:** funnels (andesite, brass) pick up and drop items on contraptions; depot mounted storage keeps the held item.
+  `PackageEntity` pickup waits for P1 (`// P1:` comment marks the spot).
+- **C2b:** basin movement behaviour (dumps its items once when flipped) and blaze burner movement + render behaviour
+  (head turns to the camera, goggles, rods). Trains are not ported, so the conductor hat is dropped.
+- **C2t:** fluid tank mounted storage and tank movement behaviour (animated fluid level). Creative tank storage is left to F3.
+- **C2m:** bell and campfire behaviours; dispenser / dropper mounted storage, movement behaviours and dispense behaviours.
+- **D4:** vanilla-stone palettes (`VanillaPaletteBlocks`, 7 stones x 18 blocks), creative tab entries, connected textures, vanilla tags.
+- **D5:** windows and connected glass (`WindowPaletteBlocks`, 36 blocks, `WindowSpriteShifts`, CT behaviours, tags). Creative tab
+  order: windows, vanilla stones, Create stones.
+
 ## Unreleased - Moving parts of saws and drills on contraptions (R1a)
 
 Compiled and tested in game by the owner (saw blades, drill heads, FPS with a wall of drills). Staged job R1a, merged

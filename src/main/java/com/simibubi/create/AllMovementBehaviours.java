@@ -5,6 +5,15 @@ import com.simibubi.create.content.kinetics.drill.DrillMovementBehaviour;
 import com.simibubi.create.content.kinetics.saw.SawMovementBehaviour;
 
 import com.simibubi.create.content.kinetics.deployer.DeployerMovementBehaviour;
+import com.simibubi.create.content.logistics.funnel.FunnelMovementBehaviour;
+import com.simibubi.create.content.processing.basin.BasinMovementBehaviour;
+import com.simibubi.create.content.processing.burner.BlazeBurnerMovementBehaviour;
+import com.simibubi.create.content.fluids.tank.FluidTankMovementBehavior;
+import com.simibubi.create.content.contraptions.behaviour.BellMovementBehaviour;
+import com.simibubi.create.content.contraptions.behaviour.CampfireMovementBehaviour;
+import net.minecraft.world.level.block.Blocks;
+import com.simibubi.create.content.contraptions.behaviour.dispenser.DispenserMovementBehaviour;
+import com.simibubi.create.content.contraptions.behaviour.dispenser.DropperMovementBehaviour;
 /**
  * Port layer (C1a): Create registers movement behaviours (contraption actors) on its blocks with Registrate's
  * {@code .onRegister(movementBehaviour(...))}; here they are registered once at common setup, on the same
@@ -15,8 +24,18 @@ public final class AllMovementBehaviours {
 	private AllMovementBehaviours() {}
 
 	public static void registerDefaults() {
+		MovementBehaviour.REGISTRY.register(Blocks.DISPENSER, new DispenserMovementBehaviour()); // C2m
+		MovementBehaviour.REGISTRY.register(Blocks.DROPPER, new DropperMovementBehaviour()); // C2m
+		MovementBehaviour.REGISTRY.register(Blocks.BELL, new BellMovementBehaviour()); // C2m
+		MovementBehaviour.REGISTRY.register(Blocks.CAMPFIRE, new CampfireMovementBehaviour()); // C2m
+		MovementBehaviour.REGISTRY.register(Blocks.SOUL_CAMPFIRE, new CampfireMovementBehaviour()); // C2m
 		MovementBehaviour.REGISTRY.register(AllBlocks.MECHANICAL_SAW.get(), new SawMovementBehaviour());
 		MovementBehaviour.REGISTRY.register(AllBlocks.MECHANICAL_DRILL.get(), new DrillMovementBehaviour());
+		MovementBehaviour.REGISTRY.register(AllBlocks.FLUID_TANK.get(), new FluidTankMovementBehavior()); // C2t
+		MovementBehaviour.REGISTRY.register(AllBlocks.BASIN.get(), new BasinMovementBehaviour()); // C2b
+		MovementBehaviour.REGISTRY.register(AllBlocks.BLAZE_BURNER.get(), new BlazeBurnerMovementBehaviour()); // C2b
+		MovementBehaviour.REGISTRY.register(AllBlocks.ANDESITE_FUNNEL.get(), FunnelMovementBehaviour.andesite()); // C2f
+		MovementBehaviour.REGISTRY.register(AllBlocks.BRASS_FUNNEL.get(), FunnelMovementBehaviour.brass()); // C2f
 		MovementBehaviour.REGISTRY.register(AllBlocks.DEPLOYER.get(), new DeployerMovementBehaviour()); // C2d
 	}
 

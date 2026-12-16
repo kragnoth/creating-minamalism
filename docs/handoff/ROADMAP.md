@@ -17,8 +17,8 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 
 | Id | Job | Size | Depends on | Status |
 |---|---|---|---|---|
-| D4 | [Vanilla-stone palettes](../../handoff/D4/README.md) | ~0.5k | - | open |
-| D5 | [Windows and connected glass](../../handoff/D5/README.md) | ~0.3k | - | open |
+| D4 | Vanilla-stone palettes (staged; folder removed after merge) | ~0.5k | - | merged, compileJava + in-game test pending |
+| D5 | Windows and connected glass (staged; folder removed after merge) | ~0.3k | - | merged, compileJava + in-game test pending |
 | D6 | [Copper shingles and tiles](../../handoff/D6/README.md) | ~0.5k | - | open |
 | D7 | [Metal bars, ladders, scaffolding, brackets](../../handoff/D7/README.md) | ~0.7k | - | open |
 | D8 | [Sliding doors and train trapdoors](../../handoff/D8/README.md) | ~1.0k | - | open |
@@ -38,10 +38,10 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 
 | Id | Job | Size | Depends on | Status |
 |---|---|---|---|---|
-| C2f | [Contraption hooks: funnel and depot](../../handoff/C2f/README.md) | ~0.3k | C1s2 (merged) | open |
-| C2b | [Contraption hooks: basin and blaze burner](../../handoff/C2b/README.md) | ~0.2k | C1s2 (merged) | open |
-| C2t | [Contraption hooks: fluid tanks](../../handoff/C2t/README.md) | ~0.4k | C1s2 (merged) | open |
-| C2m | [Contraption hooks: vanilla blocks](../../handoff/C2m/README.md) | ~0.8k | C1s2 (merged) | open |
+| C2f | Contraption hooks: funnel and depot (staged; folder removed after merge) | ~0.3k | C1s2 (merged) | merged, compileJava + in-game test pending |
+| C2b | Contraption hooks: basin and blaze burner (staged; folder removed after merge) | ~0.2k | C1s2 (merged) | merged, compileJava + in-game test pending |
+| C2t | Contraption hooks: fluid tanks (staged; folder removed after merge) | ~0.4k | C1s2 (merged) | merged, compileJava + in-game test pending |
+| C2m | Contraption hooks: vanilla blocks (staged; folder removed after merge) | ~0.8k | C1s2 (merged) | merged, compileJava + in-game test pending |
 
 ## Contraption types and actors
 

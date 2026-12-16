@@ -70,6 +70,7 @@ public class AllTags {
 	}
 
 	public enum AllItemTags { // E1: Create's item tags, as they get ported
+		DISPENSE_BEHAVIOR_WRAP_BLACKLIST, // C2m
 		PRESSURIZED_AIR_SOURCES;
 
 		public final TagKey<Item> tag;

@@ -18,6 +18,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.simibubi.create.content.logistics.vault.ItemVaultMountedStorageType;
 import com.simibubi.create.impl.contraption.storage.SnapshotMountedStorageType;
+import com.simibubi.create.content.logistics.depot.storage.DepotMountedStorageType;
+import com.simibubi.create.content.fluids.tank.storage.FluidTankMountedStorageType;
+import com.simibubi.create.content.contraptions.behaviour.dispenser.storage.DispenserMountedStorageType;
+import net.minecraft.world.level.block.Blocks;
 /**
  * Port of Create's AllMountedStorageTypes: the mounted storage types ported so far (C1s1: simple, chest, fallback).
  * Create registers these through Registrate ({@code REGISTRATE.mountedItemStorage(...)}); here they are plain
@@ -43,9 +47,15 @@ public class AllMountedStorageTypes {
 		simpleItem("simple", SimpleMountedStorageType.Impl::new);
 	public static final DeferredHolder<MountedItemStorageType<?>, ChestMountedStorageType> CHEST =
 		simpleItem("chest", ChestMountedStorageType::new);
+	public static final DeferredHolder<MountedFluidStorageType<?>, FluidTankMountedStorageType> FLUID_TANK = // C2t
+		simpleFluid("fluid_tank", FluidTankMountedStorageType::new);
+	public static final DeferredHolder<MountedItemStorageType<?>, DepotMountedStorageType> DEPOT = // C2f
+		simpleItem("depot", DepotMountedStorageType::new);
 
 	public static final DeferredHolder<MountedItemStorageType<?>, ItemVaultMountedStorageType> VAULT = // C2v
 		simpleItem("vault", ItemVaultMountedStorageType::new);
+	public static final DeferredHolder<MountedItemStorageType<?>, DispenserMountedStorageType> DISPENSER = // C2m
+		simpleItem("dispenser", DispenserMountedStorageType::new);
 	// C2a port addition (not in Create): other mods' storage blocks, see SnapshotMountedStorageType
 	public static final DeferredHolder<MountedItemStorageType<?>, SnapshotMountedStorageType> SNAPSHOT =
 		simpleItem("snapshot", SnapshotMountedStorageType::new);
@@ -73,5 +83,9 @@ public class AllMountedStorageTypes {
 		items.registerProvider(SimpleRegistry.Provider.forBlockTag(AllBlockTags.SIMPLE_MOUNTED_STORAGE.tag, SIMPLE.get()));
 		items.registerProvider(SimpleRegistry.Provider.forBlockTag(AllBlockTags.CHEST_MOUNTED_STORAGE.tag, CHEST.get()));
 		items.register(AllBlocks.ITEM_VAULT.get(), VAULT.get()); // C2v (Create: AllBlocks mountedItemStorage)
+		items.register(Blocks.DISPENSER, DISPENSER.get()); // C2m
+		items.register(Blocks.DROPPER, DISPENSER.get()); // C2m
+		MountedFluidStorageType.REGISTRY.register(AllBlocks.FLUID_TANK.get(), FLUID_TANK.get()); // C2t
+		items.register(AllBlocks.DEPOT.get(), DEPOT.get()); // C2f (Create: AllBlocks mountedItemStorage)
 	}
 }
