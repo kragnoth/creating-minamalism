@@ -141,7 +141,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
   sync, bounds, controller, renderer). Diagnostics on branch `fix/contraption-reload-diag`: warnings on the silent
   paths that drop a contraption (no data on load, no contraption, no controller) and on a running actuator whose
   contraption never attaches. Next: owner's cold-start log says which one fires. Likely affects every contraption.
-- [ ] **2. Fluid recipes fail to load on a cold start.** Same owner log: Create recipes with fluid ingredients fail
+- [ ] **2. Fluid recipes fail to load on a cold start (fixed on `fix/fluid-recipes`, owner test pending).** Same owner log: Create recipes with fluid ingredients fail
   with "Fluid ... does not have components yet" (`mixing/lava_from_cobble`, `mixing/chocolate`, `mixing/honey`,
   `emptying/honey_bottle`), on the first data load of a game session only; `compacting/honey` and
   `filling/honey_bottle` fail on every load ("No key ingredient": old ingredient format). A dedicated server always

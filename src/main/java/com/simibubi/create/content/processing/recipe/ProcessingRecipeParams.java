@@ -14,7 +14,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
@@ -36,7 +36,12 @@ public class ProcessingRecipeParams {
 	protected NonNullList<Ingredient> ingredients;
 	protected NonNullList<ProcessingOutput> results;
 	protected NonNullList<SizedFluidIngredient> fluidIngredients;
-	protected NonNullList<FluidStack> fluidResults;
+	/**
+	 * Fluid results as templates: 26.1.2 binds fluid components after recipes are parsed on the first data load of a
+	 * session, so decoding a {@code FluidStack} here failed on a cold start ("Fluid ... does not have components yet").
+	 * {@link ProcessingRecipe#getFluidResults()} makes the stacks when first asked.
+	 */
+	protected NonNullList<FluidStackTemplate> fluidResults;
 	protected int processingDuration;
 	protected HeatCondition requiredHeat;
 
@@ -53,7 +58,7 @@ public class ProcessingRecipeParams {
 		return RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Codec.either(SizedFluidIngredient.CODEC, Ingredient.CODEC).listOf().fieldOf("ingredients")
 				.forGetter(ProcessingRecipeParams::ingredients),
-			Codec.either(FluidStack.CODEC, ProcessingOutput.CODEC).listOf().fieldOf("results")
+			Codec.either(FluidStackTemplate.CODEC, ProcessingOutput.CODEC).listOf().fieldOf("results")
 				.forGetter(ProcessingRecipeParams::results),
 			Codec.INT.optionalFieldOf("processing_time", 0).forGetter(p -> p.processingDuration),
 			HeatCondition.CODEC.optionalFieldOf("heat_requirement", HeatCondition.NONE).forGetter(p -> p.requiredHeat)
@@ -86,8 +91,8 @@ public class ProcessingRecipeParams {
 		return list;
 	}
 
-	protected final List<Either<FluidStack, ProcessingOutput>> results() {
-		List<Either<FluidStack, ProcessingOutput>> list = new ArrayList<>(results.size() + fluidResults.size());
+	protected final List<Either<FluidStackTemplate, ProcessingOutput>> results() {
+		List<Either<FluidStackTemplate, ProcessingOutput>> list = new ArrayList<>(results.size() + fluidResults.size());
 		results.forEach(result -> list.add(Either.right(result)));
 		fluidResults.forEach(result -> list.add(Either.left(result)));
 		return list;
@@ -100,7 +105,7 @@ public class ProcessingRecipeParams {
 			.encode(buffer, fluidIngredients);
 		ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list())
 			.encode(buffer, results);
-		FluidStack.STREAM_CODEC.apply(ByteBufCodecs.list())
+		FluidStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list())
 			.encode(buffer, fluidResults);
 		ByteBufCodecs.VAR_INT.encode(buffer, processingDuration);
 		ByteBufCodecs.VAR_INT.encode(buffer, requiredHeat.ordinal());
@@ -113,7 +118,7 @@ public class ProcessingRecipeParams {
 			.decode(buffer));
 		results.addAll(ProcessingOutput.STREAM_CODEC.apply(ByteBufCodecs.list())
 			.decode(buffer));
-		fluidResults.addAll(FluidStack.STREAM_CODEC.apply(ByteBufCodecs.list())
+		fluidResults.addAll(FluidStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list())
 			.decode(buffer));
 		processingDuration = ByteBufCodecs.VAR_INT.decode(buffer);
 		requiredHeat = HeatCondition.values()[ByteBufCodecs.VAR_INT.decode(buffer)];

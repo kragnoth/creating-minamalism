@@ -98,6 +98,11 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
 
 ## Client timing
 
+- **Recipes are parsed before item / fluid components are bound** on the first data load of a game session (a cold
+  start; always on a dedicated server). Decoding a real `ItemStack` / `FluidStack` in a recipe codec fails there
+  ("... does not have components yet") but works on a later reload, so it hides in testing. Recipe results use
+  `ItemStackTemplate` / NeoForge's `FluidStackTemplate` and make stacks on first use (`ProcessingRecipe.getFluidResults`).
+
 - After a cold game start the client can get an entity **before** the block entities of its chunk: a client-side
   `level.getBlockEntity(pos)` may be `null` for a few ticks. Client code must never remove or reset something because a
   block entity is missing; only the server decides (contraptions vanished after a restart because the client discarded

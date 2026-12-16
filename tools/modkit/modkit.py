@@ -1356,15 +1356,25 @@ def cmd_mapdb_build(a):
 
 
 def cmd_resfix(a):
-    """1.21.1 -> 26.1.2 resource fixes in place: recipe ingredients become strings / "#tag", renamed common tags
-    (c:slimeballs), loot tables that drop minecraft:air lose that pool, and every item model without an item
+    """1.21.1 -> 26.1.2 resource fixes in place: recipe ingredients become strings / "#tag", sized fluid tag
+    ingredients get the {"ingredient", "amount"} form, renamed tags / items (c:slimeballs, minecraft:chain), loot tables that drop minecraft:air lose that pool, and every item model without an item
     definition gets assets/<ns>/items/<name>.json (26.1 needs one per item)."""
     root = os.path.abspath(a.resources)
     changed = made = 0
     data = os.path.join(root, 'data')
     # 26.1.2 renamed / rejected these (both seen in Create's data): c:slimeballs -> c:slime_balls; a loot entry that
     # drops minecraft:air no longer parses ("Item must not be minecraft:air"), so such a table gets no pools
-    renamed_tags = {'#c:slimeballs': '#c:slime_balls', 'c:slimeballs': 'c:slime_balls'}
+    renamed_tags = {'#c:slimeballs': '#c:slime_balls', 'c:slimeballs': 'c:slime_balls',
+                    'minecraft:chain': 'minecraft:iron_chain'}  # 26.1.2 item rename (copper chains added)
+
+    def sized_fluid(o):
+        # 1.21.1 sized fluid ingredient {"type": "neoforge:tag", "tag": t, "amount": n} -> 26.1.2's
+        # {"ingredient": "#t", "amount": n} (the old form fails: "No key ingredient")
+        if isinstance(o, dict) and o.get('type') == 'neoforge:tag' and 'tag' in o and 'amount' in o:
+            return {'ingredient': '#' + o['tag'], 'amount': o['amount']}
+        if isinstance(o, list): return [sized_fluid(x) for x in o]
+        if isinstance(o, dict): return {k: sized_fluid(v) for k, v in o.items()}
+        return o
     for dp, _, fs in os.walk(data):
         d = dp.replace(os.sep, '/')
         for fn in fs:
@@ -1374,6 +1384,12 @@ def cmd_resfix(a):
             new = txt
             for o, n in renamed_tags.items():
                 new = new.replace(f'"{o}"', f'"{n}"')
+            if '/recipe' in d and '"neoforge:tag"' in new:
+                try:
+                    j = json.loads(new)
+                    k = sized_fluid(j)
+                    if k != j: new = json.dumps(k, indent=2) + '\n'
+                except Exception: print('  unreadable', p)
             if '/loot_table' in d and '"minecraft:air"' in new:
                 try:
                     j = json.loads(new)

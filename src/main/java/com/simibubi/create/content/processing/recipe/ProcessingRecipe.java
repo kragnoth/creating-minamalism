@@ -26,6 +26,7 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
@@ -43,7 +44,8 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 	protected NonNullList<Ingredient> ingredients;
 	protected NonNullList<ProcessingOutput> results;
 	protected NonNullList<SizedFluidIngredient> fluidIngredients;
-	protected NonNullList<FluidStack> fluidResults;
+	protected NonNullList<FluidStackTemplate> fluidResultTemplates;
+	private @Nullable NonNullList<FluidStack> fluidResults;
 	protected int processingDuration;
 	protected HeatCondition requiredHeat;
 
@@ -55,7 +57,7 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 		this.ingredients = params.ingredients;
 		this.results = params.results;
 		this.fluidIngredients = params.fluidIngredients;
-		this.fluidResults = params.fluidResults;
+		this.fluidResultTemplates = params.fluidResults;
 		this.processingDuration = params.processingDuration;
 		this.requiredHeat = params.requiredHeat;
 		this.typeInfo = typeInfo;
@@ -101,8 +103,8 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 			errors.add("Recipe has more fluid inputs (" + fluidIngredients.size() + ") than supported ("
 				+ getMaxFluidInputCount() + ").");
 
-		if (fluidResults.size() > getMaxFluidOutputCount())
-			errors.add("Recipe has more fluid outputs (" + fluidResults.size() + ") than supported ("
+		if (fluidResultTemplates.size() > getMaxFluidOutputCount())
+			errors.add("Recipe has more fluid outputs (" + fluidResultTemplates.size() + ") than supported ("
 				+ getMaxFluidOutputCount() + ").");
 
 		if (processingDuration > 0 && !canSpecifyDuration())
@@ -122,7 +124,14 @@ public abstract class ProcessingRecipe<I extends RecipeInput, P extends Processi
 		return fluidIngredients;
 	}
 
+	/** Built from the templates on first use (never while recipes are parsed: fluid components aren't bound yet). */
 	public NonNullList<FluidStack> getFluidResults() {
+		if (fluidResults == null) {
+			NonNullList<FluidStack> stacks = NonNullList.create();
+			for (FluidStackTemplate template : fluidResultTemplates)
+				stacks.add(template.create());
+			fluidResults = stacks;
+		}
 		return fluidResults;
 	}
 
