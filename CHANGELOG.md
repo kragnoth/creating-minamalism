@@ -5,6 +5,15 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Fluid recipes on a cold start
+
+- Fluid results of processing recipes are `FluidStackTemplate`s, made into stacks on first use: on the first data
+  load of a session (a cold start, always on a dedicated server) fluid components aren't bound yet, so
+  `mixing/lava_from_cobble`, `mixing/chocolate`, `mixing/honey` and `emptying/honey_bottle` failed to load.
+- `compacting/honey`, `filling/honey_bottle` and chocolate's milk input use 26.1.2's sized fluid ingredient form;
+  `chain_from_zinc` makes `minecraft:iron_chain`. Same ingredient fix in staged job Q7; `modkit resfix` does both.
+- Owner-confirmed 2026-12-16: no Create recipe errors on a cold start.
+
 ## Unreleased - Hose pulley (F1), contraptions after a cold start, loot / recipe data fixes
 
 Staged job F1, merged with its `apply.py` (0 conflicts, idempotent; folder removed after merge). `compileJava` 0
