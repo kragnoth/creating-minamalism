@@ -5,6 +5,26 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Hose pulley (F1), contraptions after a cold start, loot / recipe data fixes
+
+Staged job F1, merged with its `apply.py` (0 conflicts, idempotent; folder removed after merge). `compileJava` 0
+errors; tested in game by the owner (2026-12-16).
+
+- **Hose pulley**: lowers a hose and drains or fills bodies of fluid through pipes. Bodies of 10,000+ blocks count
+  as bottomless ("Bottomless Supply" goggle hint; water and lava by the `create:bottomless/allow` tag). New server
+  configs: `hosePulleyRange`, `hosePulleyBlockThreshold`, `fillInfinite`, `bottomlessFluidMode`,
+  `fluidFillPlaceFluidSourceBlocks` (Create's defaults).
+- `FluidDrainingBehaviour` / `FluidFillingBehaviour` / `FluidManipulationBehaviour` ported; the hose pulley's fluid
+  handler is on the transfer API (world changes on commit) and starts its search when a pump probes it.
+- Differs from Create (owner request): no particles when draining; the drain / fill sound at most every 2 s per
+  pulley. Not ported: advancements, ponder, Flywheel visual.
+- **Contraptions after a cold game start**: a moving structure had no render and no hitbox after restarting the game
+  (the client discarded it because its pulley / piston block entity hadn't arrived yet); the client now waits, only
+  the server removes contraptions. Warnings added on the paths that drop a contraption.
+- **Data**: rope and pulley magnet loot tables (dropped `minecraft:air`, which 26.1.2 rejects) are empty; sticky
+  piston and super glue recipes use `c:slime_balls` (they never loaded); same fixes in staged jobs C7, D10, K3, T1,
+  C11, P2. `modkit resfix` now does both.
+
 ## Unreleased - Rope pulley (C4) and tool lessons
 
 Staged job C4, merged with its `apply.py` (0 conflicts, idempotent; folder removed after merge). `compileJava` 0

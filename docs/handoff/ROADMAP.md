@@ -78,7 +78,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 |---|---|---|---|---|
 | R2 | [Redstone diodes, analog lever, latches](../../handoff/R2/README.md) | ~1.5k | - | open |
 | R3 | [Controller rail](../../handoff/R3/README.md) | ~0.4k | - | open |
-| F1 | [Hose pulley](../../handoff/F1/README.md) | ~1.4k | C4 (merged): extend its `AbstractPulleyRenderer` (extract/submit; `renderRope(BlockState)`, `getCoil()` returns a `Partial`) | open |
+| F1 (merged) | Hose pulley (staged; folder removed after merge) | ~1.4k | C4 (merged) | merged, tested in game by the owner 2026-12-16 |
 | F2 | [Fluid valve and smart fluid pipe](../../handoff/F2/README.md) | ~1.0k | - | open |
 | F3 | [Creative fluid tank and potion fluids](../../handoff/F3/README.md) | ~0.7k | - | open |
 
@@ -134,7 +134,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 
 ## Open bugs (fix in this order, before the next job)
 
-- [x] **1. Contraptions vanish after a cold game start (fixed on `fix/contraption-reload-diag`, owner-confirmed 2026-12-16:
+- [x] **1. Contraptions vanish after a cold game start (fixed and merged, owner-confirmed 2026-12-16:
   the client discarded a contraption whose controller block entity had not arrived yet; now it waits).** Owner report (2026-12-16): a running rope
   pulley's moving structure has no render and no hitbox after closing and restarting the game; a relog in the same
   session is fine, and a freshly assembled one renders. Code reading found no difference from Create (save, spawn

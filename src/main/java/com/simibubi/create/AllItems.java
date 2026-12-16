@@ -211,6 +211,7 @@ public class AllItems {
 
 	public static final DeferredItem<BlockItem> FLUID_PIPE = ITEMS.registerSimpleBlockItem(AllBlocks.FLUID_PIPE);
 	public static final DeferredItem<BlockItem> MECHANICAL_PUMP = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_PUMP);
+	public static final DeferredItem<BlockItem> HOSE_PULLEY = ITEMS.registerSimpleBlockItem(AllBlocks.HOSE_PULLEY); // F1
 	public static final DeferredItem<FluidTankItem> FLUID_TANK = ITEMS.registerItem("fluid_tank",
 		p -> new FluidTankItem(AllBlocks.FLUID_TANK.get(), p), p -> p.useBlockDescriptionPrefix());
 

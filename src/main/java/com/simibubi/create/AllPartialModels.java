@@ -46,6 +46,9 @@ public class AllPartialModels {
 	public static final Partial BELT_PULLEY = block("belt_pulley"), BELT_START = block("belt/start"),
 		ROPE_COIL = block("rope_pulley/rope_coil"), ROPE_HALF = block("rope_pulley/rope_half"), // C4
 		ROPE_HALF_MAGNET = block("rope_pulley/rope_half_magnet"), // C4
+		HOSE_COIL = block("hose_pulley/hose_coil"), HOSE = block("hose_pulley/rope"), // F1
+		HOSE_MAGNET = block("hose_pulley/pulley_magnet"), HOSE_HALF = block("hose_pulley/rope_half"), // F1
+		HOSE_HALF_MAGNET = block("hose_pulley/rope_half_magnet"), // F1
 		BELT_MIDDLE = block("belt/middle"), BELT_END = block("belt/end"), BELT_START_BOTTOM = block("belt/start_bottom"),
 		BELT_MIDDLE_BOTTOM = block("belt/middle_bottom"), BELT_END_BOTTOM = block("belt/end_bottom"),
 		BELT_DIAGONAL_START = block("belt/diagonal_start"), BELT_DIAGONAL_MIDDLE = block("belt/diagonal_middle"),

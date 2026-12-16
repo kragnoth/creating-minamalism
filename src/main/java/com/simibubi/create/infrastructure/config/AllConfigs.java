@@ -8,6 +8,7 @@ import com.simibubi.create.Create;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
+import com.simibubi.create.content.fluids.transfer.FluidManipulationBehaviour.BottomlessFluidMode;
 /**
  * Minimal stand-in for Create's config tree (CServer/CKinetics/CStress). Only the values
  * the ported code reads are exposed. Registered as COMMON so it is always loaded.
@@ -45,6 +46,7 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_piston", 4.0d); // C3
 		DEFAULT_IMPACTS.put("sticky_mechanical_piston", 4.0d); // C3
 		DEFAULT_IMPACTS.put("rope_pulley", 4.0d); // C4
+		DEFAULT_IMPACTS.put("hose_pulley", 4.0d); // F1
 		DEFAULT_IMPACTS.put("copper_backtank", 4.0d); // E1
 		DEFAULT_IMPACTS.put("netherite_backtank", 4.0d); // E1
 
@@ -232,6 +234,27 @@ public class AllConfigs {
 		.comment("[in Blocks]", "The maximum distance a mechanical pump can push or pull liquids on either side.")
 		.defineInRange("mechanicalPumpRange", 16, 1, Integer.MAX_VALUE);
 
+	// F1: Create: CFluids hose pulley options
+	public static final ModConfigSpec.IntValue HOSE_PULLEY_RANGE = BUILDER
+		.comment("[in Blocks]", "The maximum distance a hose pulley can draw fluid blocks from.")
+		.defineInRange("hosePulleyRange", 128, 1, Integer.MAX_VALUE);
+
+	public static final ModConfigSpec.IntValue HOSE_PULLEY_BLOCK_THRESHOLD = BUILDER
+		.comment("[in Blocks]", "[-1 to disable this behaviour]",
+			"The minimum amount of fluid blocks the hose pulley needs to find before deeming it an infinite source.")
+		.defineInRange("hosePulleyBlockThreshold", 10000, -1, Integer.MAX_VALUE);
+
+	public static final ModConfigSpec.BooleanValue FILL_INFINITE = BUILDER
+		.comment("Whether hose pulleys should continue filling up above-threshold sources.")
+		.define("fillInfinite", false);
+
+	public static final ModConfigSpec.EnumValue<BottomlessFluidMode> BOTTOMLESS_FLUID_MODE = BUILDER
+		.comment("Configure which fluids can be drained infinitely.")
+		.defineEnum("bottomlessFluidMode", BottomlessFluidMode.ALLOW_BY_TAG);
+
+	public static final ModConfigSpec.BooleanValue FLUID_FILL_PLACE_FLUID_SOURCE_BLOCKS = BUILDER
+		.comment("Whether hose pulleys should be allowed to place fluid sources.")
+		.define("fluidFillPlaceFluidSourceBlocks", true);
 	public static final ModConfigSpec.BooleanValue PIPES_PLACE_FLUID_SOURCE_BLOCKS = BUILDER
 		.comment("Whether open-ended pipes should be allowed to place fluid sources.")
 		.define("pipesPlaceFluidSourceBlocks", true);
@@ -383,6 +406,25 @@ public class AllConfigs {
 		return get(DEFAULT_EXTRACTION_TIMER);
 	}
 
+	public static int hosePulleyRange() { // F1
+		return get(HOSE_PULLEY_RANGE);
+	}
+
+	public static int hosePulleyBlockThreshold() { // F1
+		return get(HOSE_PULLEY_BLOCK_THRESHOLD);
+	}
+
+	public static boolean fillInfinite() { // F1
+		return get(FILL_INFINITE);
+	}
+
+	public static BottomlessFluidMode bottomlessFluidMode() { // F1
+		return get(BOTTOMLESS_FLUID_MODE);
+	}
+
+	public static boolean fluidFillPlaceFluidSourceBlocks() { // F1
+		return get(FLUID_FILL_PLACE_FLUID_SOURCE_BLOCKS);
+	}
 	public static boolean pipesPlaceFluidSourceBlocks() {
 		return get(PIPES_PLACE_FLUID_SOURCE_BLOCKS);
 	}

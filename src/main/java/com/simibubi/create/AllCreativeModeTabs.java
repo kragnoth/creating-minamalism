@@ -75,6 +75,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.ITEM_DRAIN.get());
 			output.accept(AllItems.FLUID_PIPE.get());
 			output.accept(AllItems.MECHANICAL_PUMP.get());
+			output.accept(AllItems.HOSE_PULLEY.get()); // F1
 			output.accept(AllItems.FLUID_TANK.get());
 			output.accept(AllItems.STEAM_ENGINE.get());
 			output.accept(AllItems.ITEM_VAULT.get());

@@ -924,5 +924,8 @@
   "block.create.pulley_magnet": "Pulley Magnet",
   "block.create.rope": "Rope",
   "block.create.rope_pulley": "Rope Pulley",
-  "create.gui.threshold_switch.pulley_y_level": "%1$sy"
+  "create.gui.threshold_switch.pulley_y_level": "%1$sy",
+  "block.create.hose_pulley": "Hose Pulley",
+  "create.hint.hose_pulley": "The targeted body of fluid is considered infinite.",
+  "create.hint.hose_pulley.title": "Bottomless Supply"
 }

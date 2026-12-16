@@ -80,6 +80,7 @@ import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
 import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
 import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
+import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlock;
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
  * ships the blockstate/model/loot JSON by hand. Registry names match Create's.
@@ -325,6 +326,10 @@ public class AllBlocks {
 	public static final DeferredBlock<PumpBlock> MECHANICAL_PUMP = BLOCKS.registerBlock("mechanical_pump",
 		PumpBlock::new, p -> copperMetal(p).mapColor(MapColor.STONE)
 			.noOcclusion());
+
+	// F1: Create: SharedProperties::copperMetal, mapColor(MapColor.STONE), noOcclusion, pickaxe
+	public static final DeferredBlock<HosePulleyBlock> HOSE_PULLEY = BLOCKS.registerBlock("hose_pulley",
+		HosePulleyBlock::new, p -> copperMetal(p).mapColor(MapColor.STONE).noOcclusion());
 
 	public static final DeferredBlock<FluidTankBlock> FLUID_TANK = BLOCKS.registerBlock("fluid_tank",
 		FluidTankBlock::regular, p -> copperMetal(p).noOcclusion()

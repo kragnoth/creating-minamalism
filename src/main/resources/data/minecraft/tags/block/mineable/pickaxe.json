@@ -435,6 +435,7 @@
     "create:copper_scaffolding",
     "create:wooden_bracket",
     "create:metal_bracket",
-    "create:rope_pulley"
+    "create:rope_pulley",
+    "create:hose_pulley"
   ]
 }

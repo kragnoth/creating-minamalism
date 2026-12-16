@@ -57,6 +57,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlockEntity;
 import com.simibubi.create.content.contraptions.pulley.PulleyBlockEntity;
+import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
  * Renderers are registered client-side in {@link CreateClient}.
@@ -153,6 +154,12 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("mechanical_pump", () -> new BlockEntityType<>(
 			(pos, state) -> new PumpBlockEntity(AllBlockEntityTypes.MECHANICAL_PUMP.get(), pos, state),
 			Set.of(AllBlocks.MECHANICAL_PUMP.get())));
+
+	// F1
+	public static final Supplier<BlockEntityType<HosePulleyBlockEntity>> HOSE_PULLEY =
+		BLOCK_ENTITY_TYPES.register("hose_pulley", () -> new BlockEntityType<>(
+			(pos, state) -> new HosePulleyBlockEntity(AllBlockEntityTypes.HOSE_PULLEY.get(), pos, state),
+			Set.of(AllBlocks.HOSE_PULLEY.get())));
 
 	public static final Supplier<BlockEntityType<FluidTankBlockEntity>> FLUID_TANK =
 		BLOCK_ENTITY_TYPES.register("fluid_tank", () -> new BlockEntityType<>(

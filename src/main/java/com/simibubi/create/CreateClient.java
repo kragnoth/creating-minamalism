@@ -114,6 +114,7 @@ import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
 import com.simibubi.create.content.equipment.armor.BacktankRenderer;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonRenderer;
 import com.simibubi.create.content.contraptions.pulley.PulleyRenderer;
+import com.simibubi.create.content.fluids.hosePulley.HosePulleyRenderer;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
@@ -269,6 +270,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.GLASS_FLUID_PIPE.get(),
 			TransparentStraightPipeRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PUMP.get(), PumpRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.HOSE_PULLEY.get(), HosePulleyRenderer::new); // F1
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.FLUID_TANK.get(), FluidTankRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.FUNNEL.get(), FunnelRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.CHUTE.get(), ChuteRenderer::new);

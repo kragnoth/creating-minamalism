@@ -62,6 +62,7 @@ import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
 import com.simibubi.create.content.decoration.MetalDecorationBlocks;
+import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
 /**
  * Creating Minimalism - a minimal port of Create to Minecraft 26.1.2 / NeoForge.
  * <p>
@@ -113,6 +114,7 @@ public class Create {
 		modEventBus.addListener(SpoutBlockEntity::registerCapabilities);
 		modEventBus.addListener(ItemDrainBlockEntity::registerCapabilities);
 		modEventBus.addListener(FluidTankBlockEntity::registerCapabilities);
+		modEventBus.addListener(HosePulleyBlockEntity::registerCapabilities); // F1
 		modEventBus.addListener(ChuteBlockEntity::registerCapabilities);
 		modEventBus.addListener(ItemVaultBlockEntity::registerCapabilities);
 		modEventBus.addListener(DeployerBlockEntity::registerCapabilities);
