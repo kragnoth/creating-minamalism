@@ -41,6 +41,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
+import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
+import com.simibubi.create.content.decoration.RoofBlockCTBehaviour;
+import com.simibubi.create.foundation.block.CopperBlockSet;
+import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
 import com.simibubi.create.foundation.block.connected.SimpleCTBehaviour;
 import com.simibubi.create.foundation.block.connected.GlassPaneCTBehaviour;
 import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
@@ -154,6 +158,15 @@ public final class AllCTBehaviours {
 			ct(models, VanillaPaletteBlocks.get(v + "_pillar")
 				.get(), new RotatedPillarCTBehaviour(palette(v, Palette.PILLAR), palette(v, Palette.CAP)));
 		}
+		// Copper shingle / tile tops (D6): Create's CopperBlockSet onRegister -> RoofBlockCTBehaviour per weather state
+		for (boolean waxed : new boolean[] {false, true})
+			for (WeatherState state : WeatherState.values())
+				for (CopperBlockSet.Variant v : CopperBlockSet.DEFAULT_VARIANTS) {
+					ct(models, CopperPaletteBlocks.COPPER_SHINGLES.get(v, state, waxed)
+						.get(), new RoofBlockCTBehaviour(AllSpriteShifts.COPPER_SHINGLES.get(state)));
+					ct(models, CopperPaletteBlocks.COPPER_TILES.get(v, state, waxed)
+						.get(), new RoofBlockCTBehaviour(AllSpriteShifts.COPPER_TILES.get(state)));
+				}
 		// Windows and framed glass (D5)
 		ct(models, WindowPaletteBlocks.get("framed_glass").get(), new SimpleCTBehaviour(WindowSpriteShifts.FRAMED_GLASS));
 		ct(models, WindowPaletteBlocks.get("horizontal_framed_glass").get(), new HorizontalCTBehaviour(WindowSpriteShifts.HORIZONTAL_FRAMED_GLASS, WindowSpriteShifts.FRAMED_GLASS));

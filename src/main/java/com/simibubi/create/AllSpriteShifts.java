@@ -3,6 +3,7 @@ package com.simibubi.create;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.simibubi.create.foundation.block.CopperBlockSet;
 import com.simibubi.create.foundation.block.connected.AllCTTypes;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
@@ -12,6 +13,7 @@ import com.simibubi.create.foundation.lib.render.SpriteShiftEntry;
 import com.simibubi.create.foundation.lib.render.SpriteShifter;
 
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.WeatheringCopper.WeatherState;
 
 /**
  * The parts of Create's AllSpriteShifts used so far (client only). Same names and texture pairs as Create.
@@ -47,6 +49,18 @@ public class AllSpriteShifts {
 
 	public static final CTSpriteShiftEntry ANDESITE_CASING = omni("andesite_casing"),
 		BRASS_CASING = omni("brass_casing"), COPPER_CASING = omni("copper_casing");
+
+	// Create: copper shingle / tile tops (ROOF), one sheet per weather state (D6 roof textures)
+	public static final Map<WeatherState, CTSpriteShiftEntry> COPPER_SHINGLES = new EnumMap<>(WeatherState.class),
+		COPPER_TILES = new EnumMap<>(WeatherState.class);
+
+	static {
+		for (WeatherState state : WeatherState.values()) {
+			String pref = "copper/" + CopperBlockSet.getWeatherStatePrefix(state);
+			COPPER_SHINGLES.put(state, getCT(AllCTTypes.ROOF, pref + "copper_roof_top", pref + "copper_shingles_top"));
+			COPPER_TILES.put(state, getCT(AllCTTypes.ROOF, pref + "copper_roof_top", pref + "copper_tiles_top"));
+		}
+	}
 
 	public static final CTSpriteShiftEntry FLUID_TANK = getCT(AllCTTypes.RECTANGLE, "fluid_tank"),
 		FLUID_TANK_TOP = getCT(AllCTTypes.RECTANGLE, "fluid_tank_top"),
