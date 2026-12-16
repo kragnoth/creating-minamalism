@@ -105,6 +105,10 @@ import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.Pis
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
 import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
 import net.minecraft.world.level.block.state.properties.PistonType;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlock.MagnetBlock;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlock.RopeBlock;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlockEntity;
 /**
  * Port of Create's Contraption (C1a): structure search, capture, save / load, removal from and placement back into
  * the world, actors.
@@ -297,7 +301,11 @@ public abstract class Contraption {
 		if (state.is(AllBlocks.WINDMILL_BEARING.get()))
 			moveWindmillBearing(pos, frontier, visited, state);
 
-		// Port: Create's seat, pulley and cart assembler cases come back with those blocks
+		// Port: Create's seat and cart assembler cases come back with those blocks
+
+		// Pulleys drag their rope and their attached structure (C4)
+		if (state.getBlock() instanceof PulleyBlock)
+			movePulley(world, pos, frontier, visited);
 
 		// Pistons drag their attached poles and extension (C3)
 		if (state.getBlock() instanceof MechanicalPistonBlock)
@@ -425,6 +433,25 @@ public abstract class Contraption {
 		}
 
 		return true;
+	}
+
+	// C4: Create's pulley case of the structure search: the rope and magnet below come along, then the structure
+	private void movePulley(Level world, BlockPos pos, Queue<BlockPos> frontier, Set<BlockPos> visited) {
+		int limit = AllConfigs.maxRopeLength();
+		BlockPos ropePos = pos;
+		while (limit-- >= 0) {
+			ropePos = ropePos.below();
+			if (!world.isLoaded(ropePos))
+				break;
+			BlockState ropeState = world.getBlockState(ropePos);
+			Block block = ropeState.getBlock();
+			if (!(block instanceof RopeBlock) && !(block instanceof MagnetBlock)) {
+				if (!visited.contains(ropePos))
+					frontier.add(ropePos);
+				break;
+			}
+			addBlock(world, ropePos, capture(world, ropePos));
+		}
 	}
 
 	private void moveWindmillBearing(BlockPos pos, Queue<BlockPos> frontier, Set<BlockPos> visited, BlockState state) {
@@ -988,8 +1015,8 @@ public abstract class Contraption {
 				boolean verticalRotation = transform.rotationAxis == null || transform.rotationAxis.isHorizontal();
 				verticalRotation = verticalRotation && transform.rotation != Rotation.NONE;
 				if (verticalRotation) {
-					// Create also drops pulley ropes / magnets here (pulleys not ported)
-					if (state.getBlock() instanceof DoorBlock)
+					if (state.getBlock() instanceof RopeBlock || state.getBlock() instanceof MagnetBlock // C4
+						|| state.getBlock() instanceof DoorBlock)
 						world.destroyBlock(targetPos, shouldDropBlocks);
 				}
 
@@ -1010,6 +1037,10 @@ public abstract class Contraption {
 					tag.putInt("z", targetPos.getZ());
 
 
+					if (verticalRotation && blockEntity instanceof PulleyBlockEntity) { // C4
+						tag.remove("Offset");
+						tag.remove("InitialOffset");
+					}
 					if (blockEntity instanceof IMultiBlockEntityContainer) {
 						if (tag.contains("LastKnownPos") || capturedMultiblocks.isEmpty()) {
 							tag.store("LastKnownPos", BlockPos.CODEC, BlockPos.ZERO.below(Integer.MAX_VALUE - 1));

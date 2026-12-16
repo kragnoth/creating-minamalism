@@ -55,6 +55,8 @@ import net.neoforged.neoforge.common.Tags.Blocks;
 
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.PistonState;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlockEntity;
 /**
  * Port of Create's BlockMovementChecksImpl.
  * <p>
@@ -176,6 +178,9 @@ public class BlockMovementChecksImpl {
 		// C3: move pistons only when they aren't moving
 		if (block instanceof MechanicalPistonBlock && state.getValue(MechanicalPistonBlock.STATE) != PistonState.MOVING)
 			return true;
+		// C4: move pulleys only when they aren't running
+		if (block instanceof PulleyBlock && world.getBlockEntity(pos) instanceof PulleyBlockEntity pulley)
+			return !pulley.running;
 
 
 		if (state.is(AllBlocks.BELT.get()))
@@ -293,6 +298,8 @@ public class BlockMovementChecksImpl {
 		if (state.getBlock() instanceof SailBlock)
 			return facing.getAxis() == state.getValue(SailBlock.FACING)
 				.getAxis();
+		if (state.is(AllBlocks.ROPE_PULLEY.get())) // C4
+			return facing == Direction.DOWN;
 		if (state.is(AllBlocks.PISTON_EXTENSION_POLE.get())) // C3
 			return facing.getAxis() != state.getValue(BlockStateProperties.FACING)
 				.getAxis();

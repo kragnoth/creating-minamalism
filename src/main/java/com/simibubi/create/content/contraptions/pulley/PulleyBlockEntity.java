@@ -1,10 +1,12 @@
 package com.simibubi.create.content.contraptions.pulley;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.api.contraption.BlockMovementChecks;
@@ -13,22 +15,15 @@ import com.simibubi.create.content.contraptions.AssemblyException;
 import com.simibubi.create.content.contraptions.ContraptionCollider;
 import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.piston.LinearActuatorBlockEntity;
-import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.simibubi.create.foundation.utility.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
@@ -40,7 +35,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class PulleyBlockEntity extends LinearActuatorBlockEntity implements ThresholdSwitchObservable {
+/** C4: port of Create's PulleyBlockEntity. The threshold switch hooks wait for L2 (not an interface yet). */
+public class PulleyBlockEntity extends LinearActuatorBlockEntity {
 
 	protected int initialOffset;
 	private float prevAnimatedOffset;
@@ -53,21 +49,21 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 		super(type, pos, state);
 	}
 
-	@Override
-	protected AABB createRenderBoundingBox() {
+	/** Create: createRenderBoundingBox (used by {@link PulleyRenderer#getRenderBoundingBox}). */
+	public AABB getRenderBoundingBox() {
 		double expandY = -offset;
 		if (sharedMirrorContraption != null) {
 			AbstractContraptionEntity ace = sharedMirrorContraption.get();
 			if (ace != null)
 				expandY = ace.getY() - worldPosition.getY();
 		}
-		return super.createRenderBoundingBox().expandTowards(0, expandY, 0);
+		return new AABB(worldPosition).expandTowards(0, expandY, 0);
 	}
 
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		super.addBehaviours(behaviours);
-		registerAwardables(behaviours, AllAdvancements.PULLEY_MAXED);
+		; // registerAwardables(...) removed: no advancements in the port
 	}
 
 	@Override
@@ -84,12 +80,10 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 					sharedMirrorContraption = new WeakReference<>(pte.movedContraption);
 			}
 
-		if (isVirtual())
-			prevAnimatedOffset = offset;
-		invalidateRenderBoundingBox();
+		// Create: if (isVirtual()) prevAnimatedOffset = offset; (ponder scenes, not ported)
 
 		if (prevOffset < 200 && offset >= 200)
-			award(AllAdvancements.PULLEY_MAXED);
+			; // award(...) removed: no advancements in the port
 	}
 
 	@Override
@@ -110,12 +104,12 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 			return;
 		if (speed == 0 && mirrorParent == null)
 			return;
-		int maxLength = AllConfigs.server().kinetics.maxRopeLength.get();
+		int maxLength = AllConfigs.maxRopeLength();
 		int i = 1;
 		while (i <= maxLength) {
 			BlockPos ropePos = worldPosition.below(i);
 			BlockState ropeState = level.getBlockState(ropePos);
-			if (!AllBlocks.ROPE.has(ropeState) && !AllBlocks.PULLEY_MAGNET.has(ropeState)) {
+			if (!ropeState.is(AllBlocks.ROPE.get()) && !ropeState.is(AllBlocks.PULLEY_MAGNET.get())) {
 				break;
 			}
 			++i;
@@ -127,7 +121,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 			return;
 
 		// Collect Construct
-		if (!level.isClientSide && mirrorParent == null) {
+		if (!level.isClientSide() && mirrorParent == null) {
 			needsContraption = false;
 			BlockPos anchor = worldPosition.below(Mth.floor(offset + 1));
 			initialOffset = Mth.floor(offset);
@@ -156,7 +150,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 				needsContraption = true;
 
 				if (contraption.containsBlockBreakers())
-					award(AllAdvancements.CONTRAPTION_ACTORS);
+					; // award(...) removed: no advancements in the port
 
 				for (BlockPos pos : contraption.createColliders(level, Direction.UP)) {
 					if (pos.getY() != 0)
@@ -194,7 +188,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 		if (movedContraption != null)
 			resetContraptionToOffset();
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			if (shouldCreateRopes()) {
 				if (offset > 0) {
 					BlockPos magnetPos = worldPosition.below((int) offset);
@@ -205,7 +199,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 						level.destroyBlock(magnetPos, level.getBlockState(magnetPos)
 							.getCollisionShape(level, magnetPos)
 							.isEmpty());
-						level.setBlock(magnetPos, AllBlocks.PULLEY_MAGNET.getDefaultState()
+						level.setBlock(magnetPos, AllBlocks.PULLEY_MAGNET.get().defaultBlockState()
 								.setValue(BlockStateProperties.WATERLOGGED,
 									Boolean.valueOf(ifluidstate.getType() == Fluids.WATER)),
 							Block.UPDATE_CLIENTS | Block.UPDATE_MOVE_BY_PISTON);
@@ -230,7 +224,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 							continue;
 						}
 
-						level.setBlock(worldPosition.below(i), AllBlocks.ROPE.getDefaultState()
+						level.setBlock(worldPosition.below(i), AllBlocks.ROPE.get().defaultBlockState()
 							.setValue(BlockStateProperties.WATERLOGGED, waterlog[i]), Block.UPDATE_CLIENTS | Block.UPDATE_MOVE_BY_PISTON);
 					}
 				}
@@ -268,7 +262,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 	@Override
 	protected void visitNewPosition() {
 		super.visitNewPosition();
-		if (level.isClientSide)
+		if (level.isClientSide())
 			return;
 		if (movedContraption != null)
 			return;
@@ -287,18 +281,17 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 	}
 
 	@Override
-	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		initialOffset = compound.getInt("InitialOffset");
-		needsContraption = compound.getBoolean("NeedsContraption");
-		super.read(compound, registries, clientPacket);
+	protected void read(ValueInput compound, boolean clientPacket) {
+		initialOffset = compound.getIntOr("InitialOffset", 0);
+		needsContraption = compound.getBooleanOr("NeedsContraption", false);
+		super.read(compound, clientPacket);
 
 		BlockPos prevMirrorParent = mirrorParent;
 		mirrorParent = null;
-		if (compound.contains("MirrorParent"))
-			mirrorParent = NBTHelper.readBlockPos(compound, "MirrorParent");
-		mirrorChildren = null;
-		if (compound.contains("MirrorChildren"))
-			mirrorChildren = NBTHelper.readCompoundList(compound.getList("MirrorChildren", Tag.TAG_COMPOUND), t -> NBTHelper.readBlockPos(t, "Pos"));
+		mirrorParent = compound.read("MirrorParent", BlockPos.CODEC).orElse(null);
+		mirrorChildren = compound.read("MirrorChildren", BlockPos.CODEC.listOf())
+			.<List<BlockPos>>map(ArrayList::new)
+			.orElse(null);
 
 		if (mirrorParent != null) {
 			offset = 0;
@@ -311,18 +304,14 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 	}
 
 	@Override
-	public void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+	public void write(ValueOutput compound, boolean clientPacket) {
 		compound.putInt("InitialOffset", initialOffset);
-		super.write(compound, registries, clientPacket);
+		super.write(compound, clientPacket);
 
 		if (mirrorParent != null)
-			compound.put("MirrorParent", NbtUtils.writeBlockPos(mirrorParent));
-		if (mirrorChildren != null)
-			compound.put("MirrorChildren", NBTHelper.writeCompoundList(mirrorChildren, p -> {
-				CompoundTag tag = new CompoundTag();
-				tag.put("Pos", NbtUtils.writeBlockPos(p));
-				return tag;
-			}));
+			compound.store("MirrorParent", BlockPos.CODEC, mirrorParent);
+		if (mirrorChildren != null) // Create: a list of {Pos} compounds
+			compound.store("MirrorChildren", BlockPos.CODEC.listOf(), mirrorChildren);
 	}
 
 	public void startMirroringOther(BlockPos parent) {
@@ -362,8 +351,8 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 
 	@Override
 	protected int getExtensionRange() {
-		return Math.max(0, Math.min(AllConfigs.server().kinetics.maxRopeLength.get(),
-			(worldPosition.getY() - 1) - level.getMinBuildHeight()));
+		return Math.max(0, Math.min(AllConfigs.maxRopeLength(),
+			(worldPosition.getY() - 1) - level.getMinY()));
 	}
 
 	@Override
@@ -383,8 +372,7 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 
 	@Override
 	public float getInterpolatedOffset(float partialTicks) {
-		if (isVirtual())
-			return Mth.lerp(partialTicks, prevAnimatedOffset, offset);
+		// Create: virtual (ponder) pulleys lerp prevAnimatedOffset here (not ported)
 		boolean moving = running && (movedContraption == null || !movedContraption.isStalled());
 		return super.getInterpolatedOffset(moving ? partialTicks : 0.5f);
 	}
@@ -397,24 +385,20 @@ public class PulleyBlockEntity extends LinearActuatorBlockEntity implements Thre
 		return mirrorParent;
 	}
 
-	// Threshold switch
+	// Threshold switch (Create: ThresholdSwitchObservable, comes back with L2)
 
-	@Override
 	public int getCurrentValue() {
 		return worldPosition.getY() - (int) getInterpolatedOffset(.5f);
 	}
 
-	@Override
 	public int getMinValue() {
-		return level.getMinBuildHeight();
+		return level.getMinY();
 	}
 
-	@Override
 	public int getMaxValue() {
 		return worldPosition.getY();
 	}
 
-	@Override
 	public MutableComponent format(int value) {
 		return CreateLang.translateDirect("gui.threshold_switch.pulley_y_level", value);
 	}

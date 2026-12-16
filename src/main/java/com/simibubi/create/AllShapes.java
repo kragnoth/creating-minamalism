@@ -154,6 +154,8 @@ public class AllShapes {
 	/** C3: Create: shape(CASING_12PX.get(UP)).add(FOUR_VOXEL_POLE.get(Y)).forDirectional(). */
 	public static final VoxelShaper MECHANICAL_PISTON_EXTENDED = VoxelShaper.forDirectional(
 		Shapes.or(Block.box(0, 0, 0, 16, 12, 16), Block.box(6, 0, 6, 10, 16, 10)), Direction.UP);
+	/** C4: Create: shape(3, 0, 3, 13, 2, 13).add(FOUR_VOXEL_POLE.get(Y)). */
+	public static final VoxelShape PULLEY_MAGNET = Shapes.or(Block.box(3, 0, 3, 13, 2, 13), Block.box(6, 0, 6, 10, 16, 10));
 
 	/** Create: DEPLOYER_INTERACTION = shape(CASING_12PX.get(UP)).add(SIX_VOXEL_POLE.get(Axis.Y)).forDirectional(UP). */
 	public static final VoxelShaper DEPLOYER_INTERACTION = VoxelShaper.forDirectional(

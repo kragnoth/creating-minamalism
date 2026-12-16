@@ -5,6 +5,24 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Rope pulley (C4) and tool lessons
+
+Staged job C4, merged with its `apply.py` (0 conflicts, idempotent; folder removed after merge). `compileJava` 0
+errors; tested in game by the owner (2026-12-16).
+
+- **Rope pulley, rope, pulley magnet**: lowers and raises a glued structure (`PulleyContraption`, a translating
+  contraption), max length from the new server config `maxRopeLength` (384); rope and magnet are climbable.
+- `AbstractPulleyRenderer` in the extract/submit style (scrolling coil, rope segments with per-block light); the
+  hose pulley (F1) will extend it.
+- Mirror pulleys, the threshold-switch value (`pulley_y_level`), breaking the rope resets the pulley. Not ported:
+  threshold-switch link (no `ThresholdSwitchObservable` yet), ponder, Flywheel visuals.
+- Fixed before merge: the rope's shape was looked up in an axis-keyed map with a `Direction` (null shape, load crash).
+
+Tools (`tools/lessons-c3-c4`): the C3/C4 hand fixes are now automatic. Map overrides (`SLIMEBALLS` ->
+`SLIME_BALLS`, `onRemove` / `neighborChanged` hints), `getLightColor` templates, xform rules (`isVirtual` with a
+receiver, `playOnServer`, `AssemblyException` read/write, static `getDefaultState`, `::has`, axis-map lookups,
+`getCloneItemStack`), the new `modkit traps` lint inside `check`, and `modkit draft` applying today's rules.
+
 ## Unreleased - Mechanical piston (C3)
 
 Staged job C3, merged with its `apply.py` (0 conflicts, idempotent; folder removed after merge). `compileJava` 0

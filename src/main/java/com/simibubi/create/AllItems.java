@@ -314,6 +314,7 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> MECHANICAL_PISTON = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_PISTON);
 	public static final DeferredItem<BlockItem> STICKY_MECHANICAL_PISTON = ITEMS.registerSimpleBlockItem(AllBlocks.STICKY_MECHANICAL_PISTON);
 	public static final DeferredItem<BlockItem> PISTON_EXTENSION_POLE = ITEMS.registerSimpleBlockItem(AllBlocks.PISTON_EXTENSION_POLE);
+	public static final DeferredItem<BlockItem> ROPE_PULLEY = ITEMS.registerSimpleBlockItem(AllBlocks.ROPE_PULLEY); // C4
 
 	// C1p: Create: stacksTo(1), durability(99), tag minecraft:durability_enchantable
 	// E1: diving gear (26.1 armor = data components, see AllArmorMaterials; backtank = equippable block item)

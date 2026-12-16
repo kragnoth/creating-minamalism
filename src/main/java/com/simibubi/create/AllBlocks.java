@@ -79,6 +79,7 @@ import com.simibubi.create.content.equipment.armor.BacktankBlock;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
 import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
+import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
  * ships the blockstate/model/loot JSON by hand. Registry names match Create's.
@@ -571,6 +572,16 @@ public class AllBlocks {
 	public static final DeferredBlock<MechanicalPistonHeadBlock> MECHANICAL_PISTON_HEAD = BLOCKS.registerBlock(
 		"mechanical_piston_head", MechanicalPistonHeadBlock::new, p -> p.strength(1.5f).pushReaction(PushReaction.BLOCK)
 			.sound(SoundType.STONE).mapColor(MapColor.PODZOL).forceSolidOn());
+
+	// C4: Create: SharedProperties::stone, mapColor(MapColor.COLOR_BROWN), noOcclusion, axe or pickaxe
+	public static final DeferredBlock<PulleyBlock> ROPE_PULLEY = BLOCKS.registerBlock("rope_pulley", PulleyBlock::new,
+		p -> stone(p).mapColor(MapColor.COLOR_BROWN).noOcclusion());
+	// C4: Create: Properties.of() + wool sound, brown (brittle, climbable: tags)
+	public static final DeferredBlock<PulleyBlock.RopeBlock> ROPE = BLOCKS.registerBlock("rope", PulleyBlock.RopeBlock::new,
+		p -> p.sound(SoundType.WOOL).mapColor(MapColor.COLOR_BROWN));
+	// C4: Create: SharedProperties::stone (brittle, climbable: tags)
+	public static final DeferredBlock<PulleyBlock.MagnetBlock> PULLEY_MAGNET = BLOCKS.registerBlock("pulley_magnet",
+		PulleyBlock.MagnetBlock::new, p -> stone(p));
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

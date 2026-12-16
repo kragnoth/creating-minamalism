@@ -4,15 +4,18 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.AllPartialModels.Partial;
+import com.simibubi.create.foundation.lib.render.SpriteShiftEntry;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
 
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SpriteShiftEntry;
-import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
+/** Port of Create's PulleyRenderer (C4); see {@link AbstractPulleyRenderer} for the 26.1.2 changes. */
 public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
 
 	public PulleyRenderer(BlockEntityRendererProvider.Context context) {
@@ -26,18 +29,18 @@ public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
 	}
 
 	@Override
-	protected PartialModel getCoil() {
+	protected Partial getCoil() {
 		return AllPartialModels.ROPE_COIL;
 	}
 
 	@Override
-	protected SuperByteBuffer renderRope(PulleyBlockEntity be) {
-		return CachedBuffers.block(AllBlocks.ROPE.getDefaultState());
+	protected SuperByteBuffer renderRope(BlockState pulleyState) {
+		return CachedBuffers.block(AllBlocks.ROPE.get().defaultBlockState());
 	}
 
 	@Override
-	protected SuperByteBuffer renderMagnet(PulleyBlockEntity be) {
-		return CachedBuffers.block(AllBlocks.PULLEY_MAGNET.getDefaultState());
+	protected SuperByteBuffer renderMagnet(BlockState pulleyState) {
+		return CachedBuffers.block(AllBlocks.PULLEY_MAGNET.get().defaultBlockState());
 	}
 
 	@Override
@@ -51,7 +54,12 @@ public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
 	}
 
 	public static boolean isPulleyRunning(PulleyBlockEntity be) {
-		return be.running || be.mirrorParent != null || be.isVirtual();
+		return be.running || be.mirrorParent != null; // Create also: || be.isVirtual() (ponder, not ported)
+	}
+
+	@Override
+	public AABB getRenderBoundingBox(PulleyBlockEntity be) {
+		return be.getRenderBoundingBox();
 	}
 
 	@Override
@@ -71,7 +79,4 @@ public class PulleyRenderer extends AbstractPulleyRenderer<PulleyBlockEntity> {
 
 		return offset;
 	}
-
-
-
 }

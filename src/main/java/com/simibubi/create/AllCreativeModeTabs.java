@@ -140,6 +140,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.MECHANICAL_PISTON.get()); // C3
 			output.accept(AllItems.STICKY_MECHANICAL_PISTON.get());
 			output.accept(AllItems.PISTON_EXTENSION_POLE.get());
+			output.accept(AllItems.ROPE_PULLEY.get()); // C4
 			output.accept(AllItems.LINEAR_CHASSIS.get());
 			output.accept(AllItems.SECONDARY_LINEAR_CHASSIS.get());
 			output.accept(AllItems.RADIAL_CHASSIS.get());

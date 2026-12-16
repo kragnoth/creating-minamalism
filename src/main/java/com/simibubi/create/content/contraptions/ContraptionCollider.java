@@ -42,6 +42,7 @@ import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.level.block.CocoaBlock;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
+import com.simibubi.create.AllBlocks;
 public class ContraptionCollider {
 
 	enum PlayerType {
@@ -380,6 +381,9 @@ public class ContraptionCollider {
 				continue;
 			}
 
+			if (collidedState.is(AllBlocks.PULLEY_MAGNET.get()) && pos.equals(BlockPos.ZERO) // C4
+				&& movementDirection == Direction.UP)
+				continue;
 			if (!collidedState.canBeReplaced() && !emptyCollider)
 				return true;
 		}

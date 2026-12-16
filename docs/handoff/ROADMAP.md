@@ -49,8 +49,8 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 |---|---|---|---|---|
 | C1b | [Seats and riding](../../handoff/C1b/README.md) | ~0.6k | C1c (merged) | open |
 | C3 (merged) | Mechanical piston (staged; folder removed after merge) | ~1.5k | C1a (merged) | merged, tested in game by the owner 2026-12-16 |
-| C4 | [Rope pulley](../../handoff/C4/README.md) | ~1.2k | C3 (merged) | open |
-| C5 | [Elevator pulley and contacts](../../handoff/C5/README.md) | ~2.1k | C4 | open |
+| C4 (merged) | Rope pulley (staged; folder removed after merge) | ~1.2k | C3 (merged) | merged, tested in game by the owner 2026-12-16 |
+| C5 | [Elevator pulley and contacts](../../handoff/C5/README.md) | ~2.1k | C4 (merged) | open |
 | C6 | [Gantries](../../handoff/C6/README.md) | ~1.3k | C3 (merged) | open |
 | C7 | [Minecart contraptions](../../handoff/C7/README.md) | ~4.0k | C1a (merged) | open |
 | C8 | [Harvester and plough](../../handoff/C8/README.md) | ~0.7k | C1a (merged) | open |
@@ -78,7 +78,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 |---|---|---|---|---|
 | R2 | [Redstone diodes, analog lever, latches](../../handoff/R2/README.md) | ~1.5k | - | open |
 | R3 | [Controller rail](../../handoff/R3/README.md) | ~0.4k | - | open |
-| F1 | [Hose pulley](../../handoff/F1/README.md) | ~1.4k | - | open |
+| F1 | [Hose pulley](../../handoff/F1/README.md) | ~1.4k | C4 (merged): extend its `AbstractPulleyRenderer` (extract/submit; `renderRope(BlockState)`, `getCoil()` returns a `Partial`) | open |
 | F2 | [Fluid valve and smart fluid pipe](../../handoff/F2/README.md) | ~1.0k | - | open |
 | F3 | [Creative fluid tank and potion fluids](../../handoff/F3/README.md) | ~0.7k | - | open |
 
