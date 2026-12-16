@@ -22,6 +22,7 @@ import com.simibubi.create.content.contraptions.MountedStorageSyncPacket;
 import com.simibubi.create.content.contraptions.sync.ContraptionInteractionPacket;
 import com.simibubi.create.content.contraptions.sync.ClientMotionPacket;
 import com.simibubi.create.content.contraptions.sync.LimbSwingUpdatePacket;
+import com.simibubi.create.content.equipment.armor.ToggleDivingBootsPacket;
 /**
  * Stand-in for Create's AllPackets (Catnip's networking layer is not available for 26.1.2): registers the port's
  * payloads with NeoForge. Handlers run on the main thread (NeoForge default).
@@ -46,6 +47,8 @@ public class AllPackets {
 		registrar.playToClient(ServerSpeedProvider.Packet.TYPE, ServerSpeedProvider.Packet.STREAM_CODEC,
 			ServerSpeedProvider.Packet::handle); // C0
 		registrar.playToServer(FilterScreenPacket.TYPE, FilterScreenPacket.STREAM_CODEC, FilterScreenPacket::handle);
+		registrar.playToServer(ToggleDivingBootsPacket.TYPE, ToggleDivingBootsPacket.STREAM_CODEC,
+			ToggleDivingBootsPacket::handle); // E1
 		registrar.playToServer(GhostItemSubmitPacket.TYPE, GhostItemSubmitPacket.STREAM_CODEC,
 			GhostItemSubmitPacket::handle);
 		registrar.playToServer(ClearMenuPacket.TYPE, ClearMenuPacket.STREAM_CODEC, ClearMenuPacket::handle);

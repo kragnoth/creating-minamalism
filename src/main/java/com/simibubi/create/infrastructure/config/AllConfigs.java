@@ -42,6 +42,8 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_saw", 4d); // M2
 		DEFAULT_IMPACTS.put("mechanical_drill", 4.0d); // drill
 		DEFAULT_IMPACTS.put("mechanical_bearing", 4.0d); // C1a
+		DEFAULT_IMPACTS.put("copper_backtank", 4.0d); // E1
+		DEFAULT_IMPACTS.put("netherite_backtank", 4.0d); // E1
 
 		DEFAULT_CAPACITIES.put("creative_motor", 16384d);
 		DEFAULT_CAPACITIES.put("water_wheel", 32d);
@@ -141,6 +143,13 @@ public class AllConfigs {
 			"contraption storage, keeping their own slot sizes and settings. Vanilla and Create blocks are unaffected.",
 			"A mod's own Create compat always takes priority. Restart to apply.")
 		.define("mountAnyStorage", true);
+	// E1: Create: CEquipment.airInBacktank / enchantedBacktankCapacity
+	public static final ModConfigSpec.IntValue AIR_IN_BACKTANK = BUILDER
+		.comment("The total amount of air a backtank can hold (seconds of breathing underwater).")
+		.defineInRange("airInBacktank", 900, 1, Integer.MAX_VALUE);
+	public static final ModConfigSpec.IntValue ENCHANTED_BACKTANK_CAPACITY = BUILDER
+		.comment("The volume of air added by each level of the backtank's Capacity enchantment.")
+		.defineInRange("enchantedBacktankCapacity", 300, 1, Integer.MAX_VALUE);
 	// C1a: Create: CKinetics.maxPistonPoles
 	public static final ModConfigSpec.IntValue MAX_PISTON_POLES = BUILDER
 		.comment("Maximum amount of extension poles behind a Mechanical Piston.")
@@ -431,6 +440,13 @@ public class AllConfigs {
 		return get(MAX_BLOCKS_MOVED);
 	}
 
+	public static int airInBacktank() { // E1
+		return get(AIR_IN_BACKTANK);
+	}
+
+	public static int enchantedBacktankCapacity() { // E1
+		return get(ENCHANTED_BACKTANK_CAPACITY);
+	}
 	public static boolean mountAnyStorage() { // C2a
 		return get(MOUNT_ANY_STORAGE);
 	}

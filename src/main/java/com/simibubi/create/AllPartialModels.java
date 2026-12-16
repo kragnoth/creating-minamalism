@@ -138,6 +138,12 @@ public class AllPartialModels {
 
 	// C1a
 	public static final Partial BEARING_TOP = block("bearing/top"),
+		COPPER_BACKTANK_SHAFT = block("copper_backtank/block_shaft_input"), // E1
+		COPPER_BACKTANK_COGS = block("copper_backtank/block_cogs"),
+		NETHERITE_BACKTANK_SHAFT = block("netherite_backtank/block_shaft_input"),
+		NETHERITE_BACKTANK_COGS = block("netherite_backtank/block_cogs"),
+		COPPER_BACKTANK_BODY = block("copper_backtank/block"), // E1: the worn backtank (BacktankArmorLayer)
+		NETHERITE_BACKTANK_BODY = block("netherite_backtank/block"),
 		BEARING_TOP_WOODEN = block("bearing/top_wooden");
 
 	private static Partial block(String path) {

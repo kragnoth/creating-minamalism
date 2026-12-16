@@ -37,6 +37,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.simibubi.create.content.equipment.armor.AllArmorMaterials;
+import com.simibubi.create.content.equipment.armor.BacktankItem;
+import com.simibubi.create.content.equipment.armor.DivingBootsItem;
+import com.simibubi.create.content.equipment.armor.DivingHelmetItem;
+import net.minecraft.world.item.equipment.ArmorType;
 /**
  * Item registry (block items included - Create registers those through Registrate).
  */
@@ -307,6 +312,20 @@ public class AllItems {
 	public static final DeferredItem<BlockItem> WINDMILL_BEARING = ITEMS.registerSimpleBlockItem(AllBlocks.WINDMILL_BEARING);
 
 	// C1p: Create: stacksTo(1), durability(99), tag minecraft:durability_enchantable
+	// E1: diving gear (26.1 armor = data components, see AllArmorMaterials; backtank = equippable block item)
+	public static final DeferredItem<DivingHelmetItem> COPPER_DIVING_HELMET = ITEMS.registerItem("copper_diving_helmet",
+		DivingHelmetItem::new, p -> AllArmorMaterials.helmet(p, AllArmorMaterials.COPPER));
+	public static final DeferredItem<BacktankItem> COPPER_BACKTANK = ITEMS.registerItem("copper_backtank",
+		p -> new BacktankItem(AllBlocks.COPPER_BACKTANK.get(), p), p -> AllArmorMaterials.chest(p, AllArmorMaterials.COPPER));
+	public static final DeferredItem<DivingBootsItem> COPPER_DIVING_BOOTS = ITEMS.registerItem("copper_diving_boots",
+		DivingBootsItem::new, p -> p.humanoidArmor(AllArmorMaterials.COPPER, ArmorType.BOOTS));
+	public static final DeferredItem<DivingHelmetItem> NETHERITE_DIVING_HELMET = ITEMS.registerItem("netherite_diving_helmet",
+		DivingHelmetItem::new, p -> AllArmorMaterials.helmet(p, AllArmorMaterials.NETHERITE).fireResistant());
+	public static final DeferredItem<BacktankItem> NETHERITE_BACKTANK = ITEMS.registerItem("netherite_backtank",
+		p -> new BacktankItem(AllBlocks.NETHERITE_BACKTANK.get(), p),
+		p -> AllArmorMaterials.chest(p, AllArmorMaterials.NETHERITE).fireResistant());
+	public static final DeferredItem<DivingBootsItem> NETHERITE_DIVING_BOOTS = ITEMS.registerItem("netherite_diving_boots",
+		DivingBootsItem::new, p -> p.humanoidArmor(AllArmorMaterials.NETHERITE, ArmorType.BOOTS).fireResistant());
 	public static final DeferredItem<SuperGlueItem> SUPER_GLUE = ITEMS.registerItem("super_glue", SuperGlueItem::new,
 		p -> p.stacksTo(1).durability(99));
 

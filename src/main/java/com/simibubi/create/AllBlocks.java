@@ -75,6 +75,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.simibubi.create.content.equipment.armor.BacktankBlock;
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
  * ships the blockstate/model/loot JSON by hand. Registry names match Create's.
@@ -541,6 +542,16 @@ public class AllBlocks {
 		p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion()); // BuilderTransformers.bearing: stone + noOcclusion
 
 	// C1a: Create: mapColor(MapColor.PODZOL), axe or pickaxe, BuilderTransformers.bearing
+	// E1: Create: SharedProperties::copperMetal / ::netheriteMetal (the netherite block's values, set by hand:
+	// a full copy of another block's properties would drop the block id 26.1 needs)
+	public static final DeferredBlock<BacktankBlock> COPPER_BACKTANK = BLOCKS.registerBlock("copper_backtank",
+		BacktankBlock::new, p -> copperMetal(p).noOcclusion());
+	public static final DeferredBlock<BacktankBlock> NETHERITE_BACKTANK = BLOCKS.registerBlock("netherite_backtank",
+		BacktankBlock::new, p -> p.mapColor(MapColor.COLOR_BLACK)
+			.strength(50.0f, 1200.0f)
+			.sound(SoundType.NETHERITE_BLOCK)
+			.requiresCorrectToolForDrops()
+			.noOcclusion());
 	public static final DeferredBlock<WindmillBearingBlock> WINDMILL_BEARING = BLOCKS.registerBlock("windmill_bearing", WindmillBearingBlock::new,
 		p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion()); // BuilderTransformers.bearing: stone + noOcclusion
 

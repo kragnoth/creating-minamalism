@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.simibubi.create.api.contraption.storage.item.MountedItemStorage;
 import com.simibubi.create.api.contraption.storage.item.MountedItemStorageType;
 import com.simibubi.create.api.registry.CreateRegistries;
+import net.minecraft.world.item.Item;
 /**
  * Create's AllTags, in Create's shape so ported code ({@code AllTags.AllBlockTags.BRITTLE.matches(state)}) compiles
  * unchanged. C0 / C1a add only the block tags the contraption code reads; tag keys the port declared earlier in their own
@@ -68,6 +69,19 @@ public class AllTags {
 		}
 	}
 
+	public enum AllItemTags { // E1: Create's item tags, as they get ported
+		PRESSURIZED_AIR_SOURCES;
+
+		public final TagKey<Item> tag;
+
+		AllItemTags() {
+			this.tag = TagKey.create(Registries.ITEM, NameSpace.MOD.id(this, null));
+		}
+
+		public boolean matches(ItemStack stack) {
+			return stack.is(tag);
+		}
+	}
 	public enum AllBlockTags {
 		BRITTLE,
 		MOVABLE_EMPTY_COLLIDER,

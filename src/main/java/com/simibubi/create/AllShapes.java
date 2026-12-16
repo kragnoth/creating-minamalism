@@ -67,6 +67,8 @@ public class AllShapes {
 		Shapes.join(Block.box(0, 5, 0, 16, 9, 16), Block.box(2, 0, 2, 14, 16, 14), BooleanOp.ONLY_FIRST), Direction.UP);
 	public static final VoxelShaper SAIL_FRAME = VoxelShaper.forDirectional(Block.box(0, 5, 0, 16, 9, 16), Direction.UP);
 	public static final VoxelShaper SAIL = VoxelShaper.forDirectional(Block.box(0, 5, 0, 16, 10, 16), Direction.UP);
+	// E1: Create: shape(3, 0, 3, 13, 12, 13).add(SIX_VOXEL_POLE.get(Axis.Y))
+	public static final VoxelShape BACKTANK = Shapes.or(Block.box(3, 0, 3, 13, 12, 13), Block.box(5, 0, 5, 11, 16, 11));
 
 	public static final VoxelShaper PUMP = VoxelShaper.forDirectional(Block.box(2, 0, 2, 14, 16, 14), Direction.UP);
 

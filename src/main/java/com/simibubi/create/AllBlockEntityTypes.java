@@ -54,6 +54,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
  * Renderers are registered client-side in {@link CreateClient}.
@@ -307,6 +308,10 @@ public class AllBlockEntityTypes {
 			Set.of(AllBlocks.RADIAL_CHASSIS.get(), AllBlocks.LINEAR_CHASSIS.get(), AllBlocks.SECONDARY_LINEAR_CHASSIS.get())));
 
 	// C1a
+	public static final Supplier<BlockEntityType<BacktankBlockEntity>> BACKTANK = // E1
+		BLOCK_ENTITY_TYPES.register("backtank", () -> new BlockEntityType<>(
+			(pos, state) -> new BacktankBlockEntity(AllBlockEntityTypes.BACKTANK.get(), pos, state),
+			Set.of(AllBlocks.COPPER_BACKTANK.get(), AllBlocks.NETHERITE_BACKTANK.get())));
 	public static final Supplier<BlockEntityType<MechanicalBearingBlockEntity>> MECHANICAL_BEARING =
 		BLOCK_ENTITY_TYPES.register("mechanical_bearing", () -> new BlockEntityType<>(
 			(pos, state) -> new MechanicalBearingBlockEntity(AllBlockEntityTypes.MECHANICAL_BEARING.get(), pos, state),

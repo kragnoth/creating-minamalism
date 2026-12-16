@@ -18,12 +18,21 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import net.minecraft.util.ExtraCodecs;
 /** The parts of Create's AllDataComponents used so far. Ids match Create's. */
 public class AllDataComponents {
 
 	public static final DeferredRegister.DataComponents COMPONENTS =
 		DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Create.ID);
 
+	/** E1: air in a backtank (Create's component id, spelling included). */
+	public static final Supplier<DataComponentType<Integer>> BACKTANK_AIR =
+		COMPONENTS.registerComponentType("banktank_air", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT)
+			.networkSynchronized(ByteBufCodecs.VAR_INT));
+	/** E1 port addition: diving boot weights released with the toggle key (absent = Create behaviour). */
+	public static final Supplier<DataComponentType<Boolean>> DIVING_BOOTS_RELEASED =
+		COMPONENTS.registerComponentType("diving_boots_released", builder -> builder.persistent(Codec.BOOL)
+			.networkSynchronized(ByteBufCodecs.BOOL));
 	public static final Supplier<DataComponentType<SequencedAssembly>> SEQUENCED_ASSEMBLY =
 		COMPONENTS.registerComponentType("sequenced_assembly", builder -> builder.persistent(SequencedAssembly.CODEC)
 			.networkSynchronized(SequencedAssembly.STREAM_CODEC));

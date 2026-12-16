@@ -26,6 +26,12 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.ANDESITE_ALLOY.get());
 			output.accept(AllItems.WRENCH.get());
 			output.accept(AllItems.GOGGLES.get());
+			output.accept(AllItems.COPPER_DIVING_HELMET.get()); // E1
+			output.accept(AllItems.COPPER_BACKTANK.get());
+			output.accept(AllItems.COPPER_DIVING_BOOTS.get());
+			output.accept(AllItems.NETHERITE_DIVING_HELMET.get());
+			output.accept(AllItems.NETHERITE_BACKTANK.get());
+			output.accept(AllItems.NETHERITE_DIVING_BOOTS.get());
 			output.accept(AllItems.FILTER.get());
 			output.accept(AllItems.ATTRIBUTE_FILTER.get());
 			output.accept(AllItems.SAND_PAPER.get());

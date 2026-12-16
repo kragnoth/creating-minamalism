@@ -111,6 +111,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
+import com.simibubi.create.content.equipment.armor.BacktankRenderer;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
@@ -232,6 +233,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SIMPLE_KINETIC.get(), SimpleKineticBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MOTOR.get(), CreativeMotorRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_ARM.get(), ArmRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.BACKTANK.get(), BacktankRenderer::new); // E1
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_SHAFT.get(), EncasedShaftRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ADJUSTABLE_CHAIN_GEARSHIFT.get(), EncasedShaftRenderer::new);
 		event.<SimpleKineticBlockEntity, KineticRenderState>registerBlockEntityRenderer(
