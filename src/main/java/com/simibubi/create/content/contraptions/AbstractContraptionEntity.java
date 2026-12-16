@@ -207,6 +207,8 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	@Override
 	public void tick() {
 		if (contraption == null) {
+			com.simibubi.create.Create.LOGGER.warn("Contraption entity {} at {} ({}) has no contraption: discarded",
+				getUUID(), blockPosition(), level().isClientSide() ? "client" : "server");
 			discard();
 			return;
 		}
@@ -439,9 +441,13 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 
 	@Override
 	protected final void readAdditionalSaveData(ValueInput input) {
-		input.read(ALL_KEYS)
-			.filter(compound -> compound.contains("Contraption"))
-			.ifPresent(compound -> readAdditional(compound, false));
+		java.util.Optional<CompoundTag> data = input.read(ALL_KEYS);
+		if (data.isEmpty() || !data.get().contains("Contraption")) {
+			com.simibubi.create.Create.LOGGER.warn("Contraption entity {} at {} loaded without contraption data ({})",
+				getUUID(), blockPosition(), data.isEmpty() ? "unreadable" : "keys " + data.get().keySet());
+			return;
+		}
+		readAdditional(data.get(), false);
 	}
 
 	@Nullable

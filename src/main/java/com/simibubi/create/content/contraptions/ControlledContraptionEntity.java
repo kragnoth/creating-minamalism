@@ -168,6 +168,13 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 			return;
 		IControlContraption controller = getController();
 		if (controller == null) {
+			// Port: on the client the controller's block entity can arrive after this entity (seen after a cold game
+			// start: the client dropped the contraption, no render / hitbox until it was reassembled). Only the server
+			// decides that a contraption lost its controller; the client waits for the block entity.
+			if (level().isClientSide())
+				return;
+			com.simibubi.create.Create.LOGGER.warn("Contraption entity {} at {}: no controller at {} (found {}): discarded",
+				getUUID(), blockPosition(), controllerPos, level().getBlockEntity(controllerPos));
 			discard();
 			return;
 		}

@@ -134,7 +134,8 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 
 ## Open bugs (fix in this order, before the next job)
 
-- [ ] **1. Contraptions vanish after a cold game start (in progress).** Owner report (2026-12-16): a running rope
+- [x] **1. Contraptions vanish after a cold game start (fixed on `fix/contraption-reload-diag`, owner-confirmed 2026-12-16:
+  the client discarded a contraption whose controller block entity had not arrived yet; now it waits).** Owner report (2026-12-16): a running rope
   pulley's moving structure has no render and no hitbox after closing and restarting the game; a relog in the same
   session is fine, and a freshly assembled one renders. Code reading found no difference from Create (save, spawn
   sync, bounds, controller, renderer). Diagnostics on branch `fix/contraption-reload-diag`: warnings on the silent

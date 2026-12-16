@@ -31,6 +31,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 	public boolean running;
 	public boolean assembleNextTick;
 	public boolean needsContraption;
+	private int ticksWithoutContraption;
 	public AbstractContraptionEntity movedContraption;
 	protected boolean forceMove;
 	protected ScrollOptionBehaviour<MovementMode> movementMode;
@@ -116,8 +117,14 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 			return;
 
 		boolean contraptionPresent = movedContraption != null;
-		if (needsContraption && !contraptionPresent)
+		if (needsContraption && !contraptionPresent) {
+			// diagnostics: running but its contraption entity never (re)attached
+			if (!level.isClientSide() && ++ticksWithoutContraption == 200)
+				com.simibubi.create.Create.LOGGER.warn("{} at {} is running but its contraption has not attached for 200 ticks",
+					getClass().getSimpleName(), worldPosition);
 			return;
+		}
+		ticksWithoutContraption = 0;
 
 		float movementSpeed = getMovementSpeed();
 		boolean locked = false;
