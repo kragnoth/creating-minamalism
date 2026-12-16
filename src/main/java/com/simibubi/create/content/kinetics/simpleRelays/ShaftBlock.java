@@ -10,7 +10,9 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.foundation.placement.IPlacementHelper;
 import com.simibubi.create.foundation.placement.PlacementHelpers;
+import com.simibubi.create.foundation.placement.PlacementOffset;
 import com.simibubi.create.foundation.placement.PoleHelper;
+import com.simibubi.create.content.kinetics.steamEngine.PoweredShaftBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,6 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +31,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Port of Create's ShaftBlock, with its pole placement helper (phase I): clicking a shaft with a shaft or cogwheel
- * extends the line along the shaft's axis. Girder conversion and powered shafts are not ported.
+ * extends the line along the shaft's axis, through powered shafts too. A shaft placed where a steam engine can drive
+ * it becomes a powered shaft ({@link #pickCorrectShaftType}), as in Create.
  */
 public class ShaftBlock extends AbstractShaftBlock {
 
@@ -47,6 +51,18 @@ public class ShaftBlock extends AbstractShaftBlock {
 
 	public static boolean isShaft(BlockState state) {
 		return state.is(AllBlocks.SHAFT.get());
+	}
+
+	/** Create: a shaft next to a steam engine's shaft position becomes a powered shaft. */
+	public static BlockState pickCorrectShaftType(BlockState stateForPlacement, Level level, BlockPos pos) {
+		if (PoweredShaftBlock.stillValid(stateForPlacement, level, pos))
+			return PoweredShaftBlock.getEquivalent(stateForPlacement);
+		return stateForPlacement;
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext context) {
+		return pickCorrectShaftType(super.getStateForPlacement(context), context.getLevel(), context.getClickedPos());
 	}
 
 	@Override
@@ -90,7 +106,9 @@ public class ShaftBlock extends AbstractShaftBlock {
 	private static class PlacementHelper extends PoleHelper<Direction.Axis> {
 
 		private PlacementHelper() {
-			super(state -> state.getBlock() instanceof AbstractShaftBlock, state -> state.getValue(AXIS), AXIS);
+			// Create: the line runs through shafts, cogwheels and powered shafts
+			super(state -> state.getBlock() instanceof AbstractShaftBlock || state.getBlock() instanceof PoweredShaftBlock,
+				state -> state.getValue(AXIS), AXIS);
 		}
 
 		@Override
@@ -100,7 +118,19 @@ public class ShaftBlock extends AbstractShaftBlock {
 
 		@Override
 		public Predicate<BlockState> getStatePredicate() {
-			return ShaftBlock::isShaft;
+			return s -> isShaft(s) || s.is(AllBlocks.POWERED_SHAFT.get());
+		}
+
+		@Override
+		public PlacementOffset getOffset(Player player, Level level, BlockState state, BlockPos pos,
+			BlockHitResult ray) {
+			PlacementOffset offset = super.getOffset(player, level, state, pos, ray);
+			if (offset.isSuccessful()) {
+				BlockPos target = offset.getBlockPos();
+				offset.withTransform(offset.getTransform()
+					.andThen(s -> level.isClientSide() ? s : pickCorrectShaftType(s, level, target)));
+			}
+			return offset;
 		}
 
 	}

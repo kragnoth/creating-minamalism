@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import com.simibubi.create.AllShapes;
+import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.foundation.placement.IPlacementHelper;
 import com.simibubi.create.foundation.placement.PlacementHelpers;
@@ -30,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * small/large, perpendicular for large/large). Sneak to place normally.
  * <p>
  * The helpers are registered with {@link PlacementHelpers} (as in Create), so the client shows their ghost preview.
- * Not ported yet: the "integrated cog" helpers (for machines with a built-in cog, none of which exist here).
+ * Clicking a machine with a built-in small cog (press, mixer, millstone, ...) places the cogwheel around it, meshing
+ * with the built-in cog (Create's "integrated cog" helpers; a large cog goes on the diagonal).
  */
 public class CogwheelBlockItem extends BlockItem {
 
@@ -38,13 +41,17 @@ public class CogwheelBlockItem extends BlockItem {
 
 	private static final int placementHelperId = PlacementHelpers.register(new SmallCogHelper());
 	private static final int largePlacementHelperId = PlacementHelpers.register(new LargeCogHelper());
+	private static final int integratedSmallCogHelperId = PlacementHelpers.register(new IntegratedSmallCogHelper());
+	private static final int integratedLargeCogHelperId = PlacementHelpers.register(new IntegratedLargeCogHelper());
 
 	private final IPlacementHelper placementHelper;
+	private final IPlacementHelper integratedCogHelper;
 
 	public CogwheelBlockItem(CogWheelBlock block, Properties builder) {
 		super(block, builder);
 		large = block.isLarge;
 		placementHelper = PlacementHelpers.get(large ? largePlacementHelperId : placementHelperId);
+		integratedCogHelper = PlacementHelpers.get(large ? integratedLargeCogHelperId : integratedSmallCogHelperId);
 	}
 
 	@Override
@@ -57,6 +64,13 @@ public class CogwheelBlockItem extends BlockItem {
 		BlockHitResult ray = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), pos, true);
 		if (placementHelper.matchesState(state) && player != null && !player.isShiftKeyDown()) {
 			InteractionResult result = placementHelper.getOffset(player, world, state, pos, ray)
+				.placeInWorld(world, this, player, context.getHand(), ray);
+			if (result != InteractionResult.PASS)
+				return result;
+		}
+
+		if (integratedCogHelper.matchesState(state) && player != null && !player.isShiftKeyDown()) {
+			InteractionResult result = integratedCogHelper.getOffset(player, world, state, pos, ray)
 				.placeInWorld(world, this, player, context.getHand(), ray);
 			if (result != InteractionResult.PASS)
 				return result;
@@ -139,6 +153,95 @@ public class CogwheelBlockItem extends BlockItem {
 			}
 
 			return super.getOffset(player, world, state, pos, ray);
+		}
+	}
+
+	/** Create: the rotation axis of a machine with a built-in cog (facing / axis property, else vertical). */
+	private static Axis integratedCogAxis(BlockState state) {
+		if (state.hasProperty(HorizontalKineticBlock.HORIZONTAL_FACING))
+			return state.getValue(HorizontalKineticBlock.HORIZONTAL_FACING)
+				.getAxis();
+		if (state.hasProperty(DirectionalKineticBlock.FACING))
+			return state.getValue(DirectionalKineticBlock.FACING)
+				.getAxis();
+		if (state.hasProperty(AXIS))
+			return state.getValue(AXIS);
+		return Axis.Y;
+	}
+
+	/** Machines with a built-in small cog that is not a cogwheel block (Create: !isDedicatedCogWheel && isSmallCog). */
+	private static boolean isIntegratedCog(BlockState state) {
+		return !ICogWheel.isDedicatedCogWheel(state.getBlock()) && ICogWheel.isSmallCog(state);
+	}
+
+	/** Create's IntegratedSmallCogHelper: a small cogwheel next to the machine, meshing with its built-in cog. */
+	private static class IntegratedSmallCogHelper implements IPlacementHelper {
+
+		@Override
+		public Predicate<ItemStack> getItemPredicate() {
+			return ((Predicate<ItemStack>) ICogWheel::isSmallCogItem).and(ICogWheel::isDedicatedCogItem);
+		}
+
+		@Override
+		public Predicate<BlockState> getStatePredicate() {
+			return CogwheelBlockItem::isIntegratedCog;
+		}
+
+		@Override
+		public PlacementOffset getOffset(Player player, Level world, BlockState state, BlockPos pos,
+			BlockHitResult ray) {
+			Direction face = ray.getDirection();
+			Axis newAxis = integratedCogAxis(state);
+			if (face.getAxis() == newAxis)
+				return PlacementOffset.fail();
+
+			for (Direction dir : IPlacementHelper.orderedByDistanceExceptAxis(pos, ray.getLocation(), newAxis)) {
+				BlockPos newPos = pos.relative(dir);
+				if (!world.getBlockState(newPos)
+					.canBeReplaced())
+					continue;
+				if (!CogWheelBlock.isValidCogwheelPosition(false, world, newPos, newAxis))
+					return PlacementOffset.fail();
+				return PlacementOffset.success(newPos, s -> s.setValue(AXIS, newAxis));
+			}
+			return PlacementOffset.fail();
+		}
+	}
+
+	/** Create's IntegratedLargeCogHelper: a large cogwheel on the diagonal in front of the clicked face. */
+	private static class IntegratedLargeCogHelper implements IPlacementHelper {
+
+		@Override
+		public Predicate<ItemStack> getItemPredicate() {
+			return ((Predicate<ItemStack>) ICogWheel::isLargeCogItem).and(ICogWheel::isDedicatedCogItem);
+		}
+
+		@Override
+		public Predicate<BlockState> getStatePredicate() {
+			return CogwheelBlockItem::isIntegratedCog;
+		}
+
+		@Override
+		public PlacementOffset getOffset(Player player, Level world, BlockState state, BlockPos pos,
+			BlockHitResult ray) {
+			Direction face = ray.getDirection();
+			Axis newAxis = integratedCogAxis(state);
+			if (face.getAxis() == newAxis)
+				return PlacementOffset.fail();
+
+			for (Direction dir : IPlacementHelper.orderedByDistanceExceptAxis(pos, ray.getLocation(), face.getAxis(),
+				newAxis)) {
+				BlockPos newPos = pos.relative(face)
+					.relative(dir);
+				if (!world.getBlockState(newPos)
+					.canBeReplaced())
+					continue;
+				// Create checks with large = false here too
+				if (!CogWheelBlock.isValidCogwheelPosition(false, world, newPos, newAxis))
+					return PlacementOffset.fail();
+				return PlacementOffset.success(newPos, s -> s.setValue(AXIS, newAxis));
+			}
+			return PlacementOffset.fail();
 		}
 	}
 

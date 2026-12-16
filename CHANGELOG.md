@@ -5,6 +5,18 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Cogwheel and shaft placement gaps
+
+Found while comparing shaft / cogwheel placement with Create 6.0.10 (owner report: attaching things to shafts feels
+harder than in Create; more exact cases to follow). Compiled, not tested in game yet.
+
+- **Integrated cog helpers:** clicking a machine with a built-in cog (mixer, millstone, pump, mechanical arm, encased
+  cogwheel) with a cogwheel places it around the machine meshing with that cog, with the ghost preview (Create's
+  `IntegratedSmallCogHelper` / `IntegratedLargeCogHelper`, missing until now).
+- **Powered shafts:** the shaft line extender counts and extends through steam engine shafts (also shows its preview
+  on them), and a shaft placed at an engine's shaft position becomes a powered shaft right away (Create's
+  `ShaftBlock.pickCorrectShaftType`, on normal placement and through the extender).
+
 ## Unreleased - Copper shingles and tiles (D6)
 
 Staged job D6, merged with its `apply.py` (0 conflicts, idempotent on a second run; folder removed after merge).
