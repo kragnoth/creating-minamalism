@@ -927,5 +927,9 @@
   "create.gui.threshold_switch.pulley_y_level": "%1$sy",
   "block.create.hose_pulley": "Hose Pulley",
   "create.hint.hose_pulley": "The targeted body of fluid is considered infinite.",
-  "create.hint.hose_pulley.title": "Bottomless Supply"
+  "create.hint.hose_pulley.title": "Bottomless Supply",
+  "block.create.redstone_link": "Redstone Link",
+  "item.create.transmitter": "Transmitter",
+  "create.logistics.firstFrequency": "Frequency #1",
+  "create.logistics.secondFrequency": "Frequency #2"
 }

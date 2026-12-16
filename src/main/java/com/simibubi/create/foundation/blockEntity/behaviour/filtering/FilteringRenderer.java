@@ -274,7 +274,7 @@ public class FilteringRenderer {
 
 	/** Create's ValueBoxRenderer.customZOffset: thin items that would poke out of the box. */
 	@SuppressWarnings("deprecation")
-	private static float customZOffset(Item item) {
+	public static float customZOffset(Item item) {
 		float nudge = -.1f;
 		if (item instanceof BlockItem blockItem) {
 			Block block = blockItem.getBlock();

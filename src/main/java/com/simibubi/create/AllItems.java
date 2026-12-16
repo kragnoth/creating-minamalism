@@ -223,6 +223,7 @@ public class AllItems {
 		p -> new FunnelItem(AllBlocks.BRASS_FUNNEL.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<ItemVaultItem> ITEM_VAULT = ITEMS.registerItem("item_vault",
 		p -> new ItemVaultItem(AllBlocks.ITEM_VAULT.get(), p), p -> p.useBlockDescriptionPrefix());
+	public static final DeferredItem<BlockItem> REDSTONE_LINK = ITEMS.registerSimpleBlockItem(AllBlocks.REDSTONE_LINK); // L3
 	public static final DeferredItem<ChuteItem> CHUTE = ITEMS.registerItem("chute",
 		p -> new ChuteItem(AllBlocks.CHUTE.get(), p), p -> p.useBlockDescriptionPrefix());
 	public static final DeferredItem<BlockItem> INDUSTRIAL_IRON_BLOCK =
@@ -252,6 +253,7 @@ public class AllItems {
 	public static final DeferredItem<Item> ROSE_QUARTZ = ITEMS.registerSimpleItem("rose_quartz");
 	public static final DeferredItem<Item> POLISHED_ROSE_QUARTZ = ITEMS.registerSimpleItem("polished_rose_quartz");
 	public static final DeferredItem<Item> ELECTRON_TUBE = ITEMS.registerSimpleItem("electron_tube");
+	public static final DeferredItem<Item> TRANSMITTER = ITEMS.registerSimpleItem("transmitter"); // L3
 	public static final DeferredItem<BlockItem> ROSE_QUARTZ_BLOCK =
 		ITEMS.registerSimpleBlockItem(AllBlocks.ROSE_QUARTZ_BLOCK);
 	public static final DeferredItem<BlockItem> ROSE_QUARTZ_TILES =

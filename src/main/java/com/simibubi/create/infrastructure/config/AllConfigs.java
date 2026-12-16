@@ -276,6 +276,9 @@ public class AllConfigs {
 		.comment("Maximum distance in blocks a Mechanical Arm can reach across.")
 		.defineInRange("mechanicalArmRange", 5, 1, Integer.MAX_VALUE);
 
+	public static final ModConfigSpec.IntValue LINK_RANGE = BUILDER // L3
+		.comment("Maximum possible range in blocks of redstone link connections.")
+		.defineInRange("linkRange", 256, 1, Integer.MAX_VALUE);
 	public static final ModConfigSpec.IntValue VAULT_CAPACITY = BUILDER
 		.comment("The total amount of stacks an item vault can hold per block in size.")
 		.defineInRange("vaultCapacity", 20, 1, 2048);
@@ -402,6 +405,9 @@ public class AllConfigs {
 		return get(MECHANICAL_PUMP_RANGE);
 	}
 
+	public static int linkRange() { // L3
+		return get(LINK_RANGE);
+	}
 	public static int defaultExtractionTimer() {
 		return get(DEFAULT_EXTRACTION_TIMER);
 	}

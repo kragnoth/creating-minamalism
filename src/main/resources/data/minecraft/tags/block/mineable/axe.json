@@ -44,6 +44,7 @@
     "create:mechanical_bearing",
     "create:windmill_bearing",
     "create:wooden_bracket",
-    "create:rope_pulley"
+    "create:rope_pulley",
+    "create:redstone_link"
   ]
 }

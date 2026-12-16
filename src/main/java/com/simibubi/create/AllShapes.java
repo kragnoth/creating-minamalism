@@ -53,6 +53,11 @@ public class AllShapes {
 		Block.box(2, 0, 2, 14, 2, 14));
 
 	/** Create: PUMP = shape(2, 0, 2, 14, 16, 14).forDirectional(UP). */
+	// L3. Create: REDSTONE_BRIDGE = shape(VERTICAL_TABLET_SHAPE).forDirectional(SOUTH)
+	//     .withVerticalShapes(LOGISTICAL_CONTROLLER.get(UP)), LOGISTICAL_CONTROLLER = shape(SQUARE_TABLET_SHAPE).forDirectional(SOUTH)
+	public static final VoxelShaper REDSTONE_BRIDGE = VoxelShaper.forDirectional(Block.box(3, 1, -1, 13, 15, 3), Direction.SOUTH)
+		.withVerticalShapes(VoxelShaper.forDirectional(Block.box(2, 2, -1, 14, 14, 3), Direction.SOUTH)
+			.get(Direction.UP));
 	// M4. Create: CRANK / VALVE_HANDLE = shape(..).add(..).forDirectional() (UP); SPEED_CONTROLLER = shape(..).add(..).build().
 	public static final VoxelShaper CRANK = VoxelShaper.forDirectional(
 		Shapes.or(Block.box(5, 0, 5, 11, 6, 11), Block.box(1, 3, 1, 15, 8, 15)), Direction.UP);

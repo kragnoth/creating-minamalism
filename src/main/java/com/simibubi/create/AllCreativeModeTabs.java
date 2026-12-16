@@ -83,6 +83,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.ANDESITE_FUNNEL.get());
 			output.accept(AllItems.BRASS_FUNNEL.get());
 			output.accept(AllItems.CHUTE.get());
+			output.accept(AllItems.REDSTONE_LINK.get()); // L3
 			output.accept(AllItems.MILLSTONE.get());
 			output.accept(AllItems.CRUSHING_WHEEL.get());
 			output.accept(AllItems.ENCASED_FAN.get());
@@ -93,6 +94,7 @@ public class AllCreativeModeTabs {
 			output.accept(AllItems.ROSE_QUARTZ.get());
 			output.accept(AllItems.POLISHED_ROSE_QUARTZ.get());
 			output.accept(AllItems.ELECTRON_TUBE.get());
+			output.accept(AllItems.TRANSMITTER.get()); // L3
 			output.accept(AllItems.ROSE_QUARTZ_BLOCK.get());
 			output.accept(AllItems.ROSE_QUARTZ_TILES.get());
 			output.accept(AllItems.SMALL_ROSE_QUARTZ_TILES.get());

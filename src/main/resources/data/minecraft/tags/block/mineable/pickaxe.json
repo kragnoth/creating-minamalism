@@ -436,6 +436,7 @@
     "create:wooden_bracket",
     "create:metal_bracket",
     "create:rope_pulley",
-    "create:hose_pulley"
+    "create:hose_pulley",
+    "create:redstone_link"
   ]
 }

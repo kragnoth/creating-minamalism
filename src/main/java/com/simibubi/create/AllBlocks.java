@@ -81,6 +81,7 @@ import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock
 import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
 import com.simibubi.create.content.contraptions.pulley.PulleyBlock;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlock;
+import com.simibubi.create.content.redstone.link.RedstoneLinkBlock;
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
  * ships the blockstate/model/loot JSON by hand. Registry names match Create's.
@@ -364,6 +365,9 @@ public class AllBlocks {
 			.noOcclusion());
 
 	// Create: SharedProperties::softMetal is the gold block's properties.
+	// L3. Create: wooden, TERRACOTTA_BROWN, forceSolidOn
+	public static final DeferredBlock<RedstoneLinkBlock> REDSTONE_LINK = BLOCKS.registerBlock("redstone_link",
+		RedstoneLinkBlock::new, p -> wooden(p).mapColor(MapColor.TERRACOTTA_BROWN).forceSolidOn());
 	public static final DeferredBlock<ChuteBlock> CHUTE = BLOCKS.registerBlock("chute", ChuteBlock::new,
 		p -> p.strength(3.0f, 6.0f)
 			.requiresCorrectToolForDrops()

@@ -63,6 +63,7 @@ import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
 import com.simibubi.create.content.decoration.MetalDecorationBlocks;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
+import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
 /**
  * Creating Minimalism - a minimal port of Create to Minecraft 26.1.2 / NeoForge.
  * <p>
@@ -78,6 +79,7 @@ public class Create {
 	public static final Random RANDOM = new Random();
 
 	public static final TorquePropagator TORQUE_PROPAGATOR = new TorquePropagator();
+	public static final RedstoneLinkNetworkHandler REDSTONE_LINK_NETWORK_HANDLER = new RedstoneLinkNetworkHandler(); // L3
 
 	public Create(IEventBus modEventBus, ModContainer modContainer) {
 		AllBlocks.register(modEventBus);
@@ -174,10 +176,12 @@ public class Create {
 	// Create: foundation.events.CommonEvents
 	private static void onLoadWorld(LevelEvent.Load event) {
 		TORQUE_PROPAGATOR.onLoadWorld(event.getLevel());
+		REDSTONE_LINK_NETWORK_HANDLER.onLoadWorld(event.getLevel()); // L3
 	}
 
 	private static void onUnloadWorld(LevelEvent.Unload event) {
 		TORQUE_PROPAGATOR.onUnloadWorld(event.getLevel());
+		REDSTONE_LINK_NETWORK_HANDLER.onUnloadWorld(event.getLevel()); // L3
 		CobbleGenOptimisation.invalidateWorld(event.getLevel());
 	}
 

@@ -115,6 +115,7 @@ import com.simibubi.create.content.equipment.armor.BacktankRenderer;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonRenderer;
 import com.simibubi.create.content.contraptions.pulley.PulleyRenderer;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyRenderer;
+import com.simibubi.create.content.redstone.link.RedstoneLinkRenderer;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
@@ -257,6 +258,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.CLUTCH.get(), SplitShaftRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BELT.get(), BeltRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.BASIN.get(), BasinRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.REDSTONE_LINK.get(), RedstoneLinkRenderer::new); // L3
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPOT.get(), DepotRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PRESS.get(), MechanicalPressRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.DEPLOYER.get(), DeployerRenderer::new);

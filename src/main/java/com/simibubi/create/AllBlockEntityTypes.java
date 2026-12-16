@@ -58,6 +58,7 @@ import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlockEntity;
 import com.simibubi.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
+import com.simibubi.create.content.redstone.link.RedstoneLinkBlockEntity;
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
  * Renderers are registered client-side in {@link CreateClient}.
@@ -189,6 +190,10 @@ public class AllBlockEntityTypes {
 			(pos, state) -> new PoweredShaftBlockEntity(AllBlockEntityTypes.POWERED_SHAFT.get(), pos, state),
 			Set.of(AllBlocks.POWERED_SHAFT.get())));
 
+	public static final Supplier<BlockEntityType<RedstoneLinkBlockEntity>> REDSTONE_LINK = // L3
+		BLOCK_ENTITY_TYPES.register("redstone_link", () -> new BlockEntityType<>(
+			(pos, state) -> new RedstoneLinkBlockEntity(AllBlockEntityTypes.REDSTONE_LINK.get(), pos, state),
+			Set.of(AllBlocks.REDSTONE_LINK.get())));
 	public static final Supplier<BlockEntityType<ChuteBlockEntity>> CHUTE =
 		BLOCK_ENTITY_TYPES.register("chute", () -> new BlockEntityType<>(
 			(pos, state) -> new ChuteBlockEntity(AllBlockEntityTypes.CHUTE.get(), pos, state),
