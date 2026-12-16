@@ -24,7 +24,8 @@ Staged job D7, merged with its `apply.py` (0 conflicts, idempotent on a second r
 ## Unreleased - Cogwheel and shaft placement gaps
 
 Found while comparing shaft / cogwheel placement with Create 6.0.10 (owner report: attaching things to shafts feels
-harder than in Create; more exact cases to follow). Tested in game by the owner (2026-12-16).
+harder than in Create). Tested in game by the owner (2026-12-16); the original issue could not be reproduced
+afterwards, so it is marked possibly fixed, with a programmatic recheck in `docs/handoff/ROADMAP.md` (final checks).
 
 - **Integrated cog helpers:** clicking a machine with a built-in cog (mixer, millstone, pump, mechanical arm, encased
   cogwheel) with a cogwheel places it around the machine meshing with that cog, with the ghost preview (Create's

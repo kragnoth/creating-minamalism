@@ -132,6 +132,22 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 | X3 | [Advancements](../../handoff/X3/README.md) | ~1.3k | - | open |
 | X4 | [Curios compat (goggles)](../../handoff/X4/README.md) | ~0.2k | - | open |
 
+## After the last job: final checks
+
+Run once every job above is merged and the port compiles for the last time.
+
+- [ ] **TODO: shaft placement parity (possibly fixed).** Owner report (2026-12-16): attaching items to shafts felt
+  harder than in Create. Not reproducible after the D7 merge and the cog / shaft placement fixes (integrated cog
+  helpers, powered shafts in the shaft line extender; see CHANGELOG), so possibly fixed by those merges. Check it
+  programmatically against the Create 6 jar (Gradle cache, `com.simibubi.create/create-1.21.1`):
+  - for every ported class, list the placement / interaction methods Create's class declares (`hasShaftTowards`,
+    `getPreferredAxis` / `getPreferredFacing` / `getPreferredHorizontalFacing`, `getStateForPlacement`, `useItemOn`,
+    `onItemUseFirst`, `getRotationAxis`) with one batched `javap -p` call and flag those the port's source lacks
+    (on 2026-12-16 the only gaps were the two fixed ones and the water wheel / chute `useItemOn`, outside shafts);
+  - compare the registered placement helpers (`PlacementHelpers.register`) with Create's classes that register one;
+  - compare shapes used for shafts and cogwheels (`AllShapes`) with Create's values;
+  - then ask the owner to retry shaft attachments in game (cogwheels, gearboxes, casings, brackets, machines).
+
 ## Not planned (decisions so far)
 
 - **Ponder** (`infrastructure/ponder`, `foundation/ponder`, ~26k lines): needs Catnip; the owner chose not to port Catnip.
