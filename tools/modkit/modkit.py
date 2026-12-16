@@ -1356,11 +1356,35 @@ def cmd_mapdb_build(a):
 
 
 def cmd_resfix(a):
-    """1.21.1 -> 26.1.2 resource fixes in place: recipe ingredients become strings / "#tag", and every item model
-    without an item definition gets assets/<ns>/items/<name>.json (26.1 needs one per item)."""
+    """1.21.1 -> 26.1.2 resource fixes in place: recipe ingredients become strings / "#tag", renamed common tags
+    (c:slimeballs), loot tables that drop minecraft:air lose that pool, and every item model without an item
+    definition gets assets/<ns>/items/<name>.json (26.1 needs one per item)."""
     root = os.path.abspath(a.resources)
     changed = made = 0
     data = os.path.join(root, 'data')
+    # 26.1.2 renamed / rejected these (both seen in Create's data): c:slimeballs -> c:slime_balls; a loot entry that
+    # drops minecraft:air no longer parses ("Item must not be minecraft:air"), so such a table gets no pools
+    renamed_tags = {'#c:slimeballs': '#c:slime_balls', 'c:slimeballs': 'c:slime_balls'}
+    for dp, _, fs in os.walk(data):
+        d = dp.replace(os.sep, '/')
+        for fn in fs:
+            if not fn.endswith('.json'): continue
+            p = os.path.join(dp, fn)
+            txt = open(p, encoding='utf8').read()
+            new = txt
+            for o, n in renamed_tags.items():
+                new = new.replace(f'"{o}"', f'"{n}"')
+            if '/loot_table' in d and '"minecraft:air"' in new:
+                try:
+                    j = json.loads(new)
+                    pools = [q for q in j.get('pools', []) if not all(e.get('name') == 'minecraft:air' for e in q.get('entries', [{}]))]
+                    if pools != j.get('pools'):
+                        j['pools'] = pools
+                        new = json.dumps(j, indent=2) + '\n'
+                except Exception: print('  unreadable', p)
+            if new != txt:
+                changed += 1
+                if not a.dry: open(p, 'w', encoding='utf8').write(new)
     for dp, _, fs in os.walk(data):
         if '/recipe' not in dp.replace(os.sep, '/') and '/recipes' not in dp.replace(os.sep, '/'): continue
         for fn in fs:
@@ -1387,7 +1411,7 @@ def cmd_resfix(a):
                 if not a.dry:
                     os.makedirs(os.path.dirname(dest), exist_ok=True)
                     json.dump({'model': {'type': 'minecraft:model', 'model': f'{ns}:item/{rel}'}}, open(dest, 'w'), indent=2)
-    print(f'{"would change" if a.dry else "changed"} {changed} recipe files, {"would add" if a.dry else "added"} {made} item definitions')
+    print(f'{"would change" if a.dry else "changed"} {changed} data files (recipes, renamed tags, air loot), {"would add" if a.dry else "added"} {made} item definitions')
 
 
 def cmd_addon_gap(a):
