@@ -114,5 +114,7 @@
     "tpl": "new net.minecraft.nbt.IntArrayTag(new int[]{{{0}.getX(), {0}.getY(), {0}.getZ()}})",
     "conf": 0.92,
     "why": "exactly what 1.21.1 writeBlockPos wrote (argument evaluated 3x)"
-  }
+  },
+  "net/minecraft/client/renderer/LevelRenderer.getLightColor:(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)I": {"tpl": "net.minecraft.client.renderer.LevelRenderer.getLightCoords({0}, {1})", "conf": 0.95, "why": "26.1: renamed getLightCoords(BlockAndLightGetter, BlockPos); same packed light (C4 pulley, belt, fan)"},
+  "net/minecraft/client/renderer/LevelRenderer.getLightColor:(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I": {"tpl": "net.minecraft.client.renderer.LevelRenderer.getLightCoords({0}, {2})", "conf": 0.92, "why": "26.1: the state overload needs a BrightnessGetter now; the (level, pos) one gives the same light for non-emissive blocks (C4 pulley)"}
 }

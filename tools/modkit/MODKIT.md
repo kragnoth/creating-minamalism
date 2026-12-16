@@ -27,7 +27,8 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 ## Commands (output: one line per finding `ERR|WRN CODE file:line message`; exit 1 if any ERR; `--max N`)
 | cmd | does |
 |---|---|
-| `check` | imports + sig + assets + holders (Holder-typed static fields like `SoundEvents.ITEM_BREAK` passed to `*Sound(` without `.value()`) + lang + json validity. Run before every delivery. |
+| `check` | imports + sig + assets + holders (Holder-typed static fields like `SoundEvents.ITEM_BREAK` passed to `*Sound(` without `.value()`) + lang + traps + json validity. Run before every delivery. |
+| `traps [FILES]` | (also in `check`) TRAP: code that compiles but is wrong, from `modkit_rules.json` entries marked `"check": true` (e.g. `axismap_flag`: a Direction passed to an axis-keyed shape map returns null). Add `"check": true` to a flag-only rule to make it a lint. |
 | `lang [--copy]` | WRN LANG_MISSING: lang keys the Java code uses (`CreateLang.translate("x")`, `.translate("x")` -> `<namespace>.x`; `Component.translatable("full.key")`) that `en_us.json` lacks, marked when the reference has them; `--copy` appends those (file formatting kept). Literal keys only (`"boiler." + label` is not seen). |
 | `env [PATH]` | links an env file (writes `.modkit_env.sh`) / shows the `MODKIT_*` paths in use. If the linked paths are not on this machine, `sig` and `wiring` (and so `check`) report one `ERR SKIPPED` line instead of false `UNRESOLVED` / recipe findings: run `env` again. |
 | `sig [files] [--only CODE,..]` | Java signature check (below). Whole project <1 s. |
@@ -49,7 +50,7 @@ Run from anywhere under the project (modkit.json is found upward) or `--cfg path
 | `convert SRC --out DIR --cp @cp.txt [--min 0.75]` | whole old-version source tree -> converted temp tree + `PORT_REPORT.md`: javac-exact resolution of every reference + mapdb edits by confidence + xform rules; leftovers marked `// PORT?` for the LLM. Start a port here. |
 | `addon-gap SRC` | Create addons: every Create / Catnip / Flywheel / Ponder / Registrate class the addon's source imports that the port lacks, grouped by Create system (`MISSING` = not ported yet; `NEVER` = no counterpart by design, with what to use instead). Catnip/Flywheel names that `tools/port_imports.py` maps count as available. Run it before porting an addon; see `docs/ADDON_GUIDE.md`. |
 | `needs Class.. [--grep] [--top N]` | stored per-class API-change data (`portdata/*.jsonl.gz`, built by `convert/usage.py REFS SRC OUT --summary MD --ported DIR`): changed members/classes a class of an indexed mod (Create 1.21.1) uses, with lines and replacements. |
-| `draft Class.. [--out DIR] [--report]` | extract the stored `convert` draft of an unported class (`portdata/*-drafts.tar.gz`). |
+| `draft Class.. [--out DIR] [--report]` | extract the stored `convert` draft of an unported class (`portdata/*-drafts.tar.gz`). Applies today's xform rules (`--no-xform` to skip). |
 | `resfix RESOURCES [--dry]` | 26.1 resource fixes in place: recipe ingredient objects -> strings / `"#tag"`, item definitions (`assets/<ns>/items/*.json`) for item models that lack one. |
 | `oldcp PROJECT --out cp.txt [--java-home J]` | compile classpath of a Gradle/ModDevGradle project (runs `createMinecraftArtifacts` first) for `convert --cp` / `errcount --cp`. |
 | `add-import FILE FQN.. [--dry]` | inserts imports at their sorted place in the matching group (java / org / com / rest) and moves nothing else; for hand edits to shared files (registries, `Create`, `AllPackets`), where `tidy-imports` would churn. |

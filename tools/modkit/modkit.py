@@ -872,6 +872,7 @@ RULES = [
     ('isclient', r'\b(\w+)\.isClientSide\b(?!\()', r'\1.isClientSide()', 'field -> method'),
     ('random', r'\b(level|world|worldIn)\.random\b(?!\()', r'\1.getRandom()', ''),
     ('iir_pass', r'ItemInteractionResult\.PASS_TO_DEFAULT_BLOCK_INTERACTION', 'InteractionResult.TRY_WITH_EMPTY_HAND', ''),
+    ('clone_item', r'getCloneItemStack\(BlockState (\w+), HitResult \w+, LevelReader (\w+), BlockPos (\w+),\s*Player (\w+)\)', r'getCloneItemStack(LevelReader \2, BlockPos \3, BlockState \1, boolean includeData, Player \4)', '26.1: IBlockExtension.getCloneItemStack(level, pos, state, includeData, player); drop the HitResult import (C3, C4)'),
     ('iir', r'\bItemInteractionResult\b', 'InteractionResult', 'also fix imports'),
     ('rl', r'\bResourceLocation\b', 'Identifier', 'net.minecraft.resources.Identifier'),
     ('write', r'void write\(CompoundTag (\w+), HolderLookup\.Provider \w+, boolean (\w+)\)', r'void write(ValueOutput \1, boolean \2)', 'NBT -> ValueOutput; fix body: getXOr(...)'),
@@ -1144,10 +1145,31 @@ def cmd_lang(a):
     return 0
 
 
+def cmd_traps(a):
+    """Known traps: flag-only rules in modkit_rules.json marked "check": true, run over the project's sources (code
+    that compiles but is wrong, e.g. a Direction passed to an axis-keyed shape map)."""
+    c = Cfg(a.cfg)
+    rp = os.path.join(c.root, 'modkit_rules.json')
+    traps = [r for r in json.load(open(rp))] if os.path.exists(rp) else []
+    traps = [(r['id'], re.compile(r['regex']), r.get('note', '')) for r in traps if r.get('check')]
+    lines = []
+    files = [os.path.abspath(f) for f in a.files] if getattr(a, 'files', None) else c.java_files()
+    for f in files:
+        text = open(f, encoding='utf8', errors='replace').read()
+        for tid, rx, note in traps:
+            for m in rx.finditer(text):
+                ln = text.count('\n', 0, m.start()) + 1
+                src = text[text.rfind('\n', 0, m.start()) + 1:m.start()].lstrip()
+                if src.startswith(('//', '*', '/*')) or '//' in src:
+                    continue  # comments
+                lines.append(f'ERR TRAP {c.rel(f)}:{ln} {tid}: {note}')
+    return out_lines(lines, a, 'traps')
+
+
 def cmd_check(a):
     rc = 0
     a.files = []; a.only = None
-    for fn in (cmd_imports, cmd_sig, cmd_assets, cmd_holders, cmd_lang):
+    for fn in (cmd_imports, cmd_sig, cmd_assets, cmd_holders, cmd_lang, cmd_traps):
         rc |= fn(a) or 0
     # json validity
     c = Cfg(a.cfg); bad = []
@@ -1404,12 +1426,40 @@ def cmd_needs(a):
             if len(x['changes']) > a.top: print(f"  ... {len(x['changes']) - a.top} more (--top)")
 
 
+def xform_tree_files(paths):
+    """Apply the built-in RULES + repo modkit_rules.json to .java files, as convert does: PORT notes are set aside
+    and dropped where a rule changed the line. Returns how many files changed."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    rules = list(RULES)
+    rp = os.path.join(here, '..', '..', 'modkit_rules.json')
+    if os.path.exists(rp):
+        for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
+    n = 0
+    for p in paths:
+        if not p.endswith('.java'): continue
+        txt = open(p, encoding='utf8').read()
+        lines = txt.split('\n')
+        notes = {}
+        for i, l in enumerate(lines):
+            k = l.find('  // PORT')
+            if k >= 0: notes[i] = l[k:]; lines[i] = l[:k]
+        code = '\n'.join(lines)
+        new, flags, applied = xform_text(code, rules)
+        nl = new.split('\n')
+        if len(nl) == len(lines):
+            nl = [l + (notes[i] if i in notes and l == lines[i] else '') for i, l in enumerate(nl)]
+        new = '\n'.join(nl)
+        if new != txt: open(p, 'w', encoding='utf8').write(new); n += 1
+    return n
+
+
 def cmd_draft(a):
     """Extract `modkit convert` drafts of unported classes from tools/modkit/portdata/*-drafts.tar.gz."""
     import glob, tarfile
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.abspath(a.out)
     n = 0
+    got = []
     for p in sorted(glob.glob(os.path.join(here, 'portdata', '*-drafts.tar.gz'))):
         with tarfile.open(p) as t:
             names = t.getnames()
@@ -1420,10 +1470,14 @@ def cmd_draft(a):
                     stem = m[:-5].removeprefix('./')
                     if stem == ql or stem.endswith('/' + ql) or (a.grep and ql.lower() in stem.lower()):
                         t.extract(m, out, filter='data'); n += 1
-                        print('draft:', os.path.join(out, m.removeprefix('./')))
+                        got.append(os.path.join(out, m.removeprefix('./')))
+                        print('draft:', got[-1])
             if a.report:
                 t.extract('./PORT_REPORT.md' if './PORT_REPORT.md' in names else 'PORT_REPORT.md', out, filter='data')
     if not n: print('no draft (already ported, or no such class)')
+    elif not a.no_xform:
+        # the tarball was converted with the rules of its day: apply today's (fixes learned since then)
+        print(f'xform rules (current) changed {xform_tree_files(got)} of {len(got)} drafts')
 
 
 def cmd_convert(a):
@@ -1440,29 +1494,7 @@ def cmd_convert(a):
     subprocess.run([java, os.path.join(here, 'convert', 'Resolve.java'), refs, cp, src], check=True)
     subprocess.run([sys.executable, os.path.join(here, 'convert', 'convert.py'), refs, src, out, '--min', str(a.min)], check=True)
     if not a.no_xform:
-        rules = list(RULES)
-        rp = os.path.join(here, '..', '..', 'modkit_rules.json')
-        if os.path.exists(rp):
-            for r in json.load(open(rp)): rules.append((r['id'], r['regex'], r.get('repl'), r.get('note', '')))
-        n = 0
-        for dp, _, fs in os.walk(out):
-            for fn in fs:
-                if not fn.endswith('.java'): continue
-                p = os.path.join(dp, fn)
-                txt = open(p, encoding='utf8').read()
-                # rules see code only: PORT notes are set aside, and dropped where a rule changed the line
-                lines = txt.split('\n')
-                notes = {}
-                for i, l in enumerate(lines):
-                    k = l.find('  // PORT')
-                    if k >= 0: notes[i] = l[k:]; lines[i] = l[:k]
-                code = '\n'.join(lines)
-                new, flags, applied = xform_text(code, rules)
-                nl = new.split('\n')
-                if len(nl) == len(lines):
-                    nl = [l + (notes[i] if i in notes and l == lines[i] else '') for i, l in enumerate(nl)]
-                new = '\n'.join(nl)
-                if new != txt: open(p, 'w', encoding='utf8').write(new); n += 1
+        n = xform_tree_files([os.path.join(dp, fn) for dp, _, fs in os.walk(out) for fn in fs])
         print(f'xform rules changed {n} files')
     os.remove(refs)
     print(f'converted tree: {out}  (finish: grep -rn "// PORT" {out}; report {os.path.join(out, "PORT_REPORT.md")})')
@@ -1872,7 +1904,7 @@ def main():
     p.add_argument('--into', help='java root for drafts (default: first project java root)'); p.add_argument('--force', action='store_true')
     p.add_argument('--width', type=int, default=220); p.set_defaults(f=cmd_port)
     p = sp.add_parser('migrate', parents=[com]); p.add_argument('files', nargs='+'); p.add_argument('--out', help='write copies with confident renames applied'); p.set_defaults(f=cmd_migrate)
-    p = sp.add_parser('draft', parents=[com], help='extract stored convert drafts of unported classes'); p.add_argument('classes', nargs='+'); p.add_argument('--out', default='/tmp/drafts'); p.add_argument('--grep', action='store_true'); p.add_argument('--report', action='store_true'); p.set_defaults(f=cmd_draft)
+    p = sp.add_parser('draft', parents=[com], help='extract stored convert drafts of unported classes'); p.add_argument('classes', nargs='+'); p.add_argument('--no-xform', action='store_true', help='keep the stored draft as converted (skip today\'s xform rules)'); p.add_argument('--out', default='/tmp/drafts'); p.add_argument('--grep', action='store_true'); p.add_argument('--report', action='store_true'); p.set_defaults(f=cmd_draft)
     p = sp.add_parser('addon-gap', parents=[com], help='Create/Catnip/Flywheel/Ponder classes an addon imports that the port lacks'); p.add_argument('src'); p.set_defaults(f=cmd_addon_gap)
     p = sp.add_parser('needs', parents=[com], help='stored API-change list for a class of an indexed mod (Create...)'); p.add_argument('classes', nargs='+'); p.add_argument('--top', type=int, default=40); p.add_argument('--limit', type=int, default=5); p.add_argument('--grep', action='store_true'); p.set_defaults(f=cmd_needs)
     p = sp.add_parser('resfix', parents=[com], help='26.1 resource fixes: recipe ingredients, item definitions'); p.add_argument('resources'); p.add_argument('--dry', action='store_true'); p.set_defaults(f=cmd_resfix)
@@ -1897,6 +1929,7 @@ def main():
     p.add_argument('--skip', help='regex of classes not to port'); p.add_argument('--deps', help='regex of dependency (d1+) classes to port too')
     p.set_defaults(f=cmd_task)
     p = sp.add_parser('wiring', parents=[com], help='recipe sync / JEI coverage, client tickers'); p.set_defaults(f=cmd_wiring)
+    p = sp.add_parser('traps', parents=[com], help='known compile-but-wrong patterns (modkit_rules.json entries with "check": true)'); p.add_argument('files', nargs='*'); p.set_defaults(f=cmd_traps)
     p = sp.add_parser('selftest', parents=[com]); p.set_defaults(f=cmd_selftest)
     p = sp.add_parser('env', parents=[com], help='link the kit env.sh (writes .modkit_env.sh) / show MODKIT_* paths'); p.add_argument('path', nargs='?'); p.set_defaults(f=cmd_env)
     p = sp.add_parser('lang', parents=[com], help='lang keys used in code but missing from en_us.json'); p.add_argument('--copy', action='store_true', help='add the missing keys the reference has'); p.set_defaults(f=cmd_lang)

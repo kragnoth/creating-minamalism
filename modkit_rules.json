@@ -162,6 +162,18 @@
     "note": "ItemStack.getDescriptionId is gone: getItemName() / getHoverName()"
   },
   {
+    "id": "playonserver_vp",
+    "regex": "\\b(AllSoundEvents\\.\\w+)\\.playOnServer\\(\\s*([\\w.()]+),\\s*([\\w.()]+),\\s*([^,()]+),\\s*([^,()]+)\\)",
+    "repl": "\\2.playSound(null, \\3, \\1.get(), SoundSource.BLOCKS, \\4, \\5)",
+    "note": "Create SoundEntry.playOnServer(level, pos, vol, pitch) -> vanilla playSound; import net.minecraft.sounds.SoundSource (C3)"
+  },
+  {
+    "id": "playonserver_2",
+    "regex": "\\b(AllSoundEvents\\.\\w+)\\.playOnServer\\(\\s*([\\w.()]+),\\s*([\\w.()]+)\\s*\\)",
+    "repl": "\\2.playSound(null, \\3, \\1.get(), SoundSource.BLOCKS, 1, 1)",
+    "note": "Create SoundEntry.playOnServer(level, pos) -> vanilla playSound; import net.minecraft.sounds.SoundSource (C3)"
+  },
+  {
     "id": "playonserver",
     "regex": "\\.playOnServer\\(",
     "repl": null,
@@ -256,6 +268,12 @@
     "regex": "(\\w+)\\.put\\((\\\"[^\\\"]+\\\"), (\\w+)\\.serializeNBT\\(\\w+\\)\\)",
     "repl": "\\3.serialize(\\1.child(\\2))",
     "note": "transfer-API handlers save into a ValueOutput child"
+  },
+  {
+    "id": "nbt_contains_ternary",
+    "regex": "\\b(\\w+)\\.contains\\(\\\"([^\\\"]+)\\\"\\)\\s*\\?\\s*\\1\\.get(\\w+)Or\\(\\\"\\2\\\",\\s*[^()]*?\\)\\s*:\\s*(-?[\\w.]+)",
+    "repl": "\\1.get\\3Or(\\\"\\2\\\", \\4)",
+    "note": "ValueInput: x.contains(k) ? x.getTOr(k, d) : def -> x.getTOr(k, def) (C3)"
   },
   {
     "id": "nbt_contains",
@@ -391,9 +409,15 @@
   },
   {
     "id": "isvirtual_false",
-    "regex": "\\bisVirtual\\(\\)",
+    "regex": "(?:\\b\\w+\\.)?\\bisVirtual\\(\\)",
     "repl": "false",
-    "note": "port: no ponder, never virtual"
+    "note": "port: no ponder, never virtual; also eats the receiver (be.isVirtual() -> false, not be.false) (C4)"
+  },
+  {
+    "id": "dot_false",
+    "regex": "\\b\\w+\\.false\\b",
+    "repl": "false",
+    "note": "cleanup: 'be.false' from the old isVirtual rule in stored drafts (C4)"
   },
   {
     "id": "isin_call",
@@ -702,13 +726,58 @@
     "note": "Create addons: CTModel (BakedModel wrapper) -> the port's CTBlockStateModel (same (model, behaviour) constructor); prefer AllCTBehaviours.connectedTextures"
   },
   {
-    "id": "ctmodel",
-    "regex": "(?<![\\w.])CTModel\\b",
-    "repl": "CTBlockStateModel",
-    "note": "see ctmodel_import",
     "id": "renderShape_animated",
     "regex": "RenderShape\\.ENTITYBLOCK_ANIMATED",
     "repl": "RenderShape.INVISIBLE",
     "note": "26.1.2: RenderShape is MODEL / INVISIBLE only; Create's ENTITYBLOCK_ANIMATED (model drawn by the renderer) is INVISIBLE"
+  },
+  {
+    "id": "defstate_static",
+    "regex": "(?<![\\w.])([A-Z][A-Z0-9_]{2,})\\.getDefaultState\\(\\)",
+    "repl": "\\1.get().defaultBlockState()",
+    "note": "statically imported BlockEntry (import static AllBlocks.X) (C3)"
+  },
+  {
+    "id": "has_ref",
+    "regex": "\\b(AllBlocks\\.\\w+)::has\\b",
+    "repl": "st -> st.is(\\1.get())",
+    "note": "BlockEntry::has method reference (C3)"
+  },
+  {
+    "id": "assembly_ex_write",
+    "regex": "\\bAssemblyException\\.write\\((\\w+),\\s*\\w+,\\s*",
+    "repl": "AssemblyException.write(\\1, ",
+    "note": "port: AssemblyException.write(ValueOutput, e) in block entities (C3)"
+  },
+  {
+    "id": "assembly_ex_read",
+    "regex": "\\bAssemblyException\\.read\\((\\w+),\\s*\\w+\\)",
+    "repl": "AssemblyException.read(\\1)",
+    "note": "port: AssemblyException.read(ValueInput) in block entities (C3)"
+  },
+  {
+    "id": "axismap_y",
+    "regex": "\\b(\\w+_VOXEL_POLE|SMALL_GEAR|LARGE_GEAR)\\.get\\(Direction\\.(?:UP|DOWN)\\)",
+    "repl": "\\1.get(Direction.Axis.Y)",
+    "note": "port: these AllShapes are Map<Axis, VoxelShape>; Map.get(Direction) compiles but returns null and crashes block-state init (C4 rope)"
+  },
+  {
+    "id": "axismap_x",
+    "regex": "\\b(\\w+_VOXEL_POLE|SMALL_GEAR|LARGE_GEAR)\\.get\\(Direction\\.(?:EAST|WEST)\\)",
+    "repl": "\\1.get(Direction.Axis.X)",
+    "note": "see axismap_y"
+  },
+  {
+    "id": "axismap_z",
+    "regex": "\\b(\\w+_VOXEL_POLE|SMALL_GEAR|LARGE_GEAR)\\.get\\(Direction\\.(?:NORTH|SOUTH)\\)",
+    "repl": "\\1.get(Direction.Axis.Z)",
+    "note": "see axismap_y"
+  },
+  {
+    "id": "axismap_flag",
+    "regex": "\\b(?:\\w+_VOXEL_POLE|SMALL_GEAR|LARGE_GEAR)\\.get\\((?![^;]*(?i:axis))",
+    "repl": null,
+    "note": "port: Map<Axis, VoxelShape>; pass an Axis (a Direction compiles and returns null) (C4)",
+    "check": true
   }
 ]

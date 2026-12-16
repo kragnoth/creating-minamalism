@@ -40,7 +40,7 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
   `shouldChangedStateKeepBlockEntity(oldState)` on the new block, and register the BE type for both blocks.
 - `onPlace` runs before the BE exists, but `level.getBlockEntity(pos)` creates it lazily.
 - `entityInside(state, level, pos, entity, InsideBlockEffectApplier, boolean)`;
-  `getCloneItemStack(LevelReader, pos, state, boolean includeData)`; `updateEntityMovementAfterFallOn(BlockGetter, Entity)`.
+  `getCloneItemStack(LevelReader, pos, state, boolean includeData)` (NeoForge's `IBlockExtension` overload adds `, Player`; xform rule `clone_item`); `updateEntityMovementAfterFallOn(BlockGetter, Entity)`.
 - `RenderShape` is only `MODEL` / `INVISIBLE`. `Block.codec()` is optional (concrete).
 - `LevelReader` extends `BlockAndLightGetter`, not `BlockAndTintGetter`: helpers that take a level in `updateShape`
   should take `BlockGetter` / `LevelReader`.
@@ -54,6 +54,12 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
   Create's `isVirtual()` (ponder) checks fall away: `level.isClientSide && !isVirtual()` is `level.isClientSide()`.
   `modkit check` (wiring) warns on a `getTicker` override that re-adds a tick (`TICKER_OVERRIDE`). A `getTicker`
   override that returns `null` for some states and otherwise `IBE.super.getTicker` is fine (blaze burner).
+- **Shape maps are axis-keyed**: the port's `AllShapes.*_VOXEL_POLE` / `*_GEAR` are `Map<Axis, VoxelShape>`, Create's
+  are `VoxelShaper`s. `Create: FOUR_VOXEL_POLE.get(Direction.UP)` still compiles (`Map.get(Object)`) but returns
+  `null`, and a null shape crashes block-state init at load (C4 rope). Pass `Direction.Axis.Y` / `state.getValue(AXIS)`.
+  xform rules `axismap_*` rewrite it; `modkit traps` (part of `check`) flags any left over.
+- Sounds: `AllSoundEvents` entries are `DeferredHolder`s, no `playOnServer`: `level.playSound(null, pos, X.get(),
+  SoundSource.BLOCKS, vol, pitch)` (xform `playonserver_*`).
 - `IBE` has Create's `withBlockEntityDo` / `onBlockEntityUse` / `getBlockEntityOptional` helpers.
 - The port's wrench acts in `onItemUseFirst` (before `useItemOn`): wrench logic goes in `IWrenchable.onWrenched`.
 
@@ -95,7 +101,9 @@ Mechanical renames are automated: `modkit xform <CreateFile.java> --out /tmp/x` 
 - BERs are extract -> render state -> submit: `BlockEntityRenderer<BE, State>` with `createRenderState`,
   `extractRenderState(be, state, partialTicks, cameraPos, crumbling)`, `submit(state, PoseStack,
   SubmitNodeCollector, CameraRenderState)` (`net.minecraft.client.renderer.state.level.CameraRenderState`).
-  Culling: `getRenderBoundingBox(BE)`; `shouldRenderOffScreen`.
+  Culling: `getRenderBoundingBox(BE)`; `shouldRenderOffScreen()` (no args); `getViewDistance()`.
+  Light for a part drawn away from the BE (rope segments, belt items): `LevelRenderer.getLightCoords(level, pos)`
+  in `extractRenderState` (was `getLightColor`; template). Keep per-part light in the render state, `submit` has no level.
 - Kinetic parts: `KineticBlockEntityRenderer.submitPart / submitPartial`; partials authored facing SOUTH.
   Partials: `AllPartialModels.block(path)` + `CachedBuffers.partial(partial, state).light(l).submit(ms, collector)`.
 - Items: `ItemModelResolver.updateForTopItem(renderState, stack, ItemDisplayContext, level, null, 0)` then

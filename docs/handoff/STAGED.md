@@ -30,6 +30,13 @@ handoff/<id>/
    answers). Never commit changes under `src/` on the branch.
 2. **New files** go in `port/` at their real path. Drafts: `$M port <Create class> --into handoff/<id>/port/src/main/java`
    (`M="python3 tools/modkit/modkit.py"`), then fix by hand, using `ref/fly` for the 26.1 shape.
+   `$M draft <Class> --out DIR` (stored convert draft + today's xform rules) is often the better start: it is
+   Create's own code. `ref/fly` is a different port (`com.zurrtum.create`, split client/server classes, 50-160
+   lines off per file), so use it for 26.1 API shapes, not to copy whole files.
+   - Registrations, shapes and builder calls Create makes in `AllBlocks` / `AllShapes` (Registrate) are not in
+     `ref/create` per block: read them from the Create jar with `javap -c -p` on `AllBlocks` / `AllShapes`.
+   - A long block of new code for an existing file (a Contraption method, say) goes in `handoff/<id>/snippets/`
+     and `apply.py` inserts it from there, so `apply.py` stays readable.
 3. **Edits to existing files** are only ever `apply.py` operations (`tools/stagekit.py`):
    `insert_after` / `insert_before` (anchor = a unique literal line, or `re:` pattern), `replace` (old text must
    occur once; the new text must be distinctive), `add_import`, `merge_json`, `add_tag`, `delete` (only with
@@ -47,6 +54,8 @@ handoff/<id>/
    cd /tmp/wt-<id> && ./gradlew -q compileJava 2>&1 | grep -c "error:"   # 0
    python3 tools/modkit/modkit.py check             # (in the worktree) errors 0
    ```
+   Only ever bring files in with `apply.py`: never `rsync` / `cp` `port/` into the worktree. `copy_tree` *merges*
+   `lang/en_us.json` and tag files, a plain copy overwrites them (hundreds of false `LANG_MISSING`).
    Recreate the worktree from `origin/main` whenever main moves, so you test against what the owner will merge
    onto. Only `compileJava`: no `runClient`, `runServer`, `build` or jars.
 5. **Dependencies**: if your job depends on another staged job that isn't on main yet, apply that job's
