@@ -16,7 +16,7 @@ Staged job D6, merged with its `apply.py` (0 conflicts, idempotent on a second r
   stairs, slabs), creative tab entries before Create's stones.
 - **D6 roof textures:** connected tops like Create (`RoofBlockCTBehaviour`, ROOF / ROOF_STAIR sheets per weather state in
   `AllSpriteShifts.COPPER_SHINGLES` / `COPPER_TILES`, wired in `AllCTBehaviours`; the 8 `*_top_connected` textures from
-  Create 6.0.10). Shingles, tiles, slabs and upright stairs join across neighbouring copper roof blocks. Not tested in game yet.
+  Create 6.0.10). Shingles, tiles, slabs and upright stairs join across neighbouring copper roof blocks. Tested in game by the owner (2026-12-16).
   `modkit check` reports the 48 ids as unknown because they are built in a loop (its scanner reads literals only).
 
 ## Unreleased - Contraption hooks (C2f, C2b, C2t, C2m) and decoration palettes (D4, D5)
