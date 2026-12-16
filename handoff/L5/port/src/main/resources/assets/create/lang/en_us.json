@@ -1,0 +1,19 @@
+{
+  "block.create.black_nixie_tube": "Black Nixie Tube",
+  "block.create.blue_nixie_tube": "Blue Nixie Tube",
+  "block.create.brown_nixie_tube": "Brown Nixie Tube",
+  "block.create.cyan_nixie_tube": "Cyan Nixie Tube",
+  "block.create.display_link": "Display Link",
+  "block.create.gray_nixie_tube": "Gray Nixie Tube",
+  "block.create.green_nixie_tube": "Green Nixie Tube",
+  "block.create.light_blue_nixie_tube": "Light Blue Nixie Tube",
+  "block.create.light_gray_nixie_tube": "Light Gray Nixie Tube",
+  "block.create.lime_nixie_tube": "Lime Nixie Tube",
+  "block.create.magenta_nixie_tube": "Magenta Nixie Tube",
+  "block.create.nixie_tube": "Nixie Tube",
+  "block.create.pink_nixie_tube": "Pink Nixie Tube",
+  "block.create.purple_nixie_tube": "Purple Nixie Tube",
+  "block.create.red_nixie_tube": "Red Nixie Tube",
+  "block.create.white_nixie_tube": "White Nixie Tube",
+  "block.create.yellow_nixie_tube": "Yellow Nixie Tube"
+}

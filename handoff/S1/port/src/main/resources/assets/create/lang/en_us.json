@@ -1,0 +1,20 @@
+{
+  "block.create.schematic_table": "Schematic Table",
+  "block.create.schematic_table.tooltip.behaviour1": "Uploads a chosen File from your Schematics Folder.",
+  "block.create.schematic_table.tooltip.condition1": "When given an Empty Schematic",
+  "block.create.schematic_table.tooltip.summary": "Writes saved Schematics onto an _Empty Schematic_.",
+  "item.create.empty_schematic": "Empty Schematic",
+  "item.create.empty_schematic.tooltip.summary": "Used as a recipe ingredient and for writing at the _Schematic Table_.",
+  "item.create.schematic": "Schematic",
+  "item.create.schematic.tooltip.behaviour1": "Can be positioned using the Tools on Screen.",
+  "item.create.schematic.tooltip.behaviour2": "Opens an _Interface_ for entering exact _Coordinates_.",
+  "item.create.schematic.tooltip.condition1": "When Held",
+  "item.create.schematic.tooltip.condition2": "R-Click while Sneaking",
+  "item.create.schematic.tooltip.summary": "Holds a structure to be positioned and placed into the world. Position the Hologram as desired and use a _Schematicannon_ to build it.",
+  "item.create.schematic_and_quill": "Schematic And Quill",
+  "item.create.schematic_and_quill.tooltip.behaviour1": "Select two _corner points_ using _R-Click_. Hold _Ctrl_ and Scroll to select locations mid-air.",
+  "item.create.schematic_and_quill.tooltip.behaviour2": "_Ctrl-Scroll_ on the faces to adjust the size, then R-Click again to Save.",
+  "item.create.schematic_and_quill.tooltip.condition1": "Creating a selection",
+  "item.create.schematic_and_quill.tooltip.condition2": "Adjusting and Saving",
+  "item.create.schematic_and_quill.tooltip.summary": "Used for _saving a Structure_ in your world to a _.nbt file_."
+}

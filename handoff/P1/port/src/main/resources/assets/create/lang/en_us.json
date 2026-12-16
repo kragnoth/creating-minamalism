@@ -1,0 +1,8 @@
+{
+  "block.create.packager": "Packager",
+  "block.create.repackager": "Re-Packager",
+  "item.create.package_filter": "Package Filter",
+  "item.create.package_filter.tooltip.behaviour1": "Opens the _configuration interface_.",
+  "item.create.package_filter.tooltip.condition1": "When R-Clicked",
+  "item.create.package_filter.tooltip.summary": "_Matches packaged items_ by their targeted _address_. Can be used in _Filter Slots_ of Create's Components"
+}

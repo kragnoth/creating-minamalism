@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "create:wooden_bracket",
+      "required": false
+    },
+    {
+      "id": "create:metal_bracket",
+      "required": false
+    }
+  ]
+}

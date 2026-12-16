@@ -1,6 +1,6 @@
 # Staged hand-off jobs (apply-script protocol)
 
-For the jobs under `handoff/<id>/` with a `PROGRESS.md` (R1a, R1b, C1s1, C1s2, C1s3, C2d, C2v). The owner tests
+For the jobs under `handoff/<id>/` with a `PROGRESS.md` (list: [`ROADMAP.md`](ROADMAP.md)). The owner tests
 each job and then merges it **by running its `apply.py` on main**, not by merging the branch. Every edit to an
 existing file is a scripted, idempotent operation, so jobs merged in any order on top of each other don't lose
 each other's lines.

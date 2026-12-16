@@ -1,0 +1,16 @@
+{
+  "block.create.andesite_bars": "Andesite Bars",
+  "block.create.andesite_ladder": "Andesite Ladder",
+  "block.create.andesite_scaffolding": "Andesite Scaffolding",
+  "block.create.brass_bars": "Brass Bars",
+  "block.create.brass_ladder": "Brass Ladder",
+  "block.create.brass_scaffolding": "Brass Scaffolding",
+  "block.create.copper_bars": "Copper Bars",
+  "block.create.copper_ladder": "Copper Ladder",
+  "block.create.copper_scaffolding": "Copper Scaffolding",
+  "block.create.metal_bracket": "Metal Bracket",
+  "block.create.metal_bracket.tooltip.summary": "_Decorate_ your _Shafts, Cogwheels_ and _Pipes_ with an industrial and sturdy bit of reinforcement.",
+  "block.create.weathered_iron_block": "Block of Weathered Iron",
+  "block.create.wooden_bracket": "Wooden Bracket",
+  "block.create.wooden_bracket.tooltip.summary": "_Decorate_ your _Shafts, Cogwheels_ and _Pipes_ with a cozy and wooden bit of reinforcement."
+}

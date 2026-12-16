@@ -1,0 +1,4 @@
+{
+  "block.create.nozzle": "Nozzle",
+  "block.create.nozzle.tooltip.summary": "Attach to the front of an _Encased Fan_ to distribute its effect on Entities in _all directions_."
+}

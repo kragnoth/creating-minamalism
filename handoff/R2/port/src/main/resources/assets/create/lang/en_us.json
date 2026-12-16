@@ -1,0 +1,8 @@
+{
+  "block.create.analog_lever": "Analog Lever",
+  "block.create.powered_latch": "Powered Latch",
+  "block.create.powered_toggle_latch": "Powered Toggle Latch",
+  "block.create.pulse_extender": "Pulse Extender",
+  "block.create.pulse_repeater": "Pulse Repeater",
+  "block.create.pulse_timer": "Pulse Timer"
+}

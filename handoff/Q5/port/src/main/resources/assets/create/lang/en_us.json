@@ -1,0 +1,8 @@
+{
+  "item.create.crafting_blueprint": "Crafting Blueprint",
+  "item.create.crafting_blueprint.behaviour1": "Opens a _Crafting_ _menu_ allowing you to _configure_ a _recipe_ and items to display.",
+  "item.create.crafting_blueprint.behaviour2": "_Applies_ the _configured_ _recipe_ with matching Ingredients found in your _Inventory_. _Sneak_ to craft up to a _Stack_ of items.",
+  "item.create.crafting_blueprint.condition1": "R-Click empty Slot",
+  "item.create.crafting_blueprint.condition2": "R-Click configured Slot",
+  "item.create.crafting_blueprint.tooltip.summary": "_Placed_ on a wall, it can be used to _specify_ _ingredient_ _arrangements_ for easier manual crafting. Each slot represents a Recipe."
+}

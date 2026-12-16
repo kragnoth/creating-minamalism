@@ -1,0 +1,8 @@
+{
+  "item.create.extendo_grip": "Extendo Grip",
+  "item.create.extendo_grip.tooltip.behaviour1": "Increases _reach distance_ of items used in the _Main-Hand_.",
+  "item.create.extendo_grip.tooltip.behaviour2": "_No_ _Durability_ will be used. Instead, _Air_ _pressure_ is drained from the Tank",
+  "item.create.extendo_grip.tooltip.condition1": "When in Off-Hand",
+  "item.create.extendo_grip.tooltip.condition2": "While wearing Backtank",
+  "item.create.extendo_grip.tooltip.summary": "Greatly _increases reach distance_ of the wielder. Can be powered with _Air_ _Pressure_ from a _Backtank_"
+}

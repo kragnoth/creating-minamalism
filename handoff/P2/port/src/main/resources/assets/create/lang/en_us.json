@@ -1,0 +1,19 @@
+{
+  "block.create.black_postbox": "Black Postbox",
+  "block.create.blue_postbox": "Blue Postbox",
+  "block.create.brown_postbox": "Brown Postbox",
+  "block.create.cyan_postbox": "Cyan Postbox",
+  "block.create.gray_postbox": "Gray Postbox",
+  "block.create.green_postbox": "Green Postbox",
+  "block.create.light_blue_postbox": "Light Blue Postbox",
+  "block.create.light_gray_postbox": "Light Gray Postbox",
+  "block.create.lime_postbox": "Lime Postbox",
+  "block.create.magenta_postbox": "Magenta Postbox",
+  "block.create.orange_postbox": "Orange Postbox",
+  "block.create.package_frogport": "Package Frogport",
+  "block.create.pink_postbox": "Pink Postbox",
+  "block.create.purple_postbox": "Purple Postbox",
+  "block.create.red_postbox": "Red Postbox",
+  "block.create.white_postbox": "White Postbox",
+  "block.create.yellow_postbox": "Yellow Postbox"
+}

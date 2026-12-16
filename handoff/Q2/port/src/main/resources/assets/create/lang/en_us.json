@@ -1,0 +1,8 @@
+{
+  "item.create.potato_cannon": "Potato Cannon",
+  "item.create.potato_cannon.tooltip.behaviour1": "_Shoots_ a suitable item from your _Inventory_.",
+  "item.create.potato_cannon.tooltip.behaviour2": "_No_ _Durability_ will be used. Instead, _Air_ _pressure_ is drained from the Tank",
+  "item.create.potato_cannon.tooltip.condition1": "When R-Clicked",
+  "item.create.potato_cannon.tooltip.condition2": "While wearing Backtank",
+  "item.create.potato_cannon.tooltip.summary": "Launches your home-grown vegetables at Enemies. Can be powered with _Air_ _Pressure_ from a _Backtank_"
+}

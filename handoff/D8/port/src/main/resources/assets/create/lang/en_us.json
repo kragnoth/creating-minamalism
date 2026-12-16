@@ -1,0 +1,9 @@
+{
+  "block.create.andesite_door": "Andesite Door",
+  "block.create.brass_door": "Brass Door",
+  "block.create.copper_door": "Copper Door",
+  "block.create.framed_glass_door": "Framed Glass Door",
+  "block.create.framed_glass_trapdoor": "Framed Glass Trapdoor",
+  "block.create.train_door": "Train Door",
+  "block.create.train_trapdoor": "Train Trapdoor"
+}

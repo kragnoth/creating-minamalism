@@ -6,7 +6,9 @@ and tools apply here.
 Tool map for every agent: `AGENTS.md` at the repo root. `$M map <Member>` answers "what replaced X in 26.1.2"
 without reading sources.
 
-**Staged jobs** (a `handoff/<id>/` folder with `PROGRESS.md`: R1a, R1b, C1s1, C1s2, C1s3, C2d, C2v, E1) follow
+**Remaining work:** every planned job is listed in [`ROADMAP.md`](ROADMAP.md) (staged, `handoff/<id>/`).
+
+**Staged jobs** (a `handoff/<id>/` folder with `PROGRESS.md`) follow
 [`STAGED.md`](STAGED.md) instead of the steps below: the output is `port/` + an idempotent `apply.py`, the owner
 tests and merges by running it, and progress is checkpointed so a job can span several agents.
 
@@ -67,7 +69,7 @@ merge cleanly.
 | C2a | Any mod's storage as contraption storage, port addition behind `mountAnyStorage` (staged; folder removed after merge; notes in `impl/contraption/storage/SnapshotMountedStorageType`) | ~0.3k | C1s2 | merged |
 | C1c | Entity collision with contraptions (staged; folder removed after merge) | ~0.6k | C1a | merged, tested in game |
 | E1 | Copper and netherite diving gear: helmets, backtanks (block + worn), boots, air HUD; port additions: netherite lava visuals, boot-weight toggle key (staged; folder removed after merge) | ~1.7k | - | merged, tested in game |
-| C1b | Riding and seats (passengers, SeatEntity, mount / dismount); storage / interaction is C1s1-C1s3, collision C1c | ~0.5k | C1c | to plan |
-| C2 | [Contraption hooks for ported blocks (saw, deployer, funnel, basin, burner, tank, vault, depot)](C2-contraption-hooks.md) | ~1.6k | C0, C1 (core, not written) | blocked |
+| C1b | Seats and riding: staged job [`handoff/C1b`](../../handoff/C1b/README.md) | ~0.6k | C1c | open (staged) |
+| C2 | Contraption hooks for ported blocks | ~1.6k | - | superseded: C2d, C2v merged; the rest are staged jobs C2f, C2b, C2t, C2m ([ROADMAP](ROADMAP.md)) |
 
 Done and removed: B1 brass materials, B2 brass funnel, G1 gearshift / clutch, D1-D3 deployer, T1 connected textures, V1 item vault, C1 chain drives, M0 shared UI / packets, M1 steam engine + boiler (see the changelogs).

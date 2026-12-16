@@ -1,0 +1,10 @@
+{
+  "item.create.handheld_worldshaper": "Creative Worldshaper",
+  "item.create.handheld_worldshaper.tooltip.behaviour1": "_Targeted block_ will become the _material_ placed by the shaper.",
+  "item.create.handheld_worldshaper.tooltip.behaviour2": "Applies currently selected _Brush_ and _Tool_ at the targeted location.",
+  "item.create.handheld_worldshaper.tooltip.behaviour3": "Opens the _Configuration Interface_",
+  "item.create.handheld_worldshaper.tooltip.condition1": "L-Click at Block",
+  "item.create.handheld_worldshaper.tooltip.condition2": "R-Click at Block",
+  "item.create.handheld_worldshaper.tooltip.condition3": "R-Click while Sneaking",
+  "item.create.handheld_worldshaper.tooltip.summary": "_Creative mode_ tool for large-scale _landscaping_ from a distance."
+}

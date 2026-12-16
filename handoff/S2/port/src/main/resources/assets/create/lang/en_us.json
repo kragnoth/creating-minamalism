@@ -1,0 +1,6 @@
+{
+  "block.create.schematicannon": "Schematicannon",
+  "block.create.schematicannon.tooltip.behaviour1": "Opens the _Interface_",
+  "block.create.schematicannon.tooltip.condition1": "When R-Clicked",
+  "block.create.schematicannon.tooltip.summary": "Shoots blocks to recreate a deployed _Schematic_ in the World. Uses items from adjacent Inventories and _Gunpowder_ as fuel."
+}

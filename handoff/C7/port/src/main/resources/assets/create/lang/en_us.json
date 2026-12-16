@@ -1,0 +1,9 @@
+{
+  "block.create.cart_assembler": "Cart Assembler",
+  "block.create.minecart_anchor": "Minecart Anchor",
+  "item.create.chest_minecart_contraption": "Chest Minecart Contraption",
+  "item.create.furnace_minecart_contraption": "Furnace Minecart Contraption",
+  "item.create.minecart_contraption": "Minecart Contraption",
+  "item.create.minecart_coupling": "Minecart Coupling",
+  "item.create.minecart_coupling.tooltip.summary": "_Chains_ together individual _Minecarts_, causing them to move as a group."
+}

@@ -1,0 +1,4 @@
+{
+  "block.create.controller_rail": "Controller Rail",
+  "block.create.controller_rail.tooltip.summary": "A _uni-directional_ powered rail with _variable speed_, controlled by the _signal strength_ supplied to it."
+}

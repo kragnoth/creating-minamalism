@@ -1,0 +1,8 @@
+{
+  "item.create.wand_of_symmetry": "Wand Of Symmetry",
+  "item.create.wand_of_symmetry.tooltip.behaviour1": "_Creates_ or _Moves_ its Mirror. _Sneak_ while using to open the _Configuration Interface_",
+  "item.create.wand_of_symmetry.tooltip.behaviour2": "_Removes_ the active Mirror",
+  "item.create.wand_of_symmetry.tooltip.condition1": "When used on a Surface",
+  "item.create.wand_of_symmetry.tooltip.condition2": "When used with no target",
+  "item.create.wand_of_symmetry.tooltip.summary": "_Mirrors Block placement_ while present in any _Hotbar Slot_."
+}

@@ -1,0 +1,13 @@
+{
+  "block.create.lectern_controller": "Lectern Controller",
+  "item.create.linked_controller": "Linked Controller",
+  "item.create.linked_controller.tooltip.behaviour1": "_Toggles_ the controller. _Movement_ _controls_ are taken over while its active.",
+  "item.create.linked_controller.tooltip.behaviour2": "Opens the manual _Configuration Interface_.",
+  "item.create.linked_controller.tooltip.behaviour3": "Enables _Bind Mode_, press one of the _six controls_ to bind it to the _Links' Frequency_.",
+  "item.create.linked_controller.tooltip.behaviour4": "Places the Controller into the Lectern for easy activation. (R-Click while Sneaking to retrieve it)",
+  "item.create.linked_controller.tooltip.condition1": "R-Click",
+  "item.create.linked_controller.tooltip.condition2": "R-Click while Sneaking",
+  "item.create.linked_controller.tooltip.condition3": "R-Click on Redstone Link Receiver",
+  "item.create.linked_controller.tooltip.condition4": "R-Click on Lectern",
+  "item.create.linked_controller.tooltip.summary": "Grants _handheld_ _control_ over _Redstone Link_ frequencies assigned to its _six_ _buttons_."
+}
