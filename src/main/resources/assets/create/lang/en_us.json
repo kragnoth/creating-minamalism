@@ -916,5 +916,9 @@
   "block.create.metal_bracket.tooltip.summary": "_Decorate_ your _Shafts, Cogwheels_ and _Pipes_ with an industrial and sturdy bit of reinforcement.",
   "block.create.weathered_iron_block": "Block of Weathered Iron",
   "block.create.wooden_bracket": "Wooden Bracket",
-  "block.create.wooden_bracket.tooltip.summary": "_Decorate_ your _Shafts, Cogwheels_ and _Pipes_ with a cozy and wooden bit of reinforcement."
+  "block.create.wooden_bracket.tooltip.summary": "_Decorate_ your _Shafts, Cogwheels_ and _Pipes_ with a cozy and wooden bit of reinforcement.",
+  "block.create.mechanical_piston": "Mechanical Piston",
+  "block.create.mechanical_piston_head": "Mechanical Piston Head",
+  "block.create.piston_extension_pole": "Piston Extension Pole",
+  "block.create.sticky_mechanical_piston": "Sticky Mechanical Piston"
 }

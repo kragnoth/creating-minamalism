@@ -48,6 +48,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 /**
  * Port of Create's SuperGlueEntity: an invisible box entity; blocks inside it stick together when a contraption
  * assembles.
@@ -125,6 +127,8 @@ public class SuperGlueEntity extends Entity implements IEntityWithComplexSpawn {
 
 	public static boolean isSideSticky(Level level, BlockPos pos, Direction direction) {
 		BlockState state = level.getBlockState(pos);
+		if (state.is(AllBlocks.STICKY_MECHANICAL_PISTON.get())) // C3
+			return state.getValue(DirectionalKineticBlock.FACING) == direction;
 		if (state.getBlock() == Blocks.SLIME_BLOCK)
 			return true;
 		if (state.getBlock() == Blocks.HONEY_BLOCK)

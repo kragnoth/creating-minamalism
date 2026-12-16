@@ -114,7 +114,7 @@ public abstract class AbstractContraptionEntity extends Entity implements IEntit
 	}
 
 	public boolean supportsTerrainCollision() {
-		return false; // Create: translating contraptions except elevators (pistons, pulleys, gantries: not ported)
+		return contraption instanceof TranslatingContraption; // C3; Create also excludes elevators (not ported)
 	}
 
 	protected void contraptionInitialize() {

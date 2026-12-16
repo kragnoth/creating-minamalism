@@ -37,6 +37,11 @@ import net.minecraft.world.phys.shapes.Shapes.DoubleLineConsumer;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.world.level.block.CocoaBlock;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 public class ContraptionCollider {
 
 	enum PlayerType {
@@ -287,6 +292,98 @@ public class ContraptionCollider {
 			ClientPacketDistributor.sendToServer(new ClientMotionPacket(entityMotion, true, limbSwing));
 		}
 
+	}
+
+	/** C3: Create's terrain collision for translating contraptions (pistons; later pulleys and gantries). */
+	public static boolean collideBlocks(AbstractContraptionEntity contraptionEntity) {
+		if (!contraptionEntity.supportsTerrainCollision())
+			return false;
+
+		Level world = contraptionEntity.level();
+		Vec3 motion = contraptionEntity.getDeltaMovement();
+		TranslatingContraption contraption = (TranslatingContraption) contraptionEntity.getContraption();
+		AABB bounds = contraptionEntity.getBoundingBox();
+		Vec3 position = contraptionEntity.position();
+		BlockPos gridPos = BlockPos.containing(position);
+
+		if (contraption == null)
+			return false;
+		if (bounds == null)
+			return false;
+		if (motion.equals(Vec3.ZERO))
+			return false;
+
+		Direction movementDirection = Direction.getApproximateNearest(motion.x, motion.y, motion.z);
+
+		// Blocks in the world
+		if (movementDirection.getAxisDirection() == AxisDirection.POSITIVE)
+			gridPos = gridPos.relative(movementDirection);
+		if (isCollidingWithWorld(world, contraption, gridPos, movementDirection))
+			return true;
+
+		// Other moving Contraptions
+		for (ControlledContraptionEntity otherContraptionEntity : world.getEntitiesOfClass(
+			ControlledContraptionEntity.class, bounds.inflate(1), e -> !e.equals(contraptionEntity))) {
+
+			if (!otherContraptionEntity.supportsTerrainCollision())
+				continue;
+
+			Vec3 otherMotion = otherContraptionEntity.getDeltaMovement();
+			TranslatingContraption otherContraption = (TranslatingContraption) otherContraptionEntity.getContraption();
+			AABB otherBounds = otherContraptionEntity.getBoundingBox();
+			Vec3 otherPosition = otherContraptionEntity.position();
+
+			if (otherContraption == null)
+				return false;
+			if (otherBounds == null)
+				return false;
+
+			if (!bounds.move(motion)
+				.intersects(otherBounds.move(otherMotion)))
+				continue;
+
+			for (BlockPos colliderPos : contraption.getOrCreateColliders(world, movementDirection)) {
+				colliderPos = colliderPos.offset(gridPos)
+					.subtract(BlockPos.containing(otherPosition));
+				if (!otherContraption.getBlocks()
+					.containsKey(colliderPos))
+					continue;
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** C3: Create's check; its harvester (C8) and pulley magnet (C4) cases come back with those blocks. */
+	public static boolean isCollidingWithWorld(Level world, TranslatingContraption contraption, BlockPos anchor,
+		Direction movementDirection) {
+		for (BlockPos pos : contraption.getOrCreateColliders(world, movementDirection)) {
+			BlockPos colliderPos = pos.offset(anchor);
+
+			if (!world.isLoaded(colliderPos))
+				return true;
+
+			BlockState collidedState = world.getBlockState(colliderPos);
+			StructureBlockInfo blockInfo = contraption.getBlocks()
+				.get(pos);
+			boolean emptyCollider = collidedState.getCollisionShape(world, pos)
+				.isEmpty();
+
+			if (collidedState.getBlock() instanceof CocoaBlock)
+				continue;
+
+			MovementBehaviour movementBehaviour = MovementBehaviour.REGISTRY.get(blockInfo.state());
+			if (movementBehaviour instanceof BlockBreakingMovementBehaviour behaviour) {
+				if (!behaviour.canBreak(world, colliderPos, collidedState) && !emptyCollider)
+					return true;
+				continue;
+			}
+
+			if (!collidedState.canBeReplaced() && !emptyCollider)
+				return true;
+		}
+		return false;
 	}
 
 	private static int packetCooldown = 0;

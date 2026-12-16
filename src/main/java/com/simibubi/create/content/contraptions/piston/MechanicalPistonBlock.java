@@ -1,5 +1,8 @@
 package com.simibubi.create.content.contraptions.piston;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.sounds.SoundSource;
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllShapes;
@@ -8,7 +11,7 @@ import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.lang.Lang;
+import com.simibubi.create.foundation.utility.Lang;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -17,7 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -64,47 +67,45 @@ public class MechanicalPistonBlock extends DirectionalAxisKineticBlock implement
 	}
 
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (!player.mayBuild())
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (player.isShiftKeyDown())
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		if (!stack.is(Tags.Items.SLIMEBALLS)) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (!stack.is(Tags.Items.SLIME_BALLS)) {
 			if (stack.isEmpty()) {
 				withBlockEntityDo(level, pos, be -> be.assembleNextTick = true);
-				return ItemInteractionResult.SUCCESS;
+				return InteractionResult.SUCCESS;
 			}
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (state.getValue(STATE) != PistonState.RETRACTED)
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		Direction direction = state.getValue(FACING);
 		if (hitResult.getDirection() != direction)
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		if (((MechanicalPistonBlock) state.getBlock()).isSticky)
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		if (level.isClientSide) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		if (level.isClientSide()) {
 			Vec3 vec = hitResult.getLocation();
 			level.addParticle(ParticleTypes.ITEM_SLIME, vec.x, vec.y, vec.z, 0, 0, 0);
-			return ItemInteractionResult.SUCCESS;
+			return InteractionResult.SUCCESS;
 		}
-		AllSoundEvents.SLIME_ADDED.playOnServer(level, pos, .5f, 1);
+		level.playSound(null, pos, AllSoundEvents.SLIME_ADDED.get(), SoundSource.BLOCKS, .5f, 1);
 		if (!player.isCreative())
 			stack.shrink(1);
-		level.setBlockAndUpdate(pos, AllBlocks.STICKY_MECHANICAL_PISTON.getDefaultState()
+		level.setBlockAndUpdate(pos, AllBlocks.STICKY_MECHANICAL_PISTON.get().defaultBlockState()
 			.setValue(FACING, direction)
 			.setValue(AXIS_ALONG_FIRST_COORDINATE, state.getValue(AXIS_ALONG_FIRST_COORDINATE)));
-		return ItemInteractionResult.SUCCESS;
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override
-	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
-		boolean isMoving) {
-		Direction direction = state.getValue(FACING);
-		if (!fromPos.equals(pos.relative(direction.getOpposite())))
-			return;
-		if (!level.isClientSide && !level.getBlockTicks()
-			.willTickThisTick(pos, this))
+	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+		@Nullable Orientation orientation, boolean isMoving) {
+		// 26.1.2: no fromPos; Create only reacted to the block behind (the pole side). tick() checks the pole anyway
+		if (!level.isClientSide() && !level.getBlockTicks()
+			.hasScheduledTick(pos, this))
 			level.scheduleTick(pos, this, 1);
 	}
 
@@ -112,7 +113,7 @@ public class MechanicalPistonBlock extends DirectionalAxisKineticBlock implement
 	public void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource r) {
 		Direction direction = state.getValue(FACING);
 		BlockState pole = worldIn.getBlockState(pos.relative(direction.getOpposite()));
-		if (!AllBlocks.PISTON_EXTENSION_POLE.has(pole))
+		if (!pole.is(AllBlocks.PISTON_EXTENSION_POLE.get()))
 			return;
 		if (pole.getValue(PistonExtensionPoleBlock.FACING)
 			.getAxis() != direction.getAxis())
@@ -187,7 +188,7 @@ public class MechanicalPistonBlock extends DirectionalAxisKineticBlock implement
 	}
 
 	public static int maxAllowedPistonPoles() {
-		return AllConfigs.server().kinetics.maxPistonPoles.get();
+		return AllConfigs.maxPistonPoles();
 	}
 
 	@Override
@@ -213,18 +214,18 @@ public class MechanicalPistonBlock extends DirectionalAxisKineticBlock implement
 	}
 
 	public static boolean isPiston(BlockState state) {
-		return AllBlocks.MECHANICAL_PISTON.has(state) || isStickyPiston(state);
+		return state.is(AllBlocks.MECHANICAL_PISTON.get()) || isStickyPiston(state);
 	}
 
 	public static boolean isStickyPiston(BlockState state) {
-		return AllBlocks.STICKY_MECHANICAL_PISTON.has(state);
+		return state.is(AllBlocks.STICKY_MECHANICAL_PISTON.get());
 	}
 
 	public static boolean isExtensionPole(BlockState state) {
-		return AllBlocks.PISTON_EXTENSION_POLE.has(state);
+		return state.is(AllBlocks.PISTON_EXTENSION_POLE.get());
 	}
 
 	public static boolean isPistonHead(BlockState state) {
-		return AllBlocks.MECHANICAL_PISTON_HEAD.has(state);
+		return state.is(AllBlocks.MECHANICAL_PISTON_HEAD.get());
 	}
 }

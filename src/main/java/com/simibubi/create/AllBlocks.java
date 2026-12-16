@@ -76,6 +76,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.simibubi.create.content.equipment.armor.BacktankBlock;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
+import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
 /**
  * Block registry. Create uses Registrate here; this port uses plain DeferredRegister and
  * ships the blockstate/model/loot JSON by hand. Registry names match Create's.
@@ -554,6 +557,20 @@ public class AllBlocks {
 			.noOcclusion());
 	public static final DeferredBlock<WindmillBearingBlock> WINDMILL_BEARING = BLOCKS.registerBlock("windmill_bearing", WindmillBearingBlock::new,
 		p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion()); // BuilderTransformers.bearing: stone + noOcclusion
+
+	// C3: Create: mapColor(MapColor.PODZOL), axe or pickaxe, BuilderTransformers.mechanicalPiston: stone + noOcclusion
+	public static final DeferredBlock<MechanicalPistonBlock> MECHANICAL_PISTON = BLOCKS.registerBlock("mechanical_piston",
+		MechanicalPistonBlock::normal, p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion());
+	public static final DeferredBlock<MechanicalPistonBlock> STICKY_MECHANICAL_PISTON = BLOCKS.registerBlock(
+		"sticky_mechanical_piston", MechanicalPistonBlock::sticky, p -> stone(p).mapColor(MapColor.PODZOL).noOcclusion());
+	// C3: Create: initialProperties(Blocks.PISTON_HEAD) (strength 1.5, push reaction BLOCK), axe or pickaxe
+	public static final DeferredBlock<PistonExtensionPoleBlock> PISTON_EXTENSION_POLE = BLOCKS.registerBlock(
+		"piston_extension_pole", PistonExtensionPoleBlock::new, p -> p.strength(1.5f).pushReaction(PushReaction.BLOCK)
+			.sound(SoundType.SCAFFOLDING).mapColor(MapColor.WOOD).forceSolidOn());
+	// C3: Create: as the pole, mapColor(MapColor.PODZOL); drops a pole (loot table staged)
+	public static final DeferredBlock<MechanicalPistonHeadBlock> MECHANICAL_PISTON_HEAD = BLOCKS.registerBlock(
+		"mechanical_piston_head", MechanicalPistonHeadBlock::new, p -> p.strength(1.5f).pushReaction(PushReaction.BLOCK)
+			.sound(SoundType.STONE).mapColor(MapColor.PODZOL).forceSolidOn());
 
 	public static void register(IEventBus modEventBus) {
 		BLOCKS.register(modEventBus);

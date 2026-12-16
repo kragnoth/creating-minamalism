@@ -22,7 +22,7 @@ import com.simibubi.create.content.contraptions.TranslatingContraption;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.PistonState;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
-import net.createmod.catnip.math.VecHelper;
+import com.simibubi.create.foundation.lib.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -105,11 +105,11 @@ public class PistonContraption extends TranslatingContraption {
 		}
 
 		if (extensionsInFront == 0)
-			poles.add(new StructureBlockInfo(pos, MECHANICAL_PISTON_HEAD.getDefaultState()
+			poles.add(new StructureBlockInfo(pos, MECHANICAL_PISTON_HEAD.get().defaultBlockState()
 				.setValue(FACING, direction)
 				.setValue(BlockStateProperties.PISTON_TYPE, sticky ? PistonType.STICKY : PistonType.DEFAULT), null));
 		else
-			poles.add(new StructureBlockInfo(pos, PISTON_EXTENSION_POLE.getDefaultState()
+			poles.add(new StructureBlockInfo(pos, PISTON_EXTENSION_POLE.get().defaultBlockState()
 				.setValue(FACING, direction), null));
 
 		BlockPos end = pos;
@@ -161,7 +161,7 @@ public class PistonContraption extends TranslatingContraption {
 		boolean retracting = direction != orientation;
 		if (retracting && !sticky)
 			return true;
-		for (int offset = 0; offset <= AllConfigs.server().kinetics.maxChassisRange.get(); offset++) {
+		for (int offset = 0; offset <= AllConfigs.maxChassisRange(); offset++) {
 			if (offset == 1 && retracting)
 				return true;
 			BlockPos currentPos = pos.relative(orientation, offset + initialExtensionProgress);
@@ -231,9 +231,9 @@ public class PistonContraption extends TranslatingContraption {
 	@Override
 	public void readNBT(Level world, CompoundTag nbt, boolean spawnData) {
 		super.readNBT(world, nbt, spawnData);
-		initialExtensionProgress = nbt.getInt("InitialLength");
-		extensionLength = nbt.getInt("ExtensionLength");
-		orientation = Direction.from3DDataValue(nbt.getInt("Orientation"));
+		initialExtensionProgress = nbt.getIntOr("InitialLength", 0);
+		extensionLength = nbt.getIntOr("ExtensionLength", 0);
+		orientation = Direction.from3DDataValue(nbt.getIntOr("Orientation", 0));
 	}
 
 	@Override

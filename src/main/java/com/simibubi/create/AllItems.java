@@ -310,6 +310,10 @@ public class AllItems {
 	// C1a: bearings (Create: BuilderTransformers.bearing item)
 	public static final DeferredItem<BlockItem> MECHANICAL_BEARING = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_BEARING);
 	public static final DeferredItem<BlockItem> WINDMILL_BEARING = ITEMS.registerSimpleBlockItem(AllBlocks.WINDMILL_BEARING);
+	// C3: pistons and the extension pole (the head has no item)
+	public static final DeferredItem<BlockItem> MECHANICAL_PISTON = ITEMS.registerSimpleBlockItem(AllBlocks.MECHANICAL_PISTON);
+	public static final DeferredItem<BlockItem> STICKY_MECHANICAL_PISTON = ITEMS.registerSimpleBlockItem(AllBlocks.STICKY_MECHANICAL_PISTON);
+	public static final DeferredItem<BlockItem> PISTON_EXTENSION_POLE = ITEMS.registerSimpleBlockItem(AllBlocks.PISTON_EXTENSION_POLE);
 
 	// C1p: Create: stacksTo(1), durability(99), tag minecraft:durability_enchantable
 	// E1: diving gear (26.1 armor = data components, see AllArmorMaterials; backtank = equippable block item)

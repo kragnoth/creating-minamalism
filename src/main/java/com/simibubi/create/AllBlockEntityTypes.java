@@ -55,6 +55,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlockEntity;
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
  * Renderers are registered client-side in {@link CreateClient}.
@@ -322,6 +323,12 @@ public class AllBlockEntityTypes {
 		BLOCK_ENTITY_TYPES.register("windmill_bearing", () -> new BlockEntityType<>(
 			(pos, state) -> new WindmillBearingBlockEntity(AllBlockEntityTypes.WINDMILL_BEARING.get(), pos, state),
 			Set.of(AllBlocks.WINDMILL_BEARING.get())));
+
+	// C3
+	public static final Supplier<BlockEntityType<MechanicalPistonBlockEntity>> MECHANICAL_PISTON =
+		BLOCK_ENTITY_TYPES.register("mechanical_piston", () -> new BlockEntityType<>(
+			(pos, state) -> new MechanicalPistonBlockEntity(AllBlockEntityTypes.MECHANICAL_PISTON.get(), pos, state),
+			Set.of(AllBlocks.MECHANICAL_PISTON.get(), AllBlocks.STICKY_MECHANICAL_PISTON.get())));
 
 	private static Set<Block> validValveHandles() {
 		Set<Block> blocks = new HashSet<>();

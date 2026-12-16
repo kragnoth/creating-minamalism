@@ -112,6 +112,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
 import com.simibubi.create.content.equipment.armor.BacktankRenderer;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonRenderer;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
@@ -283,6 +284,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.VALVE_HANDLE.get(), HandCrankRenderer::new); // M4
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_BEARING.get(), BearingRenderer::new); // C1a
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.WINDMILL_BEARING.get(), BearingRenderer::new); // C1a
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_PISTON.get(), MechanicalPistonRenderer::new); // C3
 		event.<PoweredShaftBlockEntity, KineticRenderState>registerBlockEntityRenderer(
 			AllBlockEntityTypes.POWERED_SHAFT.get(), KineticBlockEntityRenderer::new);
 	}

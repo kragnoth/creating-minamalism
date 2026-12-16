@@ -141,6 +141,20 @@ public class AllShapes {
 	/** Create: CASING_12PX = shape(0, 0, 0, 16, 12, 16).forDirectional() (authored UP). */
 	public static final VoxelShaper CASING_12PX = VoxelShaper.forDirectional(Block.box(0, 0, 0, 16, 12, 16), Direction.UP);
 
+	/** C3: Create: FOUR_VOXEL_POLE = shape(6, 0, 6, 10, 16, 10).forAxis(). */
+	public static final Map<Axis, VoxelShape> FOUR_VOXEL_POLE = axisMap(
+		Block.box(0, 6, 6, 16, 10, 10),
+		Block.box(6, 0, 6, 10, 16, 10),
+		Block.box(6, 6, 0, 10, 10, 16));
+	/** C3: Create: shape(vanilla piston head facing UP, short).forDirectional(). */
+	public static final VoxelShaper MECHANICAL_PISTON_HEAD = VoxelShaper.forDirectional(
+		Shapes.or(Block.box(0, 12, 0, 16, 16, 16), Block.box(6, 0, 6, 10, 12, 10)), Direction.UP);
+	/** C3: Create: MECHANICAL_PISTON = CASING_12PX. */
+	public static final VoxelShaper MECHANICAL_PISTON = CASING_12PX;
+	/** C3: Create: shape(CASING_12PX.get(UP)).add(FOUR_VOXEL_POLE.get(Y)).forDirectional(). */
+	public static final VoxelShaper MECHANICAL_PISTON_EXTENDED = VoxelShaper.forDirectional(
+		Shapes.or(Block.box(0, 0, 0, 16, 12, 16), Block.box(6, 0, 6, 10, 16, 10)), Direction.UP);
+
 	/** Create: DEPLOYER_INTERACTION = shape(CASING_12PX.get(UP)).add(SIX_VOXEL_POLE.get(Axis.Y)).forDirectional(UP). */
 	public static final VoxelShaper DEPLOYER_INTERACTION = VoxelShaper.forDirectional(
 		Shapes.or(CASING_12PX.get(Direction.UP), SIX_VOXEL_POLE.get(Axis.Y)), Direction.UP);

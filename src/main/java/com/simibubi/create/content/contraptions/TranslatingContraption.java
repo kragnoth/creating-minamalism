@@ -53,7 +53,7 @@ public abstract class TranslatingContraption extends Contraption {
 
 	@Override
 	public boolean canBeStabilized(Direction facing, BlockPos localPos) {
-		return AllConfigs.server().kinetics.stabiliseStableContraptions.get();
+		return AllConfigs.stabiliseStableContraptions();
 	}
 
 }

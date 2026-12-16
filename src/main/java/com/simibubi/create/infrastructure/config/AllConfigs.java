@@ -42,6 +42,8 @@ public class AllConfigs {
 		DEFAULT_IMPACTS.put("mechanical_saw", 4d); // M2
 		DEFAULT_IMPACTS.put("mechanical_drill", 4.0d); // drill
 		DEFAULT_IMPACTS.put("mechanical_bearing", 4.0d); // C1a
+		DEFAULT_IMPACTS.put("mechanical_piston", 4.0d); // C3
+		DEFAULT_IMPACTS.put("sticky_mechanical_piston", 4.0d); // C3
 		DEFAULT_IMPACTS.put("copper_backtank", 4.0d); // E1
 		DEFAULT_IMPACTS.put("netherite_backtank", 4.0d); // E1
 
@@ -150,6 +152,10 @@ public class AllConfigs {
 	public static final ModConfigSpec.IntValue ENCHANTED_BACKTANK_CAPACITY = BUILDER
 		.comment("The volume of air added by each level of the backtank's Capacity enchantment.")
 		.defineInRange("enchantedBacktankCapacity", 300, 1, Integer.MAX_VALUE);
+	// C3: Create: CKinetics.stabiliseStableContraptions
+	public static final ModConfigSpec.BooleanValue STABILISE_STABLE_CONTRAPTIONS = BUILDER
+		.comment("Whether stabilised bearings create a separated entity even on non-rotating contraptions.")
+		.define("stabiliseStableContraptions", false);
 	// C1a: Create: CKinetics.maxPistonPoles
 	public static final ModConfigSpec.IntValue MAX_PISTON_POLES = BUILDER
 		.comment("Maximum amount of extension poles behind a Mechanical Piston.")
@@ -454,6 +460,9 @@ public class AllConfigs {
 		return get(MOVE_ITEMS_TO_STORAGE);
 	}
 
+	public static boolean stabiliseStableContraptions() { // C3
+		return get(STABILISE_STABLE_CONTRAPTIONS);
+	}
 	public static int maxPistonPoles() {
 		return get(MAX_PISTON_POLES);
 	}

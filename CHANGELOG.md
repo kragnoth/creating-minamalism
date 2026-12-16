@@ -5,6 +5,22 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Mechanical piston (C3)
+
+Staged job C3, merged with its `apply.py` (0 conflicts, idempotent; folder removed after merge). `compileJava` 0
+errors; tested in game by the owner (2026-12-16).
+
+- **Mechanical and sticky pistons, extension poles, piston head** (sticky: slime ball on a mechanical piston).
+- **Translating contraptions** (`TranslatingContraption`, shared with the future rope pulley and gantries): terrain
+  collision (`ContraptionCollider.collideBlocks` / `isCollidingWithWorld`; drills and saws break what they can),
+  contact motion, pole limit (`maxPistonPoles`), new server config `stabiliseStableContraptions`.
+- Pistons carried by other contraptions bring their poles and head; moving pistons can't be carried; poles and heads
+  don't support blocks on their sides; super glue sticks to the sticky piston's face.
+- As in Create, a retracting structure also takes blocks directly in its path (owner test: a motor right behind a
+  block on the structure was carried one block). Not ported: goggle pole counter, advancements.
+- Sources start from `modkit draft` (Create's code), not the fly reference; `convert` had mapped
+  `Tags.Items.SLIMEBALLS` to a wrong tag (26.1.2: `SLIME_BALLS`).
+
 ## Unreleased - Metal bars, ladders, scaffolding, brackets (D7)
 
 Staged job D7, merged with its `apply.py` (0 conflicts, idempotent on a second run; folder removed after merge).

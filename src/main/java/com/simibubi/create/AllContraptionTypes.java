@@ -13,6 +13,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import com.simibubi.create.content.contraptions.piston.PistonContraption;
 /**
  * Port of Create's AllContraptionTypes: the contraption types ported so far (C1a: bearing). Ids and legacy names
  * match Create's. Entries are {@link DeferredHolder}s ({@code value()} / {@code get()} as Create's {@code Reference}).
@@ -27,6 +28,8 @@ public class AllContraptionTypes {
 
 	public static final DeferredHolder<ContraptionType, ContraptionType> BEARING =
 		register("bearing", BearingContraption::new);
+	public static final DeferredHolder<ContraptionType, ContraptionType> PISTON =
+		register("piston", PistonContraption::new); // C3
 
 	private static DeferredHolder<ContraptionType, ContraptionType> register(String name,
 		Supplier<? extends Contraption> factory) {

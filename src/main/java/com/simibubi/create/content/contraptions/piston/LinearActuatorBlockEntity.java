@@ -1,5 +1,7 @@
 package com.simibubi.create.content.contraptions.piston;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import java.util.List;
 
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
@@ -10,7 +12,6 @@ import com.simibubi.create.content.contraptions.IControlContraption;
 import com.simibubi.create.content.contraptions.IDisplayAssemblyExceptions;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.sequencer.SequencerInstructions;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
@@ -18,8 +19,6 @@ import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,7 +56,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 			this, getMovementModeSlot());
 		movementMode.withCallback(t -> waitingForSpeedChange = false);
 		behaviours.add(movementMode);
-		registerAwardables(behaviours, AllAdvancements.CONTRAPTION_ACTORS);
+		; // registerAwardables(...) removed: no advancements in the port
 	}
 
 	@Override
@@ -76,12 +75,12 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 		if (isPassive())
 			return;
 
-		if (level.isClientSide)
+		if (level.isClientSide())
 			clientOffsetDiff *= .75f;
 
 		if (waitingForSpeedChange) {
 			if (movedContraption != null) {
-				if (level.isClientSide) {
+				if (level.isClientSide()) {
 					float syncSpeed = clientOffsetDiff / 2f;
 					offset += syncSpeed;
 					movedContraption.setContraptionMotion(toMotionVector(syncSpeed));
@@ -92,7 +91,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 			return;
 		}
 
-		if (!level.isClientSide && assembleNextTick) {
+		if (!level.isClientSide() && assembleNextTick) {
 			assembleNextTick = false;
 			if (running) {
 				if (getSpeed() == 0)
@@ -152,7 +151,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 		int extensionRange = getExtensionRange();
 		if (offset <= 0 || offset >= extensionRange) {
 			offset = offset <= 0 ? 0 : extensionRange;
-			if (!level.isClientSide) {
+			if (!level.isClientSide()) {
 				moveAndCollideContraption();
 				resetContraptionToOffset();
 				tryDisassemble();
@@ -172,7 +171,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 	@Override
 	public void lazyTick() {
 		super.lazyTick();
-		if (movedContraption != null && !level.isClientSide)
+		if (movedContraption != null && !level.isClientSide())
 			sendData();
 	}
 
@@ -213,20 +212,20 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 	@Override
 	public void remove() {
 		this.remove = true;
-		if (!level.isClientSide)
+		if (!level.isClientSide())
 			disassemble();
 		super.remove();
 	}
 
 	@Override
-	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+	protected void write(ValueOutput compound, boolean clientPacket) {
 		compound.putBoolean("Running", running);
 		compound.putBoolean("Waiting", waitingForSpeedChange);
 		compound.putFloat("Offset", offset);
 		if (sequencedOffsetLimit >= 0)
 			compound.putDouble("SequencedOffsetLimit", sequencedOffsetLimit);
-		AssemblyException.write(compound, registries, lastException);
-		super.write(compound, registries, clientPacket);
+		AssemblyException.write(compound, lastException);
+		super.write(compound, clientPacket);
 
 		if (clientPacket && forceMove) {
 			compound.putBoolean("ForceMovement", forceMove);
@@ -235,17 +234,17 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 	}
 
 	@Override
-	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		boolean forceMovement = compound.contains("ForceMovement");
+	protected void read(ValueInput compound, boolean clientPacket) {
+		boolean forceMovement = compound.getBooleanOr("ForceMovement", false);
 		float offsetBefore = offset;
 
-		running = compound.getBoolean("Running");
-		waitingForSpeedChange = compound.getBoolean("Waiting");
-		offset = compound.getFloat("Offset");
+		running = compound.getBooleanOr("Running", false);
+		waitingForSpeedChange = compound.getBooleanOr("Waiting", false);
+		offset = compound.getFloatOr("Offset", 0f);
 		sequencedOffsetLimit =
-			compound.contains("SequencedOffsetLimit") ? compound.getDouble("SequencedOffsetLimit") : -1;
-		lastException = AssemblyException.read(compound, registries);
-		super.read(compound, registries, clientPacket);
+			compound.getDoubleOr("SequencedOffsetLimit", -1);
+		lastException = AssemblyException.read(compound);
+		super.read(compound, clientPacket);
 
 		if (!clientPacket)
 			return;
@@ -316,7 +315,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 	}
 
 	protected void collided() {
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			waitingForSpeedChange = true;
 			return;
 		}
@@ -338,7 +337,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 
 	public float getMovementSpeed() {
 		float movementSpeed = Mth.clamp(convertToLinear(getSpeed()), -.49f, .49f) + clientOffsetDiff / 2f;
-		if (level.isClientSide)
+		if (level.isClientSide())
 			movementSpeed *= ServerSpeedProvider.get();
 		if (sequencedOffsetLimit >= 0)
 			movementSpeed = (float) Mth.clamp(movementSpeed, -sequencedOffsetLimit, sequencedOffsetLimit);
@@ -351,7 +350,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 
 	@Override
 	public void onStall() {
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			forceMove = true;
 			sendData();
 		}
@@ -370,7 +369,7 @@ public abstract class LinearActuatorBlockEntity extends KineticBlockEntity
 	@Override
 	public void attach(ControlledContraptionEntity contraption) {
 		this.movedContraption = contraption;
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			this.running = true;
 			sendData();
 		}

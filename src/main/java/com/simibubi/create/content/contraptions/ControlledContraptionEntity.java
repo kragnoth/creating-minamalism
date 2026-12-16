@@ -62,7 +62,8 @@ public class ControlledContraptionEntity extends AbstractContraptionEntity {
 
 	@Override
 	public Vec3 getContactPointMotion(Vec3 globalContactPoint) {
-		// Create: translating contraptions (pistons, pulleys, gantries; not ported) use getDeltaMovement() here
+		if (contraption instanceof TranslatingContraption) // C3
+			return getDeltaMovement();
 		return super.getContactPointMotion(globalContactPoint);
 	}
 

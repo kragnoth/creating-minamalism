@@ -137,6 +137,9 @@ public class AllCreativeModeTabs {
 			// C1p / C1a: Create's order
 			output.accept(AllItems.WINDMILL_BEARING.get());
 			output.accept(AllItems.MECHANICAL_BEARING.get());
+			output.accept(AllItems.MECHANICAL_PISTON.get()); // C3
+			output.accept(AllItems.STICKY_MECHANICAL_PISTON.get());
+			output.accept(AllItems.PISTON_EXTENSION_POLE.get());
 			output.accept(AllItems.LINEAR_CHASSIS.get());
 			output.accept(AllItems.SECONDARY_LINEAR_CHASSIS.get());
 			output.accept(AllItems.RADIAL_CHASSIS.get());

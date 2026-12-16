@@ -48,7 +48,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 | Id | Job | Size | Depends on | Status |
 |---|---|---|---|---|
 | C1b | [Seats and riding](../../handoff/C1b/README.md) | ~0.6k | C1c (merged) | open |
-| C3 | [Mechanical piston](../../handoff/C3/README.md) | ~1.5k | C1a (merged) | open |
+| C3 | Mechanical piston (staged; folder removed after merge) | ~1.5k | C1a (merged) | merged, tested in game by the owner 2026-12-16 |
 | C4 | [Rope pulley](../../handoff/C4/README.md) | ~1.2k | C3 | open |
 | C5 | [Elevator pulley and contacts](../../handoff/C5/README.md) | ~2.1k | C4 | open |
 | C6 | [Gantries](../../handoff/C6/README.md) | ~1.3k | C3 | open |

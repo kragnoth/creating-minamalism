@@ -53,6 +53,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.common.Tags.Blocks;
 
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.PistonState;
 /**
  * Port of Create's BlockMovementChecksImpl.
  * <p>
@@ -171,6 +173,10 @@ public class BlockMovementChecksImpl {
 		if (ContraptionMovementSetting.get(state) == ContraptionMovementSetting.UNMOVABLE)
 			return false;
 
+		// C3: move pistons only when they aren't moving
+		if (block instanceof MechanicalPistonBlock && state.getValue(MechanicalPistonBlock.STATE) != PistonState.MOVING)
+			return true;
+
 
 		if (state.is(AllBlocks.BELT.get()))
 			return true;
@@ -286,6 +292,12 @@ public class BlockMovementChecksImpl {
 			return facing == Direction.UP;
 		if (state.getBlock() instanceof SailBlock)
 			return facing.getAxis() == state.getValue(SailBlock.FACING)
+				.getAxis();
+		if (state.is(AllBlocks.PISTON_EXTENSION_POLE.get())) // C3
+			return facing.getAxis() != state.getValue(BlockStateProperties.FACING)
+				.getAxis();
+		if (state.is(AllBlocks.MECHANICAL_PISTON_HEAD.get())) // C3
+			return facing.getAxis() != state.getValue(BlockStateProperties.FACING)
 				.getAxis();
 		return BlockMovementChecks.isBrittle(state);
 	}

@@ -1,5 +1,8 @@
 package com.simibubi.create.content.contraptions.piston;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.contraptions.AssemblyException;
@@ -8,7 +11,6 @@ import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.PistonState;
 import com.simibubi.create.content.kinetics.base.IRotate;
-import com.simibubi.create.foundation.advancement.AllAdvancements;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.utility.ServerSpeedProvider;
 
@@ -16,8 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,15 +32,15 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
 	}
 
 	@Override
-	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
-		extensionLength = compound.getInt("ExtensionLength");
-		super.read(compound, registries, clientPacket);
+	protected void read(ValueInput compound, boolean clientPacket) {
+		extensionLength = compound.getIntOr("ExtensionLength", 0);
+		super.read(compound, clientPacket);
 	}
 
 	@Override
-	protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+	protected void write(ValueOutput tag, boolean clientPacket) {
 		tag.putInt("ExtensionLength", extensionLength);
-		super.write(tag, registries, clientPacket);
+		super.write(tag, clientPacket);
 	}
 
 	@Override
@@ -85,10 +85,10 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
 		forceMove = true;
 		level.addFreshEntity(movedContraption);
 
-		AllSoundEvents.CONTRAPTION_ASSEMBLE.playOnServer(level, worldPosition);
+		level.playSound(null, worldPosition, AllSoundEvents.CONTRAPTION_ASSEMBLE.get(), SoundSource.BLOCKS, 1, 1);
 
 		if (contraption.containsBlockBreakers())
-			award(AllAdvancements.CONTRAPTION_ACTORS);
+			; // award(...) removed: no advancements in the port
 	}
 
 	@Override
@@ -101,7 +101,7 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
 		if (movedContraption != null) {
 			resetContraptionToOffset();
 			movedContraption.disassemble();
-			AllSoundEvents.CONTRAPTION_DISASSEMBLE.playOnServer(level, worldPosition);
+			level.playSound(null, worldPosition, AllSoundEvents.CONTRAPTION_DISASSEMBLE.get(), SoundSource.BLOCKS, 1, 1);
 		}
 		running = false;
 		movedContraption = null;
@@ -122,7 +122,7 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
 	@Override
 	public float getMovementSpeed() {
 		float movementSpeed = Mth.clamp(convertToLinear(getSpeed()), -.49f, .49f);
-		if (level.isClientSide)
+		if (level.isClientSide())
 			movementSpeed *= ServerSpeedProvider.get();
 		Direction pistonDirection = getBlockState().getValue(BlockStateProperties.FACING);
 		int movementModifier = pistonDirection.getAxisDirection()
@@ -148,14 +148,14 @@ public class MechanicalPistonBlockEntity extends LinearActuatorBlockEntity {
 	@Override
 	protected Vec3 toMotionVector(float speed) {
 		Direction pistonDirection = getBlockState().getValue(BlockStateProperties.FACING);
-		return Vec3.atLowerCornerOf(pistonDirection.getNormal())
+		return Vec3.atLowerCornerOf(pistonDirection.getUnitVec3i())
 			.scale(speed);
 	}
 
 	@Override
 	protected Vec3 toPosition(float offset) {
 		Vec3 position = Vec3.atLowerCornerOf(getBlockState().getValue(BlockStateProperties.FACING)
-				.getNormal())
+				.getUnitVec3i())
 			.scale(offset);
 		return position.add(Vec3.atLowerCornerOf(movedContraption.getContraption().anchor));
 	}

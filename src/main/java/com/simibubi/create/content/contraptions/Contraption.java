@@ -100,6 +100,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 
 import com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlock.PistonState;
+import com.simibubi.create.content.contraptions.piston.MechanicalPistonHeadBlock;
+import com.simibubi.create.content.contraptions.piston.PistonExtensionPoleBlock;
+import net.minecraft.world.level.block.state.properties.PistonType;
 /**
  * Port of Create's Contraption (C1a): structure search, capture, save / load, removal from and placement back into
  * the world, actors.
@@ -292,7 +297,16 @@ public abstract class Contraption {
 		if (state.is(AllBlocks.WINDMILL_BEARING.get()))
 			moveWindmillBearing(pos, frontier, visited, state);
 
-		// Port: Create's seat, pulley, piston (pole / head) and cart assembler cases come back with those blocks
+		// Port: Create's seat, pulley and cart assembler cases come back with those blocks
+
+		// Pistons drag their attached poles and extension (C3)
+		if (state.getBlock() instanceof MechanicalPistonBlock)
+			if (!moveMechanicalPiston(world, pos, frontier, visited, state))
+				return false;
+		if (MechanicalPistonBlock.isExtensionPole(state))
+			movePistonPole(world, pos, frontier, visited, state);
+		if (MechanicalPistonBlock.isPistonHead(state))
+			movePistonHead(world, pos, frontier, visited, state);
 
 		// Slime blocks and super glue drag adjacent blocks if possible
 		for (Direction offset : Iterate.directions) {
@@ -340,6 +354,78 @@ public abstract class Contraption {
 
 
 
+
+	// C3: Create's piston cases of the structure search
+	protected void movePistonHead(Level world, BlockPos pos, Queue<BlockPos> frontier, Set<BlockPos> visited,
+								  BlockState state) {
+		Direction direction = state.getValue(MechanicalPistonHeadBlock.FACING);
+		BlockPos offset = pos.relative(direction.getOpposite());
+		if (!visited.contains(offset)) {
+			BlockState blockState = world.getBlockState(offset);
+			if (MechanicalPistonBlock.isExtensionPole(blockState) && blockState.getValue(PistonExtensionPoleBlock.FACING)
+				.getAxis() == direction.getAxis())
+				frontier.add(offset);
+			if (blockState.getBlock() instanceof MechanicalPistonBlock) {
+				Direction pistonFacing = blockState.getValue(MechanicalPistonBlock.FACING);
+				if (pistonFacing == direction
+					&& blockState.getValue(MechanicalPistonBlock.STATE) == PistonState.EXTENDED)
+					frontier.add(offset);
+			}
+		}
+		if (state.getValue(MechanicalPistonHeadBlock.TYPE) == PistonType.STICKY) {
+			BlockPos attached = pos.relative(direction);
+			if (!visited.contains(attached))
+				frontier.add(attached);
+		}
+	}
+
+	protected void movePistonPole(Level world, BlockPos pos, Queue<BlockPos> frontier, Set<BlockPos> visited,
+								  BlockState state) {
+		for (Direction d : Iterate.directionsInAxis(state.getValue(PistonExtensionPoleBlock.FACING)
+			.getAxis())) {
+			BlockPos offset = pos.relative(d);
+			if (!visited.contains(offset)) {
+				BlockState blockState = world.getBlockState(offset);
+				if (MechanicalPistonBlock.isExtensionPole(blockState) && blockState.getValue(PistonExtensionPoleBlock.FACING)
+					.getAxis() == d.getAxis())
+					frontier.add(offset);
+				if (MechanicalPistonBlock.isPistonHead(blockState) && blockState.getValue(MechanicalPistonHeadBlock.FACING)
+					.getAxis() == d.getAxis())
+					frontier.add(offset);
+				if (blockState.getBlock() instanceof MechanicalPistonBlock) {
+					Direction pistonFacing = blockState.getValue(MechanicalPistonBlock.FACING);
+					if (pistonFacing == d || pistonFacing == d.getOpposite()
+						&& blockState.getValue(MechanicalPistonBlock.STATE) == PistonState.EXTENDED)
+						frontier.add(offset);
+				}
+			}
+		}
+	}
+
+
+	private boolean moveMechanicalPiston(Level world, BlockPos pos, Queue<BlockPos> frontier, Set<BlockPos> visited,
+										 BlockState state) {
+		Direction direction = state.getValue(MechanicalPistonBlock.FACING);
+		PistonState pistonState = state.getValue(MechanicalPistonBlock.STATE);
+		if (pistonState == PistonState.MOVING)
+			return false;
+
+		BlockPos offset = pos.relative(direction.getOpposite());
+		if (!visited.contains(offset)) {
+			BlockState poleState = world.getBlockState(offset);
+			if (poleState.is(AllBlocks.PISTON_EXTENSION_POLE.get()) && poleState.getValue(PistonExtensionPoleBlock.FACING)
+				.getAxis() == direction.getAxis())
+				frontier.add(offset);
+		}
+
+		if (pistonState == PistonState.EXTENDED || MechanicalPistonBlock.isStickyPiston(state)) {
+			offset = pos.relative(direction);
+			if (!visited.contains(offset))
+				frontier.add(offset);
+		}
+
+		return true;
+	}
 
 	private void moveWindmillBearing(BlockPos pos, Queue<BlockPos> frontier, Set<BlockPos> visited, BlockState state) {
 		Direction facing = state.getValue(WindmillBearingBlock.FACING);
