@@ -53,6 +53,8 @@ import com.simibubi.create.content.decoration.palettes.WeatheredIronWindowCTBeha
 import com.simibubi.create.content.decoration.palettes.WeatheredIronWindowPaneCTBehaviour;
 import com.simibubi.create.content.decoration.MetalDecorationBlocks;
 import com.simibubi.create.content.decoration.MetalScaffoldingCTBehaviour;
+import com.simibubi.create.content.decoration.TrapdoorCTBehaviour;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlocks;
 /**
  * Port layer (client only): which block gets which connected-texture behaviour / model, and the casing connectivity.
  * <p>
@@ -211,6 +213,7 @@ public final class AllCTBehaviours {
 		ct(models, WindowPaletteBlocks.get("industrial_iron_window_pane").get(), new GlassPaneCTBehaviour(WindowSpriteShifts.INDUSTRIAL_IRON_WINDOW));
 		ct(models, WindowPaletteBlocks.get("weathered_iron_window").get(), new WeatheredIronWindowCTBehaviour());
 		ct(models, WindowPaletteBlocks.get("weathered_iron_window_pane").get(), new WeatheredIronWindowPaneCTBehaviour());
+		ct(models, SlidingDoorBlocks.FRAMED_GLASS_TRAPDOOR.get(), new TrapdoorCTBehaviour()); // D8
 		// AllBlocks.LINEAR_CHASSIS / SECONDARY_LINEAR_CHASSIS: connectedTextures(ChassisCTBehaviour::new)
 		ct(models, AllBlocks.LINEAR_CHASSIS.get(), new LinearChassisBlock.ChassisCTBehaviour());
 		ct(models, AllBlocks.SECONDARY_LINEAR_CHASSIS.get(), new LinearChassisBlock.ChassisCTBehaviour());

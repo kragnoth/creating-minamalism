@@ -9,6 +9,7 @@ import com.simibubi.create.content.contraptions.behaviour.TrapdoorMovingInteract
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlocks;
 public class AllInteractionBehaviours {
 	static void registerDefaults() {
 		MovingInteractionBehaviour.REGISTRY.register(Blocks.LEVER, new LeverMovingInteraction());
@@ -16,5 +17,7 @@ public class AllInteractionBehaviours {
 		MovingInteractionBehaviour.REGISTRY.registerProvider(SimpleRegistry.Provider.forBlockTag(BlockTags.WOODEN_DOORS, new DoorMovingInteraction()));
 		MovingInteractionBehaviour.REGISTRY.registerProvider(SimpleRegistry.Provider.forBlockTag(BlockTags.WOODEN_TRAPDOORS, new TrapdoorMovingInteraction()));
 		MovingInteractionBehaviour.REGISTRY.registerProvider(SimpleRegistry.Provider.forBlockTag(BlockTags.FENCE_GATES, new TrapdoorMovingInteraction()));
+		MovingInteractionBehaviour.REGISTRY.register(SlidingDoorBlocks.TRAIN_TRAPDOOR.get(), new TrapdoorMovingInteraction()); // D8
+		MovingInteractionBehaviour.REGISTRY.register(SlidingDoorBlocks.FRAMED_GLASS_TRAPDOOR.get(), new TrapdoorMovingInteraction()); // D8
 	}
 }

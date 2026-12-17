@@ -115,6 +115,7 @@ import com.simibubi.create.content.equipment.armor.BacktankRenderer;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonRenderer;
 import com.simibubi.create.content.contraptions.pulley.PulleyRenderer;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyRenderer;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorRenderer;
 @Mod(value = Create.ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = Create.ID, value = Dist.CLIENT)
 public class CreateClient {
@@ -264,6 +265,7 @@ public class CreateClient {
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.MECHANICAL_MIXER.get(), MechanicalMixerRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.HEATER.get(), BlazeBurnerRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.SPOUT.get(), SpoutRenderer::new);
+		event.registerBlockEntityRenderer(AllBlockEntityTypes.SLIDING_DOOR.get(), SlidingDoorRenderer::new); // D8
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ITEM_DRAIN.get(), ItemDrainRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.FLUID_PIPE.get(), FluidPipeRenderer::new);
 		event.registerBlockEntityRenderer(AllBlockEntityTypes.ENCASED_FLUID_PIPE.get(), FluidPipeRenderer::new);

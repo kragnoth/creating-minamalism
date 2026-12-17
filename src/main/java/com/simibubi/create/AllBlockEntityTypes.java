@@ -58,6 +58,8 @@ import com.simibubi.create.content.equipment.armor.BacktankBlockEntity;
 import com.simibubi.create.content.contraptions.piston.MechanicalPistonBlockEntity;
 import com.simibubi.create.content.contraptions.pulley.PulleyBlockEntity;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlocks;
 /**
  * Block entity types. Ids match Create's ("simple_kinetic", "motor", "gearbox").
  * Renderers are registered client-side in {@link CreateClient}.
@@ -130,6 +132,12 @@ public class AllBlockEntityTypes {
 			(pos, state) -> new SpoutBlockEntity(AllBlockEntityTypes.SPOUT.get(), pos, state),
 			Set.of(AllBlocks.SPOUT.get())));
 
+	public static final Supplier<BlockEntityType<SlidingDoorBlockEntity>> SLIDING_DOOR = // D8
+		BLOCK_ENTITY_TYPES.register("sliding_door", () -> new BlockEntityType<>(
+			(pos, state) -> new SlidingDoorBlockEntity(AllBlockEntityTypes.SLIDING_DOOR.get(), pos, state),
+			Set.of(SlidingDoorBlocks.ANDESITE_DOOR.get(), SlidingDoorBlocks.BRASS_DOOR.get(),
+				SlidingDoorBlocks.COPPER_DOOR.get(), SlidingDoorBlocks.TRAIN_DOOR.get(),
+				SlidingDoorBlocks.FRAMED_GLASS_DOOR.get())));
 	public static final Supplier<BlockEntityType<ItemDrainBlockEntity>> ITEM_DRAIN =
 		BLOCK_ENTITY_TYPES.register("item_drain", () -> new BlockEntityType<>(
 			(pos, state) -> new ItemDrainBlockEntity(AllBlockEntityTypes.ITEM_DRAIN.get(), pos, state),

@@ -63,6 +63,7 @@ import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
 import com.simibubi.create.content.decoration.MetalDecorationBlocks;
 import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlocks;
 /**
  * Creating Minimalism - a minimal port of Create to Minecraft 26.1.2 / NeoForge.
  * <p>
@@ -86,6 +87,7 @@ public class Create {
 		// Create: milk as a fluid (chocolate mixing, item drain / spout with milk buckets)
 		NeoForgeMod.enableMilkFluid();
 		AllPaletteBlocks.init();
+		SlidingDoorBlocks.init(); // D8
 		MetalDecorationBlocks.init(); // D7
 		CopperPaletteBlocks.init(); // D6
 		WindowPaletteBlocks.init(); // D5

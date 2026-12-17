@@ -14,6 +14,8 @@ import com.simibubi.create.content.contraptions.behaviour.CampfireMovementBehavi
 import net.minecraft.world.level.block.Blocks;
 import com.simibubi.create.content.contraptions.behaviour.dispenser.DispenserMovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.dispenser.DropperMovementBehaviour;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlocks;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
 /**
  * Port layer (C1a): Create registers movement behaviours (contraption actors) on its blocks with Registrate's
  * {@code .onRegister(movementBehaviour(...))}; here they are registered once at common setup, on the same
@@ -37,6 +39,9 @@ public final class AllMovementBehaviours {
 		MovementBehaviour.REGISTRY.register(AllBlocks.ANDESITE_FUNNEL.get(), FunnelMovementBehaviour.andesite()); // C2f
 		MovementBehaviour.REGISTRY.register(AllBlocks.BRASS_FUNNEL.get(), FunnelMovementBehaviour.brass()); // C2f
 		MovementBehaviour.REGISTRY.register(AllBlocks.DEPLOYER.get(), new DeployerMovementBehaviour()); // C2d
+		for (var door : java.util.List.of(SlidingDoorBlocks.ANDESITE_DOOR, SlidingDoorBlocks.BRASS_DOOR, SlidingDoorBlocks.COPPER_DOOR, // D8
+			SlidingDoorBlocks.TRAIN_DOOR, SlidingDoorBlocks.FRAMED_GLASS_DOOR))
+			MovementBehaviour.REGISTRY.register(door.get(), new SlidingDoorMovementBehaviour()); // D8
 	}
 
 }

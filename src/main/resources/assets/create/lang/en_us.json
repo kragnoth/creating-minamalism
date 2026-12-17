@@ -927,5 +927,12 @@
   "create.gui.threshold_switch.pulley_y_level": "%1$sy",
   "block.create.hose_pulley": "Hose Pulley",
   "create.hint.hose_pulley": "The targeted body of fluid is considered infinite.",
-  "create.hint.hose_pulley.title": "Bottomless Supply"
+  "create.hint.hose_pulley.title": "Bottomless Supply",
+  "block.create.andesite_door": "Andesite Door",
+  "block.create.brass_door": "Brass Door",
+  "block.create.copper_door": "Copper Door",
+  "block.create.framed_glass_door": "Framed Glass Door",
+  "block.create.framed_glass_trapdoor": "Framed Glass Trapdoor",
+  "block.create.train_door": "Train Door",
+  "block.create.train_trapdoor": "Train Trapdoor"
 }

@@ -17,6 +17,7 @@ import com.simibubi.create.content.decoration.palettes.VanillaPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.WindowPaletteBlocks;
 import com.simibubi.create.content.decoration.palettes.CopperPaletteBlocks;
 import com.simibubi.create.content.decoration.MetalDecorationBlocks;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlocks;
 public class AllCreativeModeTabs {
 
 	public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Create.ID);
@@ -156,6 +157,9 @@ public class AllCreativeModeTabs {
 				output.accept(item.get());
 			}
 			for (DeferredItem<BlockItem> item : CopperPaletteBlocks.ITEMS) { // D6
+				output.accept(item.get());
+			}
+			for (DeferredItem<BlockItem> item : SlidingDoorBlocks.ITEMS) { // D8
 				output.accept(item.get());
 			}
 			for (DeferredItem<BlockItem> item : AllPaletteBlocks.ITEMS) {

@@ -21,7 +21,7 @@ P, T, X. Trains (T) and packaging (P) are the biggest; split a step further in i
 | D5 | Windows and connected glass (staged; folder removed after merge) | ~0.3k | - | merged, compileJava + in-game test pending |
 | D6 | Copper shingles and tiles (staged; folder removed after merge) | ~0.5k | - | merged, owner marked complete 2026-12-16 |
 | D7 | Metal bars, ladders, scaffolding, brackets (staged; folder removed after merge) | ~0.7k | - | merged, tested in game by the owner 2026-12-16 |
-| D8 | [Sliding doors and train trapdoors](../../handoff/D8/README.md) | ~1.0k | - | open |
+| D8 | Sliding doors and train trapdoors (staged; folder removed after merge) | ~1.0k | - | merged, compiled by the owner (not yet tested in game) |
 | D9 | [Misc decoration: placard, rose quartz lamp, cardboard, experience, casings](../../handoff/D9/README.md) | ~0.7k | - | open |
 | D10 | [Copycat blocks](../../handoff/D10/README.md) | ~2.0k | - | open |
 

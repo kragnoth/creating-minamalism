@@ -5,6 +5,15 @@ Newest first. Every pass adds an entry here; when the file passes ~300 lines, mo
 waterlogging, M4, C0) was compiled and tested in game by the owner on 2026-12-14; earlier entries were tested on
 2026-12-13. Entries after `eb309d0` are untested until he says so.
 
+## Unreleased - Sliding doors and trapdoors (6.11.0)
+
+- D8: andesite, brass, copper, train and framed glass sliding doors (andesite and copper fold), train and framed glass
+  trapdoors, the door block entity with its slide / fold renderer, `SlidingDoorMovementBehaviour` for contraptions, the
+  framed glass trapdoor's connected texture, and `TrapdoorMovingInteraction` for both trapdoors. `mod_version` 6.11.0.
+- Doors on a contraption only follow their in-world state: the elevator and train-station `DoorControlBehaviour` sources
+  (`SlidingDoorMovementBehaviour.findDoorControl`) and the station widget are added with elevators (C5) and trains.
+- The first D8 merge (`8c0bf817`) removed `handoff/D8` without applying it; this entry's commit applies it.
+
 ## Unreleased - Fluid recipes on a cold start
 
 - Fluid results of processing recipes are `FluidStackTemplate`s, made into stacks on first use: on the first data
