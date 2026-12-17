@@ -57,4 +57,15 @@ s.insert_after(J + 'AllInteractionBehaviours.java', 'Provider.forBlockTag(BlockT
 	'\t\tMovingInteractionBehaviour.REGISTRY.register(SlidingDoorBlocks.TRAIN_TRAPDOOR.get(), new TrapdoorMovingInteraction()); // D8\n'
 	'\t\tMovingInteractionBehaviour.REGISTRY.register(SlidingDoorBlocks.FRAMED_GLASS_TRAPDOOR.get(), new TrapdoorMovingInteraction()); // D8')
 
+# 2. movement behaviour: all five doors open / close on contraptions (as Create's onRegister(movementBehaviour(..)))
+s.add_import(J + 'AllMovementBehaviours.java', SD + 'SlidingDoorBlocks')
+s.add_import(J + 'AllMovementBehaviours.java', SD + 'SlidingDoorMovementBehaviour')
+s.insert_after(J + 'AllMovementBehaviours.java', 'MovementBehaviour.REGISTRY.register(AllBlocks.DEPLOYER.get(), new DeployerMovementBehaviour()); // C2d',
+	'\t\tfor (var door : java.util.List.of(SlidingDoorBlocks.ANDESITE_DOOR, SlidingDoorBlocks.BRASS_DOOR, SlidingDoorBlocks.COPPER_DOOR, // D8\n'
+	'\t\t\tSlidingDoorBlocks.TRAIN_DOOR, SlidingDoorBlocks.FRAMED_GLASS_DOOR))\n'
+	'\t\t\tMovementBehaviour.REGISTRY.register(door.get(), new SlidingDoorMovementBehaviour()); // D8')
+
+# build version: new feature set (doors / trapdoors), as the other feature jobs did
+s.replace('gradle.properties', 'mod_version=6.10.0', 'mod_version=6.11.0')
+
 s.done()

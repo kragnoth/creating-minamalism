@@ -5,24 +5,12 @@ import java.lang.ref.WeakReference;
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.elevator.ElevatorColumn;
-import com.simibubi.create.content.contraptions.elevator.ElevatorColumn.ColumnCoords;
-import com.simibubi.create.content.contraptions.elevator.ElevatorContraption;
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import com.simibubi.create.content.trains.station.GlobalStation;
-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
-
 import com.simibubi.create.foundation.lib.animation.LerpedFloat.Chaser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -119,8 +107,8 @@ public class SlidingDoorMovementBehaviour implements MovementBehaviour {
 		if (context.disabled)
 			return false;
 		Contraption contraption = context.contraption;
-		boolean canOpen = context.motion.length() < 1 / 128f && !contraption.entity.isStalled()
-			|| contraption instanceof ElevatorContraption ec && ec.arrived;
+		// Create also opens for `contraption instanceof ElevatorContraption ec && ec.arrived` (elevators: C5)
+		boolean canOpen = context.motion.length() < 1 / 128f && !contraption.entity.isStalled();
 
 		if (!canOpen) {
 			context.temporaryData = null;
@@ -132,13 +120,7 @@ public class SlidingDoorMovementBehaviour implements MovementBehaviour {
 				return shouldOpenAt(dcb, context);
 
 		context.temporaryData = null;
-		DoorControlBehaviour doorControls = null;
-
-		if (contraption instanceof ElevatorContraption ec)
-			doorControls = getElevatorDoorControl(ec, context);
-		if (context.contraption.entity instanceof CarriageContraptionEntity cce)
-			doorControls = getTrainStationDoorControl(cce, context);
-
+		DoorControlBehaviour doorControls = findDoorControl(context);
 		if (doorControls == null)
 			return false;
 
@@ -154,37 +136,17 @@ public class SlidingDoorMovementBehaviour implements MovementBehaviour {
 		return controller.mode.matches(getDoorFacing(context));
 	}
 
-	protected DoorControlBehaviour getElevatorDoorControl(ElevatorContraption ec, MovementContext context) {
-		Integer currentTargetY = ec.getCurrentTargetY(context.world);
-		if (currentTargetY == null)
-			return null;
-		ColumnCoords columnCoords = ec.getGlobalColumn();
-		if (columnCoords == null)
-			return null;
-		ElevatorColumn elevatorColumn = ElevatorColumn.get(context.world, columnCoords);
-		if (elevatorColumn == null)
-			return null;
-		return BlockEntityBehaviour.get(context.world, elevatorColumn.contactAt(currentTargetY),
-			DoorControlBehaviour.TYPE);
-	}
-
-	protected DoorControlBehaviour getTrainStationDoorControl(CarriageContraptionEntity cce, MovementContext context) {
-		Carriage carriage = cce.getCarriage();
-		if (carriage == null || carriage.train == null)
-			return null;
-		GlobalStation currentStation = carriage.train.getCurrentStation();
-		if (currentStation == null)
-			return null;
-
-		BlockPos stationPos = currentStation.getBlockEntityPos();
-		ResourceKey<Level> stationDim = currentStation.getBlockEntityDimension();
-		MinecraftServer server = context.world.getServer();
-		if (server == null)
-			return null;
-		ServerLevel stationLevel = server.getLevel(stationDim);
-		if (stationLevel == null || !stationLevel.isLoaded(stationPos))
-			return null;
-		return BlockEntityBehaviour.get(stationLevel, stationPos, DoorControlBehaviour.TYPE);
+	/**
+	 * Where the door's {@link DoorControlBehaviour} comes from. Create has two sources, both added with the systems
+	 * that own them:
+	 * <ul>
+	 * <li>elevators (C5): the {@code ElevatorColumn} contact at the contraption's current target floor</li>
+	 * <li>trains (T-jobs): the {@code GlobalStation} the carriage is stopped at, its block entity's behaviour</li>
+	 * </ul>
+	 * Until then no door has a controller, so doors on a plain contraption stay as they are.
+	 */
+	protected DoorControlBehaviour findDoorControl(MovementContext context) {
+		return null;
 	}
 
 	protected Direction getDoorFacing(MovementContext context) {
